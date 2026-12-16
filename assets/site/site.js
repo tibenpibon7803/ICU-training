@@ -1,0 +1,312 @@
+/* ICU Training — shared site chrome: header, search (inline + modal), icons, link helper.
+ * Usage on any page (paths relative to that page):
+ *   <link rel="stylesheet" href="../../assets/site/site.css">
+ *   <div data-icu-header data-current="plan"></div>        (current: home | plan | lesson)
+ *   <script src="../../assets/site/curriculum.js"></script>
+ *   <script src="../../assets/site/site.js"></script>
+ * The site root is derived from this script's own src, so links work under the GitHub Pages subpath.
+ * Keyboard: "/" focuses search (home) or opens the search dialog (other pages); ↑ ↓ Enter Esc in results.
+ */
+(function () {
+  'use strict';
+  var ICU = window.ICU = window.ICU || {};
+
+  /* ---------- base path ---------- */
+  var me = document.currentScript || Array.prototype.slice.call(document.scripts).filter(function (s) { return /assets\/site\/site\.js/.test(s.getAttribute('src') || ''); })[0];
+  var src = (me && me.getAttribute('src')) || 'assets/site/site.js';
+  ICU.base = src.replace(/assets\/site\/site\.js.*$/, '');
+  ICU.isHome = document.body && document.body.getAttribute('data-page') === 'home';
+  ICU.href = function (p) {
+    if (!p) return '#';
+    if (p.charAt(0) === '#') return ICU.isHome ? p : ICU.base + 'index.html' + p;
+    return ICU.base + p;
+  };
+
+  /* ---------- palette per area ---------- */
+  ICU.areaColor = { 'cardiovascular': '#d32f2f', 'respiratory': '#1565c0', 'endo-heme-gi-renal-integ': '#00838f', 'msk-neuro-behavioral': '#3949ab', 'multisystem': '#ad1457', 'professional': '#37474f' };
+
+  /* ---------- icons (inline SVG, stroke = currentColor) ---------- */
+  var P = {
+    heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.2-1.8 4.7-9.3 9.3-9.3 9.3z"/><path d="M3.5 12h4l1.5-3 2.5 6 2-4.5 1.2 1.5h5.8"/>',
+    lungs: '<path d="M12 3v8"/><path d="M12 11c-1.5 1-2.5 2.3-3 4"/><path d="M12 11c1.5 1 2.5 2.3 3 4"/><path d="M8.5 6.5C6 6.5 3 11 3 16.5c0 2.3 1.2 3.5 3 3.5 2.6 0 3.5-1.6 3.5-4V8c0-.9-.4-1.5-1-1.5z"/><path d="M15.5 6.5C18 6.5 21 11 21 16.5c0 2.3-1.2 3.5-3 3.5-2.6 0-3.5-1.6-3.5-4V8c0-.9.4-1.5 1-1.5z"/>',
+    drop: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 9h2.5M12 14h3"/>',
+    pulse: '<rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M5.5 12h3l1.5-3.5 2.5 6.5 2-4 1 1H19"/><path d="M9 21h6"/>',
+    hands: '<path d="M12 21s-6.5-3.8-8.3-8C2.6 10.2 4.2 7 7 7c1.9 0 3.2 1.1 5 3 1.8-1.9 3.1-3 5-3 2.8 0 4.4 3.2 3.3 6-1.8 4.2-8.3 8-8.3 8z"/><path d="M12 3v3M9 4l.8 2M15 4l-.8 2"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    play: '<path d="M8 5l11 7-11 7z"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  ICU.icon = function (name, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || '') + '</svg>';
+  };
+  ICU.logo = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="1" y="1" width="38" height="38" rx="11" fill="#1565c0"/><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#icuLg)"/><defs><linearGradient id="icuLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e88e5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs><path d="M16 8h8v8h8v8h-8v8h-8v-8H8v-8h8z" fill="#fff" opacity=".16"/><path d="M5 22h8l2.5-6 4 12 3.5-9 2 3H35" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="22" r="2.2" fill="#ff5c5c"/></svg>';
+  ICU.ekgDivider = function () {
+    return '<svg class="icu-ekg-div" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 14H262l8-9 9 20 10-22 8 17 6-6H600" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  };
+  ICU.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  ICU.tierLabel = { full: 'Deep dive', standard: 'Core lesson', quick: 'Quick review' };
+  ICU.tierMeter = function (t) { return '<span class="icu-tier" data-t="' + t + '" title="' + ICU.tierLabel[t] + '"><i></i><i></i><i></i></span>'; };
+  ICU.badge = function (status) { return status === 'live' ? '<span class="icu-badge icu-badge-live">Live</span>' : '<span class="icu-badge icu-badge-soon">Soon</span>'; };
+
+  /* ---------- search index ---------- */
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  ICU.norm = norm;
+  function topicCode(area, group, t) { return area.code + '.' + (group.num ? group.num + t.num : t.num); }
+  ICU.topicCode = topicCode;
+  function buildIndex() {
+    var C = window.CURRICULUM; if (!C) return [];
+    var out = [];
+    function add(e) { e.n = { title: norm(e.title), aliases: (e.aliases || []).map(norm), ctx: norm(e.ctx || '') }; out.push(e); }
+    C.areas.forEach(function (a) {
+      var ac = ICU.areaColor[a.id];
+      add({ kind: 'area', title: a.title, meta: 'Test plan area · ' + a.weight + '% of exam', href: '#' + a.id, status: null, ac: ac, icon: a.icon, aliases: [a.short], ctx: a.code });
+      a.groups.forEach(function (g) {
+        g.topics.forEach(function (t) {
+          var code = topicCode(a, g, t);
+          var where = a.short + (g.title ? ' › ' + g.title : '');
+          add({ kind: 'topic', title: t.title, meta: code + ' · ' + where, href: t.status === 'live' && t.href ? t.href : '#t-' + t.slug, anchor: '#t-' + t.slug, status: t.status, tier: t.tier, ac: ac, label: code.replace(/^I+\.?/, ''), aliases: t.aliases, ctx: a.title + ' ' + (g.title || '') });
+          (t.lessons || []).forEach(function (l) {
+            if (l.href === t.href) return;
+            add({ kind: 'lesson', title: l.title, meta: 'Lesson in ' + code + ' ' + t.title.replace(/ \(.*\)$/, ''), href: l.href, status: l.status, ac: ac, icon: 'play', aliases: l.aliases, ctx: t.title + ' ' + a.title });
+          });
+        });
+      });
+      a.actions.forEach(function (grp) { addActions(grp, '#na-' + a.id, a.short, ac); });
+    });
+    if (C.general) addActions(C.general, '#na-general', 'General', '#0d47a1');
+    function addActions(grp, href, area, ac) {
+      grp.items.forEach(function (it) {
+        var list = typeof it === 'string' ? [it] : it.sub;
+        list.forEach(function (txt) { add({ kind: 'action', title: txt.charAt(0).toUpperCase() + txt.slice(1), meta: 'Testable nursing action · ' + grp.label, href: href, status: null, ac: ac, icon: 'check', aliases: [], ctx: grp.label + ' ' + area }); });
+      });
+    }
+    // vocabulary for typo-tolerant search: every word (>= 4 letters) of titles + aliases, once per entry
+    out.forEach(function (e) {
+      var w = {};
+      (e.n.title + ' ' + e.n.aliases.join(' ')).split(' ').forEach(function (x) { if (x.length >= 3) w[x] = 1; });
+      e.words = Object.keys(w);
+    });
+    return out;
+  }
+  var INDEX = null;
+  function index() { return INDEX || (INDEX = buildIndex()); }
+
+  /* Damerau-Levenshtein (optimal string alignment): a swap of two neighbours costs 1 (ARSD -> ARDS) */
+  function dist(a, b, max) {
+    var la = a.length, lb = b.length, i, j;
+    if (Math.abs(la - lb) > max) return max + 1;
+    var d = [];
+    for (i = 0; i <= la; i++) { d[i] = [i]; }
+    for (j = 0; j <= lb; j++) d[0][j] = j;
+    for (i = 1; i <= la; i++) {
+      var rowMin = Infinity;
+      for (j = 1; j <= lb; j++) {
+        var c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        var v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) v = Math.min(v, d[i - 2][j - 2] + 1);
+        d[i][j] = v; if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+    }
+    return d[la][lb];
+  }
+  function fuzzyTok(e, tk) {
+    // best (smallest) distance from a query token to any word of the entry, within the allowed budget
+    var max = tk.length >= 7 ? 2 : 1, best = max + 1;
+    for (var k = 0; k < e.words.length && best > 0; k++) {
+      var w = e.words[k];
+      var dd = dist(tk, w.length > tk.length + max ? w.slice(0, tk.length) : w, max);   // also allow a typo in a word prefix
+      if (dd < best) best = dd;
+    }
+    return best <= max ? best : -1;
+  }
+
+  function wordStart(hay, tok) { return (' ' + hay).indexOf(' ' + tok) !== -1; }
+  ICU.search = function (q, limit) {
+    var qn = norm(q); if (!qn) return [];
+    var toks = qn.split(' ');
+    var res = [];
+    index().forEach(function (e) {
+      var n = e.n, s = 0, i;
+      var all = n.title + ' ' + n.aliases.join(' ') + ' ' + n.ctx;
+      for (i = 0; i < toks.length; i++) {
+        var tk = toks[i];
+        if (tk.length < 2 ? !wordStart(all, tk) : all.indexOf(tk) === -1) return;
+        if (wordStart(n.title, tk)) s += 12; else if (n.title.indexOf(tk) !== -1) s += 6;
+        else if (n.aliases.some(function (x) { return wordStart(x, tk); })) s += 10;
+        else s += 2;
+      }
+      if (n.title.indexOf(qn) === 0) s += 30;
+      if (n.title === qn) s += 120;
+      else if (n.aliases.indexOf(qn) !== -1) s += 100;
+      else if (n.title.indexOf(qn) === 0) s += 40;
+      else if (n.aliases.some(function (x) { return x.indexOf(qn) === 0; })) s += 50;
+      else if (wordStart(n.title, qn)) s += 40;
+      s += { topic: 6, lesson: 5, area: 3, action: -12 }[e.kind];
+      if (e.status === 'live') s += 8;
+      res.push({ e: e, s: s });
+    });
+    var fuzzy = false;
+    if (!res.length) {
+      // nothing exact: try close matches (typos) for tokens of 4+ letters; short tokens must still match exactly
+      index().forEach(function (e) {
+        var n = e.n, s = 5, i, all = n.title + ' ' + n.aliases.join(' ') + ' ' + n.ctx, anyFuzzy = false;
+        for (i = 0; i < toks.length; i++) {
+          var tk = toks[i];
+          if (tk.length >= 2 && all.indexOf(tk) !== -1) { s += wordStart(n.title, tk) ? 6 : 3; continue; }
+          if (tk.length < 4) return;
+          var dd = fuzzyTok(e, tk); if (dd < 0) return;
+          anyFuzzy = true; s += dd === 1 ? 4 : 1;
+        }
+        if (!anyFuzzy) return;
+        s += { topic: 6, lesson: 5, area: 3, action: -12 }[e.kind];
+        if (e.status === 'live') s += 2;
+        res.push({ e: e, s: s });
+      });
+      fuzzy = res.length > 0;
+    }
+    res.sort(function (a, b) { return b.s - a.s || a.e.title.length - b.e.title.length; });
+    var out = res.slice(0, limit || 10).map(function (r) { return r.e; });
+    out.fuzzy = fuzzy;
+    return out;
+  };
+  function highlight(title, q) {
+    var toks = norm(q).split(' ').filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+    var html = ICU.esc(title);
+    toks.forEach(function (tk) {
+      if (tk.length < 2) return;
+      var re = new RegExp('(^|[^a-z0-9])(' + tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+      html = html.replace(re, function (m, a, b) { return a + '<mark>' + b + '</mark>'; });
+    });
+    return html;
+  }
+
+  /* ---------- combobox ---------- */
+  var uid = 0;
+  ICU.searchBox = function (host, opts) {
+    opts = opts || {};
+    var id = 'icus' + (++uid);
+    host.classList.add('icu-search'); if (opts.pop) host.classList.add('is-pop');
+    host.innerHTML =
+      '<label class="icu-sr" for="' + id + '-in">Search the CCRN test plan</label>' +
+      '<div class="icu-sfield">' + ICU.icon('search') +
+      '<input id="' + id + '-in" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-lb" placeholder="' + ICU.esc(opts.placeholder || 'Search topics, e.g. ARDS, DKA, shock…') + '">' +
+      '<button type="button" class="icu-sclear" aria-label="Clear search" hidden>×</button></div>' +
+      '<ul class="icu-sres" id="' + id + '-lb" role="listbox" aria-label="Search results" hidden></ul>' +
+      '<p class="icu-sr" aria-live="polite" id="' + id + '-st"></p>' +
+      (opts.hint === false ? '' : '<div class="icu-shint" aria-hidden="true"><span><kbd>/</kbd> search</span><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>');
+    var input = host.querySelector('input'), lb = host.querySelector('ul'), clr = host.querySelector('.icu-sclear'), st = host.querySelector('#' + id + '-st');
+    var items = [], active = -1;
+    function render() {
+      var q = input.value;
+      clr.hidden = !q;
+      if (!norm(q)) { close(); st.textContent = ''; return; }
+      items = ICU.search(q, 10);
+      var near = items.fuzzy ? '<li class="icu-snear" role="presentation">Showing close matches for “' + ICU.esc(q) + '”</li>' : '';
+      if (!items.length) {
+        lb.innerHTML = '<li class="icu-sempty" role="presentation">No match for “' + ICU.esc(q) + '”. Try an abbreviation (ARDS, DKA, GI bleed) or a body system.</li>';
+      } else {
+        lb.innerHTML = near + items.map(function (e, i) {
+          var ic = e.kind === 'topic' ? ICU.esc(e.label) : ICU.icon(e.icon || 'book');
+          return '<li class="icu-opt" role="option" id="' + id + '-o' + i + '" aria-selected="false" data-i="' + i + '" style="--ac:' + e.ac + '">' +
+            '<span class="icu-opt-ic" aria-hidden="true">' + ic + '</span>' +
+            '<span class="icu-opt-t">' + highlight(e.title, q) + '</span>' +
+            '<span class="icu-opt-m">' + ICU.esc(e.meta) + '</span>' +
+            (e.status ? ICU.badge(e.status) : '') + '</li>';
+        }).join('');
+      }
+      lb.hidden = false; input.setAttribute('aria-expanded', 'true');
+      st.textContent = items.length ? (items.fuzzy ? 'Showing close matches. ' : '') + items.length + ' result' + (items.length > 1 ? 's' : '') + '. Use up and down arrows to choose.' : 'No results.';
+      setActive(items.length ? 0 : -1);
+    }
+    function setActive(i) {
+      active = i;
+      Array.prototype.forEach.call(lb.querySelectorAll('.icu-opt'), function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i >= 0) { input.setAttribute('aria-activedescendant', id + '-o' + i); var el = document.getElementById(id + '-o' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+      else input.removeAttribute('aria-activedescendant');
+    }
+    function close() { lb.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+    function go(i) {
+      var e = items[i]; if (!e) return;
+      var url = ICU.href(e.href);
+      close();
+      if (opts.onGo) opts.onGo(e);
+      if (url.charAt(0) === '#') {
+        if (location.hash === url) { window.dispatchEvent(new HashChangeEvent('hashchange')); } else { location.hash = url; }
+      } else { location.href = url; }
+    }
+    input.addEventListener('input', render);
+    input.addEventListener('focus', function () { if (norm(input.value)) render(); });
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); if (lb.hidden) render(); else if (items.length) setActive((active + 1) % items.length); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); if (items.length) setActive(active <= 0 ? items.length - 1 : active - 1); }
+      else if (ev.key === 'Enter') { if (!lb.hidden && items.length) { ev.preventDefault(); go(active < 0 ? 0 : active); } }
+      else if (ev.key === 'Escape') { if (!lb.hidden) { ev.preventDefault(); ev.stopPropagation(); close(); } else if (input.value) { ev.preventDefault(); input.value = ''; clr.hidden = true; } else if (opts.onEscape) opts.onEscape(); }
+      else if (ev.key === 'Home' || ev.key === 'End') { /* keep caret behavior */ }
+    });
+    lb.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    lb.addEventListener('click', function (ev) { var li = ev.target.closest('.icu-opt'); if (li) go(+li.getAttribute('data-i')); });
+    lb.addEventListener('mousemove', function (ev) { var li = ev.target.closest('.icu-opt'); if (li && +li.getAttribute('data-i') !== active) setActive(+li.getAttribute('data-i')); });
+    clr.addEventListener('click', function () { input.value = ''; render(); input.focus(); });
+    if (opts.pop) document.addEventListener('click', function (ev) { if (!host.contains(ev.target)) close(); });
+    return { input: input, close: close, render: render };
+  };
+
+  /* ---------- header ---------- */
+  function mountHeader() {
+    var slot = document.querySelector('[data-icu-header]'); if (!slot) return;
+    var cur = slot.getAttribute('data-current') || '';
+    var homeHref = ICU.isHome ? '#top' : ICU.base + 'index.html';
+    var planHref = ICU.isHome ? '#test-plan' : ICU.base + 'index.html#test-plan';
+    var hdr = document.createElement('header');
+    hdr.className = 'icu-hdr';
+    hdr.innerHTML = '<div class="icu-hdr-in">' +
+      '<a class="icu-logo" href="' + homeHref + '" aria-label="ICU Training home">' + ICU.logo + '<span>ICU Training<small>Adult CCRN review</small></span></a>' +
+      '<nav class="icu-nav" aria-label="Site">' +
+      '<a class="icu-nav-x" href="' + homeHref + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>Home</a>' +
+      '<a href="' + planHref + '"' + (cur === 'plan' ? ' aria-current="page"' : '') + '>Test plan</a>' +
+      '<button type="button" class="icu-sbtn" data-icu-search-open aria-label="Search (press /)">' + ICU.icon('search') + '<span class="icu-sbtn-t">Search</span><span class="icu-kbd">/</span></button>' +
+      '</nav></div>';
+    slot.parentNode.replaceChild(hdr, slot);
+    hdr.querySelector('[data-icu-search-open]').addEventListener('click', openSearch);
+  }
+
+  var modal = null, modalBox = null, lastFocus = null;
+  function openSearch() {
+    var inline = document.querySelector('[data-icu-search-inline] input');
+    if (inline) {
+      var sec = inline.closest('[data-icu-search-inline]');
+      sec.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      inline.focus({ preventScroll: true });
+      return;
+    }
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'icu-smodal'; modal.hidden = true;
+      modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Search the test plan');
+      modal.innerHTML = '<div class="icu-smodal-box"></div>';
+      document.body.appendChild(modal);
+      modalBox = ICU.searchBox(modal.firstChild, { onEscape: closeModal, onGo: closeModal });
+      modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
+      modal.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeModal(); if (ev.key === 'Tab') { ev.preventDefault(); modalBox.input.focus(); } });
+    }
+    lastFocus = document.activeElement;
+    modal.hidden = false; modalBox.input.focus(); modalBox.input.select();
+  }
+  function closeModal() { if (!modal || modal.hidden) return; modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  ICU.openSearch = openSearch;
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    ev.preventDefault(); openSearch();
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHeader); else mountHeader();
+})();

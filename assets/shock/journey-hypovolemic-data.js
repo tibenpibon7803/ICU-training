@@ -18,6 +18,20 @@
     kicker: 'Hypovolemic shock',
     noWebGL: '3D view unavailable on this device (WebGL is off). Captions, monitor and controls still work.',
 
+    // Slower pace (owner feedback): every scene time below is stretched 1.7x by the player.
+    timeScale: 1.7,
+
+    // Male, English-speaking narrator. Scene lines live in scene.narration (numbers written the way they are said).
+    // audio.enabled: false -> the browser's own voice (male en-US preferred) reads the lines.
+    // Set it to true after running assets/audio/generate_narration.sh (Piper neural TTS): the player then plays
+    // assets/audio/hypovolemic/<scene id>-<n>.mp3 and falls back to the browser voice if a file fails to load.
+    narrator: {
+      lang: 'en-US', rate: 0.95, pitch: 0.95, pause: 1.5,
+      blurb: 'Narrated (device voice) · about 2½ minutes · captions on',
+      blurbAudio: 'Male narrator · about 2½ minutes · captions on',
+      audio: { enabled: true, base: '../../assets/audio/hypovolemic/', ext: 'mp3' }
+    },
+
     actors: {
       vessels: {
         type: 'vesselTree', position: [0, 0, 0], radius: 3, cells: 700, color: '#7a0914',
@@ -64,6 +78,7 @@
     scenes: [
       {
         id: 'hook', title: 'Follow the blood', duration: 7,
+        narration: 'A trauma patient is bleeding. Right now his heart rate is eighty, and his blood pressure is one-twenty over eighty. Let\u2019s follow the blood.',
         caption: 'A trauma patient is bleeding. *Follow the blood.*',
         chips: [{ text: 'Normal: HR 80 · BP 120/80 · MAP 93', tone: 'info', at: 2.5 }],
         hudShow: ['hr', 'bp', 'map'],
@@ -74,6 +89,7 @@
       },
       {
         id: 'bleed', title: 'The bleed', duration: 7, cut: true,
+        narration: 'Here is the problem: a torn vessel. Blood is escaping faster than the body can replace it, and with every minute the circulating volume falls.',
         caption: 'A torn vessel: blood escapes faster than the body can replace it.',
         chips: [{ text: 'Volume lost ↑', tone: 'bad', at: 2, help: 'Hemorrhage is the most common cause of hypovolemic shock after trauma (ATLS). Other causes: GI bleed, burns, vomiting/diarrhea, diuresis.' }],
         labels: [{ at: 'vessels.tear', text: 'Vessel tear', tone: 'bad', from: 1 }],
@@ -84,22 +100,26 @@
         vitals: { loss: [0, 6, 15], hr: [80, 88, 98], sbp: [120, 119, 118], dbp: [80, 82, 86] }
       },
       {
-        id: 'squeeze', title: 'The squeeze', duration: 9, camBlend: 2.5,
+        id: 'squeeze', title: 'The squeeze', duration: 10.5, camBlend: 2.5,
+        narration: [
+          { at: 0.3, text: 'Baroreceptors in the aortic arch and the carotids sense the drop, and fire a sympathetic surge.' },
+          { at: 4.2, text: 'Vessels clamp down. Blood is pulled away from the skin, the gut and the kidneys, and saved for the heart and the brain. Watch the pulse pressure narrow.' }
+        ],
         caption: [
           { at: 0, text: 'Baroreceptors sense the drop and fire a *sympathetic surge*.' },
-          { at: 3.6, text: 'Vessels clamp down: blood is saved for the *heart and brain*.' }
+          { at: 4.2, text: 'Vessels clamp down: blood is saved for the *heart and brain*.' }
         ],
         chips: [
-          { text: 'Narrow pulse pressure', tone: 'warn', at: 4, help: 'Vasoconstriction raises the diastolic pressure, so the gap between systolic and diastolic narrows (e.g. 114/94). An EARLY sign: the BP can still look “normal”.' },
-          { text: 'Cool, pale skin · less urine', tone: 'warn', at: 5.5, help: 'Skin, gut and kidneys are shunted first: cool clammy skin, slow capillary refill, falling urine output. RAAS and ADH make the kidneys hold on to salt and water.' }
+          { text: 'Narrow pulse pressure', tone: 'warn', at: 4.6, help: 'Vasoconstriction raises the diastolic pressure, so the gap between systolic and diastolic narrows (e.g. 114/94). An EARLY sign: the BP can still look “normal”.' },
+          { text: 'Cool, pale skin · less urine', tone: 'warn', at: 6.1, help: 'Skin, gut and kidneys are shunted first: cool clammy skin, slow capillary refill, falling urine output. RAAS and ADH make the kidneys hold on to salt and water.' }
         ],
         labels: [
           { at: 'vessels.baro', text: 'Baroreceptors', tone: 'warn', from: 0.6 },
-          { at: 'vessels.brain', text: 'Brain', tone: 'good', from: 3.6 },
-          { at: 'vessels.heart', text: 'Heart', tone: 'good', from: 3.8 },
-          { at: 'vessels.gut', text: 'Gut ↓', tone: 'bad', from: 4.6 },
-          { at: 'vessels.kidney', text: 'Kidneys ↓', tone: 'bad', from: 4.8 },
-          { at: 'vessels.skin', text: 'Skin ↓', tone: 'bad', from: 5 }
+          { at: 'vessels.brain', text: 'Brain', tone: 'good', from: 4.2 },
+          { at: 'vessels.heart', text: 'Heart', tone: 'good', from: 4.4 },
+          { at: 'vessels.gut', text: 'Gut ↓', tone: 'bad', from: 5.2 },
+          { at: 'vessels.kidney', text: 'Kidneys ↓', tone: 'bad', from: 5.4 },
+          { at: 'vessels.skin', text: 'Skin ↓', tone: 'bad', from: 5.6 }
         ],
         hudShow: ['hr', 'bp', 'map', 'pp', 'loss'],
         camera: { relativeTo: 'vessels.center', pos: [[-38, 9, 48], [-28, 12, 84], [-4, 16, 120]], look: [[-40, 4, 0], [-30, 1, 0], [-2, -4, 0]], fov: 45,
@@ -108,16 +128,17 @@
         actors: {
           vessels: {
             baro: { keys: [[0.3, 0], [1, 1], [5, 1], [6.5, 0.3]] }, symp: { keys: [[1.2, 0], [2.4, 1], [7, 1], [9, 0.6]] },
-            radius: { keys: [[3, 1], [5, 0.78]] }, pulse: { keys: [[3, 0.05], [5, 0.09]] }, density: 0.62, bleed: 0.55,
-            'gut.glow': { keys: [[3.8, 1], [5.5, 0.2]] }, 'kidney.glow': { keys: [[4, 1], [5.7, 0.2]] }, 'skin.glow': { keys: [[4.2, 1], [5.9, 0.15]] },
-            'gut.radius': { keys: [[3.8, 1], [5.5, 0.6]] }, 'kidney.radius': { keys: [[4, 1], [5.7, 0.6]] }, 'skin.radius': { keys: [[4.2, 1], [5.9, 0.55]] },
-            'gut.flow': { keys: [[3.8, 1], [5.5, 0.25]] }, 'kidney.flow': { keys: [[4, 1], [5.7, 0.25]] }, 'skin.flow': { keys: [[4.2, 1], [5.9, 0.2]] }
+            radius: { keys: [[3.6, 1], [5.6, 0.78]] }, pulse: { keys: [[3.6, 0.05], [5.6, 0.09]] }, density: 0.62, bleed: 0.55,
+            'gut.glow': { keys: [[4.4, 1], [6.1, 0.2]] }, 'kidney.glow': { keys: [[4.6, 1], [6.3, 0.2]] }, 'skin.glow': { keys: [[4.8, 1], [6.5, 0.15]] },
+            'gut.radius': { keys: [[4.4, 1], [6.1, 0.6]] }, 'kidney.radius': { keys: [[4.6, 1], [6.3, 0.6]] }, 'skin.radius': { keys: [[4.8, 1], [6.5, 0.55]] },
+            'gut.flow': { keys: [[4.4, 1], [6.1, 0.25]] }, 'kidney.flow': { keys: [[4.6, 1], [6.3, 0.25]] }, 'skin.flow': { keys: [[4.8, 1], [6.5, 0.2]] }
           }
         },
         vitals: { hr: [98, 106, 114], sbp: [118, 116, 114], dbp: [86, 92, 94], loss: [15, 20, 25] }
       },
       {
         id: 'heart', title: 'The heart races', duration: 8, cut: true,
+        narration: 'Cardiac output equals heart rate times stroke volume. With less blood coming back, each beat ejects less, so the heart races to keep the output up. For now, it works.',
         caption: '*CO = HR × SV*: the heart races to make up for less volume.',
         chips: [
           { text: 'HR ↑', tone: 'warn', at: 1 },
@@ -135,22 +156,27 @@
         vitals: { hr: [114, 124, 132], sbp: [114, 110, 108], dbp: [94, 92, 90], sv: [62, 52, 44], loss: 30 }
       },
       {
-        id: 'cell', title: 'Inside a starving cell', duration: 11, cut: true,
+        id: 'cell', title: 'Inside a starving cell', duration: 14, cut: true,
+        narration: [
+          { at: 0.3, text: 'Now, inside a single cell. With less oxygen delivered, it switches to anaerobic metabolism.' },
+          { at: 5, text: 'Lactate builds up, and acidosis follows. Without energy, the sodium pump fails, and water rushes in.' },
+          { at: 10, text: 'The cell swells and dies. Multiply that by millions of cells, and you get organ failure.' }
+        ],
         caption: [
           { at: 0, text: 'Less blood, less O₂: the cell switches to *anaerobic metabolism*.' },
-          { at: 4, text: 'Lactate builds up → *acidosis*. The Na⁺ pump fails: water rushes in.' },
-          { at: 8, text: 'Cells swell and die → *organ failure*.' }
+          { at: 5, text: 'Lactate builds up → *acidosis*. The Na⁺ pump fails: water rushes in.' },
+          { at: 10, text: 'Cells swell and die → *organ failure*.' }
         ],
         chips: [
-          { text: 'Lactate ↑ → acidosis', tone: 'bad', at: 4, help: 'Without O₂, cells make ATP by anaerobic glycolysis: little ATP, lots of lactate. Lactate > 2 mmol/L = hypoperfusion until proven otherwise.' },
-          { text: 'Na⁺/K⁺ pump fails', tone: 'warn', at: 6, help: 'No ATP → the Na⁺/K⁺-ATPase stops. Na⁺ and water flood in and the cell swells, then ruptures.' }
+          { text: 'Lactate ↑ → acidosis', tone: 'bad', at: 5, help: 'Without O₂, cells make ATP by anaerobic glycolysis: little ATP, lots of lactate. Lactate > 2 mmol/L = hypoperfusion until proven otherwise.' },
+          { text: 'Na⁺/K⁺ pump fails', tone: 'warn', at: 7.5, help: 'No ATP → the Na⁺/K⁺-ATPase stops. Na⁺ and water flood in and the cell swells, then ruptures.' }
         ],
         labels: [
           { at: 'cell.o2', text: 'O₂ ↓', tone: 'o2', from: 0.5 },
           { at: 'cell.mito', text: 'Mitochondria', tone: 'warn', from: 1.8 },
-          { at: 'cell.lactate', text: 'Lactate', tone: 'lac', from: 4 },
-          { at: 'cell.influx', text: 'Na⁺ + water', tone: 'info', from: 6 },
-          { at: 'cell.neighbor', text: 'Cell death', tone: 'bad', from: 8.5 }
+          { at: 'cell.lactate', text: 'Lactate', tone: 'lac', from: 5 },
+          { at: 'cell.influx', text: 'Na⁺ + water', tone: 'info', from: 7.5 },
+          { at: 'cell.neighbor', text: 'Cell death', tone: 'bad', from: 10.5 }
         ],
         hudShow: ['hr', 'bp', 'map', 'lac', 'uo'],
         camera: { relativeTo: 'cell.center', pos: [[2, 4, 36], [0, 1.5, 19], [1, 1.8, 17]], look: [[-2, -1, 0], [-1.5, -0.5, 0], [1.2, 0, -1]], fov: 44 },
@@ -158,14 +184,15 @@
         actors: {
           heart: { on: 0 }, dustH: { on: 0 }, cell: {
             on: 1, o2: { keys: [[0, 1], [3, 0.22]] }, flow: { keys: [[0, 1], [3, 0.35]] }, mito: { keys: [[1, 1], [4.5, 0.15]] },
-            lactate: { keys: [[2.5, 0], [7.5, 0.9]] }, influx: { keys: [[5, 0], [6.5, 1]] }, swell: { keys: [[5.5, 0], [10, 0.9]] },
-            wobble: { keys: [[5.5, 0.02], [9, 0.08]] }, rupture: { keys: [[8, 0], [10.6, 1]] }
+            lactate: { keys: [[3.5, 0], [8.5, 0.9]] }, influx: { keys: [[6.5, 0], [8, 1]] }, swell: { keys: [[7, 0], [12.5, 0.9]] },
+            wobble: { keys: [[7, 0.02], [11, 0.08]] }, rupture: { keys: [[10, 0], [13.2, 1]] }
           }, dustC: { on: 1 }
         },
-        vitals: { hr: 134, sbp: 106, dbp: 88, lac: [1.2, 2.6, 4.8], uo: [0.6, 0.4, 0.3], loss: 33 }
+        vitals: { hr: 134, sbp: 106, dbp: 88, lac: [1.2, 2.6, 4.8], uo: [0.6, 0.4, 0.3], loss: 30 }
       },
       {
         id: 'decomp', title: 'Decompensation', duration: 7, cut: true,
+        narration: 'Now the pressure falls: eighty over fifty, a mean arterial pressure of sixty, heart rate one-forty. Hypotension is a late sign. Don\u2019t wait for it.',
         caption: 'Hypotension is a *LATE* sign: compensation is failing.',
         chips: [
           { text: 'BP 80/50 · MAP 60', tone: 'bad', at: 1.5 },
@@ -185,10 +212,11 @@
             'gut.radius': 0.55, 'kidney.radius': 0.55, 'skin.radius': 0.5
           }, dustV: { on: 1 }
         },
-        vitals: { hr: [134, 140, 142], sbp: [104, 88, 80], dbp: [86, 60, 50], loss: [33, 38, 40], lac: 6.0, uo: 0.1 }
+        vitals: { hr: [134, 140, 140], sbp: [104, 80, 80], dbp: [86, 50, 50], loss: [30, 36, 40], lac: 6.0, uo: 0.1 }
       },
       {
         id: 'rescue', title: 'Rescue', duration: 9, cut: true,
+        narration: 'Rescue starts with stopping the bleeding: direct pressure, a tourniquet, or surgery. Then restore volume, with blood products early in hemorrhage, and only a limited crystalloid bolus. Reassess after every bolus.',
         caption: '*Stop the bleeding.* Restore volume: blood products early.',
         chips: [
           { text: 'Control the source', tone: 'good', at: 0.8, help: 'Direct pressure, tourniquet, pelvic binder, surgery or interventional radiology. Fluids cannot out-run an uncontrolled bleed.' },
@@ -212,10 +240,11 @@
             'gut.radius': { to: 0.95, at: [4.5, 8.5] }, 'kidney.radius': { to: 0.95, at: [4.7, 8.7] }, 'skin.radius': { to: 0.9, at: [5, 9] }
           }
         },
-        vitals: { hr: [142, 130, 118], sbp: [80, 90, 98], dbp: [50, 58, 64], uo: [0.1, 0.2, 0.3] }
+        vitals: { hr: [140, 130, 118], sbp: [80, 90, 98], dbp: [50, 58, 64], uo: [0.1, 0.2, 0.3] }
       },
       {
         id: 'recover', title: 'Perfusion returns', duration: 8, cut: true,
+        narration: 'Perfusion returns. The heart slows, the cells get oxygen again, and lactate clears. Aim for a mean arterial pressure of sixty-five or more, and a urine output of at least half a milliliter per kilo per hour.',
         caption: 'Perfusion returns: the heart slows, cells get O₂, lactate clears.',
         chips: [
           { text: 'MAP ≥ 65', tone: 'good', at: 1.5 },
@@ -235,10 +264,11 @@
             influx: { to: 0, at: [0, 2] }, swell: { to: 0, at: [1, 6] }, wobble: { to: 0.02, at: [1, 5] }, rupture: 1
           }, dustC: { on: 1 }
         },
-        vitals: { hr: [118, 104, 95], sbp: [98, 106, 112], dbp: [64, 68, 70], lac: [6, 4, 2.4], uo: [0.3, 0.5, 0.6] }
+        vitals: { hr: [118, 104, 95], sbp: [98, 106, 112], dbp: [64, 68, 70], lac: [6, 3.5, 1.9], uo: [0.3, 0.5, 0.6] }
       },
       {
         id: 'end', title: 'Takeaways', duration: 6, cut: true, hold: true,
+        narration: 'Three takeaways. Tachycardia and a narrowing pulse pressure come early, while the blood pressure can still look normal. Hypotension comes late. And the fix is to stop the bleeding, and restore volume.',
         hudShow: ['hr', 'bp', 'map', 'uo'],
         camera: { relativeTo: 'heart.center', orbit: { radius: 9, from: 0.5, speed: 0.12, height: 1.4 }, look: [[0, 0.3, 0]], fov: 42 },
         env: Object.assign({}, OUTSIDE, { bg: '#060103', fog: 0.02, key: 1.2, rim: 2.6, bloom: 0.6, alarm: 0 }),

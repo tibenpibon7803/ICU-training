@@ -6,6 +6,14 @@
   'use strict';
   var D = {};
 
+  /* navigation: back bar, breadcrumb, sticky back link, end-of-page bar (ShockUI "backnav") */
+  D.backnav = {
+    back: { label: 'Multisystem', href: '../../index.html#multisystem' },
+    links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
+    crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states' }],
+    end: 'Done with shock states?'
+  };
+
   D.scale = {
     normal: '<b>Balanced:</b> O₂ delivery meets demand → cells stay aerobic.',
     shock: '<b>Shock:</b> DO₂ &lt; VO₂ → cells go anaerobic → lactate → organ failure.',
@@ -16,7 +24,7 @@
     { group: 'Hypovolemic', cat: 'hypo', color: '#c92a2a', icon: 'tank', what: 'Empty tank', items: [
       { name: 'Hemorrhagic', icon: 'blood', line: 'Blood loss: trauma, GI bleed, post-op', href: 'hypovolemic.html' },
       { name: 'Non-hemorrhagic', icon: 'droplets', line: 'Fluid loss: vomiting, burns, DKA, DI', href: 'hypovolemic.html#causes' },
-      { name: 'Follow the blood (3D)', icon: 'play', line: '70-second animated journey through hypovolemic shock', href: 'journey-hypovolemic.html', badge: 'Watch' }
+      { name: 'Follow the blood (3D)', icon: 'play', line: 'About 2½-minute narrated 3D journey through hypovolemic shock', href: 'journey-hypovolemic.html', badge: 'Watch' }
     ] },
     { group: 'Cardiogenic', cat: 'cardio', color: '#e8590c', icon: 'pump', what: 'Weak pump', items: [
       { name: 'Cardiogenic', icon: 'heart', line: 'MI, heart failure, arrhythmia, valve failure' }

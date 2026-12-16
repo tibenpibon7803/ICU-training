@@ -4,25 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Follow the blood: hypovolemic shock in 3D | ICU Training</title>
-  <meta name="description" content="Short auto-playing 3D animation: what happens in the body during hypovolemic shock, from bleeding to compensation, cell injury and rescue.">
-  <meta name="theme-color" content="#050103">
+  <meta name="description" content="Narrated 3D animation (about 2½ minutes): what happens in the body during hypovolemic shock, from bleeding to compensation, cell injury and rescue.">
+  <meta name="theme-color" content="#0b2545">
   <style>
     html, body { margin: 0; height: 100%; background: #050103; color: #f3e9ea; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; height: 100dvh; }
-    .jt-top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #0c0306; border-bottom: 1px solid #2a0c12; flex: 0 0 auto; }
-    .jt-top a { color: #ff9aa6; text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; }
-    .jt-top a:hover, .jt-top a:focus-visible { text-decoration: underline; }
-    .jt-top h1 { margin: 0; font-size: clamp(14px, 3.6vw, 17px); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .jt-top { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 14px; background: #0b2545; border-bottom: 2px solid #d32f2f; flex: 0 0 auto; }
+    .jt-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+    .jt-nav a { color: #9fd0ff; text-decoration: none; font-weight: 650; white-space: nowrap; padding: 6px 2px; }
+    .jt-nav a:hover, .jt-nav a:focus-visible { text-decoration: underline; }
+    .jt-nav span { color: #5f7da3; }
+    .jt-top h1 { margin: 0; flex: 1 1 14rem; min-width: 0; font-size: clamp(14px, 3.6vw, 17px); font-weight: 650; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     main { flex: 1 1 auto; min-height: 0; position: relative; }
     #journey { position: absolute; inset: 0; }
-    .jt-foot { flex: 0 0 auto; padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); font-size: 11.5px; line-height: 1.4; color: #b9a3a7; background: #0c0306; border-top: 1px solid #2a0c12; }
+    .jt-foot { flex: 0 0 auto; padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); font-size: 11.5px; line-height: 1.4; color: #a9bcd3; background: #081a33; border-top: 1px solid #16345c; }
     .jt-foot strong { color: #f3e9ea; font-weight: 600; }
     .jt-fallback { padding: 24px; max-width: 46rem; margin: 0 auto; line-height: 1.5; }
     .jt-fallback ol { padding-left: 1.3rem; }
-    .jt-fallback a { color: #ff9aa6; }
+    .jt-fallback a { color: #9fd0ff; }
     .jt-src { display: inline; } .jt-src[open] { display: block; margin-top: 2px; }
     .jt-refs { margin: 4px 0 2px; padding-left: 1.4em; } .jt-refs li { margin: 2px 0; } .jt-refs-note { margin: 4px 0 0; }
-    .jt-src summary { display: inline; cursor: pointer; color: #ff9aa6; text-decoration: underline; }
+    .jt-src summary { display: inline; cursor: pointer; color: #9fd0ff; text-decoration: underline; }
     body.embed .jt-top, body.embed .jt-src { display: none; }
     a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
   </style>
@@ -37,7 +39,11 @@
 </head>
 <body>
   <header class="jt-top">
-    <a href="hypovolemic.html">← Hypovolemic shock</a>
+    <nav class="jt-nav" aria-label="Back">
+      <a href="hypovolemic.html">← Hypovolemic shock</a><span aria-hidden="true">·</span>
+      <a href="index.html">Shock states</a><span aria-hidden="true">·</span>
+      <a href="../../index.html">Home</a>
+    </nav>
     <h1>Follow the blood: hypovolemic shock in 3D</h1>
   </header>
   <main>
@@ -54,6 +60,7 @@
         <li>AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on or after November 12, 2025.</li>
       </ol>
       <p class="jt-refs-note">Clinical values reflect these references; verify against your current editions and local protocols.</p>
+      <p class="jt-refs-note">Narration: <a href="../../assets/audio/CREDITS.txt" style="color:#9fd0ff">voice credits</a>.</p>
     </details>
   </footer>
 

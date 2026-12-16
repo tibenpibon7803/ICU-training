@@ -28,9 +28,18 @@
  *                  fov, ease:'inOut'|'linear' },
  *       actors:  { <name>: { <param>: VALUE } },  env: { <param>: VALUE },  vitals: { <key>: VALUE },
  *       endCard: { title, items:[...], links:[{ text, href }] },
- *       still: seconds                          // frame shown in reduced-motion mode (default 85 %)
- *     }]
+ *       still: seconds,                         // frame shown in reduced-motion mode (default 85 %)
+ *       narration: 'spoken text' | [{ at: seconds, text, src }]   // narrator lines (src = audio file, optional)
+ *     }],
+ *     timeScale: 1.7,      // stretches every time in every scene (durations, keys, captions, chips, labels, narration)
+ *     narrator: { lang:'en-US', rate:0.95, pause:1.5,            // Web Speech settings; pause = s after the voice ends
+ *                 audio: { enabled:true, base:'../../assets/audio/x/', ext:'mp3' } }  // pre-rendered files: <id>-<n>.<ext>
  *   }
+ * NARRATION
+ *   A scene only advances when its duration has elapsed AND its narration has finished (+ narrator.pause).
+ *   Pre-rendered audio files are used when narrator.audio.enabled; if a file fails to load the player falls back to
+ *   the browser's speechSynthesis (male en-US voice preferred), else captions only. Browsers block sound until a tap,
+ *   so the player opens with a "Tap to play with sound" screen. Speed (0.75/1/1.25x) scales animation + voice.
  *   VALUE = number | '#rrggbb'           -> tween from the previous scene's value (scene.blend s, default 1.4)
  *         | [v0, v1, v2, ...]            -> keyframes spread evenly over the scene
  *         | { to, at:[t0, t1] }          -> tween between t0 and t1 seconds
@@ -917,6 +926,23 @@ const STYLE = `
 .j3d-debug{position:absolute;left:10px;bottom:150px;font:11px/1.3 ui-monospace,monospace;background:rgba(0,0,0,.6);padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre}
 .j3d-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (min-aspect-ratio:1/1) and (min-width:700px){.j3d-bottom{padding-bottom:14px}}
+.j3d-btn.txt{font:800 13px/1 system-ui,sans-serif;color:#fff;width:auto;min-width:42px;padding:0 9px;border-radius:21px}
+.j3d-btn[aria-pressed="false"].snd{opacity:.65}
+.j3d-vol{display:none;width:84px;accent-color:#ff4d62}
+@media (min-width:700px){.j3d-vol{display:block}}
+@media (max-width:480px){.j3d-ctl{gap:4px}.j3d-btn{width:36px;height:36px}.j3d-btn.main{width:42px;height:42px}.j3d-btn svg{width:18px;height:18px}.j3d-btn.txt{min-width:36px;padding:0 6px;font-size:12px}.j3d-segs{gap:3px}.j3d-seg{min-width:6px}}
+.j3d-start{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,rgba(11,37,69,.55),rgba(3,6,14,.9) 75%)}
+.j3d-start[hidden]{display:none}
+.j3d-start-card{max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.j3d-start-card b{font-size:clamp(11px,2.8vw,13px);letter-spacing:.14em;text-transform:uppercase;color:#ff8a98}
+.j3d-start-card h2{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.2;text-shadow:0 2px 12px #000}
+.j3d-go{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;border:2px solid #ff8593;background:#d32f2f;color:#fff;font:800 clamp(17px,4.6vw,21px)/1.1 system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 0 rgba(255,70,90,.6),0 10px 30px rgba(0,0,0,.5);animation:j3dpulse 2s infinite}
+.j3d-go:hover{background:#e53935}
+.j3d-go svg{width:30px;height:30px;fill:currentColor;flex:0 0 auto}
+@keyframes j3dpulse{0%{box-shadow:0 0 0 0 rgba(255,70,90,.55),0 10px 30px rgba(0,0,0,.5)}70%{box-shadow:0 0 0 16px rgba(255,70,90,0),0 10px 30px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 0 rgba(255,70,90,0),0 10px 30px rgba(0,0,0,.5)}}
+.j3d-start-card small{font-size:14px;color:#cfd8e3}
+.j3d-mute-go{background:none;border:0;color:#9fc4ff;text-decoration:underline;font-size:15px;cursor:pointer;padding:6px}
+@media (prefers-reduced-motion:reduce){.j3d-go{animation:none}}
 @media (prefers-reduced-motion:reduce){.j3d-cap p,.j3d-chip,.j3d-end,.j3d-label{transition:none}}
 `;
 const ICON = {
@@ -924,6 +950,8 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
   prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>',
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm18.7 3-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4-2.9-2.9 2.9-2.9-1.4-1.4z" transform="translate(-2 0)"/></svg>',
   replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>'
 };
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -973,12 +1001,18 @@ export function mount(container, data, opts = {}) {
   [bPrev, bPlay, bNext, bReplay].forEach((b) => (b.type = 'button'));
   const segs = el('div', 'j3d-segs'); segs.setAttribute('role', 'group'); segs.setAttribute('aria-label', 'Scenes');
   const segBtns = scenes.map((s, i) => { const b = el('button', 'j3d-seg', '<i></i>'); b.type = 'button'; b.setAttribute('aria-label', `Scene ${i + 1} of ${NS}: ${s.title || ''}`); b.addEventListener('click', () => goTo(i, 0, true)); segs.appendChild(b); return b; });
-  ctl.append(bPrev, bPlay, bNext, segs, bReplay);
+  const bSound = el('button', 'j3d-btn snd', ICON.sound), bSpeed = el('button', 'j3d-btn txt', '1×');
+  bSound.type = bSpeed.type = 'button';
+  bSpeed.setAttribute('aria-label', 'Playback speed 1×. Change speed');
+  const volIn = el('input', 'j3d-vol'); volIn.type = 'range'; volIn.min = '0'; volIn.max = '1'; volIn.step = '0.05'; volIn.setAttribute('aria-label', 'Narrator volume');
+  ctl.append(bPrev, bPlay, bNext, segs, bReplay, bSound, volIn, bSpeed);
+  const startEl = el('div', 'j3d-start', `<div class="j3d-start-card"><b>${esc(data.kicker || '')}</b><h2>${esc(data.title || '')}</h2><button type="button" class="j3d-go">${ICON.sound}<span>Tap to play with sound</span></button><small>${esc((data.narrator && ((data.narrator.audio && data.narrator.audio.enabled && data.narrator.blurbAudio) || data.narrator.blurb)) || 'Narrated · captions on')}</small><button type="button" class="j3d-mute-go">Play without sound (captions only)</button></div>`);
+  startEl.setAttribute('role', 'dialog'); startEl.setAttribute('aria-label', 'Start the animation');
   bottom.append(chipsEl, capEl, ctl);
   const endEl = el('div', 'j3d-end'); endEl.setAttribute('aria-hidden', 'true');
   const dbg = debug ? el('div', 'j3d-debug') : null;
   const srText = el('div', 'j3d-sr');
-  container.append(canvas, vig, alarmEl, labelsEl, fadeEl, top, hud, endEl, bottom, tip, srText);
+  container.append(canvas, vig, alarmEl, labelsEl, fadeEl, top, hud, endEl, bottom, tip, srText, startEl);
   if (dbg) container.append(dbg);
 
   /* ---- HUD rows */
@@ -999,7 +1033,7 @@ export function mount(container, data, opts = {}) {
   tip.addEventListener('click', () => (tip.hidden = true));
 
   /* ---- state */
-  const st = { idx: 0, t: 0, playing: !reduced, ended: false };
+  const st = { idx: 0, t: 0, playing: false, ended: false, started: false };
   const ctx = { time: 0, dt: 0, beat: { phase: 0 }, vitals: {}, quality: null, shared: {}, pointMats: [], env: {} };
   let three = null;
   const hasGL = webglAvailable() && !opts.noWebGL;
@@ -1033,14 +1067,40 @@ export function mount(container, data, opts = {}) {
     }
     return k[k.length - 1][1];
   }
+  /* ---- time scale: stretch every time value of a scene once (data.timeScale, scene.timeScale) */
+  function scaleSpec(v, k) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    if (v.keys) v.keys = v.keys.map((kk) => [kk[0] * k, kk[1]]);
+    if (v.at) v.at = v.at.map((x) => x * k);
+  }
+  function scaleScene(s) {
+    const k = s.timeScale ?? data.timeScale ?? 1;
+    if (s._scaled) return; s._scaled = true;
+    s.duration = s.duration || 6;
+    if (s.blend == null) s.blend = Math.min(1.4, s.duration * 0.4);
+    if (k === 1) return;
+    s.blend *= k; s.camBlend = (s.camBlend ?? 1.6) * k;
+    if (s.still != null) s.still *= k;
+    s.duration *= k;
+    if (Array.isArray(s.caption)) s.caption = s.caption.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
+    if (s.chips) s.chips = s.chips.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
+    if (s.labels) s.labels = s.labels.map((c) => Object.assign({}, c, { from: (c.from || 0) * k }));
+    if (Array.isArray(s.narration)) s.narration = s.narration.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
+    if (s.camera && s.camera.orbit && s.camera.orbit.speed != null) s.camera.orbit = Object.assign({}, s.camera.orbit, { speed: s.camera.orbit.speed / k });
+    for (const grp of [s.actors, s.vitals]) if (grp) for (const a in grp) {
+      if (grp === s.actors) for (const p in grp[a]) { const v = grp[a][p]; if (v && typeof v === 'object' && !Array.isArray(v)) { grp[a][p] = Object.assign({}, v); scaleSpec(grp[a][p], k); } }
+      else { const v = grp[a]; if (v && typeof v === 'object' && !Array.isArray(v)) { grp[a] = Object.assign({}, v); scaleSpec(grp[a], k); } }
+    }
+    if (s.env) { s.env = Object.assign({}, s.env); for (const p in s.env) { const v = s.env[p]; if (v && typeof v === 'object' && !Array.isArray(v)) { s.env[p] = Object.assign({}, v); scaleSpec(s.env[p], k); } } }
+  }
   let starts = [];
   function buildTimeline() {
+    scenes.forEach(scaleScene);
     const cur = Object.assign({}, defaults);
     for (const name in actors) for (const p in actors[name].defaults) { const k = name + '.' + p; if (!(k in cur)) cur[k] = actors[name].defaults[p]; }
     starts = [];
     scenes.forEach((s) => {
-      s.duration = s.duration || 6;
-      const blend = s.blend ?? Math.min(1.4, s.duration * 0.4);
+      const blend = s.blend;
       starts.push(Object.assign({}, cur));
       s._keys = new Map();
       for (const [k, spec] of flatten(s)) { const kk = (k.endsWith('.on') && typeof spec === 'number') ? [[0, spec]] : keysOf(spec, cur[k], s.duration, blend); s._keys.set(k, kk); cur[k] = kk[kk.length - 1][1]; }
@@ -1210,7 +1270,8 @@ export function mount(container, data, opts = {}) {
       requestAnimationFrame(() => p.classList.remove('in'));
     }
     for (const ch of chipEls) ch.b.classList.toggle('on', t >= (ch.c.at || 0) || reduced);
-    segBtns[i].querySelector('i').style.width = (s.hold ? 100 : clamp(t / s.duration) * 100) + '%';
+    const e = sceneEnd(i, t), den = e > t + 100 ? Math.max(s.duration, t + 1.5) : e;
+    segBtns[i].querySelector('i').style.width = (s.hold ? 100 : clamp(t / den) * 100) + '%';
   }
   function updateLabels(t) {
     if (!three || !labelEls.length) return;
@@ -1280,12 +1341,194 @@ export function mount(container, data, opts = {}) {
     const s = scenes[i]; let fade = 0;
     if (!reduced) {
       if (s.cut && i > 0) fade = Math.max(fade, 1 - smooth(t / 0.55));
-      const nx = scenes[i + 1]; if (nx && nx.cut && st.playing && !s.hold) fade = Math.max(fade, smooth((t - (s.duration - 0.4)) / 0.4));
+      const nx = scenes[i + 1]; if (nx && nx.cut && st.playing && !s.hold) fade = Math.max(fade, smooth((t - (sceneEnd(i, t) - 0.4)) / 0.4));
     }
     fadeEl.style.opacity = fade.toFixed(3);
     const al = ctx.env.alarm || 0;
     alarmEl.style.opacity = al > 0.01 ? (al * (reduced ? 0.6 : 0.45 + 0.45 * Math.max(0, Math.sin(ctx.time * 6)))).toFixed(3) : '0';
   }
+
+  /* ---- narrator (pre-rendered audio files, else Web Speech, else captions only) */
+  const NC = Object.assign({ lang: 'en-US', rate: 0.95, pause: 1.5 }, data.narrator || {});
+  const AC = NC.audio || {};
+  const store = { get(k, d) { try { const v = localStorage.getItem('j3d.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('j3d.' + k, String(v)); } catch (e) { /* private mode */ } } };
+  const SPEEDS = [0.75, 1, 1.25];
+  const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const nr = {
+    on: !!data.narrator && store.get('narrator', '1') !== '0',
+    vol: clamp(parseFloat(store.get('volume', '1')) || 1),
+    speed: SPEEDS.includes(+qs.get('speed')) ? +qs.get('speed') : 1,
+    mode: data.narrator ? (AC.enabled ? 'audio' : (hasSpeech ? 'speech' : 'none')) : 'none',
+    voice: null, next: 0, cur: -1, busy: false, doneT: null, running: false, token: 0,
+    chunks: [], chunk: 0, guard: 0, startWait: 0, log: []
+  };
+  const audio = nr.mode === 'audio' ? new Audio() : null;
+  if (audio) { audio.preload = 'auto'; audio.crossOrigin = null; try { audio.preservesPitch = true; } catch (e) { /* old Safari */ } }
+  function segsOf(s) {
+    if (s._narr) return s._narr;
+    const n = s.narration; let list = [];
+    if (typeof n === 'string') list = [{ at: 0.5, text: n }];
+    else if (Array.isArray(n)) list = n.map((x) => Object.assign({ at: 0.5 }, x));
+    list.forEach((x, k) => { if (!x.src && AC.base) x.src = `${AC.base}${s.id}-${k + 1}.${AC.ext || 'mp3'}`; });
+    return (s._narr = list);
+  }
+  /* voice: male en-US if one exists (names are the only hint browsers give), else any en-US, else any English */
+  const MALE = /\b(male|guy|davis|andrew|brian|christopher|eric|roger|steffan|mark|david|alex|daniel|fred|aaron|arthur|evan|nathan|tom|reed|rocko|ralph|gordon|lee|oliver|rishi|james|ryan|joe|john|bryce|norman|en-us-x-iol|en-us-x-iom|en-us-x-tpd)\b/i;
+  const FEMALE = /\b(google us english|female|zira|aria|jenny|michelle|ana|emma|ava|samantha|victoria|karen|moira|tessa|fiona|susan|allison|serena|nicky|sonia|libby|en-us-x-iob|en-us-x-iog|en-us-x-sfg|en-us-x-tpc|en-us-x-tpf)\b/i;
+  function pickVoice() {
+    if (!hasSpeech) return null;
+    const vs = speechSynthesis.getVoices() || []; if (!vs.length) return null;
+    const lang = (NC.lang || 'en-US').toLowerCase().replace('_', '-');
+    const score = (v) => {
+      const l = (v.lang || '').toLowerCase().replace('_', '-'), nm = v.name || '';
+      let x = 0;
+      if (l === lang) x += 40; else if (l.startsWith('en')) x += 20; else return -1;
+      if (MALE.test(nm) && !FEMALE.test(nm)) x += 50; else if (FEMALE.test(nm)) x -= 10;
+      if (/natural|neural|online|enhanced|premium/i.test(nm)) x += 8;
+      if (v.localService) x += 2;
+      return x;
+    };
+    let best = null, bs = -1; for (const v of vs) { const sc = score(v); if (sc > bs) { bs = sc; best = v; } }
+    return best;
+  }
+  if (hasSpeech) { nr.voice = pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', () => { nr.voice = pickVoice(); }); } catch (e) { /* old API */ } }
+  const sentences = (t) => (t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t]).map((x) => x.trim()).filter(Boolean);
+  const narrOn = () => nr.on && nr.mode !== 'none';
+  function narrStop() {
+    nr.token++; nr.busy = false; nr.running = false; clearTimeout(nr.guard); clearTimeout(nr.startWait);
+    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } }
+    if (hasSpeech && (nr.mode === 'speech' || nr.usedSpeech)) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+  }
+  /* reset the narration for scene i entered at time t */
+  function narrReset(i, t) {
+    narrStop();
+    const L = segsOf(scenes[i]);
+    nr.cur = -1; nr.doneT = null;
+    nr.next = t > 0.6 ? L.findIndex((x) => x.at >= t - 0.25) : 0;
+    if (nr.next < 0) nr.next = L.length;
+  }
+  function segDone(tok) {
+    if (tok !== nr.token) return;
+    clearTimeout(nr.guard); nr.busy = false; nr.running = false;
+  }
+  function speakChunks(tok) {
+    if (tok !== nr.token) return;
+    if (nr.chunk >= nr.chunks.length) { segDone(tok); return; }
+    const text = nr.chunks[nr.chunk];
+    const u = new SpeechSynthesisUtterance(text);
+    if (nr.voice) u.voice = nr.voice;
+    u.lang = (nr.voice && nr.voice.lang) || NC.lang; u.rate = NC.rate * nr.speed; u.pitch = NC.pitch || 0.95; u.volume = nr.vol;
+    let started = false;
+    u.onstart = () => { started = true; clearTimeout(nr.startWait); };
+    u.onend = () => { if (tok !== nr.token) return; clearTimeout(nr.guard); nr.chunk++; speakChunks(tok); };
+    u.onerror = (e) => { if (tok !== nr.token || (e && (e.error === 'interrupted' || e.error === 'canceled'))) return; nr.chunk++; speakChunks(tok); };
+    // a browser that never starts speaking (no voices, blocked) -> captions only
+    clearTimeout(nr.startWait);
+    nr.startWait = setTimeout(() => { if (tok === nr.token && !started && !speechSynthesis.speaking) { nr.log.push('speech: no start, captions only'); nr.mode = 'none'; narrStop(); bSound.title = 'No narrator voice on this device: captions only'; } }, 3000);
+    // last resort if onend never fires
+    clearTimeout(nr.guard);
+    const est = (text.split(/\s+/).length / (2.4 * NC.rate * nr.speed)) * 1.8 + 3;
+    nr.guard = setTimeout(() => { if (tok !== nr.token) return; if (speechSynthesis.speaking && !speechSynthesis.paused) { nr.guard = setTimeout(() => { if (tok === nr.token) { nr.chunk++; speakChunks(tok); } }, 6000); return; } nr.chunk++; speakChunks(tok); }, est * 1000);
+    try { speechSynthesis.speak(u); } catch (e) { nr.mode = 'none'; narrStop(); }
+  }
+  function startSpeech(k, fromChunk) {
+    const seg = segsOf(scenes[st.idx])[k]; if (!seg) return;
+    nr.usedSpeech = true;
+    if (fromChunk == null) { nr.chunks = sentences(seg.text); nr.chunk = 0; } else nr.chunk = fromChunk;
+    try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    nr.busy = true; nr.running = true; const tok = nr.token;
+    speakChunks(tok);
+  }
+  function startAudio(k, resume) {
+    const seg = segsOf(scenes[st.idx])[k]; if (!seg) return;
+    nr.busy = true; nr.running = true; const tok = nr.token;
+    const abs = new URL(seg.src, location.href).href;
+    if (!resume || audio.src !== abs) { audio.src = seg.src; nr.segT0 = st.t; }
+    audio.playbackRate = nr.speed; audio.volume = nr.vol; audio.muted = false;
+    audio.onended = () => segDone(tok);
+    audio.onerror = () => { if (tok !== nr.token) return; nr.log.push('audio failed: ' + seg.src); fallbackToSpeech(k); };
+    // warm the cache for the next line so it starts without a gap
+    const L = segsOf(scenes[st.idx]), nx = L[k + 1] || (scenes[st.idx + 1] && segsOf(scenes[st.idx + 1])[0]);
+    if (nx && nx.src && !nx._pre) { nx._pre = new Audio(); nx._pre.preload = 'auto'; nx._pre.src = nx.src; }
+    const p = audio.play(); if (p && p.catch) p.catch((e) => { if (tok !== nr.token) return; if (e && e.name === 'NotAllowedError') { nr.running = false; nr.blocked = true; } else if (e && e.name !== 'AbortError') fallbackToSpeech(k); });
+  }
+  function fallbackToSpeech(k) {
+    nr.mode = hasSpeech ? 'speech' : 'none';
+    narrStop(); nr.cur = k;
+    if (nr.mode === 'speech') startSpeech(k); else { nr.busy = false; }
+  }
+  function narrTick(t) {
+    if (!narrOn()) return;
+    const L = segsOf(scenes[st.idx]);
+    if (!nr.busy && nr.next < L.length && t >= L[nr.next].at) {
+      nr.cur = nr.next++; nr.doneT = null;
+      if (nr.mode === 'audio') startAudio(nr.cur); else startSpeech(nr.cur);
+    }
+    if (!nr.busy && nr.next >= L.length && nr.doneT == null) nr.doneT = t;
+  }
+  /* scene end time: duration, but never before the narration has finished + pause */
+  function sceneEnd(i, t) {
+    const s = scenes[i];
+    if (!narrOn() || !st.started) return s.duration;
+    const L = segsOf(s);
+    if (nr.busy || nr.next < L.length) return Math.max(s.duration, t + 1e3);
+    return Math.max(s.duration, (nr.doneT ?? t) + NC.pause * nr.speed);
+  }
+  function narrSuspend() {
+    if (!nr.busy || !nr.running) return;
+    nr.running = false;
+    if (nr.mode === 'audio') { try { audio.pause(); } catch (e) { /* ignore */ } }
+    else if (nr.mode === 'speech') { nr.token++; clearTimeout(nr.guard); clearTimeout(nr.startWait); try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+  }
+  function narrResume() {
+    if (!nr.busy || nr.running || !narrOn()) return;
+    if (nr.mode === 'audio') startAudio(nr.cur, true);
+    else if (nr.mode === 'speech') startSpeech(nr.cur, nr.chunk); // restart the interrupted sentence
+  }
+  const visibleNow = () => !document.hidden && inView;
+  function narrSync() {
+    if (st.playing && st.started && visibleNow() && narrOn()) narrResume(); else narrSuspend();
+  }
+  function setNarrator(on) {
+    nr.on = !!on && !!data.narrator; store.set('narrator', nr.on ? '1' : '0');
+    if (nr.on && nr.mode === 'none' && data.narrator) nr.mode = AC.enabled && !nr.log.length ? 'audio' : (hasSpeech ? 'speech' : 'none');
+    bSound.innerHTML = nr.on ? ICON.sound : ICON.mute;
+    bSound.setAttribute('aria-pressed', nr.on ? 'true' : 'false');
+    bSound.setAttribute('aria-label', nr.on ? 'Narrator on. Turn narrator off' : 'Narrator off. Turn narrator on');
+    if (!nr.on) { narrStop(); nr.doneT = st.t; nr.next = segsOf(scenes[st.idx]).length; }
+    else {
+      // re-enabled mid-scene: replay the line that belongs to the current moment
+      narrReset(st.idx, st.t);
+      const L = segsOf(scenes[st.idx]); let k = -1; L.forEach((x, j) => { if (x.at <= st.t + 0.25) k = j; });
+      if (st.t > 0.6 && k >= 0) nr.next = k;
+      if (st.playing && st.started) narrTick(Math.max(st.t, L[nr.next] ? L[nr.next].at : 0));
+    }
+  }
+  function setSpeed(v) {
+    nr.speed = v; bSpeed.textContent = v + '×'; bSpeed.setAttribute('aria-label', `Playback speed ${v}×. Change speed`);
+    if (audio) audio.playbackRate = v;
+    if (nr.mode === 'speech' && nr.busy && nr.running) { nr.token++; startSpeech(nr.cur, nr.chunk); }
+  }
+  function setVolume(v) {
+    nr.vol = clamp(v); store.set('volume', nr.vol); volIn.value = String(nr.vol);
+    if (audio) audio.volume = nr.vol;
+  }
+  bSound.addEventListener('click', () => setNarrator(!nr.on));
+  bSpeed.addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(nr.speed) + 1) % SPEEDS.length]));
+  volIn.addEventListener('input', () => setVolume(parseFloat(volIn.value)));
+  if (!data.narrator) { bSound.hidden = true; volIn.hidden = true; }
+  function start(withSound) {
+    st.started = true; startEl.hidden = true;
+    setNarrator(withSound);
+    // unlock audio inside the tap (iOS / autoplay policies)
+    if (withSound && nr.mode === 'audio') { const L = segsOf(scenes[0]); if (L[0]) { audio.src = L[0].src; audio.muted = true; const p = audio.play(); if (p && p.catch) p.catch(() => {}); } }
+    if (withSound && nr.mode === 'speech') { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* ignore */ } }
+    ctx.beat.phase = 0; st.playing = true; enterScene(0, 0, true); setPlaying(true);
+    if (withSound) narrTick(Math.max(st.t, segsOf(scenes[0])[0] ? segsOf(scenes[0])[0].at : 0));
+    container.focus({ preventScroll: true });
+  }
+  startEl.querySelector('.j3d-go').addEventListener('click', () => start(true));
+  startEl.querySelector('.j3d-mute-go').addEventListener('click', () => start(false));
 
   /* ---- loop */
   let cpuMs = 0, raf = 0, last = 0, dirty = 2, inView = true, frames = 0, ftAcc = 0, ftN = 0, frameMs = 0, lastQChange = 0, settleFrames = 0;
@@ -1313,11 +1556,18 @@ export function mount(container, data, opts = {}) {
     const dt = Math.min(0.2, raw);
     let adv = 0;
     if (st.playing) {
-      adv = dt; st.t += dt;
-      const s = scenes[st.idx];
-      if (st.t >= s.duration && !s.hold) {
-        if (st.idx < NS - 1) { enterScene(st.idx + 1, st.t - s.duration, false); }
-        else { st.t = s.duration; setPlaying(false); }
+      adv = dt * nr.speed; st.t += adv;
+      // while a narration clip plays, the clip is the master clock: on a slow device (dt capped at 0.2 s)
+      // the scene catches up with the voice instead of drifting behind it
+      if (nr.mode === 'audio' && nr.busy && nr.running && audio && !audio.paused && nr.segT0 != null && audio.currentTime > 0) {
+        const tA = nr.segT0 + audio.currentTime;
+        if (tA > st.t) { adv += tA - st.t; st.t = tA; }
+      }
+      narrTick(st.t);
+      const s = scenes[st.idx], end = sceneEnd(st.idx, st.t);
+      if (st.t >= end && !s.hold) {
+        if (st.idx < NS - 1) { enterScene(st.idx + 1, Math.min(0.2, st.t - end), false); }
+        else { st.t = end; setPlaying(false); }
       }
     }
     const c0 = performance.now(); update(adv); cpuMs = cpuMs * 0.9 + (performance.now() - c0) * 0.1; render();
@@ -1342,15 +1592,18 @@ export function mount(container, data, opts = {}) {
     buildSceneUI(st.idx);
     applyChannels(st.idx, st.t);
     if (manual) { for (const a in actors) if (actors[a].reset) actors[a].reset(); settle(reduced ? 60 : 24); }
+    narrReset(st.idx, st.t);
+    if (st.playing && st.started && visibleNow()) narrTick(st.t);
     dirty = 3; schedule();
   }
   function setPlaying(p) {
     st.playing = p; bPlay.innerHTML = p ? ICON.pause : ICON.play;
     bPlay.setAttribute('aria-label', p ? 'Pause' : 'Play'); bPlay.setAttribute('aria-pressed', p ? 'true' : 'false');
     last = 0; settleFrames = 10; dirty = 2; schedule();
+    narrSync();
   }
   function goTo(i, t = 0, manual = true) { enterScene(i, t, manual); }
-  function play() { if (reduced) st.t = 0; if (st.idx === NS - 1 && !scenes[NS - 1].hold && st.t >= scenes[NS - 1].duration) enterScene(0); setPlaying(true); }
+  function play() { if (!st.started) { start(nr.on); return; } if (reduced) { st.t = 0; narrReset(st.idx, 0); } if (st.idx === NS - 1 && !scenes[NS - 1].hold && st.t >= scenes[NS - 1].duration) enterScene(0); setPlaying(true); }
   function pause() { setPlaying(false); }
   function next() { if (st.idx < NS - 1) goTo(st.idx + 1); }
   function prev() { goTo(st.t > 2 && !reduced ? st.idx : st.idx - 1); }
@@ -1368,8 +1621,9 @@ export function mount(container, data, opts = {}) {
     else if (e.key === 'Escape') tip.hidden = true;
   };
   (opts.keyboardTarget || document).addEventListener('keydown', onKey);
-  document.addEventListener('visibilitychange', () => { last = 0; schedule(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver((en) => { inView = en[0].isIntersecting; last = 0; schedule(); }, { threshold: 0.05 }).observe(container);
+  document.addEventListener('visibilitychange', () => { last = 0; schedule(); narrSync(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver((en) => { inView = en[0].isIntersecting; last = 0; schedule(); narrSync(); }, { threshold: 0.05 }).observe(container);
+  window.addEventListener('pagehide', narrStop);
   if ('ResizeObserver' in window) new ResizeObserver(() => resize()).observe(container); else window.addEventListener('resize', resize);
 
   /* ---- boot */
@@ -1398,14 +1652,18 @@ export function mount(container, data, opts = {}) {
   }
   buildTimeline();
   resize();
+  setSpeed(nr.speed); setVolume(nr.vol); setNarrator(nr.on);
   enterScene(0, 0, true);
   setPlaying(st.playing);
+  if (qs.get('autostart') === '1' || opts.autoStart) start(false);
   container.dataset.journeyReady = '1';
 
   const api = {
     play, pause, next, prev, replay, goTo,
     setQuality: (n) => { qLocked = true; setQuality(typeof n === 'string' ? names.indexOf(n) : n); },
-    getState: () => ({ scene: st.idx, sceneId: scenes[st.idx].id, t: st.t, playing: st.playing, quality: ctx.quality && ctx.quality.name, qualityLocked: qLocked, frameMs, updateMs: cpuMs, webgl: !!three, reducedMotion: reduced, scenes: NS }),
+    start, setNarrator, setSpeed, setVolume,
+    getState: () => ({ scene: st.idx, sceneId: scenes[st.idx].id, t: st.t, playing: st.playing, started: st.started, duration: scenes[st.idx].duration, sceneEnd: sceneEnd(st.idx, st.t),
+      narrator: { on: nr.on, mode: nr.mode, voice: nr.voice && nr.voice.name, speed: nr.speed, volume: nr.vol, seg: nr.cur, next: nr.next, segs: segsOf(scenes[st.idx]).length, busy: nr.busy, running: nr.running, doneT: nr.doneT, src: audio ? audio.currentSrc : null, audioDur: audio ? audio.duration : null, audioT: audio ? audio.currentTime : null, log: nr.log.slice() }, quality: ctx.quality && ctx.quality.name, qualityLocked: qLocked, frameMs, updateMs: cpuMs, webgl: !!three, reducedMotion: reduced, scenes: NS }),
     renderNow: () => { update(0); render(); },
     three: { renderer, scene, camera }, actors, ctx
   };

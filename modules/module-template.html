@@ -3,23 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Module title · ICU Training</title>
-  <link rel="stylesheet" href="../assets/style.css">
+  <!-- TEMPLATE: copy to modules/<topic>/index.html, fix the "../" depth in every path
+       (one level deeper = "../../"), then add the topic's href + status 'live' in assets/site/curriculum.js. -->
+  <title>Topic title · ICU Training</title>
+  <meta name="description" content="One-line summary of the lesson for CCRN review.">
+  <meta name="theme-color" content="#0b2545">
+  <link rel="stylesheet" href="../assets/site/site.css">
 </head>
-<body>
-  <header>
-    <p><a href="../index.html">← All modules</a></p>
-    <h1>Module title</h1>
+<body class="icu-page">
+  <a class="icu-skip" href="#main">Skip to content</a>
+  <div data-icu-header data-current="lesson"></div>
+
+  <header class="icu-lhero">
+    <div class="icu-wrap">
+      <!-- Back nav convention: "← <parent topic>" first, then the test-plan area, then Home. -->
+      <nav class="icu-back" aria-label="Back">
+        <a href="../index.html#t-topic-slug">← Topic title</a>
+        <a href="../index.html#multisystem">Multisystem</a>
+        <a href="../index.html">Home</a>
+      </nav>
+      <h1>Topic title</h1>
+      <p>One sentence: the core idea a CCRN candidate must remember.</p>
+      <div class="icu-chips">
+        <span class="icu-chip">Test plan I.E.0</span>
+        <span class="icu-chip">Deep dive · ~10 min</span>
+      </div>
+    </div>
   </header>
-  <main>
-    <h2>Learning objectives</h2>
-    <ul><li>Objective 1</li></ul>
-    <h2>Content</h2>
-    <p>Write the module content here.</p>
-    <h2>Case scenario</h2>
-    <p>Use fictional or fully de-identified cases only.</p>
-    <h2>Self-check questions</h2>
-    <ol><li>Question 1</li></ol>
+
+  <main id="main" class="icu-wrap">
+    <section class="icu-card" aria-labelledby="s1">
+      <h2 id="s1"><span class="icu-num">1</span>Key visual</h2>
+      <p>One interactive diagram or animation. Keep text short — let the visual teach.</p>
+    </section>
+    <section class="icu-card" aria-labelledby="s2">
+      <h2 id="s2"><span class="icu-num">2</span>Recognize</h2>
+      <p>Signs, labs and hemodynamics the exam expects you to spot.</p>
+    </section>
+    <section class="icu-card" aria-labelledby="s3">
+      <h2 id="s3"><span class="icu-num">3</span>Nursing priorities</h2>
+      <p>Link each priority to the matching Testable Nursing Action.</p>
+    </section>
+    <section class="icu-card" aria-labelledby="s4">
+      <h2 id="s4"><span class="icu-num">4</span>Quick quiz</h2>
+      <p>3–10 CCRN-style questions with rationales. Use fictional or fully de-identified cases only.</p>
+    </section>
+    <div class="icu-pager">
+      <a class="icu-btn icu-btn-red" href="../index.html#test-plan">Next topic →</a>
+      <a class="icu-btn icu-btn-line" href="../index.html">Home</a>
+    </div>
   </main>
+
+  <footer class="icu-ftr"><div class="icu-ftr-in">
+    <p><strong>For education only.</strong> Not a substitute for clinical judgment or local protocols. Test-plan wording: AACN Certification Corporation, CCRN Exam Handbook (Direct Care), November 2026.</p>
+  </div></footer>
+
+  <script src="../assets/site/curriculum.js"></script>
+  <script src="../assets/site/site.js"></script>
 </body>
 </html>

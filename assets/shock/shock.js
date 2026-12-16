@@ -38,15 +38,13 @@
  *   Patient params (all 0–1 unless noted): pallor, mottle, sweat, cyan, mental (0–4), neck (-1 flat .. 1 JVD),
  *               urine (bag level), conc, dry, edema, crackles, rr (breaths/min),
  *               flush (warm/red skin), hives, lipEdema, trachea (-1..1 deviation)
- *   body      { gauge?: {label, color} | false, steps:[{title, text, parts:[ids], callouts:[{part, text}], chain:[..],
+ *   body      { gauge?: {label, color} | false, baseline?:{hr,sv,svr,map},
+ *               steps:[{title, text (html, ONE short line), parts:[ids], labels?:[{part, text}] (tags drawn on the map),
+ *                       heart?:{hr, sv, svr, map} (CO = HR × SV gauge; CO computed),
  *               state:{vol|gauge, hr, constrict, dilate, shunt, leak, congestion, contractility, enlarged, fail,
  *                      signals:['sns','raas','adh']} }] }
  *               part ids: brain, pituitary, baro, heart, lungs, aorta, veins, kidneys, adrenals,
  *                         adrenalM, adrenalC, gut, skin, liver, pericardium, pa
- *   vessels   { title?, labels?:{artery,cap,vein,heart}, stages:[{label, short, sub?, sev, hr,
- *               art (-1 dilated..1 constricted), vein (0 collapsed..1..1.4 distended),
- *               refill (-1 leak out..1 pulled in), lv (0..1..1.4 LV filling), tags:{artery,cap,vein,heart}}] }
- *   co        { title?, label, max?, model(fractionLost) -> {hr, sv, note, sev} }
  *   cell      { points:[{o2, lactate, ph}], phases:[{min, label, chip?, atp, sev, text,
  *               mito:'on|mixed|off', pumpFail?, swell?, lysis?}] }
  *   fix       { steps:[{icon, title, bullets:[html], warn? (html), visual?:'gauges'|'plr'|'mtp', more? (html)}] }
@@ -61,6 +59,25 @@
  *               checks:[{label, hint: text | fn(v,st,d), test(v,st,d) -> true|false|null (info)}],
  *               monitor?:{extras, hemo, title, mapTarget}, labels?:{scenario,actions,checks,labs,timeline,reset},
  *               ranges? }   Helpers for the model: ShockUI.simKit.{stageInterp, ease, map, clamp}
+ *               GUIDED MODE (default when any scenario has `steps`; a "Free play" toggle restores the plain sim):
+ *               scenario.steps:[{id, label (2-3 words, tracker chip), cue: text | fn(st,d,g) (1-line patient state),
+ *                 ask?: text (default "What's next?"),
+ *                 accept?: [action ids] | fn(st,d,g)  (any ONE is correct; equally-correct alternatives),
+ *                 all?: [action ids] | fn(st,d,g)  (order-flexible group: every id once, any order),
+ *                 until?: fn(st,d,g) -> bool  (repeat `accept` until true; checked after each correct action),
+ *                 parallel?: true  (may also be done while the step before it is still open),
+ *                 anytime?: true | fn(st,d,g)  (may be done EARLY, at any earlier step, while it is still open;
+ *                   e.g. time-critical drugs. Not for all/until steps),
+ *                 ok?: [ids] (acceptable, applied, but does not advance), okWhy?: {id: text|fn},
+ *                 why: text | {id: text|fn} | fn(st,d,g,id)  ("Correct: ..." line, read after the action),
+ *                 wrong?: {id: text | fn(st,d,g)} }]
+ *               Tracker chips show only the step NUMBER until a step is done (then its label), so the
+ *               labels never give the next answer away.
+ *               scenario.summary?: fn(st,d) -> html (one clinical wrap-up line on the completion card).
+ *               actions[].short?: short label for the completion recap.
+ *               scenario.wrong?: {id: text|fn} (scenario-wide wrong rationales), labels.intro/wrong (defaults).
+ *               g = {last: last correct action id, done: [ids done in this step]}. In guided mode a wrong action
+ *               is NOT applied (patient unchanged) and counts as a retry. actions[].guided:true = shown in guided only.
  *   quiz      [{tag?, plan?, q, options:[..], answer:index, why}
  *              |{type:'sata', ..., answer:[indices]}  |{type:'monitor', vitals:{...}, extras?:[keys], ...}]
  *              plan = exam test-plan item(s) the question maps to (text or [text]); shown after answering.
@@ -125,7 +142,8 @@
     },
     // Move `cur` a fraction `k` of the way toward `target` (e.g. lactate clearance per step).
     ease: function (cur, target, k) { return cur + (target - cur) * (k == null ? 0.5 : k); },
-    map: function (v) { return v.dbp + (v.sbp - v.dbp) / 3; },
+    // MAP rounded the same way the monitor shows it, so checks, log and screen always agree
+    map: function (v) { return Math.round(v.dbp + (v.sbp - v.dbp) / 3); },
     clamp: clamp
   };
 
@@ -165,6 +183,7 @@
     steth: '<path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
     right: '<path d="m9 18 6-6-6-6"/>',
     left: '<path d="m15 18-6-6 6-6"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     gauge: '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
     legs: '<path d="M3 20h18M5 16h7l7-8"/><circle cx="5" cy="13" r="2"/>',
     cell: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
@@ -185,6 +204,7 @@
     gland: '<path d="M7 9c0-3 2-5 5-5s5 2 5 5c0 4-2 6-2 9H9c0-3-2-5-2-9z"/><path d="M9 21h6"/>',
     star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     play: '<path d="m6 4 14 8-14 8z"/>'
   };
   function icon(name, cls) {
@@ -192,14 +212,14 @@
   }
 
   /* ------------------------------------------------------------ section nav */
-  function Nav(host) {
-    var secs = $$('section[data-nav]');
+  function Nav(host, data) {
+    var secs = $$('section[data-nav]'), bk = data && data.backnav && data.backnav.back;
     host.classList.add('snav');
     host.setAttribute('aria-label', 'Sections');
-    host.innerHTML = '<ol class="snav-list">' + secs.map(function (s, i) {
+    host.innerHTML = (bk ? '<a class="snav-back" href="' + esc(bk.href) + '" title="Back to ' + esc(bk.label) + '">' + icon('left') + '<span class="snav-bl">' + esc(bk.label) + '</span><span class="sr-only"> (back)</span></a>' : '') + '<ol class="snav-list">' + secs.map(function (s, i) {
       return '<li><a href="#' + s.id + '" data-i="' + i + '"><span class="snav-n">' + (i + 1) + '</span>' + esc(s.getAttribute('data-nav')) + '</a></li>';
     }).join('') + '</ol>';
-    var links = $$('a', host);
+    var links = $$('.snav-list a', host);
     function setActive(i) {
       links.forEach(function (a, j) {
         var on = i === j;
@@ -219,6 +239,9 @@
         ents.forEach(function (e) { vis[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
         var best = -1, bi = -1;
         secs.forEach(function (s, i) { if ((vis[s.id] || 0) > best && vis[s.id] > 0) { best = vis[s.id]; bi = i; } });
+        if (bi < 0) {                       // nothing in the reading band (e.g. at the very bottom): last section above it
+          secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < window.innerHeight * 0.3) bi = i; });
+        }
         if (bi >= 0) setActive(bi);
       }, { rootMargin: '-30% 0px -55% 0px', threshold: [0, 0.01, 0.2, 0.5, 1] });
       secs.forEach(function (s) { io.observe(s); });
@@ -422,19 +445,26 @@
         prev = pt;
       }
     }
-    function easeVitals(dt) {
-      var f = reduced() ? 1 : Math.min(1, dt * 2.2);
-      Object.keys(tgt).forEach(function (k) {
-        if (typeof tgt[k] === 'number') cur[k] = cur[k] == null ? tgt[k] : cur[k] + (tgt[k] - cur[k]) * f;
+    // Deterministic tween: every set() glides from the shown values to the new targets in TWEEN ms
+    // (ease-out) and then lands EXACTLY on the targets, so the numbers on screen always end equal to the model.
+    var TWEEN = opts.tweenMs == null ? 900 : opts.tweenMs, from = Object.assign({}, cur), t0 = 0;
+    function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+    function easeVitals() {
+      var k = reduced() || !TWEEN ? 1 : clamp((now() - t0) / TWEEN, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      Object.keys(tgt).forEach(function (key) {
+        var a = from[key], b = tgt[key];
+        if (typeof b !== 'number' || !isFinite(b)) return;
+        cur[key] = (typeof a !== 'number' || !isFinite(a) || k >= 1) ? b : a + (b - a) * e;
       });
     }
+    function snap() { cur = Object.assign({}, tgt); from = Object.assign({}, tgt); paintNums(); }
     var numT = 0;
     function frame(t) {
       raf = 0;
       if (!visible || document.hidden) { last = 0; return; }
       if (!last) last = t;
       var dt = Math.min(0.05, (t - last) / 1000); last = t;
-      easeVitals(dt);
+      easeVitals();
       if (reduced()) { paintNums(); return; }
       acc += SPEED * dt;
       var n = Math.floor(acc); acc -= n;
@@ -473,8 +503,11 @@
     }
     function word(s) { return s[0] === 'ok' ? '' : ', ' + (s[0] === 'crit' ? 'critically ' : '') + s[1]; }
     function set(v, o) {
-      Object.keys(v).forEach(function (k) { if (v[k] != null) tgt[k] = v[k]; });
-      if (reduced() || !raf || !visible) cur = Object.assign({}, tgt);
+      easeVitals();                       // freeze the in-between values, then glide from there (rapid clicks never jump)
+      from = Object.assign({}, cur); t0 = now();
+      Object.keys(v).forEach(function (k) { if (v[k] != null && (typeof v[k] !== 'number' || isFinite(v[k]))) tgt[k] = v[k]; });
+      if (o && o.instant) { cur = Object.assign({}, tgt); from = Object.assign({}, tgt); }
+      if (reduced() || !visible || document.hidden) cur = Object.assign({}, tgt);
       if (reduced()) drawStatic();
       paintNums();
       if (!(o && o.silent)) {
@@ -496,7 +529,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
     if (RMQ.addEventListener) RMQ.addEventListener('change', function () { resize(); start(); });
     setTimeout(resize, 0);
-    return { set: set, el: host };
+    return { set: set, snap: snap, el: host, tweenMs: function () { return reduced() ? 0 : TWEEN; }, shown: function () { return Object.assign({}, cur); } };
   }
 
   /* ------------------------------------------------------------ ICU bed + patient (SVG 640x420) */
@@ -952,39 +985,81 @@
       '<g class="bmarks"></g>' +
       '</svg>';
   }
-  /* body = { gauge: {label,color} | false, steps: [{ title, text, parts:[ids], callouts:[{part,text}], chain:[..],
+  /* body = { gauge: {label,color} | false, baseline?: {hr,sv,svr,map}, steps: [{ title, text (html, one short line), parts:[ids],
+   *   labels?: [{part, text (2–4 words)}]   short tags drawn ON the body map (callouts:[{part,text}] also accepted),
+   *   heart?:  {hr, sv (mL), svr, map}       drives the CO = HR × SV gauge (CO is computed),
    *   state: { vol|gauge (0-1), hr, constrict (0-1), dilate (0-1), shunt (0-1), leak (0-1), congestion (0-1),
-   *            contractility (0-1, 1 = normal), enlarged (0-1), fail (bool), signals: ['sns','raas','adh'] } }] } */
+   *            contractility (0-1, 1 = normal), enlarged (0-1), fail (bool), signals: ['sns','raas','adh'] } }] }
+   * One interactive slide: body map + one line of text + heart/CO gauge, Prev/Next, step dots, swipe, arrow keys. */
+  var HG = [
+    { k: 'hr', l: 'HR', u: 'bpm', max: 180, lo: 60, hi: 100 },
+    { k: 'sv', l: 'SV', u: 'mL', max: 100, lo: 60, hi: 100 },
+    { k: 'co', l: 'CO', u: 'L/min', max: 10, lo: 4, hi: 8, dec: 1 },
+    { k: 'svr', l: 'SVR', u: '', max: 2400, lo: 800, hi: 1200 },
+    { k: 'map', l: 'MAP', u: 'mmHg', max: 130, lo: 70, hi: 105, crit: 65 }
+  ];
   function Body(host, data) {
-    var steps = data.body.steps, i = 0, p = uid('bd');
-    host.classList.add('body-cmp');
-    host.innerHTML = '<div class="body-fig card">' + bodySVG(p, data.body.gauge) + '<div class="body-legend"><span class="lg lg-sns">SNS</span><span class="lg lg-raas">RAAS</span><span class="lg lg-adh">ADH</span><span class="lg lg-shunt">Shunt</span></div></div>' +
-      '<div class="body-panel card" tabindex="-1">' +
-      '<div class="bstep-top"><span class="eyebrow bstep-n"></span><div class="dots" aria-hidden="true">' + steps.map(function () { return '<i></i>'; }).join('') + '</div></div>' +
-      '<div aria-live="polite"><h3 class="bstep-t"></h3><p class="bstep-x"></p><ol class="callouts"></ol><div class="chain"></div></div>' +
-      '<div class="step-nav"><button type="button" class="btn btn-ghost bprev">' + icon('left') + 'Prev</button><button type="button" class="btn bnext">Next' + icon('right') + '</button></div></div>';
+    var B = data.body, steps = B.steps, i = 0, p = uid('bd');
+    var hasHeart = steps.some(function (s) { return s.heart; });
+    var base = B.baseline || { hr: 75, sv: 70, svr: 1150, map: 80 };
+    host.classList.add('body-cmp', 'card');
+    host.setAttribute('tabindex', '-1');
+    host.innerHTML =
+      '<div class="bstep-top"><span class="eyebrow bstep-n"></span><div class="dots" role="group" aria-label="Steps">' + steps.map(function (s, j) {
+        return '<button type="button" class="dot" data-j="' + j + '" aria-label="Step ' + (j + 1) + ': ' + esc(s.title) + '"></button>';
+      }).join('') + '</div></div>' +
+      '<div class="body-fig">' + bodySVG(p, B.gauge) + '<div class="body-legend" aria-hidden="true"><span class="lg lg-sns">SNS</span><span class="lg lg-raas">RAAS</span><span class="lg lg-adh">ADH</span><span class="lg lg-shunt">Shunt</span></div></div>' +
+      '<div class="body-txt" aria-live="polite"><h3 class="bstep-t"></h3><p class="bstep-x"></p><p class="sr-only bstep-sr"></p></div>' +
+      (hasHeart ? '<div class="hgauge" aria-hidden="true"><div class="hg-eq"><span class="hg-heart">' + icon('heart') + '</span><b>CO = HR × SV</b><span class="hg-calc"></span></div>' +
+        HG.map(function (g) {
+          return '<div class="hg" data-k="' + g.k + '"><span class="hg-l">' + g.l + '</span><span class="hg-t"><span class="hg-z" style="left:' + (g.lo / g.max * 100) + '%;width:' + ((g.hi - g.lo) / g.max * 100) + '%"></span>' +
+            (g.crit ? '<span class="hg-c" style="left:' + (g.crit / g.max * 100) + '%"></span>' : '') + '<i></i></span><b class="hg-v"></b><span class="hg-d"></span></div>';
+        }).join('') + '</div>' : '') +
+      '<div class="step-nav"><button type="button" class="btn btn-ghost bprev">' + icon('left') + 'Prev</button><span class="swipe-hint" aria-hidden="true">swipe</span><button type="button" class="btn bnext">Next' + icon('right') + '</button></div>';
     var svg = $('svg', host), marks = $('.bmarks', svg);
+    function tagSVG(c) {
+      var a = ANCH[c.part] || [180, 280], txt = String(c.text || PARTS[c.part] || c.part), w = Math.min(200, 14 + txt.length * 6.3);
+      var right = a[0] >= 172, x = right ? a[0] + 12 : a[0] - 12 - w;
+      x = clamp(x, 2, 358 - w);
+      return '<g class="bmark"><circle cx="' + a[0] + '" cy="' + a[1] + '" r="6"/><rect x="' + x.toFixed(1) + '" y="' + (a[1] - 11) + '" width="' + w.toFixed(1) + '" height="22" rx="11"/>' +
+        '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (a[1] + 4) + '" text-anchor="middle">' + esc(txt) + '</text></g>';
+    }
+    function gauge(h) {
+      var v = { hr: h.hr, sv: h.sv, co: h.hr * h.sv / 1000, svr: h.svr, map: h.map };
+      var b = { hr: base.hr, sv: base.sv, co: base.hr * base.sv / 1000, svr: base.svr, map: base.map };
+      HG.forEach(function (g) {
+        var row = $('.hg[data-k="' + g.k + '"]', host), x = v[g.k];
+        if (x == null) { row.hidden = true; return; }
+        row.hidden = false;
+        var out = (g.crit && x < g.crit) ? 'crit' : (x < g.lo || x > g.hi) ? 'warn' : 'ok';
+        if (g.k === 'co' && x < g.lo) out = 'crit';
+        $('i', row).style.width = clamp(x / g.max * 100, 2, 100) + '%';
+        row.className = 'hg hg-' + out;
+        $('.hg-v', row).textContent = (g.dec ? x.toFixed(g.dec) : Math.round(x)) + (g.u ? ' ' + g.u : '');
+        var dd = x - b[g.k], rel = Math.abs(dd) / (b[g.k] || 1);
+        $('.hg-d', row).textContent = rel < 0.04 ? '↔' : dd > 0 ? (rel > 0.3 ? '▲▲' : '▲') : (rel > 0.3 ? '▼▼' : '▼');
+      });
+      $('.hg-calc', host).textContent = Math.round(v.hr) + ' × ' + Math.round(v.sv) + ' mL = ' + v.co.toFixed(1) + ' L/min';
+      $('.hgauge', host).classList.toggle('hg-fail', v.co < 4);
+      $('.hg-heart', host).style.setProperty('--beat', (60 / (v.hr || 75)).toFixed(2) + 's');
+      return 'Heart rate ' + Math.round(v.hr) + ', stroke volume ' + Math.round(v.sv) + ' mL, cardiac output ' + v.co.toFixed(1) + ' L/min, SVR ' + Math.round(v.svr) + ', MAP ' + Math.round(v.map) + '.';
+    }
     function show(k) {
       i = clamp(k, 0, steps.length - 1);
       var s = steps[i], st = s.state || {};
       $('.bstep-n', host).textContent = 'Step ' + (i + 1) + ' / ' + steps.length;
-      $$('.dots i', host).forEach(function (d, j) { d.className = j < i ? 'done' : j === i ? 'cur' : ''; });
+      $$('.dots .dot', host).forEach(function (d, j) { d.className = 'dot' + (j < i ? ' done' : j === i ? ' cur' : ''); if (j === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       $('.bstep-t', host).textContent = s.title;
-      $('.bstep-x', host).textContent = s.text || '';
+      $('.bstep-x', host).innerHTML = s.text || '';
       var parts = s.parts || [];
       $$('.bp', svg).forEach(function (g) {
         var ids = [g.getAttribute('data-p')].concat((g.getAttribute('data-p2') || '').split(' '));
         g.classList.toggle('hl', ids.some(function (x) { return x && parts.indexOf(x) >= 0; }));
       });
       svg.classList.toggle('dim', parts.length > 0);
-      marks.innerHTML = (s.callouts || []).map(function (c, n) {
-        var a = ANCH[c.part] || [180, 280];
-        return '<g class="bmark"><circle cx="' + a[0] + '" cy="' + a[1] + '" r="10"/><text x="' + a[0] + '" y="' + (a[1] + 4) + '" text-anchor="middle">' + (n + 1) + '</text></g>';
-      }).join('');
-      $('.callouts', host).innerHTML = (s.callouts || []).map(function (c, n) {
-        return '<li><span class="cn">' + (n + 1) + '</span><b>' + esc(PARTS[c.part] || c.part) + '</b> ' + esc(c.text) + '</li>';
-      }).join('');
-      $('.chain', host).innerHTML = (s.chain || []).map(function (c, n) { return (n ? '<span class="arr" aria-hidden="true">→</span>' : '') + '<span class="chip">' + esc(c) + '</span>'; }).join('');
+      var tags = s.labels || s.callouts || [];
+      marks.innerHTML = tags.map(tagSVG).join('');
+      $('.bstep-sr', host).textContent = tags.map(function (c) { return (PARTS[c.part] || c.part) + ': ' + c.text + '.'; }).join(' ') + (s.heart && hasHeart ? ' ' + gauge(s.heart) : '');
       var vol = st.vol == null ? 1 : st.vol, gv = st.gauge == null ? vol : st.gauge;
       var f = $('.bvol-f', svg);
       if (f) { f.setAttribute('y', 130 + 300 * (1 - gv)); f.setAttribute('height', 300 * gv); $('.bvol-t', svg).textContent = Math.round(gv * 100) + '%'; }
@@ -998,7 +1073,7 @@
       svg.style.setProperty('--per-o', (1 - 0.55 * (st.shunt || 0)).toFixed(2));
       svg.style.setProperty('--vol-o', (0.45 + 0.55 * vol).toFixed(2));
       var sig = st.signals || [];
-      ['sns', 'raas', 'adh'].forEach(function (k) { svg.classList.toggle('show-' + k, sig.indexOf(k) >= 0); });
+      ['sns', 'raas', 'adh'].forEach(function (k2) { svg.classList.toggle('show-' + k2, sig.indexOf(k2) >= 0); });
       svg.classList.toggle('show-shunt', (st.shunt || 0) > 0.4);
       svg.classList.toggle('fail', !!st.fail);
       $('.bprev', host).disabled = i === 0;
@@ -1006,102 +1081,19 @@
     }
     $('.bprev', host).addEventListener('click', function () { show(i - 1); });
     $('.bnext', host).addEventListener('click', function () { show(i === steps.length - 1 ? 0 : i + 1); });
-    $('.body-panel', host).addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { show(i + 1); } else if (e.key === 'ArrowLeft') { show(i - 1); }
+    $$('.dots .dot', host).forEach(function (d) { d.addEventListener('click', function () { show(+d.dataset.j); }); });
+    host.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
     });
+    // swipe left / right on phones (vertical scrolling keeps working)
+    var sx = null, sy = 0;
+    host.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    host.addEventListener('touchend', function (e) {
+      if (sx == null) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(dx < 0 ? Math.min(i + 1, steps.length - 1) : i - 1);
+    }, { passive: true });
     show(0);
-  }
-
-  /* ------------------------------------------------------------ CO = HR x SV */
-  function CO(host, data) {
-    var C = data.co;
-    host.classList.add('co', 'card');
-    host.innerHTML = '<div class="co-h"><span class="eyebrow">' + icon('heart') + ' ' + esc(C.title || 'Role of the heart') + '</span><p class="co-eqn">CO = HR × SV</p></div>' +
-      '<label class="co-sl"><span>' + esc(C.label) + ' <output class="co-o">0%</output></span><input type="range" min="0" max="' + (C.max || 50) + '" value="0" step="1"></label>' +
-      '<div class="co-bars">' +
-      '<div class="cob" data-k="hr"><span class="cob-l">HR</span><div class="cob-t"><i></i></div><b></b></div>' +
-      '<div class="cob" data-k="sv"><span class="cob-l">SV</span><div class="cob-t"><i></i></div><b></b></div>' +
-      '<div class="cob" data-k="co"><span class="cob-l">CO</span><div class="cob-t"><span class="cob-z" title="normal 4–8 L/min"></span><i></i></div><b></b></div>' +
-      '</div><p class="co-st" aria-live="polite"></p>';
-    var inp = $('input', host);
-    function upd() {
-      var loss = +inp.value, r = C.model(loss / 100), co = r.hr * r.sv / 1000;
-      $('.co-o', host).textContent = loss + '%';
-      function bar(k, v, max, txt, col) { var b = $('.cob[data-k="' + k + '"]', host); $('i', b).style.width = clamp(v / max * 100, 2, 100) + '%'; $('i', b).style.background = col; $('b', b).textContent = txt; }
-      bar('hr', r.hr, 180, Math.round(r.hr) + ' bpm', r.hr > 120 ? SEV.severe : r.hr > 100 ? SEV.moderate : SEV.normal);
-      bar('sv', r.sv, 100, Math.round(r.sv) + ' mL', r.sv < 40 ? SEV.severe : r.sv < 55 ? SEV.moderate : SEV.normal);
-      bar('co', co, 10, co.toFixed(1) + ' L/min', co < 4 ? SEV.critical : SEV.normal);
-      $('.cob[data-k="co"] .cob-z', host).style.cssText = 'left:40%;width:40%';
-      var st = $('.co-st', host); st.textContent = r.note; st.style.cssText = sevVars(r.sev || 'normal');
-    }
-    inp.addEventListener('input', upd); upd();
-  }
-
-  /* ------------------------------------------------------------ vessels: artery / capillary / vein / heart close-ups
-   * vessels = { title, stages: [{ label, short, sub, sev, hr,
-   *   art   (-1 dilated .. 0 normal .. 1 constricted),
-   *   vein  (0 collapsed .. 1 normal .. 1.4 distended),
-   *   refill(-1 fluid leaks OUT of the vessel .. 0 .. 1 fluid pulled IN: transcapillary refill),
-   *   lv    (0 empty .. 1 normal .. 1.4 over-filled left ventricle),
-   *   tags: {artery, cap, vein, heart}  (2–4 words each) }],
-   *   labels: {artery, cap, vein, heart} } */
-  function vslSVG(kind) {
-    if (kind === 'artery') {
-      var rb = ''; for (var i = 0; i < 6; i++) rb += '<ellipse class="v-rbc" cx="' + (100 + 18 * Math.cos(i)) + '" cy="' + (78 + 18 * Math.sin(i * 1.7)) + '" rx="6" ry="3.5" transform="rotate(' + i * 30 + ' 100 78)"/>';
-      return '<svg viewBox="0 0 200 160" aria-hidden="true"><circle cx="100" cy="78" r="62" class="v-adv"/><circle cx="100" cy="78" r="56" class="v-media"/>' +
-        '<circle class="v-lumen" cx="100" cy="78" r="40"/><g class="v-rbcs">' + rb + '</g>' +
-        '<g class="v-squeeze"><path d="M100 4 v12 M100 152 v-12 M26 78 h12 M174 78 h-12"/><path d="M95 12 l5 6 l5 -6 M95 144 l5 -6 l5 6 M32 73 l6 5 l-6 5 M168 73 l-6 5 l6 5"/></g></svg>';
-    }
-    if (kind === 'vein') {
-      return '<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse class="v-vwall" cx="100" cy="78" rx="52" ry="52"/><ellipse class="v-vlum" cx="100" cy="78" rx="48" ry="48"/>' +
-        '<path class="v-valve" d="M70 78 Q100 64 130 78"/></svg>';
-    }
-    if (kind === 'cap') {
-      var dr = ''; for (var k = 0; k < 6; k++) dr += '<path class="v-drop" style="--d:' + (k * 0.35).toFixed(2) + 's;--x:' + (30 + k * 28) + 'px;--s:' + (k % 2 ? 1 : -1) + '" d="M0 -5 C-4 0 -4 4 0 4 C4 4 4 0 0 -5Z"/>';
-      var rc = ''; for (var j = 0; j < 4; j++) rc += '<ellipse class="v-crbc" style="--d:' + (j * 0.6) + 's" cx="0" cy="80" rx="7" ry="4"/>';
-      return '<svg viewBox="0 0 200 160" aria-hidden="true"><rect x="0" y="0" width="200" height="160" class="v-is"/>' +
-        '<text x="8" y="18" class="v-t">interstitium</text><rect x="0" y="60" width="200" height="40" class="v-capw"/>' +
-        '<g class="v-crbcs">' + rc + '</g><g class="v-drops">' + dr + '</g><text x="8" y="152" class="v-t">interstitium</text></svg>';
-    }
-    return '<svg viewBox="0 0 200 160" aria-hidden="true"><g class="v-lv"><path class="v-myo" d="M100 10 C152 12 164 78 104 150 C96 152 96 152 96 150 C36 78 48 12 100 10Z"/>' +
-      '<ellipse class="v-cav" cx="100" cy="66" rx="28" ry="44"/></g><path class="v-ao" d="M118 18 C130 6 150 6 160 14"/></svg>';
-  }
-  function Vessels(host, data) {
-    var V = data.vessels, S = V.stages, idx = 0;
-    var L = Object.assign({ artery: 'Artery', cap: 'Capillary', vein: 'Vein', heart: 'Heart (LV)' }, V.labels || {});
-    host.classList.add('vsl', 'card');
-    host.innerHTML = '<div class="vsl-h"><span class="eyebrow">' + icon('target') + ' ' + esc(V.title || 'Close-up') + '</span>' +
-      '<div class="seg seg-sm" role="group" aria-label="Choose stage">' + S.map(function (s, i) {
-        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(s.sev) + '"><b>' + esc(s.short || s.label) + '</b>' + (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="vsl-grid">' + ['artery', 'cap', 'vein', 'heart'].map(function (k) {
-        return '<figure class="vp" data-k="' + k + '">' + vslSVG(k) + '<figcaption><b>' + esc(L[k]) + '</b><span class="vp-tag"></span></figcaption></figure>';
-      }).join('') + '</div><p class="sr-only" aria-live="polite"></p>';
-    function set(i) {
-      idx = clamp(i, 0, S.length - 1);
-      var s = S[idx], t = s.tags || {};
-      host.style.cssText = sevVars(s.sev);
-      $$('.vsl-h .seg-b', host).forEach(function (b, j) { b.setAttribute('aria-pressed', j === idx ? 'true' : 'false'); });
-      var art = clamp(s.art || 0, -1, 1), lum = art >= 0 ? 40 - 18 * art : 40 + 12 * -art;
-      $('.v-lumen', host).setAttribute('r', lum.toFixed(1));
-      $('.v-media', host).setAttribute('r', (art >= 0 ? 56 : 56 - 3 * art * -1).toFixed(1));
-      $('.v-rbcs', host).setAttribute('transform', 'translate(100 78) scale(' + (lum / 40).toFixed(2) + ') translate(-100 -78)');
-      $('.v-squeeze', host).style.opacity = art > 0.25 ? art : 0;
-      var vf = clamp(s.vein == null ? 1 : s.vein, 0, 1.4), rx = vf > 1 ? 48 * (1 + (vf - 1) * 0.5) : 48 + (1 - vf) * 8, ry = vf > 1 ? 48 * (1 + (vf - 1) * 0.5) : Math.max(5, 48 * vf);
-      $('.v-vlum', host).setAttribute('rx', rx.toFixed(1)); $('.v-vlum', host).setAttribute('ry', ry.toFixed(1));
-      $('.v-vwall', host).setAttribute('rx', (rx + 4).toFixed(1)); $('.v-vwall', host).setAttribute('ry', (ry + 4).toFixed(1));
-      $('.v-valve', host).style.opacity = vf > 0.45 ? 1 : 0;
-      var rf = clamp(s.refill || 0, -1, 1), cap = $('[data-k="cap"] svg', host);
-      cap.classList.toggle('in', rf > 0.05); cap.classList.toggle('out', rf < -0.05);
-      cap.style.setProperty('--rf', Math.abs(rf).toFixed(2));
-      var lv = clamp(s.lv == null ? 1 : s.lv, 0.1, 1.4);
-      var cav = $('.v-cav', host); cav.setAttribute('rx', (28 * Math.sqrt(lv)).toFixed(1)); cav.setAttribute('ry', (44 * lv).toFixed(1)); cav.setAttribute('cy', (66 + (1 - lv) * 18).toFixed(1));
-      host.style.setProperty('--beat', (60 / (s.hr || 75)).toFixed(2) + 's');
-      ['artery', 'cap', 'vein', 'heart'].forEach(function (k) { $('[data-k="' + k + '"] .vp-tag', host).textContent = t[k] || ''; });
-      $('p.sr-only', host).textContent = s.label + ': ' + ['artery', 'cap', 'vein', 'heart'].map(function (k) { return L[k] + ' ' + (t[k] || ''); }).join('; ') + '.';
-    }
-    $$('.vsl-h .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { set(+b.dataset.i); }); });
-    set(V.start || 0);
   }
 
   /* ------------------------------------------------------------ cell */
@@ -1354,40 +1346,123 @@
    *         monitor: {extras, hemo, title}, labels: {scenario, actions, checks, labs, timeline, reset} }
    * Generic helpers for the model live in ShockUI.simKit (stageInterp, ease, map). */
   function Sim(host, data) {
-    var M = data.sim, scn = M.scenarios[0], st = null, log = [], prevAlerts = [];
-    var Lb = Object.assign({ scenario: 'Scenario', actions: 'Actions', checks: 'Reassess after every bolus', labs: 'Labs', timeline: 'Timeline', reset: 'Reset', monitor: 'Bolus simulator' }, M.labels || {});
+    var M = data.sim, scn = M.scenarios[0], st = null, d = null, log = [], prevAlerts = [], busy = false, busyT = 0, gen = 0;
+    var Lb = Object.assign({ scenario: 'Scenario', actions: 'Actions', checks: 'Reassess after every bolus', labs: 'Labs', timeline: 'Timeline', reset: 'Reset', monitor: 'Bolus simulator', changed: 'What changed' }, M.labels || {});
     var MO = M.monitor || {};
+    var ranges = Object.assign({}, DEF_RANGES, M.ranges || {});
+    var LOGMAX = 8;
+    // physiologic display bounds: whatever the model does, the screen never shows impossible numbers
+    var VB = { hr: [20, 220], sbp: [30, 240], dbp: [15, 160], spo2: [50, 100], rr: [4, 60], uo: [0, 400], cr: [1, 8], pleth: [0.02, 1.2], temp: [30, 42], lact: [0.3, 20] };
+    var VDEC = { cr: 1, temp: 1, lact: 1, pleth: 2 };
+    function actById(id) { for (var i = 0; i < M.actions.length; i++) if (M.actions[i].id === id) return M.actions[i]; return null; }
+    var GUIDE = M.scenarios.some(function (x) { return x.steps && x.steps.length; });
+    var mode = GUIDE ? 'guided' : 'free', G = null;
     host.classList.add('sim');
     host.innerHTML =
-      '<div class="sim-top card"><span class="eyebrow">' + icon('play') + ' ' + esc(Lb.scenario) + '</span><div class="seg seg-sm">' + M.scenarios.map(function (s) {
-        return '<button type="button" class="seg-b" data-s="' + s.id + '"><b>' + esc(s.label) + '</b><small>' + esc(s.sub || '') + '</small></button>';
+      (GUIDE ? '<div class="sim-mode"><p class="sim-intro">' + icon('info') + '<span>' + esc(Lb.intro || 'Guided: choose the best next step. Free play: experiment.') + '</span></p>' +
+        '<div class="seg seg-sm sim-modes" role="group" aria-label="Simulator mode"><button type="button" class="seg-b" data-m="guided"><b>' + icon('list') + ' Guided</b></button>' +
+        '<button type="button" class="seg-b" data-m="free"><b>' + icon('play') + ' Free play</b></button></div></div>' : '') +
+      '<div class="sim-top card"><span class="eyebrow">' + icon('play') + ' ' + esc(Lb.scenario) + '</span><div class="seg seg-sm" role="group" aria-label="' + esc(Lb.scenario) + '">' + M.scenarios.map(function (s) {
+        return '<button type="button" class="seg-b" data-s="' + esc(s.id) + '"><b>' + esc(s.label) + '</b><small>' + esc(s.sub || '') + '</small></button>';
       }).join('') + '</div><button type="button" class="btn btn-ghost sim-reset">' + icon('refresh') + esc(Lb.reset) + '</button></div>' +
       '<div class="sim-grid"><div class="sim-left"><div class="sim-mon"></div><div class="pt-wrap sim-pt card"></div></div>' +
       '<div class="sim-right">' +
-      '<div class="card"><span class="eyebrow">' + icon('syringe') + ' ' + esc(Lb.actions) + '</span><div class="sim-acts">' + M.actions.map(function (a) {
-        return '<button type="button" class="act act-' + (a.kind || 'n') + '" data-a="' + a.id + '">' + icon(a.icon) + '<span>' + esc(a.label) + '</span></button>';
-      }).join('') + '</div><div class="sim-tot"></div></div>' +
+      (GUIDE ? '<section class="card sim-guide" aria-label="Guided steps"><ol class="gd-track"></ol><div class="gd-fb" hidden></div><div class="gd-body"></div></section>' : '') +
+      '<div class="card sim-actc"><span class="eyebrow">' + icon('syringe') + ' ' + esc(Lb.actions) + '</span><div class="sim-acts">' + M.actions.map(function (a) {
+        return '<button type="button" class="act act-' + esc(a.kind || 'n') + '" data-a="' + esc(a.id) + '">' + icon(a.icon) + '<span>' + esc(a.label) + '</span><em class="act-tag" aria-hidden="true"></em></button>';
+      }).join('') + '</div>' +
+      '<div class="sim-diff" aria-hidden="true"><span class="sd-h">' + esc(Lb.changed) + '</span><div class="sd-body"><span class="sd-none">Pick an action. Changes show here.</span></div><i class="sd-bar"></i></div>' +
+      '<div class="sim-tot"></div></div>' +
       '<div class="sim-alerts"></div>' +
-      '<div class="card"><span class="eyebrow">' + icon('refresh') + ' ' + esc(Lb.checks) + '</span><ul class="checks"></ul></div>' +
-      '<div class="card"><span class="eyebrow">' + icon('flask') + ' ' + esc(Lb.labs) + '</span><div class="labs"></div></div>' +
-      '<div class="card"><span class="eyebrow">' + icon('list') + ' ' + esc(Lb.timeline) + '</span><ol class="slog"></ol></div>' +
+      '<div class="card sim-ckc"><span class="eyebrow">' + icon('refresh') + ' ' + esc(Lb.checks) + '</span><ul class="checks"></ul></div>' +
+      '<div class="card sim-labc"><span class="eyebrow">' + icon('flask') + ' ' + esc(Lb.labs) + '</span><div class="labs"></div></div>' +
+      '<div class="card sim-logc"><span class="eyebrow">' + icon('list') + ' ' + esc(Lb.timeline) + '</span><ol class="slog"></ol></div>' +
       '</div></div><p class="sr-only sim-live" aria-live="polite" aria-atomic="true"></p>';
     var mon = Monitor($('.sim-mon', host), { compact: true, ranges: M.ranges, extras: MO.extras || ['pp', 'uo', 'cr', 'lact'], hemo: MO.hemo, title: MO.title || Lb.monitor, mapTarget: MO.mapTarget });
     var pt = Patient($('.sim-pt', host), { bag: scn.bag });
-    function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+    var diffEl = $('.sim-diff', host);
+    function plain(h) { var x = document.createElement('div'); x.innerHTML = h; return x.textContent; }
     var SEVW = { critical: 'Critical', severe: 'Warning', moderate: 'Caution', mild: 'Note', normal: 'Good', info: 'Info' };
+
+    // Model output -> clean, rounded, bounded values. Everything on screen (monitor, checks, log, diff) uses THIS.
+    function derive() {
+      var r = M.derive(st) || {}, v = Object.assign({}, r.vitals || {});
+      Object.keys(VB).forEach(function (k) {
+        if (v[k] == null) return;
+        var x = +v[k];
+        if (!isFinite(x)) { warn('sim: non-finite ' + k + ' (' + v[k] + ') — clamped'); x = VB[k][0]; }
+        x = clamp(x, VB[k][0], VB[k][1]);
+        v[k] = VDEC[k] ? +x.toFixed(VDEC[k]) : Math.round(x);
+      });
+      if (v.dbp >= v.sbp) v.dbp = v.sbp - 4;            // never an inverted BP
+      v.map = simKit.map(v);
+      r.vitals = v;
+      return r;
+    }
+    function snapshot(x) {
+      var v = x.vitals, o = { hr: v.hr, bp: v.sbp + '/' + v.dbp, map: v.map, spo2: v.spo2, rr: v.rr, uo: v.uo };
+      (x.labs || []).forEach(function (l) { o['lab:' + l.label] = l.value; });
+      return o;
+    }
+    // "What changed" — each changed number with an arrow, green if it moved toward normal, red if away
+    var DIFFK = [['hr', 'HR', 'hr'], ['bp', 'BP', null], ['map', 'MAP', 'map'], ['spo2', 'SpO₂', 'spo2'], ['rr', 'RR', 'rr'], ['uo', 'UO', 'uo']];
+    function dist(r, x) { if (!r) return 0; return (r.lo != null && x < r.lo) ? r.lo - x : (r.hi != null && x > r.hi) ? x - r.hi : 0; }
+    function diffList(a, b, x0, x1) {
+      var out = [];
+      DIFFK.forEach(function (k) {
+        if (a[k[0]] === b[k[0]]) return;
+        var q = 'nl';
+        if (k[2]) { var d0 = dist(ranges[k[2]], a[k[0]]), d1 = dist(ranges[k[2]], b[k[0]]); q = d1 < d0 ? 'good' : d1 > d0 ? 'bad' : 'nl'; }
+        else { q = (b.map > a.map && dist(ranges.map, a.map) > 0) ? 'good' : (b.map < a.map && dist(ranges.map, b.map) > 0) ? 'bad' : 'nl'; }
+        out.push({ label: k[1], from: a[k[0]], to: b[k[0]], q: q });
+      });
+      (x1.labs || []).forEach(function (l) {
+        var key = 'lab:' + l.label;
+        if (a[key] == null || a[key] === b[key]) return;
+        var prevL = (x0.labs || []).filter(function (p) { return p.label === l.label; })[0] || {};
+        var rank = { normal: 0, mild: 1, moderate: 1, severe: 2, critical: 3 };
+        var s0 = rank[prevL.sev || 'normal'], s1 = rank[l.sev || 'normal'];
+        var f0 = String(a[key]).replace(/ g\/dL$/, ''), f1 = String(b[key]).replace(/ g\/dL$/, ''), up = parseFloat(f1) > parseFloat(f0);
+        // abnormal lab moving back toward normal = good (dir says which side is abnormal); getting worse = bad
+        var q = s1 < s0 ? 'good' : s1 > s0 ? 'bad' : s0 === 0 ? 'nl' : (l.dir === 'high' ? (up ? 'bad' : 'good') : l.dir === 'low' ? (up ? 'good' : 'bad') : 'nl');
+        out.push({ label: l.label, from: f0, to: f1, q: q });
+      });
+      return out;
+    }
+    function diffHTML(list) {
+      if (!list.length) return '<span class="sd-none">No change in vitals or labs.</span>';
+      return list.map(function (c) {
+        var up = parseFloat(c.to) > parseFloat(c.from);
+        return '<span class="sd sd-' + c.q + '"><small>' + esc(c.label) + '</small> ' + esc(c.from) + '<span aria-hidden="true">' + (up ? ' ▲ ' : ' ▼ ') + '</span><span class="sr-only"> to </span><b>' + esc(c.to) + '</b></span>';
+      }).join('');
+    }
+    function diffText(list) { return list.map(function (c) { return c.label + ' ' + c.from + '→' + c.to; }).join(', '); }
+
+    function paintButtons() {
+      $$('.act', host).forEach(function (b) {
+        var a = actById(b.dataset.a), ok = a && (a.enabled ? !!a.enabled(st) : true);
+        b.hidden = !!(a && a.guided && mode !== 'guided');      // guided-only actions: Free play keeps the original set
+        if (b.hidden || (mode === 'guided' && G && G.finished)) ok = false;
+        b.disabled = !ok;                                      // not applicable now (e.g. bleeding already controlled)
+        b.setAttribute('aria-disabled', !ok ? 'true' : 'false');
+      });
+      // a keyboard user who just pressed a button that is now disabled keeps a sensible focus
+      var f = document.activeElement;
+      if (f && f.disabled && host.contains(f)) { var nx = $$('.act', host).filter(function (b) { return !b.disabled; })[0]; if (nx) nx.focus(); }
+      host.classList.toggle('sim-busy', busy);
+    }
     function render(msg, announce) {
-      var d = M.derive(st);
-      mon.set(d.vitals, { silent: true });
+      d = derive();
+      mon.set(d.vitals, { silent: true, instant: announce === 'instant' });
       pt.set(Object.assign({ rr: d.vitals.rr }, d.patient));
       pt.setBag(st.bag || scn.bag || 'NS');
       $('.sim-tot', host).innerHTML = (d.totals || []).map(function (t) { return '<span class="tot"><b>' + esc(t.value) + '</b>' + esc(t.label) + '</span>'; }).join('');
       $('.labs', host).innerHTML = (d.labs || []).map(function (l) {
         var sv = l.sev || 'normal', flag = sv === 'normal' ? '' : sv === 'critical' ? 'CRIT' : (l.dir === 'low' ? '▼' : l.dir === 'high' ? '▲' : '!');
-        return '<span class="lab" style="' + sevVars(sv) + '"><small>' + esc(l.label) + (flag ? ' <em class="lab-f">' + flag + '</em>' : '') + '</small><b>' + esc(l.value) + '</b>' +
+        return '<span class="lab" data-lab="' + esc(l.label) + '" style="' + sevVars(sv) + '"><small>' + esc(l.label) + (flag ? ' <em class="lab-f">' + flag + '</em>' : '') + '</small><b>' + esc(l.value) + '</b>' +
           (sv !== 'normal' ? '<span class="sr-only"> (' + (sv === 'critical' ? 'critical' : 'abnormal') + ')</span>' : '') + '</span>';
       }).join('');
-      $('.sim-alerts', host).innerHTML = (d.alerts || []).map(function (a) { return '<p class="alert" style="' + sevVars(a.sev) + '">' + icon(a.sev === 'normal' ? 'check' : 'warn') + '<span><b class="sr-only">' + SEVW[a.sev] + ': </b>' + a.text + '</span></p>'; }).join('');
+      $('.sim-alerts', host).innerHTML = (d.alerts || []).map(function (a) { return '<p class="alert" data-sev="' + esc(a.sev) + '" style="' + sevVars(a.sev) + '">' + icon(a.sev === 'normal' ? 'check' : 'warn') + '<span><b class="sr-only">' + SEVW[a.sev] + ': </b>' + a.text + '</span></p>'; }).join('');
       $('.checks', host).innerHTML = M.checks.map(function (c) {
         var r = c.test(d.vitals, st, d), h = typeof c.hint === 'function' ? c.hint(d.vitals, st, d) : c.hint;
         var cls = r === true ? 'ok' : r === false ? 'no' : 'na';
@@ -1395,29 +1470,244 @@
       }).join('');
       if (msg) {
         log.unshift(msg);
-        $('.slog', host).innerHTML = log.slice(0, 8).map(function (m) { return '<li style="' + sevVars(m.sev || 'info') + '">' + m.text + '</li>'; }).join('');
+        if (log.length > LOGMAX) log.length = LOGMAX;
+        $('.slog', host).innerHTML = log.map(function (m) {
+          return '<li style="' + sevVars(m.sev || 'info') + '">' + m.text + (m.diff ? '<small class="slog-d">' + esc(m.diff) + '</small>' : '') + '</li>';
+        }).join('');
       }
-      $$('.act', host).forEach(function (b) {
-        var a = M.actions.filter(function (x) { return x.id === b.dataset.a; })[0];
-        b.disabled = a.enabled ? !a.enabled(st) : false;
-      });
-      // one polite announcement: the new log line + only alerts that are new since the last action
+      paintButtons();
+      // one polite announcement: the new log line + what changed + only alerts that are new since the last action
       var texts = (d.alerts || []).map(function (a) { return plain(a.text); });
       var fresh = texts.filter(function (t) { return prevAlerts.indexOf(t) < 0; });
       prevAlerts = texts;
-      if (announce !== false && msg) $('.sim-live', host).textContent = plain(msg.text) + (fresh.length ? ' New alert: ' + fresh.join(' ') : '');
+      if (announce !== false && announce !== 'instant' && msg) $('.sim-live', host).textContent = plain(msg.text) + (msg.diff ? '. ' + msg.diff + '.' : '') + (fresh.length ? ' New alert: ' + fresh.join(' ') : '');
     }
+    function endBusy() { clearTimeout(busyT); busyT = 0; if (busy) { busy = false; mon.snap(); paintButtons(); } }
     function start(s) {
+      gen += 1; endBusy();
       scn = s; st = M.init(s); log = []; prevAlerts = [];
       $('.slog', host).innerHTML = '';
+      $('.sd-body', diffEl).innerHTML = '<span class="sd-none">Pick an action. Changes show here.</span>';
+      diffEl.classList.remove('sd-on');
       $$('.sim-top .seg-b', host).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === s.id ? 'true' : 'false'); });
-      render({ text: s.start, sev: 'info' }, start.ran);
+      G = null;
+      host.classList.toggle('sim-guided', mode === 'guided');
+      $$('.sim-modes .seg-b', host).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === mode ? 'true' : 'false'); });
+      render({ text: s.start, sev: 'info' }, start.ran ? true : 'instant');
+      if (start.ran) mon.snap();               // a new scenario starts from its own numbers, not a glide from the old one
+      gStart(start.ran);
       start.ran = true;
     }
+    function doAct(id) {
+      var a = actById(id);
+      if (!a) return;
+      if (a.enabled && !a.enabled(st)) return;
+      // never drop a tap: a new action while the monitor is still gliding first finishes that glide, then applies
+      if (busy) endBusy();
+      var d0 = d, s0 = snapshot(d0), r;
+      try { r = M.act(st, id) || { text: a.label, sev: 'info' }; }
+      catch (e) { if (window.console) console.error('ShockUI sim action failed:', id, e); r = { text: 'That action could not be applied.', sev: 'moderate' }; }
+      var nd = derive(), ch = diffList(s0, snapshot(nd), d0, nd);
+      r = { text: r.text, sev: r.sev, diff: diffText(ch) };
+      $('.sd-body', diffEl).innerHTML = diffHTML(ch);
+      diffEl.classList.remove('sd-on'); void diffEl.offsetWidth; diffEl.classList.add('sd-on');
+      var ms = mon.tweenMs();
+      busy = ms > 0 && ch.length > 0;          // lock the buttons only while the monitor is gliding to the new numbers
+      render(r);
+      if (busy) { var g = gen; busyT = setTimeout(function () { if (g === gen) endBusy(); }, ms + 50); }
+      diffEl.style.setProperty('--sd-ms', (busy ? ms : 0) + 'ms');
+      return r;
+    }
+    /* ---------- guided mode: "What's next?" engine (generic; the steps live in the data file) */
+    var gBox = $('.sim-guide', host), gFb = gBox && $('.gd-fb', gBox), gBody = gBox && $('.gd-body', gBox), gTrack = gBox && $('.gd-track', gBox);
+    function val(x, a, b, c, e) { return typeof x === 'function' ? x(a, b, c, e) : x; }
+    function gSteps() { return (mode === 'guided' && scn.steps) || null; }
+    function gCtx(i) { return { last: G.last, done: G.prog[i].done.slice() }; }
+    function gCur() { for (var i = 0; i < G.prog.length; i++) if (!G.prog[i].ok) return i; return -1; }
+    function gAcc(i) {                         // action ids that are correct for step i right now
+      var sp = G.steps[i], p = G.prog[i];
+      if (sp.all) return gAll(i).filter(function (x) { return p.done.indexOf(x) < 0; });
+      return val(sp.accept, st, d, gCtx(i)) || [];
+    }
+    function gAll(i) { var sp = G.steps[i]; return (typeof sp.all === 'function' ? sp.all(st, d, gCtx(i)) : sp.all) || []; }
+    function gWhy(map, id, i) { var x = map && (typeof map === 'function' ? map : map[id] != null ? map[id] : typeof map === 'string' ? map : null); return x == null ? '' : val(x, st, d, gCtx(i), id); }
+    function gStart(announce) {
+      if (!gBox) return;
+      var S = gSteps();
+      gBox.hidden = !S;
+      clearMarks();
+      gFb.hidden = true; gFb.innerHTML = '';
+      if (!S) { G = null; paintButtons(); return; }
+      G = { steps: S, prog: S.map(function () { return { ok: false, done: [], did: [], retries: 0, hints: 0, early: false }; }), last: null, retries: 0, hints: 0, finished: false };
+      gPaint();
+      paintButtons();
+      if (announce) gSay(plain(scn.start) + '. ' + gPromptText());
+    }
+    function gPromptText() { var i = gCur(); if (i < 0) return ''; var sp = G.steps[i]; return 'Step ' + (i + 1) + ' of ' + G.steps.length + '. ' + val(sp.cue, st, d, gCtx(i)) + ' ' + (sp.ask || "What's next?") + gGroupNote(i, true); }
+    function gGroupNote(i, txt) {
+      var sp = G.steps[i]; if (!sp.all) return '';
+      var left = gAcc(i).length, n = gAll(i).length;
+      if (n < 2) return '';
+      return txt ? ' (' + n + ' actions, any order; ' + left + ' left)' : '<small class="gd-grp">' + n + ' actions, any order · <b>' + left + ' left</b></small>';
+    }
+    function gSay(t) { var lv = $('.sim-live', host); lv.textContent = ''; setTimeout(function () { lv.textContent = t; }, 40); }
+    function gPaint() {
+      var cur = gCur();
+      gTrack.innerHTML = G.steps.map(function (sp, i) {
+        var stt = G.prog[i].ok ? 'done' : i === cur ? 'cur' : 'todo';
+        return '<li class="gd-c" data-st="' + stt + '"' + (stt === 'cur' ? ' aria-current="step"' : '') + '><i class="gd-dot" aria-hidden="true">' + (stt === 'done' ? icon('check') : (i + 1)) + '</i><span>' + (stt === 'done' ? esc(sp.label) : '<span aria-hidden="true">' + (stt === 'cur' ? 'Now' : '?') + '</span><span class="sr-only">Step ' + (i + 1) + '</span>') +
+          '<span class="sr-only">: ' + (stt === 'done' ? 'done' : stt === 'cur' ? 'current step' : 'to do') + '</span></span></li>';
+      }).join('');
+      var c = $('[data-st="cur"]', gTrack);
+      if (c) gTrack.scrollLeft = Math.max(0, c.offsetLeft - (gTrack.clientWidth - c.offsetWidth) / 2);
+      if (cur < 0) { gSummary(); return; }
+      var sp = G.steps[cur];
+      gBody.innerHTML = '<div class="gd-q"><p class="gd-h" tabindex="-1"><span class="gd-n">' + icon('right') + ' What\'s next? · Step ' + (cur + 1) + ' of ' + G.steps.length + '</span></p>' +
+        '<p class="gd-cue">' + esc(val(sp.cue, st, d, gCtx(cur))) + '</p>' +
+        '<p class="gd-ask"><b>' + esc(sp.ask || "What's next?") + '</b>' + gGroupNote(cur) + '</p>' +
+        '<button type="button" class="btn btn-ghost gd-hint" aria-label="Hint: highlight the right action">' + icon('search') + ' Hint</button></div>';
+      $('.gd-hint', gBody).addEventListener('click', gHint);
+    }
+    function clearMarks() {
+      $$('.act', host).forEach(function (b) { b.classList.remove('act-wrong', 'act-right', 'act-hintme'); var t = $('.act-tag', b); if (t) t.textContent = ''; });
+    }
+    function gHint() {
+      var i = gCur(); if (i < 0) return;
+      clearMarks();
+      G.hints += 1; G.prog[i].hints += 1;
+      var ids = gAcc(i), names = [];
+      ids.forEach(function (id) { var b = $('.act[data-a="' + id + '"]', host); if (b && !b.disabled) { b.classList.add('act-hintme'); $('.act-tag', b).textContent = '★ Hint'; names.push(actById(id).label); } });
+      gSay('Hint: ' + names.join(' or '));
+      var b0 = $('.act-hintme', host);
+      if (b0 && b0.scrollIntoView) b0.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    }
+    function gFeedback(kind, head, body, extra) {
+      gFb.hidden = false;
+      gFb.setAttribute('data-k', kind);
+      if (kind !== 'bad') gFb.removeAttribute('data-id');
+      gFb.innerHTML = '<div class="gd-fbh">' + icon(kind === 'bad' ? 'x' : kind === 'ok' ? 'check' : 'info') + '<span><b>' + esc(head) + '</b> ' + esc(body) + '</span></div>' + (extra || '');
+      gFb.classList.remove('gd-pop'); void gFb.offsetWidth; gFb.classList.add('gd-pop');
+    }
+    // returns true when guided mode handled the tap (correct, acceptable or wrong); false = free play
+    function gAct(id, btn) {
+      if (!G || mode !== 'guided') return false;
+      if (G.finished) return true;
+      var i = gCur(), cand = [i], k, j;
+      for (j = i + 1; j < G.steps.length && G.steps[j].parallel && !G.prog[j].ok; j++) { if (!G.steps[j].all && !G.steps[j].until) cand.push(j); }
+      for (j = i + 1; j < G.steps.length; j++) {      // anytime steps (e.g. TXA): accepted early, whatever the position
+        var sj = G.steps[j];
+        if (!G.prog[j].ok && cand.indexOf(j) < 0 && !sj.all && !sj.until && sj.anytime && val(sj.anytime, st, d, gCtx(j))) cand.push(j);
+      }
+      var hit = -1;
+      for (k = 0; k < cand.length; k++) if (gAcc(cand[k]).indexOf(id) >= 0) { hit = cand[k]; break; }
+      var sp = G.steps[i], a = actById(id);
+      clearMarks();
+      if (hit < 0 && (val(sp.ok, st, d, gCtx(i)) || []).indexOf(id) >= 0) {     // acceptable, not the step itself
+        var r0 = doAct(id) || { text: a.label, diff: '' };
+        gFeedback('info', 'OK:', plain(gWhy(sp.okWhy, id, i) || r0.text), r0.diff ? '<small class="gd-diff">' + esc(Lb.changed) + ': ' + esc(r0.diff) + '</small>' : '');
+        gPaint();
+        gSay('OK: ' + plain(gWhy(sp.okWhy, id, i) || r0.text) + '. ' + gPromptText());
+        return true;
+      }
+      if (hit < 0) {                           // wrong: patient unchanged, counts as a retry
+        // the same wrong button again while its feedback is still open (double tap, impatient taps) = same mistake
+        if (!gFb.hidden && gFb.getAttribute('data-k') === 'bad' && gFb.getAttribute('data-id') === id) {
+          btn.classList.add('act-wrong'); $('.act-tag', btn).textContent = '✕ Your pick';
+          gFb.classList.remove('gd-pop'); void gFb.offsetWidth; gFb.classList.add('gd-pop');
+          return true;
+        }
+        G.retries += 1; G.prog[i].retries += 1;
+        var later = -1;
+        for (k = i + 1; k < G.steps.length; k++) { var sk = G.steps[k]; if ((sk.all ? gAll(k) : (Array.isArray(sk.accept) ? sk.accept : [])).indexOf(id) >= 0) { later = k; break; } }
+        var why = gWhy(sp.wrong, id, i) || gWhy(scn.wrong, id, i) || gWhy(M.guide && M.guide.wrong, id, i) ||
+          (later >= 0 ? 'Right action, wrong time: it comes later. Deal with the current problem first.' : (Lb.wrong || 'Not the priority now. Re-read the cue and try again.'));
+        btn.classList.add('act-wrong'); $('.act-tag', btn).textContent = '✕ Your pick';
+        gFb.setAttribute('data-id', id);
+        gFeedback('bad', 'Not the best next step.', '', '<p class="gd-you">You chose: <b>' + esc(a.label) + '</b></p><p class="gd-why">' + esc(plain(why)) + '</p>' +
+          '<p class="gd-keep">' + icon('info') + ' Patient unchanged. Retries: ' + G.retries + '</p><button type="button" class="btn gd-retry">' + icon('refresh') + ' Try again</button>');
+        var rb = $('.gd-retry', gFb);
+        rb.addEventListener('click', function () { gFb.hidden = true; clearMarks(); var t = btn.disabled ? $$('.act', host).filter(function (x) { return !x.disabled && !x.hidden; })[0] : btn; if (t) t.focus(); });
+        gSay('Not the best next step. You chose ' + a.label + '. ' + plain(why) + ' Patient unchanged. Try again.');
+        rb.focus({ preventScroll: true });
+        if (gFb.scrollIntoView) gFb.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+        return true;
+      }
+      // correct
+      var P = G.prog[hit], S2 = G.steps[hit], r = doAct(id) || { text: a.label, diff: '' };
+      P.done.push(id); P.did.push(a.label); G.last = id;
+      if (S2.all) P.ok = gAcc(hit).length === 0;
+      else if (S2.until) P.ok = !!S2.until(st, d, gCtx(hit));
+      else P.ok = true;
+      if (P.ok && hit !== i) P.early = true;
+      var wy = plain(gWhy(S2.why, id, hit) || r.text);
+      btn.classList.add('act-right'); $('.act-tag', btn).textContent = '✓';
+      var nx = gCur();
+      G.finished = nx < 0;
+      var more = !P.ok ? (S2.all ? ' ' + gAcc(hit).length + ' more action' + (gAcc(hit).length > 1 ? 's' : '') + ' for this step (any order).' : '') : hit !== i ? ' (Step ' + (hit + 1) + ' done early: it runs alongside step ' + (i + 1) + '.)' : '';
+      gFeedback('ok', 'Correct:', wy + more, r.diff ? '<small class="gd-diff">' + esc(Lb.changed) + ': ' + esc(r.diff) + '</small>' : '');
+      gPaint();
+      paintButtons();
+      gSay('Correct: ' + wy + more + (r.diff ? ' ' + Lb.changed + ': ' + r.diff + '.' : '') + ' ' + (G.finished ? gDoneText() : gPromptText()));
+      if (G.finished) {                         // focus the summary, but keep the last "Correct:" line in view above it
+        var h = $('.gd-sum-h', gBody); if (h) h.focus({ preventScroll: true });
+        if (gFb.scrollIntoView && (gFb.getBoundingClientRect().top < 56 || gFb.getBoundingClientRect().top > innerHeight * 0.6)) gFb.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+      }
+      else if (gFb.scrollIntoView && gFb.getBoundingClientRect().top < 56) gFb.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });   // phone: result + next prompt back in view
+      return true;
+    }
+    function gScore() { return G.prog.filter(function (p) { return p.ok && p.retries === 0; }).length; }
+    function gDoneText() { return 'Scenario complete. All ' + G.steps.length + ' steps done, ' + gScore() + ' right first time, ' + G.retries + ' retr' + (G.retries === 1 ? 'y' : 'ies') + '. ' + (scn.summary ? plain(scn.summary(st, d)) : ''); }
+    // recap of what was done in a step: repeated actions collapsed ("2 × LR 500 mL, 2 × Reassess")
+    function gDid(p) {
+      var order = [], n = {};
+      p.done.forEach(function (id) { if (!n[id]) { n[id] = 0; order.push(id); } n[id] += 1; });
+      return order.map(function (id) { var a = actById(id) || {}; return (n[id] > 1 ? n[id] + ' × ' : '') + (a.short || a.label || id); }).join(', ');
+    }
+    function gSummary() {
+      var n = G.steps.length, sc = gScore(), idx = M.scenarios.indexOf(scn), nxt = M.scenarios[(idx + 1) % M.scenarios.length];
+      gBody.innerHTML = '<div class="gd-sum"><p class="gd-sum-h" tabindex="-1">' + icon('star') + '<span><b>Done: all ' + n + ' steps</b>' +
+        '<small class="gd-score"><b>' + sc + '/' + n + '</b> right first time · <b>' + G.retries + '</b> retr' + (G.retries === 1 ? 'y' : 'ies') + (G.hints ? ' · <b>' + G.hints + '</b> hint' + (G.hints === 1 ? '' : 's') : '') + '</small>' +
+        '<small>' + (sc === n ? 'Every step right first time.' : 'Steps with a retry are marked. Replay to nail them.') + '</small></span></p>' +
+        (scn.summary ? '<p class="gd-wrap">' + scn.summary(st, d) + '</p>' : '') +
+        '<ol class="gd-recap">' + G.steps.map(function (sp, i) {
+          var p = G.prog[i], clean = p.retries === 0;
+          return '<li data-clean="' + clean + '">' + icon(clean ? 'check' : 'refresh') + '<span><b>' + esc(sp.label) + '</b> → ' + esc(gDid(p)) +
+            (clean ? '<span class="sr-only"> (first try)</span>' : ' <em>(' + p.retries + ' retr' + (p.retries === 1 ? 'y' : 'ies') + ')</em>') + '</span></li>';
+        }).join('') + '</ol>' +
+        '<div class="gd-sum-b"><button type="button" class="btn gd-replay">' + icon('refresh') + ' Replay guided</button>' +
+        '<button type="button" class="btn btn-ghost gd-free">' + icon('play') + ' Free play</button>' +
+        (nxt !== scn ? '<button type="button" class="btn btn-ghost gd-next">' + icon('right') + ' Next scenario</button>' : '') + '</div></div>';
+      $('.gd-replay', gBody).addEventListener('click', function () { start(scn); gFocus(); });
+      $('.gd-free', gBody).addEventListener('click', function () { setMode('free'); var b = $('.sim-modes [data-m="free"]', host); if (b) b.focus(); });
+      var nb = $('.gd-next', gBody); if (nb) nb.addEventListener('click', function () { start(nxt); gFocus(); });
+    }
+    function gFocus() { var h = $('.gd-h', gBody); if (h) { h.focus({ preventScroll: true }); if (h.scrollIntoView) h.scrollIntoView({ block: 'nearest' }); } }
+    function setMode(m) { if (m === mode || !GUIDE) return; mode = m; start(scn); }
+    $$('.sim-modes .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.m); }); });
+
     $$('.sim-top .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { start(M.scenarios.filter(function (x) { return x.id === b.dataset.s; })[0]); }); });
     $('.sim-reset', host).addEventListener('click', function () { start(scn); });
-    $$('.act', host).forEach(function (b) { b.addEventListener('click', function () { var r = M.act(st, b.dataset.a); render(r); }); });
+    $$('.act', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        if (!gAct(b.dataset.a, b)) doAct(b.dataset.a);
+        b.classList.remove('act-hit'); void b.offsetWidth; b.classList.add('act-hit');   // visible "got it" for every tap
+      });
+    });
     start(scn);
+    // read-only hook for automated tests (state is a copy; the model cannot be changed through it)
+    host.simTest = {
+      state: function () { return JSON.parse(JSON.stringify(st)); },
+      derived: function () { return JSON.parse(JSON.stringify(d)); },
+      scenario: function () { return scn.id; }, busy: function () { return busy; }, log: function () { return log.slice(); },
+      init: function (id) { return M.init(M.scenarios.filter(function (x) { return x.id === id; })[0]); },
+      mode: function () { return mode; },
+      guide: function () {
+        if (!G) return null;
+        return { step: gCur(), total: G.steps.length, ids: G.steps.map(function (x) { return x.id; }), retries: G.retries, hints: G.hints, finished: G.finished, score: gScore(),
+          accept: gCur() >= 0 ? gAcc(gCur()) : [], recap: G.prog.map(function (p) { return { ok: p.ok, did: p.did.slice(), retries: p.retries }; }) };
+      }
+    };
   }
 
   /* ------------------------------------------------------------ quiz engine
@@ -1700,6 +1990,35 @@
    *          sections:[{id, nav, title, sub (may use {quizCount}), components:['bedside', ...],
    *                     links?:[{label, href, ghost}] }] }
    * Host: <div data-shock="page"></div>. A new shock page = this shell + a new data file. */
+  /* ------------------------------------------------------------ back navigation (data-driven)
+   * backnav = { back?: {label, href}  (the "← parent" button), links?: [{label, href, icon?}],
+   *             crumbs?: [{label, href?}] (last = current page), end? (heading of the end-of-page bar) }
+   * Hosts: <div data-shock="backnav" data-variant="top|crumbs|end"></div>. The page shell adds all three. */
+  function BackNav(host, data) {
+    var N = data.backnav, v = host.getAttribute('data-variant') || 'top';
+    function lk(l, cls) { return '<a class="' + cls + '" href="' + esc(l.href) + '">' + (l.icon ? icon(l.icon) : '') + '<span>' + esc(l.label) + '</span></a>'; }
+    var back = N.back ? '<a class="bn-back" href="' + esc(N.back.href) + '">' + icon('left') + '<span>' + esc(N.back.label) + '</span></a>' : '';
+    if (v === 'crumbs') {
+      host.outerHTML = '<nav class="crumbs" aria-label="Breadcrumb">' + (N.crumbs || []).map(function (c, i) {
+        return (i ? '<span aria-hidden="true">›</span>' : '') + (c.href ? '<a href="' + esc(c.href) + '">' + esc(c.label) + '</a>' : '<span aria-current="page">' + esc(c.label) + '</span>');
+      }).join('') + '</nav>';
+      return;
+    }
+    if (v === 'end') {
+      host.outerHTML = '<nav class="bn-end card" aria-label="Leave this page"><p class="bn-end-h">' + esc(N.end || 'Where next?') + '</p><div class="bn-end-l">' +
+        (N.back ? '<a class="btn" href="' + esc(N.back.href) + '">' + icon('left') + esc(N.back.label) + '</a>' : '') +
+        (N.links || []).map(function (l) { return '<a class="btn btn-ghost" href="' + esc(l.href) + '">' + (l.icon ? icon(l.icon) : '') + esc(l.label) + '</a>'; }).join('') + '</div></nav>';
+      return;
+    }
+    // site chrome (assets/site/site.js, if loaded): ICU Training logo -> home, and the site-wide search dialog
+    var ICUs = window.ICU, hasSearch = !!(ICUs && ICUs.openSearch), sid = uid('bns');
+    var logo = ICUs && ICUs.logo ? '<a class="bn-logo" href="' + esc((ICUs.base || '') + 'index.html') + '" aria-label="ICU Training home">' + ICUs.logo + '</a>' : '';
+    host.outerHTML = '<nav class="bnav" aria-label="Back"><div class="wrap bnav-in">' + logo + back + '<span class="bn-sp"></span>' +
+      (N.links || []).map(function (l) { return lk(l, 'bn-l'); }).join('') +
+      (hasSearch ? '<button type="button" class="bn-search" id="' + sid + '" aria-label="Search all topics (press /)">' + icon('search') + '<span>Search</span></button>' : '') + '</div></nav>';
+    var sb = hasSearch && document.getElementById(sid);
+    if (sb) sb.addEventListener('click', function () { ICUs.openSearch(); });
+  }
   function heroChip(c) {
     if (typeof c === 'string') return '<span class="hchip">' + esc(c) + '</span>';
     var a = ARW[c.dir];
@@ -1709,10 +2028,13 @@
   function Page(host, data) {
     var P = data.page, h = P.hero || [];
     var qn = (data.quiz || []).length;
-    var html = '<header class="hero' + (h.length ? ' hero-data' : '') + '"' + (h.length ? ' style="--h1:' + h[0] + ';--h2:' + (h[1] || h[0]) + ';--h3:' + (h[2] || h[1] || h[0]) + '"' : '') + '><div class="wrap">' +
-      (P.crumbs ? '<nav class="crumbs" aria-label="Breadcrumb">' + P.crumbs.map(function (c, i) {
+    var BN = data.backnav;
+    var html = (BN ? '<div data-shock="backnav" data-variant="top"></div>' : '') +
+      '<header class="hero' + (h.length ? ' hero-data' : '') + '"' + (h.length ? ' style="--h1:' + h[0] + ';--h2:' + (h[1] || h[0]) + ';--h3:' + (h[2] || h[1] || h[0]) + '"' : '') + '><div class="wrap">' +
+      (BN && BN.crumbs ? '<div data-shock="backnav" data-variant="crumbs"></div>' : P.crumbs ? '<nav class="crumbs" aria-label="Breadcrumb">' + P.crumbs.map(function (c, i) {
         return (i ? '<span aria-hidden="true">›</span>' : '') + (c.href ? '<a href="' + esc(c.href) + '">' + esc(c.label) + '</a>' : '<span aria-current="page">' + esc(c.label) + '</span>');
       }).join('') + '</nav>' : '') +
+      (P.eyebrow ? '<p class="hero-eyebrow">' + esc(P.eyebrow) + '</p>' : '') +
       '<h1>' + esc(P.title) + '</h1>' + (P.lead ? '<p class="lead">' + esc(P.lead) + '</p>' : '') +
       (P.chips ? '<div class="hero-row">' + P.chips.map(heroChip).join('') + '</div>' : '') + '</div></header>' +
       '<div class="snav-wrap"><nav class="wrap" data-shock="nav"></nav></div><main id="main" class="wrap">' +
@@ -1722,17 +2044,17 @@
           (s.components || []).map(function (c) { return '<div data-shock="' + esc(c) + '"></div>'; }).join('') +
           (s.links ? '<div class="pager">' + s.links.map(function (l) { return '<a class="btn' + (l.ghost ? ' btn-ghost' : '') + '" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('') + '</div>' : '') +
           '</section>';
-      }).join('') + '</main><footer class="wrap"><div data-shock="refs"></div></footer>';
+      }).join('') + (BN ? '<div class="wrap"><div data-shock="backnav" data-variant="end"></div></div>' : '') + '</main><footer class="wrap"><div data-shock="refs"></div></footer>';
     host.insertAdjacentHTML('beforebegin', html);
     host.parentNode.removeChild(host);
     if (P.title && !P.keepTitle) document.title = P.title + ' · ICU Training';
   }
 
   /* ------------------------------------------------------------ mount */
-  var REG = { nav: Nav, journey: Journey, exam: Exam, causes: Causes, bedside: Bedside, body: Body, co: CO, vessels: Vessels, cell: Cell, steps: Steps, tiles: Tiles, triad: Triad, fluids: Fluids, sim: Sim, quiz: Quiz, refs: Refs,
+  var REG = { backnav: BackNav, nav: Nav, journey: Journey, exam: Exam, causes: Causes, bedside: Bedside, body: Body, cell: Cell, steps: Steps, tiles: Tiles, triad: Triad, fluids: Fluids, sim: Sim, quiz: Quiz, refs: Refs,
     scale: Scale, types: Types, circuit: Circuit, profiles: Profiles, guess: Guess };
   // component -> data key it needs (a missing key is reported with console.warn instead of failing silently)
-  var NEEDS = { journey: 'journey', exam: 'exam', causes: 'causes', bedside: 'bedside', body: 'body', co: 'co', vessels: 'vessels', cell: 'cell', steps: 'fix', tiles: 'tiles', triad: 'triad', fluids: 'fluids',
+  var NEEDS = { backnav: 'backnav', journey: 'journey', exam: 'exam', causes: 'causes', bedside: 'bedside', body: 'body', cell: 'cell', steps: 'fix', tiles: 'tiles', triad: 'triad', fluids: 'fluids',
     sim: 'sim', quiz: 'quiz', refs: 'refs', scale: 'scale', types: 'types', circuit: 'circuit', profiles: 'profiles', guess: 'profiles' };
   function mount(data) {
     data = data || {};
@@ -1746,6 +2068,9 @@
       if (NEEDS[name] && !data[NEEDS[name]]) { warn('component "' + name + '" needs data.' + NEEDS[name] + ' — skipped'); return; }
       try { f(n, data); } catch (e) { if (window.console) console.error('ShockUI component failed:', name, e); }
     });
+    // sections are built by script: re-apply a #hash jump once they exist (scroll-margin keeps them clear of the sticky bar)
+    var hs = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (hs) requestAnimationFrame(function () { hs.scrollIntoView({ block: 'start', behavior: 'auto' }); });
   }
   window.ShockUI = { mount: mount, Monitor: Monitor, Patient: Patient, icon: icon, components: REG, SEV: SEV, SEV_T: SEV_T, simKit: simKit, ranges: DEF_RANGES };
 })();

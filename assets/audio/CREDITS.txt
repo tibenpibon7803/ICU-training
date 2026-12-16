@@ -1,0 +1,5 @@
+Narration audio (assets/audio/hypovolemic/*.mp3)
+Synthesised offline with Piper neural text-to-speech (https://github.com/OHF-Voice/piper1-gpl).
+Voice: en_US-joe-medium (https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/joe/medium)
+Voice License: CC0
+Narration script: ICU Training (assets/shock/journey-hypovolemic-data.js).

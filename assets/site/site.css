@@ -1,0 +1,140 @@
+/* ICU Training — shared site chrome (header, search, badges, footer, lesson template).
+ * All classes are prefixed icu- so lesson stylesheets (e.g. assets/shock/shock.css) never collide.
+ * Tokens are prefixed --icu- for the same reason. */
+:root {
+  --icu-navy: #0b2545; --icu-navy-2: #13315c; --icu-navy-3: #1b3f73;
+  --icu-blue: #1565c0; --icu-blue-d: #0d47a1; --icu-sky: #e8f1fc; --icu-sky-2: #d4e5fa;
+  --icu-teal: #0097a7; --icu-teal-t: #00727f;
+  --icu-red: #d32f2f; --icu-red-d: #b71c1c; --icu-red-l: #fdecea; --icu-red-glow: #ff5c5c;
+  --icu-ink: #0f1f33; --icu-muted: #4a5b70; --icu-bg: #f4f7fb; --icu-card: #fff; --icu-line: #dbe3ee;
+  --icu-ok: #2e7d32;
+  --icu-r: 16px; --icu-r-s: 10px;
+  --icu-sh: 0 1px 2px rgba(11,37,69,.06), 0 8px 24px rgba(11,37,69,.08);
+  --icu-sh-l: 0 2px 6px rgba(11,37,69,.08), 0 18px 48px rgba(11,37,69,.16);
+  --icu-focus: 0 0 0 3px #fff, 0 0 0 6px #1e88e5;
+  --icu-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --icu-hdr-h: 60px;
+}
+.icu-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icu-skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: #fff; color: var(--icu-navy); padding: 10px 14px; border-radius: 8px; font-weight: 700; }
+.icu-skip:focus { top: 8px; }
+
+/* ---------- Header ---------- */
+.icu-hdr { position: sticky; top: 0; z-index: 50; background: rgba(11,37,69,.96); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: saturate(1.4) blur(8px); -webkit-backdrop-filter: saturate(1.4) blur(8px); font-family: var(--icu-font); }
+.icu-hdr-in { max-width: 1160px; margin: 0 auto; padding: 0 16px; height: var(--icu-hdr-h); display: flex; align-items: center; gap: 12px; }
+.icu-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; letter-spacing: -.01em; font-size: 1.08rem; margin-right: auto; border-radius: 8px; }
+.icu-logo svg { width: 34px; height: 34px; flex: none; }
+.icu-logo small { display: block; font-weight: 600; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #9fc3ef; line-height: 1; margin-top: 2px; }
+.icu-logo span { line-height: 1.1; }
+.icu-nav { display: flex; align-items: center; gap: 4px; }
+.icu-nav a, .icu-sbtn { color: #e3eefc; text-decoration: none; font: 600 .92rem/1 var(--icu-font); padding: 10px 12px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.icu-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.icu-nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -3px 0 var(--icu-red-glow); border-radius: 10px 10px 4px 4px; }
+.icu-sbtn { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); cursor: pointer; }
+.icu-sbtn:hover { background: rgba(255,255,255,.16); }
+.icu-sbtn svg { width: 18px; height: 18px; }
+.icu-kbd { font: 700 .72rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; padding: 3px 6px; color: #cfe1f7; }
+.icu-hdr a:focus-visible, .icu-hdr button:focus-visible { outline: none; box-shadow: var(--icu-focus); }
+@media (max-width: 620px) {
+  .icu-nav .icu-nav-x, .icu-sbtn .icu-kbd, .icu-sbtn .icu-sbtn-t { display: none; }
+  .icu-sbtn { padding: 10px 12px; }
+  .icu-logo small { display: none; }
+}
+
+/* ---------- Search (shared combobox; used inline on home and in the modal elsewhere) ---------- */
+.icu-search { position: relative; font-family: var(--icu-font); }
+.icu-sfield { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--icu-line); border-radius: 14px; padding: 0 14px; min-height: 56px; box-shadow: var(--icu-sh); transition: border-color .15s, box-shadow .15s; }
+.icu-sfield:focus-within { border-color: var(--icu-blue); box-shadow: 0 0 0 4px rgba(21,101,192,.18), var(--icu-sh); }
+.icu-sfield > svg { width: 22px; height: 22px; color: var(--icu-blue); flex: none; }
+.icu-sfield input { flex: 1; min-width: 0; border: 0; outline: 0; font: 500 1.06rem/1.3 var(--icu-font); color: var(--icu-ink); background: transparent; padding: 14px 0; }
+.icu-sfield input::placeholder { color: #6b7b90; }
+.icu-sfield input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.icu-sclear { border: 0; background: #eef3f9; color: var(--icu-muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; flex: none; }
+.icu-sclear:focus-visible { outline: none; box-shadow: var(--icu-focus); }
+.icu-sclear[hidden] { display: none; }
+.icu-sres { list-style: none; margin: 8px 0 0; padding: 6px; background: #fff; border: 1px solid var(--icu-line); border-radius: 14px; box-shadow: var(--icu-sh-l); max-height: min(60vh, 460px); overflow: auto; }
+.icu-search.is-pop .icu-sres { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; }
+.icu-sres[hidden] { display: none; }
+.icu-opt { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: var(--icu-ink); }
+.icu-opt[aria-selected="true"], .icu-opt:hover { background: var(--icu-sky); }
+.icu-opt[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--icu-blue); }
+.icu-opt-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--ac, var(--icu-blue)); color: #fff; font: 800 .7rem/1 var(--icu-font); grid-row: span 2; }
+.icu-opt-ic svg { width: 18px; height: 18px; }
+.icu-opt-t { font-weight: 650; line-height: 1.3; min-width: 0; }
+.icu-opt-t mark { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 1px; }
+.icu-opt-m { grid-column: 2; font-size: .8rem; color: var(--icu-muted); line-height: 1.3; }
+.icu-opt .icu-badge { grid-row: 1 / span 2; grid-column: 3; }
+.icu-sempty { padding: 14px; color: var(--icu-muted); font-size: .95rem; }
+.icu-snear { padding: 8px 14px 4px; color: var(--icu-muted); font-size: .82rem; font-weight: 700; }
+.icu-shint { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .82rem; color: var(--icu-muted); }
+.icu-shint kbd { font: 700 .72rem/1 ui-monospace, Menlo, monospace; border: 1px solid #c5d1df; border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; background: #fff; color: var(--icu-ink); }
+
+/* Modal search (non-home pages) */
+.icu-smodal { position: fixed; inset: 0; z-index: 90; background: rgba(6,20,40,.55); display: flex; justify-content: center; align-items: flex-start; padding: 10vh 14px 14px; }
+.icu-smodal[hidden] { display: none; }
+.icu-smodal-box { width: 100%; max-width: 640px; }
+.icu-smodal .icu-shint { color: #d9e6f6; }
+.icu-smodal .icu-shint kbd { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.4); }
+
+/* ---------- Badges ---------- */
+.icu-badge { display: inline-flex; align-items: center; gap: 5px; font: 800 .68rem/1 var(--icu-font); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.icu-badge-live { background: var(--icu-red-l); color: var(--icu-red-d); }
+.icu-badge-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--icu-red); box-shadow: 0 0 0 0 rgba(211,47,47,.6); animation: icu-ping 1.6s infinite; }
+.icu-badge-soon { background: #eef2f7; color: #55657a; }
+@keyframes icu-ping { 0% { box-shadow: 0 0 0 0 rgba(211,47,47,.55); } 80%, 100% { box-shadow: 0 0 0 7px rgba(211,47,47,0); } }
+
+/* Tier meter (3 bars) */
+.icu-tier { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
+.icu-tier i { width: 4px; border-radius: 2px; background: #c9d5e4; }
+.icu-tier i:nth-child(1) { height: 6px; } .icu-tier i:nth-child(2) { height: 10px; } .icu-tier i:nth-child(3) { height: 14px; }
+.icu-tier[data-t="quick"] i:nth-child(1), .icu-tier[data-t="standard"] i:nth-child(-n+2), .icu-tier[data-t="full"] i { background: var(--icu-blue); }
+.icu-tier[data-t="full"] i:nth-child(3) { background: var(--icu-red); }
+
+/* ---------- Buttons ---------- */
+.icu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 12px; font: 700 1rem/1.1 var(--icu-font); text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: transform .12s, background .15s, box-shadow .15s; }
+.icu-btn:focus-visible { outline: none; box-shadow: var(--icu-focus); }
+.icu-btn:active { transform: translateY(1px); }
+.icu-btn-red { background: var(--icu-red); color: #fff; box-shadow: 0 6px 18px rgba(211,47,47,.35); }
+.icu-btn-red:hover { background: var(--icu-red-d); }
+.icu-btn-blue { background: var(--icu-blue); color: #fff; }
+.icu-btn-blue:hover { background: var(--icu-blue-d); }
+.icu-btn-ghost { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.4); }
+.icu-btn-ghost:hover { background: rgba(255,255,255,.16); }
+.icu-btn-line { background: #fff; color: var(--icu-blue-d); border-color: var(--icu-sky-2); }
+.icu-btn-line:hover { border-color: var(--icu-blue); }
+
+/* ---------- Footer ---------- */
+.icu-ftr { background: var(--icu-navy); color: #c9d8ea; font: .88rem/1.55 var(--icu-font); margin-top: 56px; }
+.icu-ftr-in { max-width: 1160px; margin: 0 auto; padding: 28px 16px 36px; display: grid; gap: 14px; }
+.icu-ftr a { color: #fff; }
+.icu-ftr strong { color: #fff; }
+.icu-ftr .icu-ekg-div { color: var(--icu-red-glow); opacity: .7; }
+
+/* Heartbeat divider */
+.icu-ekg-div { display: block; width: 100%; height: 28px; color: var(--icu-red); }
+
+/* ---------- Lesson template (modules/module-template.html) ---------- */
+body.icu-page { margin: 0; font-family: var(--icu-font); color: var(--icu-ink); background: var(--icu-bg); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+.icu-page *, .icu-page *::before, .icu-page *::after { box-sizing: border-box; }
+:where(.icu-page) a { color: var(--icu-blue-d); }
+.icu-wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.icu-back { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0 0; }
+.icu-back a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; text-decoration: none; border: 1px solid rgba(255,255,255,.25); font-size: .9rem; }
+.icu-back a:first-child { background: #fff; color: var(--icu-navy); }
+.icu-back a:hover { background: rgba(255,255,255,.22); }
+.icu-back a:first-child:hover { background: var(--icu-sky); }
+.icu-back a:focus-visible { outline: none; box-shadow: var(--icu-focus); }
+.icu-lhero { background: radial-gradient(800px 300px at 90% -20%, rgba(255,92,92,.35), transparent 60%), linear-gradient(135deg, var(--icu-navy), var(--icu-navy-3)); color: #fff; padding-bottom: 28px; }
+.icu-lhero h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); margin: 18px 0 6px; letter-spacing: -.015em; line-height: 1.15; }
+.icu-lhero p { margin: 0; color: #d4e3f5; font-size: 1.05rem; }
+.icu-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.icu-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); font-size: .82rem; font-weight: 650; color: #fff; }
+.icu-card { background: var(--icu-card); border: 1px solid var(--icu-line); border-radius: var(--icu-r); box-shadow: var(--icu-sh); padding: 18px; margin: 18px 0; }
+.icu-card h2 { margin: 0 0 8px; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+.icu-num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--icu-blue); color: #fff; font-size: .9rem; flex: none; }
+.icu-pager { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .icu-badge-live::before { animation: none; }
+  .icu-btn, .icu-sfield { transition: none; }
+}

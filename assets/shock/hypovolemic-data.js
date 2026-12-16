@@ -12,27 +12,34 @@
 
   var D = {};
 
+  /* ---------- navigation (back bar, breadcrumb, sticky back link, end-of-page bar) ---------- */
+  D.backnav = {
+    back: { label: 'Shock states', href: 'index.html' },
+    links: [{ label: 'Multisystem', href: '../../index.html#multisystem', icon: 'grid' }, { label: 'Home', href: '../../index.html', icon: 'home' }],
+    crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Hypovolemic' }],
+    end: 'Done with hypovolemic shock?'
+  };
+
   /* ---------- page shell (hero + sections) ---------- */
   D.page = {
     title: 'Hypovolemic Shock',
     lead: 'Empty tank: lost volume → ↓ preload → ↓ cardiac output → ↓ O₂ to cells.',
-    crumbs: [{ label: 'ICU Training', href: '../../index.html' }, { label: 'Shock', href: 'index.html' }, { label: 'Hypovolemic' }],
-    hero: ['#5c0f16', '#b02a37', '#d9480f'],
+    eyebrow: 'CCRN test plan · Multisystem 17',
+    hero: ['#0b2545', '#13427a', '#d32f2f'],
     chips: [
       { label: 'CVP', dir: 'down', nl: '2–6' }, { label: 'PAWP', dir: 'down', nl: '8–12' }, { label: 'CO', dir: 'down', nl: '4–8' },
       { label: 'SVR', dir: 'up', nl: '800–1200' }, { label: 'HR', dir: 'up', nl: '60–100' }, { label: 'ScvO₂', dir: 'down', nl: '70–80%' }
     ],
     sections: [
-      { id: 'watch', nav: 'Watch', title: 'Watch: follow the blood', sub: 'About 70 seconds, inside the body: bleed → compensate → cells starve → rescue.', components: ['journey'] },
+      { id: 'watch', nav: 'Watch', title: 'Watch: follow the blood', sub: 'About 2½ minutes, narrated: bleed → compensate → cells starve → rescue.', components: ['journey'] },
       { id: 'causes', nav: 'Causes', title: 'Causes', sub: 'Blood out, or fluid out. Tap a cause.', components: ['causes'] },
       { id: 'bedside', nav: 'At the bedside', title: 'At the bedside', sub: 'Pick a stage. Tap the numbered chips to assess.', components: ['bedside'] },
-      { id: 'body', nav: 'Inside the body', title: 'Inside the body', sub: 'How the body fights back. Then zoom into the vessels and the heart.', components: ['body', 'vessels', 'co'] },
+      { id: 'body', nav: 'Inside the body', title: 'Inside the body', sub: 'How the body fights back, step by step. Watch the heart numbers.', components: ['body'] },
       { id: 'cell', nav: 'Cell level', title: 'At the cell level', sub: 'Drag the O₂ slider to the left.', components: ['cell'] },
       { id: 'fix', nav: 'Fix it', title: 'Fix it', sub: 'The nurse\'s priorities, in order.', components: ['steps', 'tiles', 'triad'] },
       { id: 'fluids', nav: 'IV solutions', title: 'Choose your IV solution', sub: 'Tap a fluid. Pick a scenario.', components: ['fluids'] },
       { id: 'sim', nav: 'Bolus simulator', title: 'Bolus simulator', sub: 'Treat, then reassess. Watch for overload.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'],
-        links: [{ label: '← Shock overview', href: 'index.html', ghost: true }, { label: 'All modules', href: '../../index.html', ghost: true }] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'] }
     ]
   };
 
@@ -41,7 +48,7 @@
     src: 'journey-hypovolemic.html?embed=1',
     href: 'journey-hypovolemic.html',
     title: '3D animation: follow the blood through hypovolemic shock',
-    caption: 'Auto-plays with captions. Tap the player to pause or skip scenes.',
+    caption: 'Tap play to watch with the narrator (captions on). Pause or skip scenes any time. Narration: <a href="../../assets/audio/CREDITS.txt">voice credits</a>.',
     aspect: { narrow: '9:16', wide: '16:9' },
     maxVh: 85
   };
@@ -198,81 +205,38 @@
     ]
   };
 
-  /* ---------- c) inside the body ---------- */
-  D.body = { gauge: { label: 'Vol', color: '#c92a2a' }, steps: [
-    { title: '1 · Volume is lost', text: 'Less blood returns to the heart → ↓ preload → ↓ stroke volume.',
-      parts: ['veins', 'heart'], state: { vol: 0.75, hr: 78 },
-      callouts: [{ part: 'veins', text: '↓ venous return (CVP falls)' }, { part: 'heart', text: 'Less filling → ↓ SV' }],
-      chain: ['↓ Volume', '↓ Preload', '↓ SV', '↓ CO', '↓ BP'] },
-    { title: '2 · Baroreceptors fire', text: 'Carotid and aortic stretch receptors sense the drop and alert the brainstem.',
-      parts: ['baro', 'brain'], state: { vol: 0.75, hr: 80, signals: ['sns'] },
-      callouts: [{ part: 'baro', text: '↓ stretch detected' }, { part: 'brain', text: 'Vasomotor center turns on the SNS' }],
-      chain: ['↓ Stretch', 'Brainstem', 'SNS on'] },
-    { title: '3 · Sympathetic surge', text: 'Adrenal medulla releases epinephrine + norepinephrine.',
-      parts: ['adrenalM', 'heart'], state: { vol: 0.74, hr: 108, signals: ['sns'] },
-      callouts: [{ part: 'adrenalM', text: 'Epinephrine + norepinephrine' }, { part: 'heart', text: '↑ HR, ↑ contractility' }],
-      chain: ['SNS', 'Catecholamines', '↑ HR', '↑ Contractility'] },
-    { title: '4 · The heart compensates', text: 'CO = HR × SV. SV is falling; HR rises but only partly offsets it.',
-      parts: ['heart'], state: { vol: 0.72, hr: 124, signals: ['sns'] },
-      callouts: [{ part: 'heart', text: 'Tachycardia = early sign' }],
-      chain: ['↓ SV', '↑ HR', 'CO partly held'] },
-    { title: '5 · Vessels constrict', text: 'Arterioles squeeze → ↑ SVR holds the BP. Diastolic BP holds → pulse pressure narrows.',
-      parts: ['aorta', 'skin'], state: { vol: 0.7, hr: 124, constrict: 1, signals: ['sns'] },
-      callouts: [{ part: 'aorta', text: '↑ SVR (afterload)' }, { part: 'skin', text: 'Cool, pale, slow cap refill' }],
-      chain: ['α₁ vasoconstriction', '↑ SVR', '↑ DBP', 'Narrow PP'] },
-    { title: '6 · Blood is shunted', text: 'Flow is diverted away from skin, gut and kidneys toward heart and brain.',
-      parts: ['brain', 'heart', 'gut', 'kidneys', 'skin'], state: { vol: 0.7, hr: 124, constrict: 1, shunt: 1 },
-      callouts: [{ part: 'brain', text: 'Protected' }, { part: 'heart', text: 'Protected' }, { part: 'gut', text: '↓ flow → ileus, GI ischemia' }, { part: 'kidneys', text: '↓ flow → ↓ urine' }, { part: 'skin', text: 'Cold, clammy' }],
-      chain: ['Skin, gut, kidneys ↓', 'Heart + brain ↑'] },
-    { title: '7 · RAAS', text: 'Low kidney flow → renin → angiotensin II → aldosterone.',
-      parts: ['kidneys', 'liver', 'lungs', 'adrenalC'], state: { vol: 0.7, hr: 122, constrict: 1, shunt: 1, signals: ['raas'] },
-      callouts: [{ part: 'kidneys', text: 'Renin released' }, { part: 'liver', text: 'Angiotensinogen → Ang I' }, { part: 'lungs', text: 'ACE: Ang I → Ang II' }, { part: 'adrenalC', text: 'Aldosterone: keeps Na⁺ + H₂O, excretes K⁺' }],
-      chain: ['Renin', 'Angiotensin I', 'ACE (lungs)', 'Angiotensin II', 'Vasoconstriction + aldosterone', 'Na⁺/H₂O kept, K⁺ lost'] },
-    { title: '8 · ADH', text: 'Posterior pituitary releases ADH → kidneys hold water → small, dark urine.',
-      parts: ['pituitary', 'kidneys'], state: { vol: 0.7, hr: 122, constrict: 1, shunt: 1, signals: ['adh'] },
-      callouts: [{ part: 'pituitary', text: 'ADH (vasopressin) released' }, { part: 'kidneys', text: 'Water reabsorbed → ↓ UO' }],
-      chain: ['↓ Volume / ↑ osmolality', 'ADH', 'H₂O reabsorbed', '↓ UO, concentrated'] },
-    { title: '9 · Compensation fails', text: 'Losses continue → CO and BP fall → cells go anaerobic → organ failure.',
-      parts: ['heart', 'brain', 'kidneys'], state: { vol: 0.52, hr: 150, constrict: 1, shunt: 1, fail: true, contractility: 0.3 },
-      callouts: [{ part: 'heart', text: 'Too fast to fill: SV + CO fall' }, { part: 'brain', text: 'Confusion → lethargy' }, { part: 'kidneys', text: 'AKI' }],
-      chain: ['↓ CO', 'Hypotension', 'Anaerobic metabolism', 'Lactic acidosis', 'MODS'] }
+  /* ---------- c) inside the body: ONE stepper = body map + one line + heart / CO gauge ----------
+   * heart: teaching numbers kept self-consistent with MAP ≈ CO × SVR / 80 + CVP (normal SV 60–100 mL, SVR 800–1200). */
+  D.body = { gauge: { label: 'Vol', color: '#d32f2f' }, baseline: { hr: 75, sv: 75, svr: 1200, map: 88 }, steps: [
+    { title: '1 · Volume is lost', text: 'Less blood returns to the heart → ↓ preload → <b>↓ stroke volume</b>.',
+      parts: ['veins', 'heart'], state: { vol: 0.88, hr: 78 },
+      labels: [{ part: 'veins', text: '↓ venous return' }, { part: 'heart', text: '↓ filling → ↓ SV' }],
+      heart: { hr: 78, sv: 66, svr: 1200, map: 80 } },
+    { title: '2 · Baroreceptors fire', text: 'Carotid + aortic sensors detect the drop → brainstem switches on the <b>SNS</b>.',
+      parts: ['baro', 'brain'], state: { vol: 0.85, hr: 86, signals: ['sns'] },
+      labels: [{ part: 'baro', text: '↓ stretch sensed' }, { part: 'brain', text: 'SNS on' }],
+      heart: { hr: 86, sv: 60, svr: 1250, map: 83 } },
+    { title: '3 · Sympathetic surge', text: 'Epinephrine + norepinephrine: <b>↑ HR, ↑ contractility</b> prop up CO.',
+      parts: ['adrenalM', 'heart'], state: { vol: 0.8, hr: 104, signals: ['sns'] },
+      labels: [{ part: 'adrenalM', text: 'Epi + norepi' }, { part: 'heart', text: '↑ HR, ↑ squeeze' }],
+      heart: { hr: 104, sv: 50, svr: 1250, map: 83 } },
+    { title: '4 · Vessels constrict', text: '<b>↑ SVR holds the BP</b>; skin, gut, kidneys get less flow. Pulse pressure narrows.',
+      parts: ['aorta', 'skin', 'gut', 'kidneys'], state: { vol: 0.74, hr: 116, constrict: 1, shunt: 1, signals: ['sns'] },
+      labels: [{ part: 'aorta', text: '↑ SVR' }, { part: 'skin', text: 'Cool, pale' }],
+      heart: { hr: 116, sv: 36, svr: 1550, map: 82 } },
+    { title: '5 · RAAS', text: 'Renin → angiotensin II (squeezes vessels) → aldosterone: kidneys <b>keep Na⁺ + water</b>.',
+      parts: ['kidneys', 'lungs', 'adrenalC'], state: { vol: 0.74, hr: 116, constrict: 1, shunt: 1, signals: ['raas'] },
+      labels: [{ part: 'adrenalC', text: 'Aldosterone' }, { part: 'kidneys', text: 'Renin' }],
+      heart: { hr: 116, sv: 36, svr: 1600, map: 85 } },
+    { title: '6 · ADH', text: 'Pituitary releases ADH (vasopressin): water kept, vessels squeezed → <b>small, dark urine</b>.',
+      parts: ['pituitary', 'kidneys'], state: { vol: 0.75, hr: 114, constrict: 1, shunt: 1, signals: ['adh'] },
+      labels: [{ part: 'pituitary', text: 'ADH' }, { part: 'kidneys', text: 'H₂O kept → ↓ UO' }],
+      heart: { hr: 114, sv: 37, svr: 1600, map: 86 } },
+    { title: '7 · Compensation fails', text: 'Losses outrun compensation: too fast to fill → <b>CO ↓, BP ↓</b> → lactate, MODS.',
+      parts: ['heart', 'brain', 'kidneys'], state: { vol: 0.52, hr: 148, constrict: 1, shunt: 1, fail: true, contractility: 0.3 },
+      labels: [{ part: 'heart', text: 'Too fast to fill' }, { part: 'brain', text: 'Confused' }, { part: 'kidneys', text: 'AKI' }],
+      heart: { hr: 148, sv: 20, svr: 1300, map: 49 } }
   ] };
-
-  /* ---------- c2) close-up: artery / capillary / vein / heart, per stage ---------- */
-  D.vessels = {
-    title: 'Zoom in: vessels + heart',
-    stages: [
-      { label: 'Normal', short: 'N', sev: 'normal', hr: 78, art: 0, vein: 1, refill: 0, lv: 1,
-        tags: { artery: 'Normal tone', cap: 'Balanced', vein: 'Full, round', heart: 'Normal filling' } },
-      { label: 'Class I', short: 'I', sev: 'mild', hr: 96, art: 0.25, vein: 0.8, refill: 0.3, lv: 0.88,
-        tags: { artery: 'Slight squeeze', cap: 'Fluid pulled in', vein: 'Less full', heart: 'Slightly less fill' } },
-      { label: 'Class II', short: 'II', sev: 'moderate', hr: 114, art: 0.55, vein: 0.55, refill: 0.65, lv: 0.7,
-        tags: { artery: 'Constricted · ↑ SVR', cap: 'Refill from tissues', vein: 'Flattening · ↓ CVP', heart: '↓ Preload · ↓ SV' } },
-      { label: 'Class III', short: 'III', sev: 'severe', hr: 132, art: 0.8, vein: 0.3, refill: 0.85, lv: 0.5,
-        tags: { artery: 'Tight · ↑↑ SVR', cap: 'Maximal refill', vein: 'Flat · CVP low', heart: 'Under-filled' } },
-      { label: 'Class IV', short: 'IV', sev: 'critical', hr: 148, art: 1, vein: 0.12, refill: 0.5, lv: 0.3,
-        tags: { artery: 'Maximal squeeze', cap: 'Refill can\'t keep up', vein: 'Collapsed', heart: 'Nearly empty · ↓↓ CO' } }
-    ]
-  };
-
-  /* CO = HR × SV: HR rises only partly, so CO drifts down from Class II on; ↑ SVR holds BP for a while. */
-  D.co = {
-    title: 'Role of the heart',
-    label: 'Blood volume lost',
-    max: 50,
-    model: function (f) {
-      var sv = 70 * (1 - 1.7 * f);
-      var hr = Math.min(150, 72 + 150 * f);
-      if (hr > 140) sv = sv * (1 - (hr - 140) * 0.012);
-      sv = Math.max(8, sv);
-      var co = hr * sv / 1000;
-      var r = { hr: hr, sv: sv };
-      if (f < 0.05) { r.note = 'Normal: no compensation needed.'; r.sev = 'normal'; }
-      else if (co >= 4) { r.note = 'Compensating: HR rises but cannot fully offset the falling SV. Vasoconstriction (↑ SVR) holds the BP.'; r.sev = 'moderate'; }
-      else { r.note = 'Decompensated: CO falls → BP drops. A very fast HR leaves less time to fill.'; r.sev = 'critical'; }
-      return r;
-    }
-  };
 
   /* ---------- d) cell level ---------- */
   D.cell = {
@@ -397,37 +361,169 @@
   function kit() { return window.ShockUI.simKit; }
   function stageInterp(f, group, key) { return kit().stageInterp(D.bedside.stages, ANCH_F, f, group, key); }
   function lactTarget(f) { return 1 + Math.max(0, f - 0.08) * 16; }
-  function bleed(st) { if (st.bleeding) { st.deficit += 250; st.hgb -= 0.3; } }
+  // whole-blood loss does not lower Hgb by itself (it lags); Hgb falls mainly by crystalloid hemodilution below
+  function bleed(st) { if (st.bleeding) { st.deficit = Math.min(4000, st.deficit + 250); } }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  // keep every lab inside physiologic limits however many times a button is pressed
+  function bound(st) {
+    st.hgb = cl(st.hgb, 3, 18); st.ica = Math.round(cl(st.ica, 0.7, 1.35) * 100) / 100;   // 2 decimals: what is shown is what is judged st.inr = cl(st.inr, 0.9, 3.5);
+    st.temp = cl(st.temp, 33.5, 38); st.cl = cl(st.cl, 95, 118); st.hco3 = cl(st.hco3, 12, 30);
+    st.deficit = cl(st.deficit, 0, 4000); st.excess = cl(st.excess, 0, 3000);
+  }
   function fill(st, ml) {
     // ml of effective intravascular volume added; anything beyond the deficit is overload
     var used = Math.min(st.deficit, ml);
     st.deficit -= used;
     st.excess += ml - used;
   }
-  function vmsg(st, pre) {
-    var v = D.sim.derive(st).vitals;
-    return pre + ' → HR ' + Math.round(v.hr) + ', MAP ' + Math.round(kit().map(v)) + ', UO ' + Math.round(v.uo) + ' mL/h';
+  // the simulator itself appends the "what changed" numbers (HR 128→118 …) to every log line
+  function vmsg(st, pre) { return pre + '.' + (st.hem && st.bleeding ? ' Still bleeding.' : ''); }
+
+  /* guided mode: one ordered list of expected steps per scenario (format: see "sim.guide" in shock.js).
+   * Sequences follow ATLS 10th ed. / AACN: hemorrhage = call for blood, stop the source, blood 1:1(:1) early with
+   * crystalloid ≤ 1 L, TXA < 3 h, warm products, replace iCa²⁺, resuscitate to perfusion endpoints.
+   * Non-hemorrhagic volume loss = isotonic boluses, reassess after EACH one, stop when perfused / not responsive. */
+  // "Perfused" = the bedside endpoints the learner sees (D.sim.checks that carry a `miss` text: HR, MAP, UO,
+  // mental status, cap refill, lactate), not a hidden deficit. Lungs / overload are judged separately.
+  function ends(st) {
+    var d = D.sim.derive(st), r = d.vitals;
+    var v = { hr: Math.round(r.hr), sbp: Math.round(r.sbp), dbp: Math.round(r.dbp), uo: Math.round(r.uo), cr: +(+r.cr).toFixed(1) };
+    v.map = kit().map(v);
+    var miss = [];
+    D.sim.checks.forEach(function (c) { if (c.miss && c.test(v, st, d) === false) miss.push(c.miss(v, st, d)); });
+    return { v: v, miss: miss, over: d.overload > 0.4 };
   }
+  function perfused(st) { var e = ends(st); return !e.miss.length && !e.over; }
+  function missing(st) { return ends(st).miss.join(', '); }
+  function vit(st) { var v = D.sim.derive(st).vitals; return { hr: Math.round(v.hr), bp: Math.round(v.sbp) + '/' + Math.round(v.dbp), map: kit().map({ sbp: Math.round(v.sbp), dbp: Math.round(v.dbp) }), uo: Math.round(v.uo) }; }
+  function now(st) { var v = vit(st); return 'HR ' + v.hr + ', MAP ' + v.map + ', UO ' + v.uo + ' mL/h'; }
+  function reassess(st) {
+    var e = ends(st);
+    return 'Reassessed: ' + now(st) + ', lactate ' + st.lact.toFixed(1) + ', lungs ' + (e.over ? 'crackles' : 'clear') + '. ' +
+      (e.over ? '<b>Overloaded: stop fluids.</b>' : !e.miss.length ? '<b>Endpoints met: perfused.</b>' : '<b>Still under-perfused:</b> ' + e.miss.join(', ') + '.');
+  }
+  var NOBLEED = 'No bleeding here: replace what she lost with isotonic crystalloid.';
+  function ratio(st) { return st.rbc + ' PRBC : ' + st.ffp + ' plasma'; }
+  function oneOne(st) { var a = []; if (st.rbc <= st.ffp) a.push('prbc'); if (st.ffp <= st.rbc) a.push('ffp'); return a; }
+  var STEPS_HEM = [
+    { id: 'blood-call', label: 'Call for blood', all: ['labs', 'mtp'], ok: ['prbc'],
+      cue: function (st) { var v = vit(st); return 'Pelvic fracture. HR ' + v.hr + ', BP ' + v.bp + ', still bleeding. Two 14 G IVs are in.'; },
+      why: { labs: 'Type & crossmatch now so blood bank can match units; baseline Hgb, INR, fibrinogen, lactate, iCa²⁺.',
+        mtp: 'Class III shock with ongoing bleeding: activate MTP so PRBC, plasma and platelets arrive together (1:1:1).' },
+      okWhy: { prbc: 'OK: emergency-release O-neg PRBC can start now (ATLS). You still need the blood bank behind it.' },
+      wrong: { ffp: 'Plasma comes from the blood bank: get the products coming first.' } },
+    { id: 'source', label: 'Stop the source', accept: ['ctrl'], parallel: true, ok: ['prbc', 'ffp'],
+      cue: function (st) { return 'Blood is on the way. ' + now(st) + '. The pelvis keeps bleeding.'; },
+      why: 'Hemorrhage control is the definitive fix: pelvic binder now, then OR / IR. Volume can\'t outrun an open bleed.',
+      okWhy: { prbc: 'OK: blood can run meanwhile, but volume can\'t outrun an open bleed.', ffp: 'OK: plasma can run meanwhile, but volume can\'t outrun an open bleed.' } },
+    { id: 'one-one', label: 'Blood 1:1', all: ['prbc', 'ffp'],
+      cue: function (st) { return 'Binder on, OR / IR called. ' + now(st) + ', lactate ' + st.lact.toFixed(1) + '. MTP cooler is here.'; },
+      why: { prbc: 'Warmed PRBC restores O₂-carrying volume. Use a blood warmer: cold blood worsens bleeding.',
+        ffp: 'Plasma with PRBC (1:1) replaces clotting factors and treats the coagulopathy (INR ↑).' },
+      wrong: { prbc: 'Keep it 1:1: plasma goes with each PRBC.', ffp: 'Keep it 1:1: PRBC goes with each plasma.' } },
+    // TXA is time-critical: accepted at ANY earlier step (anytime), and blood may keep running meanwhile
+    { id: 'txa', label: 'TXA < 3 h', accept: ['txa'], parallel: true, anytime: true, ok: oneOne,
+      cue: function (st) { return ratio(st) + ' in. ' + now(st) + '. Injury 40 min ago.'; },
+      why: 'TXA 1 g IV as early as possible, within 3 h of injury: fewer bleeding deaths (CRASH-2). After 3 h it can harm.',
+      okWhy: { prbc: 'Fine: blood keeps running while TXA is drawn up (keep 1:1).', ffp: 'Fine: blood keeps running while TXA is drawn up (keep 1:1).' },
+      wrong: { prbc: 'Keep it 1:1: plasma goes with each PRBC.', ffp: 'Keep it 1:1: PRBC goes with each plasma.' } },
+    { id: 'ca', label: 'Replace iCa²⁺', accept: ['ca'], anytime: function (st) { return st.ica < 1.12; },
+      cue: function (st) { return 'Citrate in stored blood binds calcium: iCa²⁺ ' + st.ica.toFixed(2) + ' mmol/L (normal 1.12–1.32).'; },
+      why: 'Low iCa²⁺ weakens contraction and clotting: replace per protocol during MTP.' },
+    { id: 'more', label: 'Continue 1:1', accept: oneOne,
+      ok: function (st) { return st.ica < 1.12 ? ['assess', 'ca'] : ['assess']; },
+      until: function (st) { return perfused(st) && st.rbc === st.ffp; },
+      cue: function (st) { var m = missing(st); return now(st) + ', lactate ' + st.lact.toFixed(1) + '. ' + (m ? 'Still under-perfused: ' + m + '.' : 'Endpoints met, but ' + ratio(st) + '.') + ' Hgb lags: treat perfusion, not the Hgb.'; },
+      why: function (st, d, g, id) {
+        var m = missing(st);
+        return (id === 'prbc' ? 'Warmed PRBC, 1:1 with plasma.' : 'Plasma, 1:1 with PRBC.') +
+          (m ? ' Still under-perfused: ' + m + '.' : st.rbc !== st.ffp ? ' Endpoints met: balance 1:1 (' + ratio(st) + '), then stop.' : ' Endpoints met at ' + ratio(st) + '.');
+      },
+      okWhy: { assess: function (st) { var m = missing(st); return 'Good habit: reassess between units. ' + (m ? 'Still under-perfused: ' + m + '. Keep going 1:1.' : 'Endpoints met: balance 1:1 (' + ratio(st) + ').'); },
+        ca: 'Yes: citrate keeps lowering iCa²⁺. During MTP, replace it whenever it is < 1.12.' },
+      wrong: { prbc: 'Keep 1:1: give plasma before the next PRBC.', ffp: 'Keep 1:1: give PRBC before the next plasma.',
+        ca: function (st) { return 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal: recheck after the next units.'; } } },
+    { id: 'stop', label: 'Recheck iCa²⁺ & stop', all: function (st) { return st.ica < 1.12 ? ['ca', 'stopfl'] : ['stopfl']; }, ok: ['assess'],
+      cue: function (st) { return now(st) + ', lactate ' + st.lact.toFixed(1) + ', ' + ratio(st) + '. More units → more citrate: iCa²⁺ ' + st.ica.toFixed(2) + '.'; },
+      why: { ca: 'Recheck iCa²⁺ after more units and replace: citrate keeps binding it.',
+        stopfl: 'Endpoints met (MAP ≥ 65, UO ≥ 0.5 mL/kg/h, lactate clearing): stop products here, watch for rebleeding.' },
+      okWhy: { assess: function (st) { return reassess(st).replace(/<[^>]+>/g, '') + ' Decide what comes next.'; } },
+      wrong: { prbc: 'Endpoints met and bleeding controlled: more blood now = over-transfusion. Stop.',
+        ffp: 'Endpoints met at 1:1, INR improving: no more plasma needed now.',
+        ca: function (st) { return 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal: not needed now.'; } } }
+  ];
+  var WRONG_HEM = {
+    lr: 'Hemorrhage needs blood, not crystalloid: it dilutes clotting factors and Hgb. With blood available, skip it (ATLS caps crystalloid at 1 L).',
+    ns: 'Hemorrhage needs blood, not NS: it dilutes clotting factors and adds chloride. With blood available, skip it (ATLS caps crystalloid at 1 L).',
+    plr: 'Avoid PLR with a pelvic fracture / active bleeding: it can worsen the bleed.',
+    ca: function (st) { return st.ica < 1.12 ? 'iCa²⁺ ' + st.ica.toFixed(2) + ' is low: replace it, but first finish this step.' : 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal: not needed yet. Recheck after blood.'; },
+    assess: 'You already know the answer: still in shock. Act first, then reassess.',
+    stopfl: function (st) { var m = missing(st); return m ? 'Not yet: still in shock (' + m + '). Keep resuscitating.' : st.bleeding ? 'Not yet: still bleeding.' : 'Not yet: balance 1:1 first (' + ratio(st) + ').'; }
+  };
+  var STEPS_GI = [
+    { id: 'bolus1', label: 'First bolus', accept: ['lr', 'ns'], ok: ['plr', 'labs'],
+      cue: function (st) { var v = vit(st); return 'Day 3 vomiting / diarrhea. HR ' + v.hr + ', BP ' + v.bp + ' (narrow PP), UO ' + v.uo + ' mL/h, lungs clear.'; },
+      why: { lr: 'Isotonic, balanced 500 mL bolus (LR): replaces lost volume without a chloride load.',
+        ns: 'Isotonic NS works. For large volumes LR is preferred (less hyperchloremic acidosis).' },
+      okWhy: { plr: 'Fine: PLR shows she is fluid responsive. Now give the bolus.', labs: 'Good: BMP for K⁺ / Na⁺ / HCO₃⁻. Don\'t delay the bolus.' },
+      wrong: { assess: 'Baseline is already clear: dry and under-perfused. Give a bolus, then reassess.' } },
+    { id: 'reassess1', label: 'Reassess', accept: ['assess'], ok: ['plr', 'labs'],
+      cue: function (st) { return '500 mL in. Has it helped? Is it safe to give more?'; },
+      why: function (st) { return 'Reassess after EVERY bolus. ' + reassess(st).replace(/<[^>]+>/g, ''); },
+      okWhy: { plr: 'PLR: still fluid responsive. Now reassess the full picture.', labs: 'Labs sent. Now reassess after the bolus.' },
+      wrong: { lr: 'Reassess first: check HR, MAP, UO and lungs after every bolus.', ns: 'Reassess first: check HR, MAP, UO and lungs after every bolus.' } },
+    { id: 'repeat', label: 'Bolus ↔ reassess', ok: ['plr', 'labs'],
+      accept: function (st, d, g) { return g.last === 'assess' ? ['lr', 'ns'] : ['assess']; },
+      until: function (st, d, g) { return perfused(st) && g.last === 'assess'; },
+      cue: function (st, d, g) { return g.last === 'assess' ? now(st) + ', lungs clear. Still under-perfused: ' + (missing(st) || 'not yet') + '.' : '500 mL in. Check before the next one.'; },
+      why: function (st, d, g, id) { return id === 'assess' ? reassess(st).replace(/<[^>]+>/g, '') : 'Still dry, lungs clear: another 500 mL isotonic bolus.'; },
+      okWhy: { plr: 'PLR: still fluid responsive.', labs: 'Labs sent.' },
+      wrong: { lr: 'Reassess after EACH bolus before giving the next.', ns: 'Reassess after EACH bolus before giving the next.',
+        assess: 'You just reassessed: still dry, lungs clear. Give the next bolus.' } },
+    { id: 'stop', label: 'Endpoints met: stop', accept: ['stopfl', 'plr'], ok: ['assess', 'labs'],
+      cue: function (st) { return 'After ' + (st.cryst / 1000).toFixed(1) + ' L: ' + now(st) + ', lactate ' + st.lact.toFixed(1) + ', lungs clear.'; },
+      ask: 'Does she still need fluid?',
+      why: function (st, d, g, id) {
+        if (id === 'stopfl') return 'Endpoints met (HR < 100, MAP ≥ 65, UO ≥ 0.5 mL/kg/h, lactate clearing): stop boluses, maintenance / PO, keep reassessing (overload risk).';
+        return st.plr ? 'PLR: still preload-responsive, but the endpoints are met. Responsive ≠ needs fluid: stop boluses, keep reassessing.' : 'PLR: SV ↑ < 10% = not fluid responsive. Stop boluses, keep reassessing (overload risk).';
+      },
+      okWhy: { assess: 'Still perfused: endpoints met. Now decide: more fluid or not?', labs: 'Labs sent.' },
+      wrong: { lr: 'Endpoints met: more fluid now only adds overload risk.', ns: 'Endpoints met: more fluid now only adds overload risk.' } }
+  ];
+  var WRONG_GI = { prbc: NOBLEED, ffp: NOBLEED, mtp: NOBLEED, txa: 'No bleeding: TXA has no role here.',
+    ca: 'iCa²⁺ is normal: calcium is not needed.',
+    stopfl: function (st) { var m = missing(st); return m ? 'Not yet: still under-perfused (' + m + ').' : 'Reassess first: confirm the endpoints, then decide.'; } };
+  function wrap(st, list) { var v = vit(st); return 'Now: HR ' + v.hr + ', MAP ' + v.map + ', UO ' + v.uo + ' mL/h, lactate ' + st.lact.toFixed(1) + ' (' + list + '). '; }
 
   D.sim = {
     weight: 70,
     ranges: D.bedside.ranges,
     monitor: { extras: ['pp', 'si', 'uo', 'cr', 'lact'], title: 'Bolus simulator' },
-    labels: { checks: 'Reassess after every bolus' },
+    labels: { checks: 'Reassess after every bolus', intro: 'Guided: choose the best next step. Free play: experiment. Switching restarts the run.' },
     scenarios: [
       { id: 'hem', label: 'Trauma: bleeding', sub: 'Class III', hem: true, bleeding: true, deficit: 1750, hgb: 9.8, bag: 'LR',
-        start: 'MVC, pelvic fracture. HR 130s, BP 80s/60s. Two 14 G IVs in. Still bleeding.' },
+        start: 'MVC, pelvic fracture. HR 130s, BP 80s/60s. Two 14 G IVs in. Still bleeding.', steps: STEPS_HEM, wrong: WRONG_HEM,
+        summary: function (st) { return '<b>' + ratio(st) + '</b>' + (st.cryst ? ', ' + (st.cryst / 1000).toFixed(1) + ' L crystalloid' : ', no crystalloid') + '. ' + wrap(st, 'endpoints met') +
+          '<b>Take-home:</b> stop the source, blood 1:1 early, TXA &lt; 3 h, replace Ca²⁺, stop at the endpoints.'; } },
       { id: 'gi', label: 'Vomiting / diarrhea', sub: 'no bleeding', hem: false, bleeding: false, deficit: 900, hgb: 15.8, bag: 'LR',
-        start: 'Day 3 of gastroenteritis. Dry, restless. HR ~108, BP ~120/89 (narrow PP), UO ~30 mL/h. No bleeding.' }
+        start: 'Day 3 of gastroenteritis. Dry, restless. HR ~108, BP ~120/89 (narrow PP), UO ~30 mL/h. No bleeding.', steps: STEPS_GI, wrong: WRONG_GI,
+        summary: function (st) { return '<b>Total ' + (st.cryst / 1000).toFixed(1) + ' L</b> isotonic crystalloid in ' + (st.cryst / 500) + ' boluses. ' + wrap(st, 'endpoints met, lungs clear') +
+          '<b>Take-home:</b> bolus → reassess → stop when perfused, before overload.'; } }
     ],
+    // the first 7 = the original Free play set, same order; guided:true actions show in Guided mode only
     actions: [
-      { id: 'lr', label: '500 mL LR bolus', icon: 'drop', kind: 'fluid' },
-      { id: 'ns', label: '500 mL NS bolus', icon: 'drop', kind: 'fluid' },
-      { id: 'prbc', label: '1 unit PRBC', icon: 'blood', kind: 'blood' },
-      { id: 'ffp', label: '1 unit plasma', icon: 'blood', kind: 'blood' },
-      { id: 'ctrl', label: 'Control bleeding', icon: 'bandage', kind: 'key', enabled: function (s) { return s.hem && s.bleeding; } },
-      { id: 'plr', label: 'Passive leg raise', icon: 'legs', kind: 'test' },
-      { id: 'ca', label: 'Give calcium', icon: 'syringe', kind: 'test' }
+      { id: 'lr', label: '500 mL LR bolus', short: '500 mL LR', icon: 'drop', kind: 'fluid' },
+      { id: 'ns', label: '500 mL NS bolus', short: '500 mL NS', icon: 'drop', kind: 'fluid' },
+      { id: 'prbc', label: '1 unit PRBC', short: 'PRBC', icon: 'blood', kind: 'blood' },
+      { id: 'ffp', label: '1 unit plasma', short: 'plasma', icon: 'blood', kind: 'blood' },
+      { id: 'ctrl', label: 'Control bleeding', short: 'binder → OR / IR', icon: 'bandage', kind: 'key', enabled: function (s) { return s.hem && s.bleeding; } },
+      { id: 'plr', label: 'Passive leg raise', short: 'PLR', icon: 'legs', kind: 'test' },
+      { id: 'ca', label: 'Give calcium', short: 'calcium', icon: 'syringe', kind: 'test' },
+      { id: 'mtp', label: 'Activate MTP', short: 'MTP', icon: 'blood', kind: 'blood', guided: true, enabled: function (s) { return !s.mtp; } },
+      { id: 'txa', label: 'TXA 1 g IV', short: 'TXA', icon: 'syringe', kind: 'test', guided: true, enabled: function (s) { return !s.txa; } },
+      { id: 'labs', label: 'Type & crossmatch + labs', short: 'T&C + labs', icon: 'flask', kind: 'test', guided: true, enabled: function (s) { return !s.labs; } },
+      { id: 'assess', label: 'Reassess: HR, MAP, UO, lungs', short: 'reassess', icon: 'steth', kind: 'test', guided: true },
+      { id: 'stopfl', label: 'Stop boluses, keep monitoring', short: 'stop boluses', icon: 'block', kind: 'key', guided: true }
     ],
     init: function (s) {
       var st = { hem: s.hem, bleeding: s.bleeding, deficit: s.deficit, excess: 0, cryst: 0, rbc: 0, ffp: 0, hgb: s.hgb,
@@ -440,13 +536,13 @@
       if (a === 'lr' || a === 'ns') {
         st.cryst += 500; st.t += 15; st.bag = a === 'lr' ? 'LR' : 'NS';
         fill(st, 125);                      // ~1/4 of 500 mL stays intravascular; the rest goes interstitial (edema)
-        st.hgb -= 0.35; st.inr += st.hem ? 0.05 : 0; st.temp -= 0.05;
+        st.hgb -= st.hgb * 0.03; st.inr += st.hem ? 0.05 : 0; st.temp -= 0.05;   // hemodilution: ~3% per 500 mL
         if (a === 'ns') { st.cl = Math.min(118, st.cl + 2); st.hco3 = Math.max(14, st.hco3 - 1); }
         bleed(st);
         msg = vmsg(st, '+500 mL ' + (a === 'lr' ? 'LR' : 'NS'));
       } else if (a === 'prbc') {
         if (!st.hem) { return { text: 'No bleeding or anemia (Hgb ' + st.hgb.toFixed(1) + '): blood is not indicated here.', sev: 'moderate' }; }
-        st.rbc += 1; st.t += 20; fill(st, 330); st.hgb += 0.8; st.ica -= 0.04; st.temp -= 0.05;
+        st.rbc += 1; st.t += 20; fill(st, 330); st.hgb += 1; st.ica -= 0.04; st.temp -= 0.02;   // ~1 g/dL per unit; warmed blood
         bleed(st);
         msg = vmsg(st, '+1 unit PRBC (warmed)');
       } else if (a === 'ffp') {
@@ -455,6 +551,7 @@
         bleed(st);
         msg = vmsg(st, '+1 unit plasma');
       } else if (a === 'ctrl') {
+        if (!st.hem || !st.bleeding) { return { text: 'No active bleeding to control.', sev: 'info' }; }
         st.bleeding = false; st.t += 30;
         msg = 'Bleeding controlled (OR / IR). Now volume can catch up.'; sev = 'normal';
       } else if (a === 'plr') {
@@ -463,16 +560,34 @@
         }
         st.t += 2;
         st.plr = st.deficit > 300;
-        msg = st.plr ? 'PLR (test): SV ↑ ~18% → fluid responsive. More volume may help.' : 'PLR (test): SV ↑ < 10% → not fluid responsive. Stop boluses, reassess.';
+        msg = st.plr ? (perfused(st) ? 'PLR (test): SV ↑ ~12% → still preload-responsive, but the endpoints are met. Responsive ≠ needs fluid: stop boluses, reassess.' : 'PLR (test): SV ↑ ~18% → fluid responsive. More volume may help.') : 'PLR (test): SV ↑ < 10% → not fluid responsive. Stop boluses, reassess.';
         sev = st.plr ? 'info' : 'normal';
         return { text: msg, sev: sev };
       } else if (a === 'ca') {
-        if (st.ica < 1.12) { st.ica = 1.16; return { text: 'Calcium given per protocol → iCa²⁺ 1.16 mmol/L.', sev: 'normal' }; }
+        if (st.ica < 1.12) { st.ica = 1.16; st.t += 5; return { text: 'Calcium given per protocol → iCa²⁺ 1.16 mmol/L.', sev: 'normal' }; }
         return { text: 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal — calcium not needed.', sev: 'moderate' };
+      } else if (a === 'labs') {
+        st.labs = true; st.t += 5;
+        return { text: st.hem ? 'Sent: type &amp; crossmatch, CBC, INR / fibrinogen, lactate, iCa²⁺, ABG.' : 'Sent: BMP (K⁺, Na⁺, HCO₃⁻, Cr), lactate.', sev: 'info' };
+      } else if (a === 'mtp') {
+        if (!st.hem) { return { text: 'No hemorrhage: massive transfusion is not indicated.', sev: 'moderate' }; }
+        st.mtp = true; st.t += 2;
+        return { text: '<b>MTP activated:</b> PRBC + plasma + platelets 1:1:1, through a blood warmer.', sev: 'info' };
+      } else if (a === 'txa') {
+        if (!st.hem) { return { text: 'No traumatic bleeding: TXA is not indicated.', sev: 'moderate' }; }
+        st.txa = true; st.t += 10;
+        return { text: '<b>TXA 1 g IV</b> over 10 min (within 3 h of injury), then 1 g over 8 h.', sev: 'normal' };
+      } else if (a === 'stopfl') {
+        st.stopped = true;
+        return { text: perfused(st) ? 'Boluses stopped: endpoints met. Maintenance / PO, reassess often' + (st.hem ? ', watch for rebleeding.' : '.') : 'Boluses stopped, but perfusion is not back: ' + missing(st) + '.', sev: perfused(st) ? 'normal' : 'moderate' };
+      } else if (a === 'assess') {
+        st.t += 5;
+        return { text: reassess(st), sev: perfused(st) ? 'normal' : 'info' };
       }
       // lactate moves halfway toward the perfusion target after each timed action
       st.lact = kit().ease(st.lact, lactTarget(st.deficit / 5000), 0.5);
       st.plr = null;
+      bound(st);
       return { text: msg, sev: sev };
     },
     derive: function (st) {
@@ -481,25 +596,29 @@
       ['hr', 'sbp', 'dbp', 'spo2', 'rr', 'uo', 'cr', 'pleth'].forEach(function (k) { v[k] = stageInterp(f, 'vitals', k); });
       var p = {};
       ['pallor', 'mottle', 'sweat', 'cyan', 'mental', 'neck', 'urine', 'conc', 'dry'].forEach(function (k) { p[k] = stageInterp(f, 'patient', k); });
-      var ol = Math.min(2, st.excess / 400);             // overload level: rises with every extra bolus
+      var ol = Math.min(2, st.excess / 800);             // overload level: needs repeated overshoot (~2–3 extra boluses)
       if (st.ica < 1.0) v.hr += 4;
       if (ol > 0) {                                       // pulmonary edema: HR, RR up and SpO2 down with each bolus
         v.hr += 22 * ol; v.rr += 12 * ol; v.spo2 -= 7 * ol;
       }
       v.temp = st.temp; v.lact = st.lact;
-      p.neck = ol > 0.15 ? Math.min(1, p.neck + ol * 1.6) : p.neck;
-      p.crackles = ol > 0.25 ? Math.min(1, ol + 0.3) : 0;
+      p.neck = ol > 0.25 ? Math.min(1, p.neck + ol * 1.6) : p.neck;
+      p.crackles = ol > 0.4 ? Math.min(1, ol + 0.3) : 0;
       p.edema = Math.min(1, Math.max(0, (st.cryst - 2000) / 3000) + ol * 0.6);
       p.cyan = Math.min(1, p.cyan + ol * 0.5);
-      if (ol > 0.25) p.mental = Math.max(p.mental, 2);
+      if (ol > 0.4) p.mental = Math.max(p.mental, 2);
       var alerts = [];
-      if (st.hem && st.bleeding && (st.cryst + st.rbc + st.ffp) > 0) alerts.push({ sev: 'severe', text: 'Still bleeding: volume can\'t keep up. <b>Stop the source.</b>' });
+      if (st.hem && st.bleeding && (st.cryst + st.rbc + st.ffp) > 0) alerts.push({ sev: 'severe', text: f >= 0.06 ? 'Still bleeding: volume can\'t keep up. <b>Stop the source.</b>' : 'Still bleeding: <b>stop the source</b> (OR / IR) — volume alone is not the fix.' });
       if (st.hem && st.bleeding && st.cryst >= 1000) alerts.push({ sev: 'moderate', text: '≥ 1 L crystalloid in hemorrhage (ATLS): <b>switch to blood products.</b>' });
-      if (st.hem && st.hgb < 7) alerts.push({ sev: 'severe', text: 'Hgb &lt; 7 g/dL: <b>transfuse PRBC</b> per protocol.' });
-      if (ol > 0.25) alerts.push({ sev: 'critical', text: '<b>Fluid overload:</b> crackles, ↓ SpO₂, ↑ RR, JVD, edema. STOP fluids, raise HOB, notify provider.' });
+      if (st.hem && st.bleeding && f >= 0.2 && st.rbc === 0) alerts.push({ sev: 'severe', text: 'Hemorrhage with shock: <b>give blood now</b> (MTP). Don\'t wait for the Hgb: it lags.' });
+      if (st.hem && !st.bleeding && st.hgb < 7) alerts.push({ sev: 'severe', text: 'Hgb &lt; 7 g/dL: <b>transfuse PRBC</b> per protocol.' });
+      if (st.hem && st.rbc >= 3 && st.ffp < st.rbc / 2) alerts.push({ sev: 'moderate', text: '<b>Massive transfusion:</b> give plasma (and platelets) ~1:1:1 with PRBC.' });
+      if (st.hem && !st.bleeding && st.hgb > 10) alerts.push({ sev: 'mild', text: 'Bleeding controlled, Hgb &gt; 10: <b>avoid over-transfusing</b> (restrictive target 7–9 once stable).' });
+      if (ol > 0 && ol <= 0.4) alerts.push({ sev: 'mild', text: 'Deficit replaced: more fluid now = <b>overload risk</b>. Reassess before the next bolus.' });
+      if (ol > 0.4) alerts.push({ sev: 'critical', text: '<b>Fluid overload:</b> crackles, ↓ SpO₂, ↑ RR, JVD, edema. STOP fluids, raise HOB, notify provider.' });
       if (st.ica < 1.05) alerts.push({ sev: 'moderate', text: 'Low ionized Ca²⁺ (citrate from transfusion). Replace per protocol.' });
       if (st.cl >= 110) alerts.push({ sev: 'mild', text: 'Cl⁻ rising, HCO₃⁻ falling: hyperchloremic acidosis from NS. Prefer a balanced fluid.' });
-      if (f < 0.06 && ol <= 0.25 && !st.bleeding) alerts.push({ sev: 'normal', text: 'Perfusion restored. Stop boluses, keep reassessing.' });
+      if (f < 0.06 && ol <= 0.4 && !st.bleeding && !(st.hem && st.hgb < 7)) alerts.push({ sev: 'normal', text: 'Perfusion restored. Stop boluses, keep reassessing.' });
       var labs = [
         { label: 'Hgb', value: st.hgb.toFixed(1) + ' g/dL', dir: 'low', sev: st.hgb < 7 ? 'critical' : st.hgb < 10 ? 'moderate' : 'normal' },
         { label: 'Lactate', value: st.lact.toFixed(1), dir: 'high', sev: st.lact >= 4 ? 'critical' : st.lact >= 2 ? 'moderate' : 'normal' },
@@ -519,15 +638,15 @@
       };
     },
     checks: [
-      { label: 'HR < 100', hint: 'Falling HR = improving', test: function (v) { return v.hr < 100; } },
-      { label: 'MAP ≥ 65', hint: 'Normal MAP 70–105; goal ≥ 65', test: function (v) { return v.dbp + (v.sbp - v.dbp) / 3 >= 65; } },
-      { label: 'UO ≥ 0.5 mL/kg/h', hint: '≥ 35 mL/h at 70 kg', test: function (v) { return v.uo >= 35; } },
-      { label: 'Mental status', hint: function (v, s, d) { return d.patient.mental < 1.5 ? 'Calm, oriented' : (d.overload > 0.25 ? 'Restless: hypoxia from overload?' : 'Anxious / confused: still under-perfused'); }, test: function (v, s, d) { return d.patient.mental < 1.5; } },
-      { label: 'Cap refill < 2 s', hint: 'Warm, pink periphery', test: function (v) { return v.cr < 2; } },
-      { label: 'Lactate clearing', hint: '↓ ≥ 10% or < 2 mmol/L', test: function (v, s) { return s.lact < 2 || s.lact <= s.lact0 * 0.9; } },
+      { label: 'HR < 100', hint: 'Falling HR = improving', miss: function (v) { return 'HR ' + v.hr + ' (≥ 100)'; }, test: function (v) { return v.hr < 100; } },
+      { label: 'MAP ≥ 65', hint: 'Normal MAP 70–105; goal ≥ 65', miss: function (v) { return 'MAP ' + v.map + ' (< 65)'; }, test: function (v) { return (v.map != null ? v.map : kit().map(v)) >= 65; } },
+      { label: 'UO ≥ 0.5 mL/kg/h', hint: '≥ 35 mL/h at 70 kg', miss: function (v) { return 'UO ' + v.uo + ' mL/h (< 0.5 mL/kg/h)'; }, test: function (v) { return v.uo >= 35; } },
+      { label: 'Mental status', miss: function () { return 'still anxious'; }, hint: function (v, s, d) { return d.patient.mental < 1.5 ? 'Calm, oriented' : (d.overload > 0.4 ? 'Restless: hypoxia from overload?' : 'Anxious / confused: still under-perfused'); }, test: function (v, s, d) { return d.patient.mental < 1.5; } },
+      { label: 'Cap refill < 2 s', hint: 'Warm, pink periphery', miss: function (v) { return 'cap refill ' + v.cr.toFixed(1) + ' s (≥ 2)'; }, test: function (v) { return v.cr < 2; } },
+      { label: 'Lactate clearing', hint: '↓ ≥ 10% or < 2 mmol/L', miss: function (v, s) { return 'lactate ' + s.lact.toFixed(1) + ' (not clearing)'; }, test: function (v, s) { return s.lact < 2 || s.lact <= s.lact0 * 0.9; } },
       // information only — "not responsive" is the right endpoint once perfusion is back, so it is never pass/fail
       { label: 'Fluid responsive? (PLR)',
-        hint: function (v, s) { return s.plr === true ? 'Responsive: more volume may help' : s.plr === false ? 'Not responsive: stop boluses' : 'Test with a passive leg raise'; },
+        hint: function (v, s) { return s.plr === true ? (perfused(s) ? 'Responsive, but endpoints met: no fluid needed' : 'Responsive: more volume may help') : s.plr === false ? 'Not responsive: stop boluses' : 'Test with a passive leg raise'; },
         test: function () { return null; } },
       { label: 'Lungs clear, no JVD', hint: 'Crackles / JVD = STOP fluids', test: function (v, s, d) { return d.overload <= 0.25; } }
     ]

@@ -3,22 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shock: The Big Picture · ICU Training</title>
+  <title>Shock states · Multisystem · ICU Training</title>
   <meta name="description" content="Interactive overview of all shock types for ICU nurses: definition, categories, tank-pump-pipes model and hemodynamic profiles.">
+  <link rel="stylesheet" href="../../assets/site/site.css">
   <link rel="stylesheet" href="../../assets/shock/shock.css">
 </head>
 <body class="shock">
   <a class="skip" href="#main">Skip to content</a>
+  <div data-shock="backnav" data-variant="top"></div>
   <header class="hero">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">ICU Training</a><span aria-hidden="true">›</span><span>Shock</span></nav>
-      <h1>Shock: The Big Picture</h1>
-      <p class="lead">Not enough O₂ reaches the cells → cells fail → organs fail.</p>
+      <div data-shock="backnav" data-variant="crumbs"></div>
+      <p class="hero-eyebrow">CCRN test plan · Multisystem 17</p>
+      <h1>Shock states</h1>
+      <p class="lead">The big picture: not enough O₂ reaches the cells → cells fail → organs fail.</p>
       <div class="hero-row">
         <span class="hchip">4 categories</span>
         <span class="hchip">9 types</span>
         <span class="hchip">1 goal: restore O₂ delivery</span>
       </div>
+      <p class="tp-note">The test plan also lists <b>Cardiogenic shock</b> (Cardiovascular 8) and <b>Neurogenic shock</b> (Neurological 2f). Both are covered here: see <a href="#types">All types</a> and <a href="#profiles">Hemodynamics</a>.</p>
     </div>
   </header>
 
@@ -53,12 +57,15 @@
       <h2 class="sh"><span class="sh-n">5</span>Which shock is it?</h2>
       <p class="sub">Read the profile, pick the type.</p>
       <div data-shock="guess"></div>
-      <div class="pager"><a class="btn" href="hypovolemic.html">Start: Hypovolemic shock →</a><a class="btn btn-ghost" href="../../index.html">All modules</a></div>
+      <div class="pager"><a class="btn" href="hypovolemic.html">Start: Hypovolemic shock →</a></div>
     </section>
+    <div data-shock="backnav" data-variant="end"></div>
   </main>
 
   <footer class="wrap"><div data-shock="refs"></div></footer>
 
+  <script src="../../assets/site/curriculum.js"></script>
+  <script src="../../assets/site/site.js"></script>
   <script src="../../assets/shock/overview-data.js"></script>
   <script src="../../assets/shock/shock.js"></script>
   <script>ShockUI.mount(window.SHOCK_DATA);</script>

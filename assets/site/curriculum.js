@@ -1,0 +1,255 @@
+/* ICU Training — curriculum map.
+ * Source: AACN Certification Corporation, CCRN Exam Handbook (Direct Care), November 2026,
+ * "Adult CCRN Test Plan" (applies to exams taken on and after November 12, 2025) and
+ * "Testable Nursing Actions". Topic titles, numbers and letters are copied verbatim.
+ *
+ * Shape: window.CURRICULUM = { source, exam, areas: [ {
+ *   id (home anchor), code ('I.A'), title, short, weight (% of exam), domain ('cj'|'pcep'),
+ *   groups: [ { num|null, title|null, topics: [ {
+ *     num ('17' or 'a'), title (verbatim), slug (anchor = '#t-'+slug), href (from site root) | null,
+ *     tier, status: 'live'|'soon', aliases: [search terms], lessons?: [ {title, href, status, aliases} ]
+ *   } ] } ],
+ *   actions: [ { label, items: [ string | {text, sub:[string]} ] } ]   // Testable Nursing Actions
+ * } ] }
+ *
+ * TIER RULE (lesson length follows exam yield):
+ *   'full'     = high-yield cornerstone of an area worth >=12% (core hemodynamics/ABCs, the conditions
+ *                that drive many items and many other topics): long interactive lesson like Shock.
+ *   'standard' = commonly tested condition: medium lesson (key visual + priorities + 3-5 Q quiz).
+ *                Also the scenario-heavy Professional Caring items (Advocacy, Caring Practices, Collaboration).
+ *   'quick'    = lower-yield / narrower topic (and the smaller Professional Caring subcategories): 1-screen recap
+ *                + a few questions.
+ * Status 'live' only when a lesson page exists. hrefs are relative to the site root
+ * (pages in subfolders must prefix '../' as needed — see assets/site/site.js ICU.href()).
+ */
+(function () {
+  function T(num, title, tier, slug, aliases, extra) {
+    var t = { num: num, title: title, slug: slug || auto(title), href: null, tier: tier, status: 'soon', aliases: aliases || [] };
+    if (extra) for (var k in extra) t[k] = extra[k];
+    return t;
+  }
+  function auto(title) {
+    return title.replace(/\(.*?\)/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  var SHOCK = 'modules/shock/index.html';
+  var live = function (href) { return { href: href, status: 'live' }; };
+
+  var areas = [
+    {
+      id: 'cardiovascular', code: 'I.A', title: 'Cardiovascular', short: 'Cardio', weight: 13, domain: 'cj', icon: 'heart',
+      groups: [{ num: null, title: null, topics: [
+        T('1', 'Acute coronary syndrome', 'full', 'acs', ['ACS', 'STEMI', 'NSTEMI', 'MI', 'myocardial infarction', 'unstable angina', 'chest pain', 'heart attack']),
+        T('2', 'Aortic aneurysm, dissection, rupture (i.e. thoracic, abdominal)', 'standard', 'aortic-aneurysm-dissection', ['AAA', 'aortic dissection', 'TAA', 'aortic rupture']),
+        T('3', 'Cardiac infection and inflammatory diseases', 'quick', 'cardiac-infection-inflammation', ['endocarditis', 'pericarditis', 'myocarditis']),
+        T('4', 'Cardiac surgery', 'standard', 'cardiac-surgery', ['CABG', 'valve replacement', 'open heart', 'post-op cardiac']),
+        T('5', 'Cardiac tamponade', 'standard', 'cardiac-tamponade', ['tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardial effusion', 'obstructive shock']),
+        T('6', 'Cardiac trauma', 'quick', 'cardiac-trauma', ['blunt cardiac injury', 'myocardial contusion']),
+        T('7', 'Cardiac/vascular catheterization', 'standard', 'cardiac-catheterization', ['cardiac cath', 'PCI', 'angiogram', 'sheath', 'femoral access']),
+        T('8', 'Cardiogenic shock', 'full', 'cardiogenic-shock', ['cardiogenic', 'pump failure', 'IABP', 'Impella', 'ECMO'], live(SHOCK + '#types')),
+        T('9', 'Cardiomyopathy', 'standard', 'cardiomyopathy', ['dilated', 'hypertrophic', 'HOCM', 'restrictive', 'takotsubo']),
+        T('10', 'Dysrhythmias', 'full', 'dysrhythmias', ['arrhythmia', 'AFib', 'atrial fibrillation', 'VT', 'VF', 'heart block', 'bradycardia', 'tachycardia', 'ACLS', 'ECG', 'EKG', 'pacemaker', 'temporary pacing', 'transcutaneous pacing']),
+        T('11', 'Heart failure', 'full', 'heart-failure', ['HF', 'CHF', 'HFrEF', 'HFpEF', 'systolic', 'diastolic']),
+        T('12', 'Hypertensive crisis', 'standard', 'hypertensive-crisis', ['hypertensive emergency', 'hypertensive urgency', 'HTN crisis']),
+        T('13', 'Myocardial conduction system defects (e.g., prolonged QT interval, Wolff-Parkinson-White)', 'standard', 'conduction-defects', ['long QT', 'QT prolongation', 'WPW', 'torsades', 'bundle branch block']),
+        T('14', 'Structural heart defects (acquired and congenital, including valvular disease)', 'standard', 'structural-heart-defects', ['valve', 'aortic stenosis', 'mitral regurgitation', 'VSD', 'papillary muscle rupture', 'murmur']),
+        T('15', 'Vascular disorders (e.g., arterial/venous stenosis)', 'quick', 'vascular-disorders', ['PAD', 'DVT', 'peripheral arterial disease', 'carotid stenosis']),
+        T('16', 'Vascular interventions (e.g., stents, fem-pop bypass, carotid endarterectomy)', 'quick', 'vascular-interventions', ['stent', 'fem-pop', 'CEA', 'carotid endarterectomy', 'bypass graft'])
+      ] }],
+      actions: [{ label: 'Cardiovascular', items: [
+        'Identify, interpret and respond to cardiac rhythms',
+        'Monitor hemodynamic status and recognize signs and symptoms of hemodynamic instability',
+        'Recognize early signs of decreased cardiac output',
+        { text: 'Recognize indications for and manage patients with/requiring:', sub: ['cardiac catheterization', 'endovascular procedures', 'mechanical circulatory support devices', 'non-invasive and invasive hemodynamic monitoring', 'pericardiocentesis', 'temporary pacing'] }
+      ] }]
+    },
+    {
+      id: 'respiratory', code: 'I.B', title: 'Respiratory', short: 'Resp', weight: 12, domain: 'cj', icon: 'lungs',
+      groups: [{ num: null, title: null, topics: [
+        T('1', 'Acute pulmonary edema', 'standard', 'acute-pulmonary-edema', ['pulmonary edema', 'flash pulmonary edema', 'cardiogenic pulmonary edema']),
+        T('2', 'Acute pulmonary embolus', 'full', 'pulmonary-embolus', ['PE', 'pulmonary embolism', 'VTE', 'thrombolysis', 'obstructive shock']),
+        T('3', 'Acute respiratory distress syndrome (ARDS)', 'full', 'ards', ['ARDS', 'P/F ratio', 'Berlin', 'proning', 'low tidal volume', 'refractory hypoxemia', 'ECMO']),
+        T('4', 'Acute respiratory failure', 'full', 'acute-respiratory-failure', ['ARF', 'hypoxemic', 'hypercapnic', 'ABG', 'type 1', 'type 2']),
+        T('5', 'Acute respiratory infection (e.g., pneumonia)', 'standard', 'acute-respiratory-infection', ['pneumonia', 'CAP', 'HAP', 'VAP', 'influenza']),
+        T('6', 'Chronic conditions (e.g., COPD, asthma, bronchitis, emphysema)', 'standard', 'chronic-respiratory-conditions', ['COPD', 'asthma', 'bronchitis', 'emphysema', 'AECOPD']),
+        T('7', 'Mechanical ventilation complications', 'full', 'mechanical-ventilation-complications', ['ventilator', 'vent', 'VAP', 'barotrauma', 'auto-PEEP', 'volutrauma', 'weaning', 'SBT']),
+        T('8', 'Pleural space abnormalities (e.g., pneumothorax, hemothorax, empyema, pleural effusions)', 'standard', 'pleural-space-abnormalities', ['pneumothorax', 'tension pneumothorax', 'hemothorax', 'empyema', 'pleural effusion', 'chest tube']),
+        T('9', 'Pulmonary hemorrhage', 'quick', 'pulmonary-hemorrhage', ['hemoptysis', 'alveolar hemorrhage']),
+        T('10', 'Pulmonary hypertension', 'quick', 'pulmonary-hypertension', ['PAH', 'pulmonary HTN', 'right heart failure']),
+        T('11', 'Status asthmaticus', 'standard', 'status-asthmaticus', ['asthma attack', 'severe asthma', 'heliox']),
+        T('12', 'Thoracic and airway trauma (e.g., fractured rib, lung contusion, tracheal perforation)', 'quick', 'thoracic-airway-trauma', ['rib fracture', 'flail chest', 'pulmonary contusion', 'tracheal injury']),
+        T('13', 'Thoracic surgery', 'quick', 'thoracic-surgery', ['lobectomy', 'pneumonectomy', 'VATS', 'thoracotomy'])
+      ] }],
+      actions: [{ label: 'Respiratory', items: [
+        { text: 'Recognize indications for and manage patients with/requiring:', sub: ['airway management', 'bronchoscopy', 'chest tubes', 'mechanical ventilation', 'noninvasive positive pressure ventilation (e.g., BiPAP, CPAP, high-flow nasal cannula)', 'oxygen therapy delivery devices', 'prevention of complications related to mechanical ventilation and NIPPV', 'prone positioning', 'rapid sequence intubation (RSI)', 'respiratory monitoring devices (e.g., SPO2, SVO2, ETCO2)', 'therapeutic gases (e.g., oxygen, nitric oxide, heliox, CO2)', 'thoracentesis', 'tracheostomy'] }
+      ] }]
+    },
+    {
+      id: 'endo-heme-gi-renal-integ', code: 'I.C', title: 'Endocrine, Hematology/Immunology, GI, Renal/GU, Integumentary', short: 'Endo · Heme · GI · Renal · Skin', weight: 21, domain: 'cj', icon: 'drop',
+      groups: [
+        { num: '1', title: 'Endocrine', topics: [
+          T('a', 'Adrenal insufficiency', 'standard', 'adrenal-insufficiency', ['Addison', 'adrenal crisis', 'cortisol', 'steroids']),
+          T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'desmopressin', 'DDAVP']),
+          T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'insulin', 'T1DM', 'T2DM']),
+          T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'anion gap', 'insulin drip']),
+          T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'stress hyperglycemia', 'glycemic control']),
+          T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'hyperosmolar']),
+          T('g', 'Syndrome of inappropriate of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'hyponatremia', 'ADH', 'fluid restriction']),
+          T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'myxedema coma', 'hyperthyroid', 'hypothyroid'])
+        ] },
+        { num: '2', title: 'Hematology and Immunology', topics: [
+          T('a', 'Anemia', 'quick', 'anemia', ['low hemoglobin', 'Hgb', 'transfusion threshold']),
+          T('b', 'Autoimmune disorders (e.g., lupus, myasthenia gravis, Guillain-Barré syndrome)', 'standard', 'autoimmune-disorders', ['lupus', 'SLE', 'myasthenia gravis', 'MG', 'Guillain-Barre', 'GBS', 'myasthenic crisis']),
+          T('c', 'Coagulopathies (e.g., ITP, DIC, HIT)', 'full', 'coagulopathies', ['DIC', 'HIT', 'ITP', 'TTP', 'bleeding', 'clotting', 'heparin-induced thrombocytopenia']),
+          T('d', 'Myelosuppression (e.g., thrombocytopenia, neutropenia)', 'quick', 'myelosuppression', ['thrombocytopenia', 'neutropenia', 'low platelets', 'neutropenic precautions']),
+          T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['TLS', 'tumor lysis', 'oncologic emergency', 'SVC syndrome', 'hypercalcemia']),
+          T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['TRALI', 'TACO', 'hemolytic reaction', 'blood transfusion', 'massive transfusion', 'MTP'])
+        ] },
+        { num: '3', title: 'Gastrointestinal', topics: [
+          T('a', 'Abdominal compartment syndrome', 'standard', 'abdominal-compartment-syndrome', ['intra-abdominal hypertension', 'IAP', 'bladder pressure']),
+          T('b', 'Acute abdominal trauma', 'quick', 'acute-abdominal-trauma', ['abdominal trauma', 'splenic injury', 'liver laceration', 'FAST']),
+          T('c', 'Acute GI hemorrhage', 'full', 'gi-hemorrhage', ['GI bleed', 'GIB', 'upper GI bleed', 'lower GI bleed', 'UGIB', 'melena', 'hematemesis', 'varices', 'hypovolemic', 'massive transfusion', 'MTP', 'TXA']),
+          T('d', 'Bowel infarction, obstruction, perforation (e.g., mesenteric ischemia, adhesions)', 'standard', 'bowel-infarction-obstruction-perforation', ['SBO', 'bowel obstruction', 'mesenteric ischemia', 'perforation', 'ischemic bowel']),
+          T('e', 'GI surgeries (e.g., Whipple, esophagectomy, resections)', 'quick', 'gi-surgeries', ['Whipple', 'esophagectomy', 'bowel resection']),
+          T('f', 'Hepatic failure/coma (e.g., portal hypertension, cirrhosis, esophageal varices, fulminant hepatitis, biliary atresia)', 'standard', 'hepatic-failure', ['liver failure', 'hepatic encephalopathy', 'cirrhosis', 'varices', 'portal hypertension', 'ammonia', 'lactulose']),
+          T('g', 'Liver disease', 'quick', 'liver-disease', ['hepatitis', 'cirrhosis', 'LFTs']),
+          T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['nutrition', 'refeeding syndrome', 'TPN', 'enteral feeding']),
+          T('i', 'Pancreatitis', 'standard', 'pancreatitis', ['acute pancreatitis', 'lipase', 'Ranson', 'necrotizing pancreatitis']),
+          T('j', 'Peritonitis', 'quick', 'peritonitis', ['spontaneous bacterial peritonitis', 'acute abdomen'])
+        ] },
+        { num: '4', title: 'Renal and Genitourinary', topics: [
+          T('a', 'Acute kidney injury (AKI), acute tubular necrosis (ATN)', 'full', 'aki-atn', ['AKI', 'ATN', 'acute renal failure', 'prerenal', 'oliguria', 'contrast nephropathy', 'CRRT']),
+          T('b', 'Chronic kidney disease (CKD)', 'quick', 'ckd', ['CKD', 'ESRD', 'dialysis', 'chronic renal failure']),
+          T('c', 'Infections (e.g., kidney, urosepsis)', 'quick', 'renal-gu-infections', ['UTI', 'pyelonephritis', 'urosepsis', 'CAUTI'])
+        ] },
+        { num: '5', title: 'Integumentary', topics: [
+          T('a', 'Cellulitis', 'quick', 'cellulitis', ['skin infection', 'soft tissue infection']),
+          T('b', 'IV infiltration', 'quick', 'iv-infiltration', ['extravasation', 'vesicant', 'infiltrate']),
+          T('c', 'Necrotizing fasciitis', 'quick', 'necrotizing-fasciitis', ['nec fasc', 'flesh-eating', 'NSTI']),
+          T('d', 'Pressure injury', 'quick', 'pressure-injury', ['pressure ulcer', 'bed sore', 'Braden', 'decubitus']),
+          T('e', 'Skin failure (e.g., perfusion injuries)', 'quick', 'skin-failure', ['skin failure', 'perfusion injury', 'Kennedy ulcer']),
+          T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound VAC', 'dehiscence'])
+        ] }
+      ],
+      actions: [
+        { label: 'Hematology and Immunology', items: [{ text: 'Recognize indications for and manage patients with/requiring:', sub: ['bleeding and clotting disorders', 'blood dyscrasias (e.g., anemia)', 'transfusion of blood products, exchange transfusions, massive transfusions'] }] },
+        { label: 'Gastrointestinal', items: ['Address barriers to nutritional/fluid adequacy (e.g., chewing/swallowing difficulties, alterations in hunger and thirst, inability to self-feed)', { text: 'Recognize indications for and manage patients with/requiring:', sub: ['EGD', 'enteral and parenteral nutrition', 'enteral tubes', 'feeding and supplementation', 'gastrointestinal drains'] }] },
+        { label: 'Renal and Genitourinary', items: ['Identify nephrotoxic agents', 'Recognize indications for and manage patients requiring renal therapeutic intervention (e.g., hemodialysis, CRRT, peritoneal dialysis)'] },
+        { label: 'Integumentary', items: [{ text: 'Recognize indications for and manage patients with/requiring:', sub: ['pressure injury prevention', 'therapeutic devices (e.g., wound VACs, pressure reduction surfaces, ostomy device, fecal management devices, IV infiltrate treatment)'] }] }
+      ]
+    },
+    {
+      id: 'msk-neuro-behavioral', code: 'I.D', title: 'Musculoskeletal, Neurological, Behavioral/Psychosocial', short: 'MSK · Neuro · Behavioral', weight: 18, domain: 'cj', icon: 'brain',
+      groups: [
+        { num: '1', title: 'Musculoskeletal', topics: [
+          T('a', 'Compartment syndrome', 'standard', 'compartment-syndrome', ['6 Ps', 'fasciotomy', 'compartment pressure']),
+          T('b', 'Fractures', 'quick', 'fractures', ['fracture', 'fat embolism', 'pelvic fracture']),
+          T('c', 'Muscular deconditioning', 'quick', 'muscular-deconditioning', ['ICU-acquired weakness', 'early mobility', 'deconditioning']),
+          T('d', 'Musculoskeletal trauma', 'quick', 'musculoskeletal-trauma', ['MSK trauma', 'crush injury', 'amputation'])
+        ] },
+        { num: '2', title: 'Neurological', topics: [
+          T('a', 'Acute spinal cord injury', 'standard', 'spinal-cord-injury', ['SCI', 'spinal cord injury', 'autonomic dysreflexia', 'spinal shock', 'C-spine']),
+          T('b', 'Brain death', 'quick', 'brain-death', ['death by neurologic criteria', 'apnea test', 'organ donation']),
+          T('c', 'Encephalopathy', 'quick', 'encephalopathy', ['metabolic encephalopathy', 'hepatic encephalopathy', 'altered mental status', 'AMS']),
+          T('d', 'Stroke (e.g., hemorrhagic, ischemic)', 'full', 'stroke', ['CVA', 'stroke', 'ischemic stroke', 'hemorrhagic stroke', 'ICH', 'SAH', 'tPA', 'alteplase', 'tenecteplase', 'thrombectomy', 'NIHSS']),
+          T('e', 'Hydrocephalus', 'quick', 'hydrocephalus', ['EVD', 'ventriculostomy', 'shunt']),
+          T('f', 'Neurogenic shock', 'standard', 'neurogenic-shock', ['neurogenic', 'distributive', 'bradycardia hypotension', 'spinal cord injury'], live(SHOCK + '#profiles')),
+          T('g', 'Neurologic infectious disease (e.g., viral, bacterial, fungal)', 'quick', 'neurologic-infectious-disease', ['meningitis', 'encephalitis', 'brain abscess']),
+          T('h', 'Neurological storming', 'quick', 'neurological-storming', ['paroxysmal sympathetic hyperactivity', 'PSH', 'autonomic storming']),
+          T('i', 'Neuromuscular disorders (e.g., ALS, neuromyopathies)', 'quick', 'neuromuscular-disorders', ['ALS', 'neuromyopathy', 'critical illness polyneuropathy']),
+          T('j', 'Neurosurgery', 'quick', 'neurosurgery', ['craniotomy', 'craniectomy', 'post-op neuro']),
+          T('k', 'Neurovascular abnormalities', 'quick', 'neurovascular-abnormalities', ['aneurysm', 'AVM', 'vasospasm', 'cerebral aneurysm']),
+          T('l', 'Seizure disorders', 'standard', 'seizure-disorders', ['seizure', 'status epilepticus', 'epilepsy', 'benzodiazepine']),
+          T('m', 'Space-occupying lesions (e.g., brain tumors, cysts)', 'quick', 'space-occupying-lesions', ['brain tumor', 'mass lesion', 'cyst']),
+          T('n', 'Spinal surgeries', 'quick', 'spinal-surgeries', ['laminectomy', 'spinal fusion', 'spine surgery']),
+          T('o', 'Traumatic brain injury (e.g., epidural, subdural, concussion, non-accidental trauma)', 'full', 'tbi', ['TBI', 'head injury', 'epidural hematoma', 'subdural hematoma', 'concussion', 'ICP', 'CPP', 'herniation', 'Cushing triad'])
+        ] },
+        { num: '3', title: 'Behavioral and Psychosocial', topics: [
+          T('a', 'Agitation', 'quick', 'agitation', ['RASS', 'sedation', 'restlessness']),
+          T('b', 'Anti-social behaviors, aggression, violence', 'quick', 'aggression-violence', ['violence', 'aggression', 'workplace violence', 'de-escalation']),
+          T('c', 'Delirium', 'standard', 'delirium', ['CAM-ICU', 'ICU delirium', 'ABCDEF bundle', 'hyperactive', 'hypoactive']),
+          T('d', 'Medical non-adherence', 'quick', 'medical-non-adherence', ['noncompliance', 'non-compliance', 'adherence']),
+          T('e', 'Mood disorders, depression, anxiety', 'quick', 'mood-disorders', ['depression', 'anxiety', 'mood']),
+          T('f', 'Post-intensive care syndrome (PICS)', 'quick', 'pics', ['PICS', 'PICS-F', 'ICU survivors']),
+          T('g', 'Post-traumatic stress disorder (PTSD)', 'quick', 'ptsd', ['PTSD', 'trauma']),
+          T('h', 'Self-harm', 'quick', 'self-harm', ['self injury']),
+          T('i', 'Substance use disorder', 'standard', 'substance-use-disorder', ['alcohol withdrawal', 'CIWA', 'opioid withdrawal', 'DTs', 'delirium tremens', 'SUD']),
+          T('j', 'Suicidal ideation and/or behaviors', 'quick', 'suicidal-ideation', ['suicide', 'SI', 'suicide risk'])
+        ] }
+      ],
+      actions: [
+        { label: 'Musculoskeletal', items: [{ text: 'Recognize indications for and manage patients with/requiring:', sub: ['compartment syndrome', 'early mobility'] }] },
+        { label: 'Neurological', items: [{ text: 'Recognize indications for and manage patients with/requiring:', sub: ['continuous EEG monitoring', 'neuroendovascular interventions (e.g., coiling, thrombectomy)', 'neurologic surgical monitoring devices and drains (e.g., ICP, ventricular drain)', 'neurosurgical procedures (e.g., craniotomy, craniectomy, clipping)', 'seizure precautions', 'spinal precautions', 'swallow evaluation'] }] },
+        { label: 'Behavioral and Psychosocial', items: ['conduct behavioral therapeutic interventions', 'respond to behavioral emergencies (e.g., nonviolent crisis intervention, de-escalation techniques)', 'utilize behavioral assessment tools (e.g., delirium, alcohol withdrawal, mini-mental status)'] }
+      ]
+    },
+    {
+      id: 'multisystem', code: 'I.E', title: 'Multisystem', short: 'Multisystem', weight: 16, domain: 'cj', icon: 'pulse',
+      groups: [{ num: null, title: null, topics: [
+        T('1', 'Acid-base imbalance', 'full', 'acid-base', ['ABG', 'acidosis', 'alkalosis', 'metabolic acidosis', 'respiratory acidosis', 'anion gap', 'ROME']),
+        T('2', 'Anoxic injury', 'quick', 'anoxic-injury', ['anoxic brain injury', 'post-cardiac arrest', 'hypoxic ischemic']),
+        T('3', 'Burns', 'standard', 'burns', ['burn', 'Parkland', 'rule of nines', 'inhalation injury']),
+        T('4', 'Comorbidity in patients with transplant history', 'quick', 'transplant-comorbidity', ['transplant', 'immunosuppression', 'rejection']),
+        T('5', 'Palliative care', 'quick', 'palliative-care', ['comfort care', 'symptom management', 'goals of care']),
+        T('6', 'End-of-life', 'quick', 'end-of-life', ['EOL', 'withdrawal of care', 'dying', 'hospice']),
+        T('7', 'Failure to thrive', 'quick', 'failure-to-thrive', ['FTT', 'frailty']),
+        T('8', 'Fluid and electrolyte imbalances', 'full', 'fluid-electrolytes', ['electrolytes', 'potassium', 'sodium', 'hyperkalemia', 'hyponatremia', 'calcium', 'magnesium', 'fluid balance']),
+        T('9', 'Healthcare-associated infections', 'standard', 'healthcare-associated-infections', ['HAI', 'CLABSI', 'CAUTI', 'VAP', 'C diff', 'MRSA', 'nosocomial']),
+        T('10', 'Infectious diseases', 'quick', 'infectious-diseases', ['infection', 'isolation', 'COVID', 'TB']),
+        T('11', 'Life-threatening maternal/fetal complications (e.g., eclampsia, HELLP syndrome, maternal/fetal transfusion, placental abruption, placenta previa)', 'quick', 'maternal-fetal-complications', ['eclampsia', 'preeclampsia', 'HELLP', 'placental abruption', 'placenta previa', 'pregnancy', 'obstetric', 'postpartum hemorrhage']),
+        T('12', 'Multi-organ dysfunction syndrome (MODS)', 'standard', 'mods', ['MODS', 'multi-organ failure', 'MOF', 'multiple organ dysfunction']),
+        T('13', 'Obesity related complications', 'quick', 'obesity-complications', ['bariatric', 'obesity', 'OSA']),
+        T('14', 'Pain', 'quick', 'pain', ['CPOT', 'BPS', 'analgesia', 'pain assessment']),
+        T('15', 'Rhabdomyolysis', 'standard', 'rhabdomyolysis', ['rhabdo', 'CK', 'myoglobin']),
+        T('16', 'Sepsis', 'full', 'sepsis', ['septic shock', 'septic', 'sepsis bundle', 'SEP-1', 'qSOFA', 'SOFA', 'lactate', 'distributive']),
+        T('17', 'Shock states (e.g., distributive, obstructive)', 'full', 'shock-states', ['shock', 'hypovolemic', 'cardiogenic', 'distributive', 'obstructive', 'septic shock', 'anaphylactic', 'anaphylaxis', 'neurogenic', 'hemorrhagic', 'tank pump pipes', 'hemodynamic profiles', 'hemodynamic monitoring', 'PA catheter', 'Swan-Ganz', 'CVP', 'PAWP'],
+          { href: SHOCK, status: 'live', lessons: [
+            { title: 'Shock: the big picture', href: SHOCK, status: 'live', aliases: ['shock overview', 'types of shock', 'hemodynamic profiles'] },
+            { title: 'Hypovolemic shock', href: 'modules/shock/hypovolemic.html', status: 'live', aliases: ['hypovolemic', 'hemorrhagic', 'bleeding', 'fluid bolus', 'volume loss', 'shock class', 'fluid responsiveness', 'massive transfusion', 'MTP', 'TXA', 'hemorrhagic shock class'] },
+            { title: 'Hypovolemic shock: 3D journey', href: 'modules/shock/journey-hypovolemic.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'hypovolemic'] }
+          ] }),
+        T('18', 'Sleep disruption (including sensory overload)', 'quick', 'sleep-disruption', ['sleep', 'sensory overload', 'ICU environment']),
+        T('19', 'Submersion injuries (near-drowning)', 'quick', 'submersion-injuries', ['drowning', 'near-drowning']),
+        T('20', 'Systemic inflammatory response syndrome (SIRS)', 'standard', 'sirs', ['SIRS', 'inflammatory response', 'SIRS criteria']),
+        T('21', 'Thermoregulation', 'quick', 'thermoregulation', ['hypothermia', 'hyperthermia', 'malignant hyperthermia', 'TTM', 'targeted temperature management']),
+        T('22', 'Toxic ingestion/inhalations/exposure', 'standard', 'toxic-exposure', ['overdose', 'poisoning', 'acetaminophen', 'carbon monoxide', 'toxicology', 'antidote'])
+      ] }],
+      actions: [{ label: 'Multisystem', items: [
+        'Early sepsis identification',
+        'Monitor and implement strategies to prevent hospital acquired infections',
+        'Recognize and manage signs and symptoms of toxin/drug exposure',
+        'Risk factor recognition and management of malignant hyperthermia',
+        { text: 'Recognize indications for and manage patients with/requiring:', sub: ['end-of-life and palliative care', 'extracorporeal membrane oxygenation (ECMO)', 'intra-abdominal pressure monitoring', 'organ donation', 'targeted temperature management', 'temperature monitoring and regulation devices'] }
+      ] }]
+    },
+    {
+      id: 'professional', code: 'II', title: 'Professional Caring & Ethical Practice', short: 'Professional', weight: 20, domain: 'pcep', icon: 'hands',
+      groups: [{ num: null, title: null, topics: [
+        T('A', 'Advocacy/Moral Agency', 'standard', 'advocacy-moral-agency', ['ethics', 'advocacy', 'moral distress', 'ethics committee', 'Synergy Model']),
+        T('B', 'Caring Practices', 'standard', 'caring-practices', ['compassion', 'family presence', 'patient comfort', 'Synergy Model']),
+        T('C', 'Clinical Inquiry', 'quick', 'clinical-inquiry', ['evidence-based practice', 'EBP', 'research', 'quality improvement']),
+        T('D', 'Collaboration', 'standard', 'collaboration', ['interprofessional', 'teamwork', 'SBAR', 'handoff']),
+        T('E', 'Facilitation of Learning', 'quick', 'facilitation-of-learning', ['patient education', 'teach-back', 'family teaching']),
+        T('F', 'Response to Diversity', 'quick', 'response-to-diversity', ['cultural', 'diversity', 'interpreter', 'health literacy', 'spiritual']),
+        T('G', 'Systems Thinking', 'quick', 'systems-thinking', ['resources', 'transitions of care', 'patient safety', 'systems'])
+      ] }],
+      actions: []
+    }
+  ];
+
+
+  window.CURRICULUM = {
+    source: 'AACN Certification Corporation, CCRN Exam Handbook (Direct Care), November 2026 — Adult CCRN Test Plan (exams on and after November 12, 2025)',
+    exam: { clinicalJudgment: 80, professional: 20, note: 'The sum of these percentages may not equal 100 due to rounding. Order of content does not necessarily reflect importance.' },
+    general: { label: 'General (all Clinical Judgment areas)', items: [
+      'Conduct pain assessments',
+      'Evaluate patient’s response to interventions',
+      'Assess, evaluate & prioritize data collections based on patient characteristics related to the immediate condition and anticipated needs',
+      'Manage device alarms based on change in patient condition',
+      'Manage patient fluid and electrolyte balance',
+      'Provide patient and family-centered care',
+      'Recognize signs and symptoms of emergencies, initiate interventions, and seek assistance as needed',
+      { text: 'Recognize indications for and manage patients with/requiring:', sub: ['capnography (ETCO2)', 'complementary alternative medicine and/or non-pharmacologic interventions', 'intrahospital transport', 'medications (e.g., safe administration, monitoring, polypharmacy)', 'pre- and post-operative care', 'procedural care', 'sedation', 'vascular access'] }
+    ] },
+    areas: areas
+  };
+})();
