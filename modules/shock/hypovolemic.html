@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hypovolemic Shock · ICU Training</title>
+  <meta name="description" content="Interactive hypovolemic shock module for ICU nurses: bedside monitor, patient assessment, compensation, vessels, cell level, fluids, bolus simulator and CCRN-style quiz.">
+  <link rel="stylesheet" href="../../assets/shock/shock.css">
+</head>
+<body class="shock">
+  <!-- TEMPLATE PAGE: everything (hero, sections, components) is built from the data file.
+       New shock type = copy this file, change <title>/description and the data <script> below. -->
+  <a class="skip" href="#main">Skip to content</a>
+  <div data-shock="page"><noscript><p style="padding:20px">This interactive module needs JavaScript.</p></noscript></div>
+  <script src="../../assets/shock/hypovolemic-data.js"></script>
+  <script src="../../assets/shock/shock.js"></script>
+  <script>ShockUI.mount(window.SHOCK_DATA);</script>
+</body>
+</html>
