@@ -25,6 +25,7 @@
     title: 'Acute Coronary Syndrome',
     lead: 'A clot in a coronary artery: ↓ O₂ supply → ischemia → injury → infarction. Time is muscle.',
     eyebrow: 'CCRN test plan · Cardiovascular 1',
+    format: { type: 'full', min: 60 },
     hero: ['#0b2545', '#13427a', '#d32f2f'],
     chips: ['12-lead ≤ 10 min', 'FMC/door-to-device ≤ 90 min', 'Door-to-needle ≤ 30 min', 'Aspirin chewed', 'O₂ only if SpO₂ < 90%'],
     sections: [
@@ -796,7 +797,7 @@
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'Perpetua EM, Keegan P. Cardiac Nursing. 7th ed. Philadelphia, PA: Lippincott Williams & Wilkins; 2021.',
       'Jacobson C, Marzin K, Weber C. Cardiovascular Nursing Practice: Cardiac Arrhythmias and 12 Lead ECG Interpretation. 3rd ed. Cardiovascular Nursing Education Associates; 2021.',
-      'Johnson KL. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.'
+      'Johnson KL, ed. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.'
     ],
     note: 'Time goals, drug choices and STEMI criteria follow the 2025 ACC/AHA ACS guideline and the Fourth Universal Definition of MI. Fibrinolytic and nitrate contraindication lists follow the 2013 ACCF/AHA STEMI guideline tables. ACLS steps follow the AHA guidelines. Verify against current editions and local protocols.',
     disclaimer: 'For education only. Patients are fictional; doses are typical adult teaching values. Always follow provider orders, your institution\'s protocols and product labels.'

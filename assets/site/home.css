@@ -182,7 +182,6 @@ details.na.hl { border-color: #f2b705; background: #fffbe6; }
   .live { grid-template-columns: repeat(3, 1fr); }
   .areas { grid-template-columns: repeat(3, 1fr); }
   .glance { grid-template-columns: 1.6fr 1fr; align-items: center; padding: 22px 24px; }
-  .ftr-grid { grid-template-columns: 1.4fr 1fr; }
   .area-b { padding: 6px 22px 22px; }
 }
 @media (max-width: 420px) {

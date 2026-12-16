@@ -16,7 +16,9 @@
  * they may use <b>, <i>, &lt; ... Keep every label short: 2–6 words, bullets ≤ 1 line.
  *
  * DATA FORMAT  (? = optional)
- *   page      { title, lead?, crumbs?:[{label, href?}], hero?:['#dark','#mid','#accent'],
+ *   page      { title, lead?, eyebrow?, crumbs?:[{label, href?}], hero?:['#dark','#mid','#accent'],
+ *               format?:{type:'full'|'standard'|'quick', min (minutes), label?}  (hero badge "Lesson format: Standard · ~25 min";
+ *                 the three formats are specified in assets/lesson/lesson.js),
  *               chips?:[{label, dir:'up'|'down'|'nl'|'up/nl'|'down/nl'|'var', nl?:'2–6'} | 'text'],
  *               sections:[{id, nav, title, sub? ('{quizCount}' is replaced), components:[names],
  *                          links?:[{label, href, ghost?}] }] }
@@ -1465,6 +1467,7 @@
         var f0 = String(a[key]).replace(/ g\/dL$/, ''), f1 = String(b[key]).replace(/ g\/dL$/, ''), up = parseFloat(f1) > parseFloat(f0);
         // abnormal lab moving back toward normal = good (dir says which side is abnormal); getting worse = bad
         var q = s1 < s0 ? 'good' : s1 > s0 ? 'bad' : s0 === 0 ? 'nl' : (l.dir === 'high' ? (up ? 'bad' : 'good') : l.dir === 'low' ? (up ? 'good' : 'bad') : 'nl');
+        if (/^\s*[—–-]?\s*$/.test(f0)) { out.push({ label: l.label, from: null, to: f1, q: 'nl' }); return; }
         out.push({ label: l.label, from: f0, to: f1, q: q });
       });
       return out;
@@ -1473,10 +1476,11 @@
       if (!list.length) return '<span class="sd-none">No change in vitals or labs.</span>';
       return list.map(function (c) {
         var up = parseFloat(c.to) > parseFloat(c.from);
+        if (c.from == null) return '<span class="sd sd-nl"><small>' + esc(c.label) + '</small> <b>' + esc(c.to) + '</b> (new)</span>';
         return '<span class="sd sd-' + c.q + '"><small>' + esc(c.label) + '</small> ' + esc(c.from) + '<span aria-hidden="true">' + (up ? ' ▲ ' : ' ▼ ') + '</span><span class="sr-only"> to </span><b>' + esc(c.to) + '</b></span>';
       }).join('');
     }
-    function diffText(list) { return list.map(function (c) { return c.label + ' ' + c.from + '→' + c.to; }).join(', '); }
+    function diffText(list) { return list.map(function (c) { return c.from == null ? c.label + ' ' + c.to + ' (new)' : c.label + ' ' + c.from + '→' + c.to; }).join(', '); }
 
     function paintButtons() {
       $$('.act', host).forEach(function (b) {
@@ -1498,7 +1502,8 @@
       pt.setBag(st.bag || scn.bag || 'NS');
       $('.sim-tot', host).innerHTML = (d.totals || []).map(function (t) { return '<span class="tot"><b>' + esc(t.value) + '</b>' + esc(t.label) + '</span>'; }).join('');
       $('.labs', host).innerHTML = (d.labs || []).map(function (l) {
-        var sv = l.sev || 'normal', flag = sv === 'normal' ? '' : sv === 'critical' ? 'CRIT' : (l.dir === 'low' ? '▼' : l.dir === 'high' ? '▲' : '!');
+        var pend = l.value == null || /^\s*[—–-]?\s*$/.test(String(l.value));
+        var sv = pend ? 'normal' : (l.sev || 'normal'), flag = sv === 'normal' ? '' : sv === 'critical' ? 'CRIT' : (l.dir === 'low' ? '▼' : l.dir === 'high' ? '▲' : '!');
         return '<span class="lab" data-lab="' + esc(l.label) + '" style="' + sevVars(sv) + '"><small>' + esc(l.label) + (flag ? ' <em class="lab-f">' + flag + '</em>' : '') + '</small><b>' + esc(l.value) + '</b>' +
           (sv !== 'normal' ? '<span class="sr-only"> (' + (sv === 'critical' ? 'critical' : 'abnormal') + ')</span>' : '') + '</span>';
       }).join('');
@@ -1644,9 +1649,10 @@
       clearMarks();
       if (hit < 0 && (val(sp.ok, st, d, gCtx(i)) || []).indexOf(id) >= 0) {     // acceptable, not the step itself
         var r0 = doAct(id) || { text: a.label, diff: '' };
-        gFeedback('info', 'OK:', plain(gWhy(sp.okWhy, id, i) || r0.text), r0.diff ? '<small class="gd-diff">' + esc(Lb.changed) + ': ' + esc(r0.diff) + '</small>' : '');
+        var okTxt = plain(gWhy(sp.okWhy, id, i) || r0.text).replace(/^\s*(OK|Fine)\s*:\s*/i, '');
+        gFeedback('info', 'OK:', okTxt, r0.diff ? '<small class="gd-diff">' + esc(Lb.changed) + ': ' + esc(r0.diff) + '</small>' : '');
         gPaint();
-        gSay('OK: ' + plain(gWhy(sp.okWhy, id, i) || r0.text) + '. ' + gPromptText());
+        gSay('OK: ' + okTxt.replace(/[.\s]+$/, '') + '. ' + gPromptText());
         return true;
       }
       if (hit < 0) {                           // wrong: patient unchanged, counts as a retry
@@ -2065,6 +2071,16 @@
     return '<span class="hchip"><b>' + esc(c.label) + '</b>' + (a ? '<span class="hc-arw" aria-hidden="true">' + a[0] + '</span><span class="sr-only">' + a[1].toLowerCase() + '</span>' : '') +
       (c.nl ? '<small>(nl ' + esc(c.nl) + ')</small>' : '') + '</span>';
   }
+  // Lesson-format badge (page.format). Backward-compatible: no format = no badge.
+  var FMT = { full: ['Full', 'Full lesson: 3D journey, bedside, inside the body, fix it, guided simulator, test'],
+    standard: ['Standard', 'Standard lesson: key picture, bedside, exam-specific sections, fix it, watch for, mini case, test'],
+    quick: ['Quick', 'Quick lesson: one-screen recap, must-know points, red flags, 5 questions'] };
+  function fmtBadge(f) {
+    if (!f) return '';
+    var k = FMT[f.type] || [f.label || f.type, ''];
+    return '<span class="hero-fmt hero-fmt-' + esc(f.type || 'x') + '"' + (k[1] ? ' title="' + esc(k[1]) + '"' : '') + '><span class="sr-only">Lesson format: </span><span aria-hidden="true">Lesson format: </span><b>' + esc(f.label || k[0]) + '</b>' +
+      (f.min ? ' · ~' + esc(f.min) + ' min' : '') + '</span>';
+  }
   function Page(host, data) {
     var P = data.page, h = P.hero || [];
     var qn = (data.quiz || []).length;
@@ -2074,7 +2090,7 @@
       (BN && BN.crumbs ? '<div data-shock="backnav" data-variant="crumbs"></div>' : P.crumbs ? '<nav class="crumbs" aria-label="Breadcrumb">' + P.crumbs.map(function (c, i) {
         return (i ? '<span aria-hidden="true">›</span>' : '') + (c.href ? '<a href="' + esc(c.href) + '">' + esc(c.label) + '</a>' : '<span aria-current="page">' + esc(c.label) + '</span>');
       }).join('') + '</nav>' : '') +
-      (P.eyebrow ? '<p class="hero-eyebrow">' + esc(P.eyebrow) + '</p>' : '') +
+      (P.eyebrow || P.format ? '<p class="hero-tags">' + (P.eyebrow ? '<span class="hero-eyebrow">' + esc(P.eyebrow) + '</span>' : '') + fmtBadge(P.format) + '</p>' : '') +
       '<h1>' + esc(P.title) + '</h1>' + (P.lead ? '<p class="lead">' + esc(P.lead) + '</p>' : '') +
       (P.chips ? '<div class="hero-row">' + P.chips.map(heroChip).join('') + '</div>' : '') + '</div></header>' +
       '<div class="snav-wrap"><nav class="wrap" data-shock="nav"></nav></div><main id="main" class="wrap">' +

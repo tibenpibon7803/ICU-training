@@ -18,7 +18,8 @@
  *     env:    { <param>: default }       // bg, fogColor, fog (FogExp2 density), bloom, exposure, key, rim, head, hemi, alarm,
  *                                        // flash (0..1 white screen flash, e.g. a defibrillator shock)
  *     hud:    { title, init:{hr:80,...}, ecgHeight (px, optional),
- *               fields:[{ key, label, unit, color, help, calc:'bp'|'map'|'pp'|'co', digits, blankWhen:'<vital>' (shows --- while > 0.5) }] },
+ *               fields:[{ key, label, unit, color, help, calc:'bp'|'map'|'pp'|'co', digits, blankWhen:'<vital>' (shows --- while > 0.5),
+ *                         meter:{ min, max, log:true|false, mark } (optional bar under the value; mark = threshold tick) }] },
  *             mini ECG: optional vitals st (ST deviation, mm: elevation > 0, with hyperacute T) and vf (0..1 blend to VF)
  *     scenes: [{
  *       id, title, duration (s), cut:true (fade through black), hold:true (stay, e.g. end card),
@@ -893,6 +894,10 @@ const STYLE = `
 .j3d-row b{flex:0 0 auto;font-size:10px;color:#9fb0b8;font-weight:700;letter-spacing:.06em;min-width:2.6em}
 .j3d-row output{flex:1 1 auto;text-align:right;font-size:clamp(15px,4vw,22px);font-weight:750;color:var(--c,#fff);line-height:1.15;transition:color .3s}
 .j3d-row small{font-size:9px;color:#7d8b92;min-width:2.4em}
+.j3d-row.m{flex-wrap:wrap;row-gap:0}
+.j3d-meter{flex:1 0 100%;height:4px;margin:1px 0 3px;border-radius:3px;background:rgba(255,255,255,.13);position:relative;overflow:hidden}
+.j3d-meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c,#fff);border-radius:3px;box-shadow:0 0 6px var(--c,#fff);transition:width .25s}
+.j3d-meter u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;opacity:.75}
 .j3d-row.hot output{color:#ff4a5c}
 .j3d-tip{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);width:max-content;max-width:min(88%,520px);background:#fff;color:#14181c;padding:9px 14px;border-radius:12px;font-size:clamp(13px,3.5vw,15px);line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:5}
 .j3d-tip[hidden]{display:none}
@@ -1030,7 +1035,13 @@ export function mount(container, data, opts = {}) {
     b.type = 'button'; b.style.setProperty('--c', f.color || '#fff'); b.hidden = true;
     b.setAttribute('aria-label', `${f.label}: explain`);
     b.addEventListener('click', () => showTip(`<b>${esc(f.label)}</b> ${esc(f.help || '')}`));
-    hud.appendChild(b); rows[f.key] = { f, b, out: b.querySelector('output'), last: '' };
+    let bar = null;
+    if (f.meter) {
+      const mt = f.meter, fr = (v) => clamp(mt.log ? Math.log(Math.max(v, 1e-6) / mt.min) / Math.log(mt.max / mt.min) : (v - mt.min) / (mt.max - mt.min));
+      const m = el('span', 'j3d-meter', `<i></i>${mt.mark != null ? `<u style="left:${(fr(mt.mark) * 100).toFixed(1)}%"></u>` : ''}`);
+      m.setAttribute('aria-hidden', 'true'); b.classList.add('m'); b.appendChild(m); bar = { i: m.querySelector('i'), fr, last: -1 };
+    }
+    hud.appendChild(b); rows[f.key] = { f, b, out: b.querySelector('output'), last: '', bar };
   }
   const ecgC = hud.querySelector('.j3d-ecg'), ecg = ecgC.getContext('2d');
   if (hd.ecgHeight) ecgC.style.height = hd.ecgHeight + 'px';
@@ -1289,6 +1300,7 @@ export function mount(container, data, opts = {}) {
     const cr = container.getBoundingClientRect(), br = chipsEl.getBoundingClientRect(), hr = hud.getBoundingClientRect();
     const maxY = Math.min(H - 60, (chipsEl.childElementCount ? br.top : capEl.getBoundingClientRect().top) - cr.top - 6);
     const hudL = hr.left - cr.left - 8, hudB = hr.bottom - cr.top + 34;
+    const tr = top.getBoundingClientRect(), topB = tr.bottom - cr.top + 34, topR = tr.right - cr.left;
     for (const L of labelEls) {
       const show = (t >= (L.l.from || 0) && (L.l.to == null || t < L.l.to)) || (reduced && L.l.to == null);
       anchorPos(L.l.at, _a);
@@ -1299,6 +1311,7 @@ export function mount(container, data, opts = {}) {
         const hw = (L.w || (L.w = L.e.querySelector('span').offsetWidth || 120)) / 2 + 8;
         let x = clamp((_a.x * 0.5 + 0.5) * W, hw, W - hw), y = clamp((-_a.y * 0.5 + 0.5) * H, 60, maxY);
         if (y < hudB && x > hudL - 70) { if (W - hudL > 200 && hudB < maxY - 20) y = Math.max(y, hudB); else x = Math.max(hw, Math.min(x, hudL - hw)); }
+        if (y < topB && x - hw < topR && topB < maxY) y = topB;   // keep labels off the scene title
         L.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
     }
@@ -1320,6 +1333,7 @@ export function mount(container, data, opts = {}) {
       const r = rows[k]; if (r.b.hidden) continue;
       const txt = calcField(r.f);
       if (txt !== r.last) { r.out.textContent = txt; r.last = txt; }
+      if (r.bar) { const w = Math.round(r.bar.fr(ctx.vitals[r.f.key] || 0) * 200) / 2; if (w !== r.bar.last) { r.bar.i.style.width = w + '%'; r.bar.last = w; } }
       if (r.f.hot) { const n = parseFloat(txt); r.b.classList.toggle('hot', (r.f.hot[0] != null && n < r.f.hot[0]) || (r.f.hot[1] != null && n > r.f.hot[1])); }
     }
     hud.classList.toggle('alarm', (ctx.env.alarm || 0) > 0.5);

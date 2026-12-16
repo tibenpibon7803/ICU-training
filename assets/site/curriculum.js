@@ -43,7 +43,8 @@
             { title: 'Acute coronary syndrome', href: 'modules/cardiovascular/acs.html', status: 'live', aliases: ['ACS', 'STEMI', 'NSTEMI', 'UA', 'MI', 'heart attack', 'chest pain', '12-lead ECG', 'ST elevation', 'door-to-balloon', 'fibrinolytic', 'thrombolytic', 'troponin', 'RV infarct', 'posterior MI', 'nitroglycerin', 'DAPT'] },
             { title: 'Acute coronary syndrome: 3D journey', href: 'modules/cardiovascular/journey-acs.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'ACS', 'STEMI', 'MI', 'heart attack', 'plaque rupture'] }
           ] }),
-        T('2', 'Aortic aneurysm, dissection, rupture (i.e. thoracic, abdominal)', 'standard', 'aortic-aneurysm-dissection', ['AAA', 'aortic dissection', 'TAA', 'aortic rupture']),
+        T('2', 'Aortic aneurysm, dissection, rupture (i.e. thoracic, abdominal)', 'standard', 'aortic-aneurysm-dissection', ['AAA', 'TAA', 'aortic aneurysm', 'aortic dissection', 'dissection', 'aortic rupture', 'ruptured AAA', 'Stanford', 'DeBakey', 'TEVAR', 'EVAR', 'anti-impulse', 'lumbar drain', 'spinal cord ischemia', 'endoleak'],
+          live('modules/cardiovascular/aortic.html')),
         T('3', 'Cardiac infection and inflammatory diseases', 'quick', 'cardiac-infection-inflammation', ['endocarditis', 'pericarditis', 'myocarditis']),
         T('4', 'Cardiac surgery', 'standard', 'cardiac-surgery', ['CABG', 'valve replacement', 'open heart', 'post-op cardiac']),
         T('5', 'Cardiac tamponade', 'standard', 'cardiac-tamponade', ['tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardial effusion', 'obstructive shock']),
@@ -52,12 +53,17 @@
         T('8', 'Cardiogenic shock', 'full', 'cardiogenic-shock', ['cardiogenic', 'pump failure', 'IABP', 'Impella', 'ECMO'], live(SHOCK + '#types')),
         T('9', 'Cardiomyopathy', 'standard', 'cardiomyopathy', ['dilated', 'hypertrophic', 'HOCM', 'restrictive', 'takotsubo']),
         T('10', 'Dysrhythmias', 'full', 'dysrhythmias', ['arrhythmia', 'AFib', 'atrial fibrillation', 'VT', 'VF', 'heart block', 'bradycardia', 'tachycardia', 'ACLS', 'ECG', 'EKG', 'pacemaker', 'temporary pacing', 'transcutaneous pacing']),
-        T('11', 'Heart failure', 'full', 'heart-failure', ['HF', 'CHF', 'HFrEF', 'HFpEF', 'systolic', 'diastolic']),
+        T('11', 'Heart failure', 'full', 'heart-failure', ['HF', 'CHF', 'HFrEF', 'HFpEF', 'HFmrEF', 'ADHF', 'systolic', 'diastolic', 'pulmonary edema', 'BNP', 'NT-proBNP', 'GDMT', 'warm and wet', 'cold and wet', 'diuretic', 'LVAD', 'ICD', 'CRT', 'daily weight', 'ARNI', 'SGLT2'],
+          { href: 'modules/cardiovascular/heart-failure.html', status: 'live', lessons: [
+            { title: 'Heart failure', href: 'modules/cardiovascular/heart-failure.html', status: 'live', aliases: ['HF', 'CHF', 'HFrEF', 'HFpEF', 'ADHF', 'GDMT', 'BNP', 'NT-proBNP', 'pulmonary edema', 'warm and wet', 'cold and wet', 'diuretic', 'furosemide', 'LVAD', 'ICD', 'CRT', 'daily weight', 'ARNI', 'SGLT2'] },
+            { title: 'Heart failure: 3D journey', href: 'modules/cardiovascular/journey-hf.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'HF', 'CHF', 'pulmonary edema', 'alveoli'] }
+          ] }),
         T('12', 'Hypertensive crisis', 'standard', 'hypertensive-crisis', ['hypertensive emergency', 'hypertensive urgency', 'HTN crisis']),
         T('13', 'Myocardial conduction system defects (e.g., prolonged QT interval, Wolff-Parkinson-White)', 'standard', 'conduction-defects', ['long QT', 'QT prolongation', 'WPW', 'torsades', 'bundle branch block']),
         T('14', 'Structural heart defects (acquired and congenital, including valvular disease)', 'standard', 'structural-heart-defects', ['valve', 'aortic stenosis', 'mitral regurgitation', 'VSD', 'papillary muscle rupture', 'murmur']),
         T('15', 'Vascular disorders (e.g., arterial/venous stenosis)', 'quick', 'vascular-disorders', ['PAD', 'DVT', 'peripheral arterial disease', 'carotid stenosis']),
-        T('16', 'Vascular interventions (e.g., stents, fem-pop bypass, carotid endarterectomy)', 'quick', 'vascular-interventions', ['stent', 'fem-pop', 'CEA', 'carotid endarterectomy', 'bypass graft'])
+        T('16', 'Vascular interventions (e.g., stents, fem-pop bypass, carotid endarterectomy)', 'quick', 'vascular-interventions', ['stent', 'fem-pop', 'fem-pop bypass', 'CEA', 'carotid endarterectomy', 'CAS', 'carotid stent', 'PTA', 'angioplasty', 'EVAR', 'bypass graft', 'compartment syndrome'],
+          live('modules/cardiovascular/vascular-interventions.html'))
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',

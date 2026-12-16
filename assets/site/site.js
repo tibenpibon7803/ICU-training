@@ -5,6 +5,9 @@
  *   <script src="../../assets/site/curriculum.js"></script>
  *   <script src="../../assets/site/site.js"></script>
  * The site root is derived from this script's own src, so links work under the GitHub Pages subpath.
+ * Also adds (generic, every page that loads this script): the site footer block (legal lines, feedback button, ©),
+ * an end-of-lesson "Report an error / suggest a fix" card, and fills any <a data-icu-feedback> with the feedback URL.
+ * Config (feedback URL builder, origin, footer text): window.ICU_SITE, below. Nothing is added when embedded (?embed=1).
  * Keyboard: "/" focuses search (home) or opens the search dialog (other pages); ↑ ↓ Enter Esc in results.
  */
 (function () {
@@ -301,12 +304,105 @@
   function closeModal() { if (!modal || modal.hidden) return; modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   ICU.openSearch = openSearch;
 
+  /* ---------- site config: canonical origin, feedback link, footer text ----------
+   * ONE place to change the feedback destination. To switch to e.g. a Google Form, replace feedbackUrl
+   * (it receives { title, url } for the current page) and feedbackNote. Pages may predefine window.ICU_SITE
+   * before this script to override any key. */
+  var SITE = window.ICU_SITE = window.ICU_SITE || {};
+  function dflt(k, v) { if (SITE[k] === undefined) SITE[k] = v; }
+  dflt('name', 'ICU Training');
+  dflt('origin', 'https://icutraining.org');
+  dflt('repo', 'https://github.com/tibenpibon7803/ICU-training');
+  dflt('feedbackLabel', 'Report an error / suggest a fix');
+  dflt('feedbackNote', 'Needs a free GitHub account');
+  dflt('feedbackUrl', function (page) {
+    var body = 'Page: ' + page.url + '\nSection (optional): \nWhat\'s wrong or could be better: \nSource/reference (optional): \n\n(Please don\'t include any patient information.)';
+    return SITE.repo + '/issues/new?title=' + encodeURIComponent('[Feedback] ' + page.title) + '&body=' + encodeURIComponent(body) + '&labels=feedback';
+  });
+  dflt('legal', [
+    'Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation.',
+    'Educational review only — not medical advice; follow your institution\'s protocols.'
+  ]);
+  dflt('copyright', '© 2026 ICU Training · ');
+  /* the current page, as shared: canonical URL from <link rel="canonical"> (static in every page head), else the live URL */
+  ICU.pageInfo = function () {
+    var c = document.querySelector('link[rel="canonical"]');
+    var url = (c && c.href) || (SITE.origin + location.pathname.replace(/\/ICU-training\//i, '/'));
+    var t = (document.title || SITE.name).replace(/\s*[·|–-]\s*ICU Training\s*$/, '').trim() || SITE.name;
+    return { title: t, url: url };
+  };
+  ICU.feedbackHref = function () { return SITE.feedbackUrl(ICU.pageInfo()); };
+  ICU.embedded = (function () {
+    if (/[?&]embed=1(&|$)/.test(location.search)) return true;
+    try { return window.self !== window.top; } catch (e) { return true; }
+  })();
+  var FB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M12 6.8v4.4"/><circle cx="12" cy="13.6" r=".6" fill="currentColor"/></svg>';
+  function fbLink(cls) {
+    return '<a class="' + cls + '" data-icu-feedback href="' + ICU.esc(ICU.feedbackHref()) + '" target="_blank" rel="noopener">' + FB_ICON +
+      '<span>' + ICU.esc(SITE.feedbackLabel) + '</span><span class="icu-sr"> (opens in a new tab)</span></a>';
+  }
+  /* any static <a data-icu-feedback> (e.g. journey footers) gets the configured URL */
+  function wireFeedbackLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-icu-feedback]'), function (a) {
+      a.href = ICU.feedbackHref(); a.target = '_blank'; a.rel = 'noopener';
+    });
+  }
+
+  /* ---------- end-of-lesson feedback card + site footer ----------
+   * Lesson pages: a feedback card is appended INSIDE [data-icu-feedback-slot] if the page has one, otherwise placed
+   *   right after the end-of-page nav (.bn-end, else .icu-pager); else at the end of <main>.
+   * Every page: the site block (legal lines, feedback button, ©) is appended to <footer class="icu-ftr"> if the page
+   *   has one, to [data-icu-footer] if present, otherwise a new footer is added at the end of <body>.
+   * Skipped when embedded (?embed=1 or inside an iframe) and on pages with <body data-icu-footer="off">. */
+  function mountFeedbackCard() {
+    if (ICU.isHome || document.querySelector('.icu-fb')) return;
+    var after = document.querySelector('[data-icu-feedback-slot]') || document.querySelector('.bn-end') || document.querySelector('.icu-pager');
+    var box = document.createElement('aside');
+    box.className = 'icu-fb'; box.setAttribute('aria-label', 'Feedback on this lesson');
+    box.innerHTML = '<div class="icu-fb-t"><p class="icu-fb-h">Spot an error or have an idea?</p><p class="icu-fb-p">Help keep this review accurate and current. ' +
+      '<span class="icu-fb-note">' + ICU.esc(SITE.feedbackNote) + '.</span></p></div>' + fbLink('icu-fb-btn');
+    if (after && after.hasAttribute('data-icu-feedback-slot')) { after.appendChild(box); return; }
+    if (after) { after.parentNode.insertBefore(box, after.nextSibling); return; }
+    var main = document.querySelector('main'); if (main) main.appendChild(box);
+  }
+  function siteBlock() {
+    var d = document.createElement('div');
+    d.className = 'icu-ftr-site';
+    d.innerHTML = '<div class="icu-ftr-legal">' + SITE.legal.map(function (t) { return '<p>' + ICU.esc(t) + '</p>'; }).join('') + '</div>' +
+      '<div class="icu-ftr-fb">' + fbLink('icu-fb-btn icu-fb-btn-dark') + '<small>' + ICU.esc(SITE.feedbackNote) + '</small></div>' +
+      '<p class="icu-ftr-copy"><a class="icu-ftr-brand" href="' + ICU.esc(ICU.isHome ? '#top' : ICU.base + 'index.html') + '">' + ICU.logo + '<span>' + ICU.esc(SITE.name) + '</span></a>' +
+      '<span>' + ICU.esc(SITE.copyright) + '<a href="' + ICU.esc(SITE.origin + '/') + '">' + ICU.esc(SITE.origin.replace(/^https?:\/\//, '')) + '</a></span></p>';
+    return d;
+  }
+  function mountFooter() {
+    if (document.querySelector('.icu-ftr-site')) return;
+    var slot = document.querySelector('[data-icu-footer]'), ftr = document.querySelector('footer.icu-ftr');
+    var block = siteBlock();
+    if (slot) { slot.appendChild(block); return; }
+    if (ftr) { (ftr.querySelector('.icu-ftr-in') || ftr).appendChild(block); return; }
+    ftr = document.createElement('footer');
+    ftr.className = 'icu-ftr icu-ftr-auto';
+    ftr.innerHTML = '<div class="icu-ftr-in">' + ICU.ekgDivider() + '</div>';
+    ftr.firstChild.appendChild(block);
+    document.body.appendChild(ftr);
+  }
+  function mountChrome() {
+    wireFeedbackLinks();
+    if (ICU.embedded) { document.documentElement.classList.add('icu-embedded'); return; }
+    if (document.body.getAttribute('data-icu-footer') === 'off') return;
+    try { mountFeedbackCard(); mountFooter(); } catch (e) { if (window.console) console.error('ICU footer failed:', e); }
+  }
+  ICU.mountChrome = mountChrome;
+
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var t = ev.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (!window.CURRICULUM) return;   // pages without the search index (e.g. standalone 3D journeys) keep "/" for themselves
     ev.preventDefault(); openSearch();
   });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHeader); else mountHeader();
+  // header first; footer + feedback after the page's own scripts have built the lesson (DOMContentLoaded)
+  function boot() { mountHeader(); mountChrome(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

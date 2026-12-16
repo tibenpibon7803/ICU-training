@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Share-card template (1200x630). Rendered by tools/og/render.js; the card data is injected as window.CARD.
+     Not linked from the site. Fonts: Inter if installed locally, else the system UI font. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; isolation: isolate;
+    background:
+      radial-gradient(760px 420px at 92% 6%, rgba(30,136,229,.50), transparent 65%),
+      radial-gradient(620px 360px at 2% 108%, rgba(211,47,47,.38), transparent 70%),
+      linear-gradient(160deg, #0b2545 0%, #102f57 55%, #0e3a6e 100%); }
+  .card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 30px 30px; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--ac, #d32f2f); }
+  .top { position: absolute; left: 72px; right: 72px; top: 56px; display: flex; align-items: center; gap: 18px; }
+  .logo { width: 64px; height: 64px; flex: none; }
+  .brand { font-size: 30px; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+  .brand small { display: block; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fc3ef; margin-top: 7px; }
+  .area { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 14px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.22); font-size: 22px; font-weight: 700; color: #e3eefc; }
+  .area i { width: 14px; height: 14px; border-radius: 50%; background: var(--ac, #d32f2f); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+  .main { position: absolute; left: 72px; right: 72px; top: 170px; }
+  h1 { margin: 0; font-size: 76px; line-height: 1.02; font-weight: 850; letter-spacing: -.03em; max-width: 1000px; }
+  ul { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 14px; }
+  li { display: flex; align-items: center; gap: 16px; font-size: 31px; font-weight: 600; color: #dbe8f8; }
+  li::before { content: ""; width: 26px; height: 26px; flex: none; border-radius: 8px; background: var(--ac, #d32f2f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+  .wave { position: absolute; left: 0; right: 0; bottom: 74px; height: 90px; opacity: .9; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; color: #9fc3ef; }
+  .foot b { color: #fff; font-weight: 800; letter-spacing: .01em; }
+  .pill { padding: 8px 16px; border-radius: 999px; background: #d32f2f; color: #fff; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+  /* site card */
+  .site .main { top: 168px; }
+  .site h1 { font-size: 112px; }
+  .site h1 span { color: #ff6b6b; }
+  .site .tag { margin: 18px 0 0; font-size: 42px; font-weight: 650; color: #d3e3f7; max-width: 640px; line-height: 1.2; }
+  .site ul { margin-top: 26px; gap: 10px; } .site li { font-size: 26px; }
+  .mon { position: absolute; right: 64px; top: 168px; width: 330px; height: 250px; border-radius: 20px; background: linear-gradient(#1f3b62, #0a1a30); border: 2px solid #2d5486; padding: 14px; box-sizing: border-box; }
+  .mon-in { width: 100%; height: 100%; border-radius: 10px; background: #040f1f; position: relative; overflow: hidden; }
+  .mon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+(function () {
+  var C = window.CARD || { kind: 'site', title: 'ICU Training', tagline: 'Free interactive CCRN® review for ICU nurses', bullets: [] };
+  var card = document.getElementById('card');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var logo = '<svg class="logo" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e88e5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#g)"/><path d="M16 8h8v8h8v8h-8v8h-8v-8H8v-8h8z" fill="#fff" opacity=".16"/><path d="M5 22h8l2.5-6 4 12 3.5-9 2 3H35" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="22" r="2.2" fill="#ff5c5c"/></svg>';
+  // monitor-style ECG trace across the bottom
+  var beat = 'h70 l8 -6 l8 6 h10 l5 6 l9 -58 l9 70 l5 -18 h14 q14 -18 28 0 h44';
+  var d = 'M0 60 ' + new Array(7).join(beat + ' ');
+  var wave = '<svg class="wave" viewBox="0 0 1200 90" preserveAspectRatio="none"><defs><filter id="gl" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<linearGradient id="fd" x1="0" x2="1"><stop offset="0" stop-color="#ff5c5c" stop-opacity=".15"/><stop offset=".55" stop-color="#ff5c5c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5c5c"/></linearGradient></defs>' +
+    '<path d="' + d + '" fill="none" stroke="url(#fd)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl)"/></svg>';
+  var bullets = (C.bullets || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
+  var foot = '<div class="foot"><b>icutraining.org</b><span class="pill">Free CCRN® review</span></div>';
+  if (C.kind === 'site') {
+    card.className = 'card site';
+    var mon = '<div class="mon"><div class="mon-in"><svg viewBox="0 0 300 222">' +
+      '<path d="M8 62 h22 l5 -4 l5 4 h8 l3 4 l6 -40 l6 48 l3 -12 h10 q9 -12 18 0 h26 h22 l5 -4 l5 4 h8 l3 4 l6 -40 l6 48 l3 -12 h10 q9 -12 18 0 h26" fill="none" stroke="#ff5c5c" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M8 140 c12 0 16 -30 26 -30 c7 0 9 14 16 14 c5 0 6 -5 9 -5 c9 0 16 21 41 21 c12 0 16 -30 26 -30 c7 0 9 14 16 14 c5 0 6 -5 9 -5 c9 0 16 21 41 21" fill="none" stroke="#4dd0e1" stroke-width="3"/>' +
+      '<text x="292" y="58" font-size="54" font-weight="800" fill="#ff5c5c" text-anchor="end" font-family="Inter, sans-serif">72</text>' +
+      '<text x="292" y="140" font-size="44" font-weight="800" fill="#4dd0e1" text-anchor="end" font-family="Inter, sans-serif">98</text>' +
+      '<text x="292" y="204" font-size="30" font-weight="800" fill="#ff9e9e" text-anchor="end" font-family="Inter, sans-serif">118/76</text>' +
+      '<text x="10" y="204" font-size="16" font-weight="800" fill="#9fb8d8" font-family="Inter, sans-serif">HR · SpO₂ · NBP</text></svg></div></div>';
+    card.innerHTML = '<div class="bar"></div><div class="top">' + logo + '<div class="brand"><small style="margin:0">Adult CCRN® exam review</small></div>' +
+      '<span class="area"><i></i>Free · interactive · visual</span></div>' +
+      '<div class="main"><h1>ICU <span>Training</span></h1><p class="tag">' + esc(C.tagline) + '</p></div>' + mon + wave + foot;
+  } else {
+    card.className = 'card';
+    card.style.setProperty('--ac', C.accent || '#d32f2f');
+    card.innerHTML = '<div class="bar"></div><div class="top">' + logo + '<div class="brand">ICU Training<small>Adult CCRN® review</small></div>' +
+      '<span class="area"><i></i>' + esc(C.area || '') + '</span></div>' +
+      '<div class="main"><h1>' + esc(C.title) + '</h1><ul>' + bullets + '</ul></div>' + wave + foot;
+    // long titles: shrink the heading (then the bullets) until the block clears the ECG wave
+    var main = card.querySelector('.main'), h1 = main.querySelector('h1'), fs = 76, ls = 31;
+    while (main.getBoundingClientRect().bottom > 470 && fs > 52) { fs -= 2; h1.style.fontSize = fs + 'px'; if (fs < 66 && ls > 26) { ls -= 1; main.querySelectorAll('li').forEach(function (l) { l.style.fontSize = ls + 'px'; }); } }
+    if (main.getBoundingClientRect().bottom > 470) main.style.top = Math.max(140, 170 - (main.getBoundingClientRect().bottom - 470)) + 'px';
+  }
+})();
+</script>
+</body>
+</html>

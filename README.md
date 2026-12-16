@@ -2,9 +2,13 @@
 
 Quick, detailed and interactive review for ICU nurses preparing for the **AACN Adult CCRN** exam.
 Organized exactly like the official Adult CCRN Test Plan (CCRN Exam Handbook — Direct Care, November 2026;
-exams on and after November 12, 2025). Published with GitHub Pages: https://tibenpibon7803.github.io/ICU-training/
+exams on and after November 12, 2025).
 
-Pure HTML/CSS/vanilla JS. No build step, no CDNs, no external fonts. Use **relative links only** (the site lives under a subpath).
+**Live site: https://icutraining.org** (GitHub Pages with a custom domain — the `CNAME` file in the repo root; do not delete or edit it).
+Source: https://github.com/tibenpibon7803/ICU-training
+
+Pure HTML/CSS/vanilla JS. No build step, no CDNs, no external fonts. Use **relative links only** for internal links (pages must also work from a local server or a fork's subpath).
+Absolute `https://icutraining.org/...` URLs are used only where they must be absolute: canonical / Open Graph tags in `<head>`.
 
 ## Structure
 - `index.html` — home: hero, search, exam at a glance, live lessons, area cards (by exam weight), full test-plan outline.
@@ -12,7 +16,9 @@ Pure HTML/CSS/vanilla JS. No build step, no CDNs, no external fonts. Use **relat
 - `assets/site/site.css` + `site.js` — shared chrome any page can reuse: sticky header (logo, Home, Test plan, Search), search combobox (`/` to search, ↑ ↓ Enter Esc), search dialog on non-home pages, badges, buttons, footer, lesson-template classes. All classes are prefixed `icu-`, tokens `--icu-`.
 - `assets/site/home.css` + `home.js` — home-page layout and rendering (outline, filters, copy-link, deep-link highlight).
 - `assets/style.css` — legacy minimal stylesheet (palette-matched) for plain pages.
-- `modules/module-template.html` — starting point for a new lesson (new look + back-nav convention).
+- `modules/module-template.html` — starting point for a new lesson (new look + back-nav convention, share-card `<head>` block, footer pattern).
+- `assets/og/` — share-card images (1200×630 PNG, < 300 KB) used by `og:image`; `default.png` is the site card. Made by `tools/og/` (not linked from the site).
+- `assets/icons/` — favicon (`favicon.svg`, `favicon-32.png`) and `apple-touch-icon.png` (180 px); `favicon.ico` in the root.
 - `modules/shock/` — Shock states lessons: `index.html` (overview), `hypovolemic.html`, `journey-hypovolemic.html` (3D). Shared code in `assets/shock/`; Three.js vendored in `assets/vendor/three/`.
 
 ## Links and anchors
@@ -21,22 +27,64 @@ Pure HTML/CSS/vanilla JS. No build step, no CDNs, no external fonts. Use **relat
 - Nursing actions: `index.html#na-<area-id>` and `#na-general` (opens the collapsible list).
 - Lesson back nav: `← <parent topic>` · `<Area>` (`../../index.html#<area-id>`) · `Home`.
 
-## Lesson tiers (length follows exam weight)
-- `full` — deep dive (like Shock): high-yield cornerstones of the bigger areas.
-- `standard` — core lesson: one key visual, recognize, priorities, 3–5 question quiz.
-- `quick` — one-screen recap + a few questions (narrower topics, Professional Caring subcategories).
+## Lesson tiers / formats (length follows exam weight)
+Full spec: header of `assets/lesson/lesson.js`. Every format shares the header + search, back nav `← <Area>` | Home,
+breadcrumb, "On the CCRN exam" panel (verbatim test-plan items), end nav card, AMA references + disclaimer, and shows a
+hero badge from `page.format = { type: 'full'|'standard'|'quick', min }` ("Lesson format: Standard · ~25 min").
+- `full` (~45–60 min) — Watch (3D journey) → Bedside → Inside → topic sections → Fix it → guided simulator → Test (12–15 Q).
+  Examples: `modules/cardiovascular/acs.html`, `heart-failure.html`, `modules/shock/hypovolemic.html`.
+- `standard` (~20–25 min, no 3D) — Key picture (one interactive hero infographic) → Bedside (monitor + hotspots, or a
+  signs grid) → 1–2 topic sections → Fix it (steps + Give/Hold-if cards) → Watch for (red flags) → Mini case (3–5
+  "What's next?" steps) → Test (8 Q). Example: `modules/cardiovascular/aortic.html` (+ `assets/cardio/aortic-data.js`).
+- `quick` (~5 min) — At a glance (flip-card deck) → 5 must-know icon chips → Red flags → Test (5 Q).
+  Example: `modules/cardiovascular/vascular-interventions.html` (+ `assets/cardio/vascular-interventions-data.js`).
+
+Shared code: `assets/shock/shock.js` (page shell, bedside, steps, tiles, quiz, exam, refs), `assets/cardio/cardio.js`
+(cardiac add-ons incl. `aorta`, `armbp`, `repair`), `assets/lesson/lesson.js` + `lesson.css` (generic short-format
+components: `titrate`, `case`, `flashcards`, `points`, `redflags`).
 
 ## Add a topic lesson
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).
 2. Fill in the content (fictional cases only) and the back nav.
 3. In `assets/site/curriculum.js`, on that topic set `href: 'modules/<topic>/index.html'` and `status: 'live'` (paths are from the site root). Extra pages under a topic go in `lessons: [{ title, href, status: 'live', aliases: [] }]`.
 4. Optionally add a card to “Live interactive lessons” in `index.html`.
+5. Add the share-card `<head>` block + an OG image (see “Share cards” below). Footer + feedback button come automatically from `site.js`.
 Search, the outline, badges and counts update automatically.
 
 To reuse the header + search on a lesson page, add `<div data-icu-header data-current="lesson"></div>`, link `assets/site/site.css`, and load `assets/site/curriculum.js` then `assets/site/site.js` (relative paths).
 
+## Footer and feedback (automatic)
+`assets/site/site.js` adds these to every page that loads it — nothing to copy per lesson:
+- **Site footer block**: “Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN
+  Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation.” · “Educational review only — not medical advice; follow your institution's protocols.” · a feedback button · “© 2026 ICU
+  Training · icutraining.org”. It is appended to the page's `<footer class="icu-ftr">` (keep the lesson's own disclaimer/sources there),
+  or to `[data-icu-footer]`, or a new footer is added at the end of `<body>` (data-built lesson pages).
+- **“Report an error / suggest a fix”** card at the end of each lesson: inside an element marked `data-icu-feedback-slot` if the page
+  has one, otherwise right after the end-of-page nav (`.bn-end`, else `.icu-pager`). It opens a pre-filled GitHub issue in a new tab (title `[Feedback] <page title>`, body with the
+  canonical page URL, label `feedback`; needs a free GitHub account). Any `<a data-icu-feedback>` gets the same URL.
+- The feedback URL, footer text and origin live in **one place**: `window.ICU_SITE` near the top of the chrome code in `site.js`
+  (`feedbackUrl(page)` gets `{ title, url }`). To move to a Google Form, change `feedbackUrl` and `feedbackNote` there.
+- Nothing is added when a page is embedded (`?embed=1` or inside an iframe) or has `<body data-icu-footer="off">`. The standalone 3D
+  journey pages use that and carry a compact static legal line + feedback link in their own footer (hidden when embedded).
+
+## Share cards (Open Graph) for a new lesson
+Link previews (WhatsApp, iMessage, Slack, Facebook, LinkedIn, X) read **static** tags in `<head>` — crawlers don't run JS.
+1. Add an entry to `tools/og/cards.json`: `{ "name": "<file-name>", "area": "Cardiovascular", "accent": "#d32f2f", "title": "...", "bullets": [3 short features] }`
+   (area accents: see `ICU.areaColor` in `site.js`).
+2. Render it: `node tools/og/render.js <file-name>` → `assets/og/<file-name>.png` (1200×630, deviceScaleFactor 1, palette-quantized by
+   `tools/og/optimize.py` to stay < 300 KB; needs Playwright + Python Pillow). Check the PNG; long titles shrink automatically.
+3. Copy the `<!-- share card -->` block from `modules/module-template.html` into the lesson's `<head>` and fill in: `canonical` + `og:url`
+   (`https://icutraining.org/modules/<area>/<file>.html`), `og:title`, `og:description` (one or two short, compelling lines, e.g. “Heart
+   failure for the CCRN — warm/cold wet/dry, Starling curve, GDMT, guided ADHF simulator & 3D journey. Free interactive review for ICU
+   nurses.”), `og:image` (absolute URL) and `og:image:alt`. Keep `og:type` `article` (`website` only on the home page).
+   The template sits in `modules/`, so in a `modules/<area>/` lesson change the icon hrefs to `../../assets/icons/...`, and delete the
+   template's `<meta name="robots" content="noindex">`.
+4. 3D journey pages reuse their lesson's card image. After deploying, test a URL with a preview debugger (e.g. Facebook Sharing
+   Debugger / LinkedIn Post Inspector) to refresh cached previews.
+
 ## Publishing
-GitHub: Settings → Pages → Source “Deploy from a branch” → `main`, folder `/ (root)`.
+GitHub: Settings → Pages → Source “Deploy from a branch” → `main`, folder `/ (root)`. Custom domain: `icutraining.org` (from `CNAME`;
+keep “Enforce HTTPS” on).
 
 ## Content rules
 Use only fictional or fully de-identified patient cases. Never commit real patient data.

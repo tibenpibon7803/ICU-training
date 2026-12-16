@@ -788,3 +788,973 @@ totalEmissiveRadiance += vec3(1.0, 0.32, 0.12) * band * (0.75 + 0.25 * sin(uTime
 registerActor('myoWall', (c, x) => new MyoWall(c, x));
 
 export default { AcsHeart, CoronaryArtery, PlateletClot, PciKit, DaptPills, MyoWall };
+
+/* =====================================================================================================================
+ * HEART FAILURE actors ("Heart failure: why the lungs flood": assets/cardio/journey-hf-data.js)
+ *   hfHeart      exterior heart that can dilate (globular remodeling), beat feebly, strain its RV, release BNP and be
+ *                guarded by the four GDMT pillars + a shield that deflects neurohormone particles.
+ *                cfg: scale (3)
+ *                params: fill, amp (contraction), glow, dilate (0 normal .. 1 dilated, globular), rv (0..1 RV strain: bulge +
+ *                purple glow), stretch (0..1 glowing wall strain), bnp (0..1 BNP release rate), shield (0..1),
+ *                p1..p4 (0..1 the four pillars rise), attack (0..1 neurohormone particles fly at the heart)
+ *                anchors: center, lv, rv, apex, wall, la, p1, p2, p3, p4, shield
+ *   lvChamber    inside a dilated left ventricle: trabeculated wall, papillary muscles + chordae, mitral leaflets that
+ *                open/close with the beat, aortic outflow, slowly swirling red cells, EF gauge sprite.
+ *                cfg: efPos [x,y,z] (gauge position)
+ *                params: amp (squeeze), dilate (chamber size factor), eject (0..1 outflow glints), swirl, ef (%), efShow
+ *                anchors: center, wall, apex, mitral, aortic, papillary, ef
+ *   pulmCircuit  the backup path: LV → left atrium → four pulmonary veins → lung capillary beds; a retrograde
+ *                pressure wave and swelling vessels.
+ *                params: press (0..1 back-pressure: vessels swell, glow hot, forward flow stalls), amp (LV beat), flow
+ *                anchors: center, lv, la, vein, veinL, cap, capL
+ *   alveoli      alveolar sacs wrapped in capillaries; O2 crosses into the blood; fluid leaks into the interstitium then
+ *                floods the alveoli (fluid level), crackle bubbles.
+ *                params: o2 (0..1 transfer), flow (capillary red cells), press (capillary engorgement/heat), leak
+ *                (0..1 droplets out of the capillaries), interst (0..1 interstitial fluid), flood (0..1 alveolar fluid
+ *                level), crackle (0..1 bubbles)
+ *                anchors: center, cap, interst, fluid, o2, sac
+ *   hfBody       holographic body with the circulation and organs that matter in heart failure.
+ *                params: holo (body shell alpha), sns, raas, adh (hormone streams 0..1), constrict (0..1 arterial
+ *                narrowing), retain (0..1 salt/water back to the veins), cycle (0..1 vicious-cycle loop), wet (0..1 lungs),
+ *                jvd (0..1), liver (0..1 congestion), edema (0..1 legs), venous (venous-return glints), venodil (0..1 nitro
+ *                widens the veins), nitro (0..1 nitro particles), kidney (0..1 kidney glow)
+ *                anchors: center, heart, lungs, jvd, liver, legs, kidney, brain, spine, artery, cycle, vein
+ *   nephron      loop of Henle close-up: tubular flow, NKCC2 pumps in the thick ascending limb, medullary gradient,
+ *                furosemide arriving in the lumen and blocking the pumps, water following the salt into the urine.
+ *                params: flow, pump (0..1 activity), drug (0..1 furosemide in the lumen), block (0..1), grad (0..1 medullary
+ *                gradient), urine (0..1 urine flow out of the collecting duct)
+ *                anchors: center, desc, asc, pump, duct, urine, loop
+ * ===================================================================================================================*/
+
+/* particles that travel along a set of curves (each particle picks a curve by length) */
+const { makeWallMaterial } = Journey.helpers;
+
+class CurveSwarm {
+  constructor(ctx, curves, n, o = {}) {
+    this.tabs = curves.map((c) => (c instanceof CurveTable ? c : new CurveTable(c, 160)));
+    this.n = n; this.pts = new GlowPoints(n, ctx, { color: o.color || '#ffffff', size: o.size || 0.2, normal: o.normal });
+    const r = rng(o.seed || 3), lens = this.tabs.map((t) => t.length), tot = lens.reduce((a, b) => a + b, 0);
+    this.lens = lens; this.c = new Uint16Array(n); this.u = new Float32Array(n); this.sz = new Float32Array(n); this.sp = new Float32Array(n); this.j = []; this.col = [];
+    const cols = (o.colors || [o.color || '#ffffff']).map((c) => new THREE.Color(c));
+    for (let i = 0; i < n; i++) {
+      let x = r() * tot, k = 0; while (k < lens.length - 1 && x > lens[k]) { x -= lens[k]; k++; }
+      this.c[i] = k; this.u[i] = r(); this.j.push(randDir(r).multiplyScalar((o.jitter || 0) * Math.sqrt(r())));
+      this.sz[i] = (o.size || 0.2) * (0.6 + 0.8 * r()); this.sp[i] = 0.7 + 0.6 * r(); this.col.push(cols[i % cols.length]);
+    }
+    this.fade = o.fadeEnds ?? 0.06; this._P = new THREE.Vector3();
+  }
+  /* speed in units/s (negative = backward), alpha 0..1, density 0..1 of particles shown, sizeK multiplies size */
+  update(dt, speed, alpha, density = 1, sizeK = 1) {
+    const n = Math.floor(this.n * clamp(density)), P = this._P; let m = 0;
+    for (let i = 0; i < n; i++) {
+      const k = this.c[i]; let u = this.u[i] + dt * speed * this.sp[i] / this.lens[k]; u -= Math.floor(u); this.u[i] = u;
+      const fe = this.fade ? smooth(u / this.fade) * smooth((1 - u) / this.fade) : 1, a = alpha * fe;
+      if (a < 0.01) continue;
+      this.tabs[k].sample(u, P); P.add(this.j[i]);
+      this.pts.setPos(m, P); this.pts.alpha[m] = a; this.pts.size[m] = this.sz[i] * sizeK; this.pts.setColor(m, this.col[i]); m++;
+    }
+    this.pts.commit(m);
+  }
+}
+/* holographic shell (fresnel + scanlines, additive) */
+const HOLO_VS = `varying vec3 vN; varying vec3 vV; varying float vY;
+void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = (modelMatrix * vec4(position, 1.0)).y; gl_Position = projectionMatrix * mv; }`;
+const HOLO_FS = `uniform vec3 uColor; uniform float uAlpha, uTime, uScan, uBase;
+varying vec3 vN; varying vec3 vV; varying float vY;
+void main(){
+  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
+  float scan = 0.78 + 0.22 * sin(vY * uScan - uTime * 2.2);
+  float a = (uBase + 0.9 * f) * scan * uAlpha;
+  gl_FragColor = vec4(uColor * a, a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+function holoMat(color, o = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(color) }, uAlpha: { value: 1 }, uTime: { value: 0 }, uScan: { value: o.scan ?? 9 }, uBase: { value: o.base ?? 0.03 } },
+    vertexShader: HOLO_VS, fragmentShader: HOLO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: o.side ?? THREE.DoubleSide
+  });
+}
+function organMat(color, emissive, o = {}) {
+  return new THREE.MeshPhysicalMaterial(Object.assign({ color, emissive, emissiveIntensity: 1, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.2, sheen: 0.5, sheenColor: new THREE.Color('#ff8a96'), sheenRoughness: 0.4 }, o));
+}
+const curveOf = (pts, closed = false) => new THREE.CatmullRomCurve3(pts.map((p) => (p.isVector3 ? p : V3(p))), closed, 'centripetal');
+/* systole / atrial-kick envelopes from the beat phase (same shape as the engine's hearts) */
+const sysOf = (ph) => smooth(ph / 0.1) * (1 - smooth((ph - 0.2) / 0.25));
+const kickOf = (ph) => smooth((ph - 0.78) / 0.08) * (1 - smooth((ph - 0.88) / 0.1));
+/* text sprite on a canvas (redrawn when the text changes) */
+function makeBadge(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  sp.renderOrder = 10; return { c, tex, sp, g: c.getContext('2d'), last: '' };
+}
+function rrect(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+const FONT = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+
+/* ============================================================ hfHeart */
+function hfGlob(d, out) {
+  heartShape(d, out);
+  const w = 1 + 0.4 * (1 - smooth((d.y + 1) / 1.55));   // the apex rounds out: elliptical -> spherical ventricle
+  out.x *= w; out.z *= w; out.y *= 0.92; return out;
+}
+class HfHeart extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { fill: 1, amp: 1, glow: 1, dilate: 0, rv: 0, stretch: 0, bnp: 0, shield: 0, p1: 0, p2: 0, p3: 0, p4: 0, attack: 0 });
+    const S = ctx.shared, sc = cfg.scale || 3; this.group.scale.setScalar(sc);
+    const muscleTex = fibreTexture(4); muscleTex.repeat.set(3, 2);
+    this.u = { uRV: { value: 0 }, uRVb: { value: 0 }, uStretch: { value: 0 }, uTime: { value: 0 } };
+    const m = this.muscle = new THREE.MeshPhysicalMaterial({ color: '#8a1220', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.18, sheen: 0.7, sheenColor: new THREE.Color('#ff7080'), sheenRoughness: 0.4, emissive: new THREE.Color('#3a0510'), emissiveIntensity: 1, bumpMap: muscleTex, bumpScale: 2.2, envMapIntensity: 1 });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.u);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRV; attribute float aPh; attribute float aY; uniform float uRVb; varying float vRV; varying float vPh; varying float vY2;')
+        .replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\ntransformed += objectNormal * aRV * uRVb; vRV = aRV; vPh = aPh; vY2 = aY;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRV, uStretch, uTime; varying float vRV; varying float vPh; varying float vY2;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+float rvS = vRV * uRV;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.1, 0.4), rvS * 0.75);`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+float fib = pow(0.5 + 0.5 * sin(vPh * 14.0 + vY2 * 11.0 - uTime * 1.4), 22.0) + 0.6 * pow(0.5 + 0.5 * sin(vPh * 23.0 - vY2 * 7.0 + uTime * 0.9), 30.0);
+totalEmissiveRadiance += vec3(1.0, 0.58, 0.16) * uStretch * (fib * 0.42 + 0.1 * (0.6 + 0.4 * sin(uTime * 3.0)));
+totalEmissiveRadiance += vec3(0.6, 0.2, 0.95) * rvS * (0.32 + 0.22 * sin(uTime * 5.0));`);
+    };
+    m.customProgramCacheKey = () => 'hf-heart-muscle';
+    this.atriumMat = new THREE.MeshPhysicalMaterial({ color: '#6e0f22', roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.2, sheen: 0.7, sheenColor: new THREE.Color('#ff7080'), sheenRoughness: 0.4, emissive: new THREE.Color('#3a0510'), bumpMap: muscleTex, bumpScale: 2.2 });
+    const heart = this.heart = new THREE.Group(); heart.rotation.set(0.08, -0.3, 0.04); this.group.add(heart);
+    const pivot = this.pivot = new THREE.Group(); pivot.position.set(0, 0.95, 0); pivot.rotation.set(0.15, 0, 0.42); heart.add(pivot);
+    // ventricles: normal shape + a globular (dilated) morph target; RV region attribute
+    const sg = new THREE.SphereGeometry(1, 112, 84), sp = sg.attributes.position, n = sp.count;
+    const aRV = new Float32Array(n), aPh = new Float32Array(n), aY = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i), phi = Math.atan2(z, x);
+      const dphi = wrapA(phi - (1.25 + 0.32 * y + 0.95));
+      aRV[i] = Math.exp(-(dphi * dphi) / (0.8 * 0.8)) * smooth((y + 0.8) / 0.45) * (1 - smooth((y - 0.62) / 0.25)); aPh[i] = phi; aY[i] = y;
+    }
+    const g0 = deformSphere(sg.clone(), heartShape), g1 = deformSphere(sg.clone(), hfGlob);
+    g0.setAttribute('aRV', new THREE.BufferAttribute(aRV, 1)); g0.setAttribute('aPh', new THREE.BufferAttribute(aPh, 1)); g0.setAttribute('aY', new THREE.BufferAttribute(aY, 1));
+    g0.morphAttributes.position = [g1.attributes.position]; g0.morphAttributes.normal = [g1.attributes.normal]; g0.morphTargetsRelative = false;
+    this.g0 = g0; this.g1 = g1;
+    const vent = this.vent = new THREE.Mesh(g0, m); vent.position.set(0, -0.95, 0); pivot.add(vent); this.vs = 1.12; vent.scale.setScalar(this.vs);
+    // atria + great vessels
+    this.atria = new THREE.Group(); heart.add(this.atria);
+    const addBlob = (pos, s, seed) => { const b = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 48, 36), blobShape(seed, s[0], s[1], s[2])), this.atriumMat); b.position.fromArray(pos); this.atria.add(b); return b; };
+    addBlob([-0.72, 1.0, 0.0], [0.62, 0.52, 0.6], 1.3);
+    this.laBlob = addBlob([0.42, 1.12, -0.45], [0.58, 0.44, 0.55], 2.1);
+    addBlob([-0.52, 1.1, 0.5], [0.36, 0.2, 0.26], 3.7).rotation.set(0.3, 0.4, 0.4);
+    addBlob([0.7, 1.05, 0.28], [0.32, 0.17, 0.22], 4.9).rotation.set(-0.2, -0.5, -0.5);
+    const tube = (pts, r, mat, seg = 80) => { const t = new THREE.Mesh(new THREE.TubeGeometry(curveOf(pts), seg, r, 24, false), mat); heart.add(t); return t; };
+    const aortaMat = organMat('#b0141f', '#300408', { sheenColor: new THREE.Color('#ff4a5a'), sheen: 0.35 });
+    tube([[-0.1, 0.8, 0.12], [-0.22, 1.7, 0.18], [-0.1, 2.4, -0.05], [0.35, 2.5, -0.5], [0.6, 2.0, -0.95], [0.5, 1.0, -1.3], [0.42, -0.9, -1.35]], 0.28, aortaMat, 120);
+    [[[-0.02, 2.45, -0.1], [-0.1, 3.2, -0.05]], [[0.25, 2.6, -0.3], [0.28, 3.3, -0.35]], [[0.5, 2.5, -0.55], [0.65, 3.2, -0.6]]].forEach((p) => tube([p[0], [lerp(p[0][0], p[1][0], 0.5), lerp(p[0][1], p[1][1], 0.5), p[0][2]], p[1]], 0.12, aortaMat, 20));
+    const blueMat = this.blueMat = organMat('#2a2e7a', '#06082a', { sheenColor: new THREE.Color('#5060c0'), sheen: 0.4, envMapIntensity: 0.5 });
+    tube([[0.2, 0.75, 0.5], [0.28, 1.45, 0.45], [0.32, 1.8, 0.12], [0.8, 1.85, -0.4], [1.25, 1.8, -0.7]], 0.24, blueMat);
+    this.svc = tube([[-0.78, 1.0, -0.1], [-0.82, 1.9, -0.15], [-0.85, 2.9, -0.2]], 0.22, blueMat, 40);
+    this.ivc = tube([[-0.62, -0.2, -0.3], [-0.66, -0.9, -0.35], [-0.7, -1.8, -0.4]], 0.22, blueMat, 30);
+    // coronary arteries on the surface (follow the base shape; good enough when dilated)
+    const corA = this.corA = new THREE.MeshPhysicalMaterial({ color: '#d0202e', emissive: '#ff1a2a', emissiveIntensity: 0.5, roughness: 0.22, clearcoat: 1 });
+    const corV = new THREE.MeshPhysicalMaterial({ color: '#4050c8', emissive: '#2030a0', emissiveIntensity: 0.35, roughness: 0.3, clearcoat: 1 });
+    const surf = (phi, y, lift = 1.015) => { const r = Math.sqrt(Math.max(0, 1 - y * y)); return heartShape(new THREE.Vector3(Math.cos(phi) * r, y, Math.sin(phi) * r), new THREE.Vector3()).multiplyScalar(lift); };
+    this.corGroup = new THREE.Group(); vent.add(this.corGroup);
+    const line = (fn, y0, y1, nn, lift = 1.015) => { const pts = []; for (let i = 0; i <= nn; i++) { const y = lerp(y0, y1, i / nn); pts.push(surf(fn(y, i / nn), y, lift)); } return new THREE.CatmullRomCurve3(pts); };
+    const cor = (curve, r, mat, seg = 60) => { const t = new THREE.Mesh(taperTube(new THREE.TubeGeometry(curve, seg, r, 10, false), curve), mat); this.corGroup.add(t); return t; };
+    cor(line((y) => 1.25 + 0.32 * y, 0.86, -0.95, 20), 0.045, corA, 90);
+    cor(line((y) => 1.35 + 0.32 * y, 0.75, -0.6, 12), 0.028, corV);
+    cor(line((y, f) => lerp(1.15, 0.35, f), 0.45, -0.35, 10), 0.03, corA);
+    cor(line((y, f) => lerp(2.3, 2.0, f), 0.7, -0.5, 10), 0.026, corA);
+    cor(line((y, f) => lerp(-0.3, 0.1, f), 0.72, -0.55, 10), 0.026, corA);
+    // BNP: emitted from random points of the ventricular wall, drifting outward (in ventricle space)
+    const r = rng(23); this.nB = 320; this.bnpPts = new GlowPoints(this.nB, ctx, { color: '#c8ff4a', size: 0.09 }); vent.add(this.bnpPts.points);
+    this.bSrc = []; for (let i = 0; i < 400; i++) { let k; do { k = Math.floor(r() * n); } while (aY[k] > 0.7); this.bSrc.push(k); }
+    this.bP = []; this.bV = []; this.bL = new Float32Array(this.nB).fill(-1); this.bAcc = 0; this.bNext = 0; this.bR = r;
+    for (let i = 0; i < this.nB; i++) { this.bP.push(new THREE.Vector3()); this.bV.push(new THREE.Vector3()); }
+    // GDMT pillars + shield (heart space)
+    const pc = ['#5ab0ff', '#6dffb0', '#ffd166', '#ff8ad8'], pa = [-1.2, 1.2, -2.2, 2.2];
+    this.pillars = pa.map((a, k) => {
+      const g = new THREE.Group(); const R = 2.75, cx = 0, cz = 0.15;
+      g.position.set(cx + Math.sin(a) * R, 0, cz + Math.cos(a) * R);
+      const mat = new THREE.MeshPhysicalMaterial({ color: pc[k], emissive: pc[k], emissiveIntensity: 0.5, roughness: 0.18, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.9, envMapIntensity: 1.4 });
+      const shaft = new THREE.CylinderGeometry(0.18, 0.21, 3.6, 20, 1, false); const sp2 = shaft.attributes.position;
+      for (let i = 0; i < sp2.count; i++) { const x = sp2.getX(i), z = sp2.getZ(i), an = Math.atan2(z, x), rr = Math.hypot(x, z); if (rr > 0.1) { const f = 1 - 0.08 * Math.pow(Math.abs(Math.cos(an * 5)), 3); sp2.setX(i, x * f); sp2.setZ(i, z * f); } }
+      shaft.computeVertexNormals();
+      const s = new THREE.Mesh(shaft, mat); s.position.y = 0.2; g.add(s);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.56), mat); cap.position.y = 2.08; g.add(cap);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.6), mat); base.position.y = -1.67; g.add(base);
+      const glow = new GlowPoints(1, ctx, { color: pc[k], size: 0.7 }); glow.setPos(0, new THREE.Vector3(0, 2.25, 0)); glow.commit(1); g.add(glow.points);
+      heart.add(g); return { g, mat, glow, y0: 0 };
+    });
+    this.shieldMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color('#8fd8ff') }, uAlpha: { value: 0 }, uTime: { value: 0 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+      fragmentShader: `uniform vec3 uColor; uniform float uAlpha, uTime; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+float hexd(vec2 p){ p = abs(p); return max(dot(p, normalize(vec2(1.0, 1.732))), p.x); }
+void main(){
+  vec2 p = vUv * vec2(28.0, 14.0); vec2 r = vec2(1.0, 1.732); vec2 h = r * 0.5;
+  vec2 a = mod(p, r) - h, b = mod(p - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b;
+  float edge = smoothstep(0.38, 0.47, hexd(g));
+  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);
+  float sweep = 0.5 + 0.5 * sin(vUv.y * 18.0 - uTime * 2.5);
+  float al = (0.03 + 0.55 * f + edge * (0.12 + 0.25 * f) * (0.6 + 0.4 * sweep)) * uAlpha;
+  gl_FragColor = vec4(uColor * al, al);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+    });
+    this.shieldR = 2.45;
+    this.shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(this.shieldR, 64, 40), this.shieldMat); this.shieldMesh.position.set(0, 0.35, 0.1); heart.add(this.shieldMesh);
+    // neurohormone "attack" particles (heart space)
+    this.nA = 140; this.att = new GlowPoints(this.nA, ctx, { color: '#ffa040', size: 0.16 }); heart.add(this.att.points);
+    this.aP = []; this.aV = []; this.aL = new Float32Array(this.nA).fill(-1); this.aHit = new Float32Array(this.nA); this.aAcc = 0; this.aNext = 0; this.aCol = [];
+    const ac = ['#ffa040', '#c58bff', '#6fb7ff'].map((c) => new THREE.Color(c));
+    for (let i = 0; i < this.nA; i++) { this.aP.push(new THREE.Vector3()); this.aV.push(new THREE.Vector3()); this.aCol.push(ac[i % 3]); }
+    this.sparks = new GlowPoints(60, ctx, { color: '#bfe9ff', size: 0.5 }); heart.add(this.sparks.points); this.spP = []; this.spL = new Float32Array(60).fill(-1); this.spN = 0;
+    for (let i = 0; i < 60; i++) this.spP.push(new THREE.Vector3());
+    // anchors
+    this._t = new THREE.Vector3(); this._q = new THREE.Vector3();
+    const va = (fn) => () => { this.group.updateMatrixWorld(true); return this.group.worldToLocal(vent.localToWorld(fn(this._t))); };
+    const ha = (fn) => () => { this.group.updateMatrixWorld(true); return this.group.worldToLocal(heart.localToWorld(fn(this._t))); };
+    const mixS = (phi, y, lift) => { const a = surf(phi, y, lift), r2 = Math.sqrt(Math.max(0, 1 - y * y)); const b = hfGlob(new THREE.Vector3(Math.cos(phi) * r2, y, Math.sin(phi) * r2), new THREE.Vector3()).multiplyScalar(lift); return a.lerp(b, this.p.dilate); };
+    this.anchors.center = new THREE.Vector3(0, 0.6, 0);
+    this.anchors.lv = va((o) => o.copy(mixS(0.75, -0.2, 1.02)));
+    this.anchors.rv = va((o) => o.copy(mixS(1.25 + 0.95 + 0.32 * 0.1, 0.1, 1.04)));
+    this.anchors.wall = va((o) => o.copy(mixS(1.0, -0.45, 1.05)));
+    this.anchors.apex = va((o) => o.copy(mixS(0.5, -0.97, 1.0)));
+    this.anchors.la = ha((o) => o.set(0.5, 1.3, -0.3));
+    this.anchors.shield = ha((o) => o.set(Math.sin(0.0) * this.shieldR * 0.7, 0.35 + this.shieldR * 0.72, 0.1 + this.shieldR * 0.4));
+    this.pillars.forEach((P, k) => { this.anchors['p' + (k + 1)] = ha((o) => o.copy(P.g.position).add(this._q.set(0, 1.1, 0.25))); });
+  }
+  anchor(id, out) {
+    const a = this.anchors[id]; if (!a) return out.copy(this.group.position);
+    this.group.updateMatrixWorld(true);
+    return out.copy(typeof a === 'function' ? a() : a).applyMatrix4(this.group.matrixWorld);
+  }
+  update(dt, ctx) {
+    const p = this.p, ph = ctx.beat.phase, t = ctx.time;
+    const c = sysOf(ph), ca = kickOf(ph);
+    const k = 0.12 * p.amp * c, fv = p.fill * this.vs;
+    this.vent.scale.set(fv * (1 - k), fv * (1 - k * 0.5), fv * (1 - k));
+    this.vent.rotation.y = -0.06 * c * p.amp;
+    this.vent.morphTargetInfluences[0] = clamp(p.dilate, 0, 1.2);
+    this.atria.scale.setScalar((0.98 - 0.1 * ca) * (1 + 0.2 * p.dilate));
+    this.laBlob.scale.setScalar(1 + 0.25 * p.dilate);
+    this.u.uRV.value = p.rv; this.u.uRVb.value = 0.11 * p.rv * (1 + 0.3 * c); this.u.uStretch.value = p.stretch; this.u.uTime.value = t;
+    this.muscle.emissiveIntensity = (0.8 + 1.6 * c) * p.glow;
+    this.atriumMat.emissiveIntensity = (0.8 + 1.2 * ca) * p.glow;
+    this.corA.emissiveIntensity = (0.4 + 0.9 * c) * p.glow;
+    this.corGroup.scale.set(1 + 0.16 * p.dilate, 1, 1 + 0.16 * p.dilate);
+    // BNP release (ventricle space)
+    const r = this.bR, pos = this.g0.attributes.position, pos1 = this.g1.attributes.position, nor = this.g0.attributes.normal;
+    if (p.bnp > 0.01 && dt > 0) {
+      this.bAcc += dt * 90 * p.bnp;
+      while (this.bAcc >= 1) {
+        this.bAcc -= 1; const i = this.bNext; this.bNext = (this.bNext + 1) % this.nB; const v = this.bSrc[Math.floor(r() * this.bSrc.length)];
+        this.bP[i].set(lerp(pos.getX(v), pos1.getX(v), p.dilate), lerp(pos.getY(v), pos1.getY(v), p.dilate), lerp(pos.getZ(v), pos1.getZ(v), p.dilate));
+        this.bV[i].set(nor.getX(v), nor.getY(v), nor.getZ(v)).multiplyScalar(0.25 + 0.3 * r()); this.bV[i].y += 0.08; this.bP[i].addScaledVector(this.bV[i], 0.08);
+        this.bL[i] = 0;
+      }
+    }
+    let nb = 0;
+    for (let i = 0; i < this.nB; i++) {
+      if (this.bL[i] < 0) continue; this.bL[i] += dt; const L = this.bL[i];
+      if (L > 4) { this.bL[i] = -1; continue; }
+      this.bP[i].addScaledVector(this.bV[i], dt); this.bV[i].multiplyScalar(1 - dt * 0.25);
+      this.bnpPts.setPos(nb, this.bP[i]); this.bnpPts.alpha[nb] = 0.95 * Math.min(1, L / 0.25) * (1 - smooth((L - 2.8) / 1.2)); this.bnpPts.size[nb] = 0.2 + 0.14 * hash(i); nb++;
+    }
+    this.bnpPts.commit(nb);
+    // pillars rise
+    this.pillars.forEach((P, k) => {
+      const v = clamp(p['p' + (k + 1)]), e = smooth(v);
+      P.g.visible = v > 0.01; P.g.position.y = -5.5 * (1 - e);
+      P.mat.opacity = 0.25 + 0.6 * e; P.mat.emissiveIntensity = 0.06 + 0.2 * e + 0.05 * Math.sin(t * 2 + k);
+      P.glow.alpha[0] = 0.55 * e * (0.8 + 0.2 * Math.sin(t * 3 + k)); P.glow.commit(1);
+    });
+    this.shieldMat.uniforms.uAlpha.value = p.shield; this.shieldMat.uniforms.uTime.value = t; this.shieldMesh.visible = p.shield > 0.01;
+    this.shieldMesh.scale.setScalar(0.92 + 0.08 * smooth(p.shield));
+    // neurohormone particles fly in; the shield deflects them
+    const C = this.shieldMesh.position;
+    if (p.attack > 0.01 && dt > 0) {
+      this.aAcc += dt * 26 * p.attack;
+      while (this.aAcc >= 1) {
+        this.aAcc -= 1; const i = this.aNext; this.aNext = (this.aNext + 1) % this.nA;
+        const d = randDir(r); d.y *= 0.6; d.normalize(); if (d.z < -0.2) d.z = -d.z;
+        this.aP[i].copy(C).addScaledVector(d, 7.5 + r() * 2); this.aV[i].copy(d).multiplyScalar(-(2.2 + r() * 1.2)); this.aL[i] = 0; this.aHit[i] = 0;
+      }
+    }
+    let na = 0; const tmp = this._q;
+    for (let i = 0; i < this.nA; i++) {
+      if (this.aL[i] < 0) continue; this.aL[i] += dt;
+      this.aP[i].addScaledVector(this.aV[i], dt);
+      const d = tmp.copy(this.aP[i]).sub(C).length();
+      if (!this.aHit[i] && p.shield > 0.4 && d < this.shieldR * (0.92 + 0.08 * p.shield)) {
+        this.aHit[i] = 1; tmp.copy(this.aP[i]).sub(C).normalize(); const vn = this.aV[i].dot(tmp); this.aV[i].addScaledVector(tmp, -2 * vn).multiplyScalar(0.7);
+        const s = this.spN; this.spN = (this.spN + 1) % 60; this.spP[s].copy(this.aP[i]); this.spL[s] = 0;
+      }
+      if (!this.aHit[i] && d < 1.2) { this.aL[i] = -1; continue; }
+      if (this.aL[i] > 6 || d > 11) { this.aL[i] = -1; continue; }
+      this.att.setPos(na, this.aP[i]); this.att.setColor(na, this.aCol[i]); this.att.alpha[na] = 0.9 * Math.min(1, this.aL[i] / 0.4) * (this.aHit[i] ? 0.6 : 1); this.att.size[na] = 0.3 + 0.12 * hash(i); na++;
+    }
+    this.att.commit(na);
+    let ns = 0;
+    for (let i = 0; i < 60; i++) { if (this.spL[i] < 0) continue; this.spL[i] += dt; if (this.spL[i] > 0.5) { this.spL[i] = -1; continue; } this.sparks.setPos(ns, this.spP[i]); this.sparks.alpha[ns] = 0.9 * (1 - this.spL[i] / 0.5); this.sparks.size[ns] = 0.5 + this.spL[i] * 2.2; ns++; }
+    this.sparks.commit(ns);
+  }
+}
+registerActor('hfHeart', (c, x) => new HfHeart(c, x));
+
+/* ============================================================ lvChamber */
+class LvChamber extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { amp: 0.3, dilate: 1, glow: 1, eject: 0.3, swirl: 1, ef: 25, efShow: 1 });
+    const S = ctx.shared, RX = 6, RY = 8.5;
+    this.RX = RX; this.RY = RY;
+    const fib = fibreTexture(14); fib.repeat.set(6, 3);
+    const wallMat = this.wallMat = new THREE.MeshPhysicalMaterial({ color: '#8c1422', roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.25, sheen: 0.6, sheenColor: new THREE.Color('#ff6a78'), sheenRoughness: 0.4, emissive: '#2a040c', emissiveIntensity: 1, side: THREE.DoubleSide, bumpMap: fib, bumpScale: 2.6, envMapIntensity: 0.7 });
+    // chamber: elongated ellipsoid, rounded apex, trabeculae carneae as inward ridges
+    const shape = (d, out) => {
+      const y = d.y, phi = Math.atan2(d.z, d.x);
+      const tw = Math.sin(phi * 11 + y * 2.4 + 0.9 * Math.sin(y * 5 + phi * 3));
+      const ridge = Math.pow(Math.abs(tw), 5) * (1 - smooth((y - 0.35) / 0.4)) * smooth((y + 0.98) / 0.2);
+      const cross = Math.pow(Math.abs(Math.sin(phi * 5 - y * 9)), 9) * 0.5 * (1 - smooth((y - 0.2) / 0.4));
+      const w = (0.72 + 0.28 * smooth((y + 1) / 1.1)) * (1 - 0.075 * ridge - 0.04 * cross);
+      return out.set(d.x * RX * w, y * RY * (y > 0.8 ? 0.97 : 1), d.z * RX * w);
+    };
+    this.beat = new THREE.Group(); this.group.add(this.beat);
+    this.wall = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 180, 130), shape), wallMat); this.beat.add(this.wall);
+    // papillary muscles + chordae
+    this.papTips = [];
+    const pap = (base, tip) => {
+      const b = V3(base), tp = V3(tip), L = b.distanceTo(tp); const prof = [];
+      for (let i = 0; i <= 16; i++) { const f = i / 16; prof.push(new THREE.Vector2(Math.max(0.02, lerp(1.05, 0.28, Math.pow(f, 0.8)) * (1 - 0.6 * smooth((f - 0.85) / 0.15))), f * L)); }
+      const g = new THREE.LatheGeometry(prof, 28); const msh = new THREE.Mesh(g, wallMat);
+      msh.position.copy(b); msh.quaternion.setFromUnitVectors(_up, tp.clone().sub(b).normalize()); this.beat.add(msh); this.papTips.push(tp);
+    };
+    pap([-3.6, -4.6, 2.2], [-2.3, 0.9, 1.5]); pap([3.4, -4.4, -0.8], [1.6, 0.7, -0.6]);
+    // mitral leaflets (rebuilt each frame) + chordae lines
+    this.M = new THREE.Vector3(-0.9, 6.9, 0.6); this.MR = 2.3;
+    this.leafMat = new THREE.MeshPhysicalMaterial({ color: '#f0bcb4', roughness: 0.45, clearcoat: 0.6, sheen: 0.8, sheenColor: new THREE.Color('#fff0f0'), emissive: '#3a1414', emissiveIntensity: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+    this.leaves = [0, 1].map((k) => { const g = new THREE.PlaneGeometry(1, 1, 22, 10); const msh = new THREE.Mesh(g, this.leafMat); msh.frustumCulled = false; this.beat.add(msh); return { g, a0: k ? Math.PI : 0 }; });
+    const annulus = new THREE.Mesh(new THREE.TorusGeometry(this.MR, 0.16, 10, 64), new THREE.MeshPhysicalMaterial({ color: '#d8a090', roughness: 0.4, emissive: '#401010', clearcoat: 0.6 }));
+    annulus.rotation.x = Math.PI / 2; annulus.position.copy(this.M); this.beat.add(annulus);
+    this.chordG = new THREE.BufferGeometry(); this.chordPos = new Float32Array(2 * 14 * 3); this.chordG.setAttribute('position', new THREE.BufferAttribute(this.chordPos, 3));
+    this.chords = new THREE.LineSegments(this.chordG, new THREE.LineBasicMaterial({ color: '#d89a90', transparent: true, opacity: 0.45 })); this.chords.frustumCulled = false; this.beat.add(this.chords);
+    // aortic outflow: glowing ring + dark tunnel
+    this.A = new THREE.Vector3(2.1, 6.9, -1.4);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.18, 12, 56), new THREE.MeshPhysicalMaterial({ color: '#e0b0a0', emissive: '#ff5040', emissiveIntensity: 0.4, roughness: 0.35, clearcoat: 0.8 }));
+    ring.rotation.x = Math.PI / 2; ring.position.copy(this.A); this.beat.add(ring); this.ringMat = ring.material;
+    const tun = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.2, 5, 32, 1, true), new THREE.MeshStandardMaterial({ color: '#2a0408', side: THREE.BackSide, emissive: '#120104', roughness: 0.6 }));
+    tun.position.copy(this.A).add(new THREE.Vector3(0, 2.5, 0)); this.beat.add(tun);
+    // blood: slow swirl of red cells + motes
+    const r = rng(19), N = this.N = 100;
+    this.cells = new THREE.InstancedMesh(S.rbcGeo, S.rbcMat, N); this.cells.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.cells.frustumCulled = false; this.group.add(this.cells);
+    this.cR = new Float32Array(N); this.cT = new Float32Array(N); this.cY = new Float32Array(N); this.cS = new Float32Array(N); this.cA = new Float32Array(N); this.cSp = new Float32Array(N); this.cAx = [];
+    for (let i = 0; i < N; i++) { this.cR[i] = lerp(0.6, 4.6, Math.sqrt(r())); this.cT[i] = r() * TAU; this.cY[i] = lerp(-6.2, 5.2, r()); this.cS[i] = 0.42 + 0.14 * r(); this.cA[i] = r() * TAU; this.cSp[i] = (r() - 0.5) * 2; this.cAx.push(randDir(r)); this.cells.setColorAt(i, _c1.setHSL(0.995 + (r() - 0.5) * 0.02, 0.85, 0.3 + r() * 0.1)); }
+    this.motes = new GlowPoints(180, ctx, { color: '#ffb0a8', size: 0.12 }); this.group.add(this.motes.points);
+    this.mP = []; for (let i = 0; i < 180; i++) { this.mP.push(new THREE.Vector3((r() - 0.5) * 9, lerp(-6.5, 6, r()), (r() - 0.5) * 9)); this.motes.size[i] = 0.05 + 0.1 * r(); this.motes.alpha[i] = 0.2 + 0.4 * r(); }
+    this.ej = new GlowPoints(70, ctx, { color: '#ff6a50', size: 0.35 }); this.group.add(this.ej.points); this.ejL = new Float32Array(70).fill(-1); this.ejO = []; for (let i = 0; i < 70; i++) this.ejO.push(new THREE.Vector3((r() - 0.5) * 1.6, 0, (r() - 0.5) * 1.6)); this.ejNext = 0; this.lastPh = 0;
+    // EF gauge sprite
+    this.badge = makeBadge(512, 256); this.badge.sp.scale.set(4.4, 2.2, 1); this.badge.sp.position.fromArray(cfg.efPos || [0, -3.2, -2.5]); this.group.add(this.badge.sp);
+    this.drawEF(25, 0);
+    // anchors
+    this._v = new THREE.Vector3(); this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._s = new THREE.Vector3();
+    this.anchors.center = new THREE.Vector3(0, 0, 0);
+    this.anchors.wall = () => this._v.set(-RX * 0.78, -1.8, 1.8);
+    this.anchors.apex = () => this._v.set(0, -RY * 0.92, 0);
+    this.anchors.mitral = () => this._v.copy(this.M).add(new THREE.Vector3(0, -1.2, 1.2)).multiplyScalar(this.beat.scale.y);
+    this.anchors.aortic = () => this._v.copy(this.A).multiplyScalar(this.beat.scale.y);
+    this.anchors.papillary = () => this._v.copy(this.papTips[0]).add(new THREE.Vector3(-0.3, -1.6, 0.3));
+    this.anchors.ef = () => this._v.copy(this.badge.sp.position).add(new THREE.Vector3(0, 1.1, 0));
+  }
+  drawEF(ef, phase) {
+    const key = Math.round(ef) + '';
+    if (key === this.badge.last) return; this.badge.last = key;
+    const g = this.badge.g, W = 512, H = 256; g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(8,4,12,0.74)'; g.strokeStyle = 'rgba(255,209,102,0.85)'; g.lineWidth = 4; rrect(g, 6, 6, W - 12, H - 12, 40); g.fill(); g.stroke();
+    const cx = 122, cy = 128, R = 84;
+    g.lineCap = 'round'; g.lineWidth = 24; g.strokeStyle = 'rgba(255,255,255,0.14)'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(120,220,140,0.5)'; g.lineWidth = 8; g.beginPath(); g.arc(cx, cy, R + 22, -Math.PI / 2 + 0.55 * TAU, -Math.PI / 2 + 0.7 * TAU); g.stroke();
+    g.strokeStyle = ef <= 40 ? '#ff5a6a' : (ef < 50 ? '#ffd166' : '#41ff8a'); g.lineWidth = 24; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * ef / 100); g.stroke();
+    g.fillStyle = '#fff'; g.font = `800 54px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(Math.round(ef) + '%', cx, cy + 4);
+    g.textAlign = 'left'; g.fillStyle = '#ffd9a0'; g.font = `700 44px ${FONT}`; g.fillText('LVEF', 258, 86);
+    g.fillStyle = '#9fe8b0'; g.font = `600 30px ${FONT}`; g.fillText('normal 55–70 %', 258, 144);
+    g.fillStyle = '#ff9aa4'; g.fillText('HFrEF ≤ 40 %', 258, 190);
+    this.badge.tex.needsUpdate = true;
+  }
+  update(dt, ctx) {
+    const p = this.p, ph = ctx.beat.phase, t = ctx.time;
+    const c = sysOf(ph), k = 0.1 * p.amp * c, d = p.dilate;
+    this.beat.scale.set(d * (1 - k), d * (1 - 0.45 * k), d * (1 - k));
+    this.wallMat.emissiveIntensity = (0.8 + 1.4 * c * p.amp + 0.3) * p.glow;
+    // mitral leaflets: closed in systole, open (hanging toward the apex) in diastole
+    const close = smooth((ph - 0.02) / 0.06) * (1 - smooth((ph - 0.42) / 0.1)), M = this.M, R = this.MR, L = 3.0;
+    const P = this._v; let ci = 0;
+    for (const lf of this.leaves) {
+      const pa = lf.g.attributes.position, nx = 23, ny = 11;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const s = i / (nx - 1), tt = j / (ny - 1), a = lf.a0 + 0.06 + s * (Math.PI - 0.12);
+        const rx = Math.cos(a) * R, rz = Math.sin(a) * R;
+        const ox = rx * (1 + 0.12 * tt), oy = -tt * L, oz = rz * (1 + 0.12 * tt);                 // open: hangs down along the wall
+        const sag = Math.sin(s * Math.PI);
+        const cx = rx, cy = -0.55 * tt - 0.35 * sag * Math.sin(tt * Math.PI), cz = rz * (1 - tt * 0.98);   // closed: meets the coaptation line
+        const w = close, flut = 0.08 * Math.sin(t * 7 + s * 6 + tt * 3) * (1 - w) * tt;
+        pa.setXYZ(j * nx + i, M.x + lerp(ox, cx, w) + flut, M.y + lerp(oy, cy, w), M.z + lerp(oz, cz, w) + flut);
+      }
+      pa.needsUpdate = true; lf.g.computeVertexNormals();
+      // chordae: free edge points -> papillary tip of the same side
+      for (let q = 0; q < 7; q++) {
+        const i = Math.round(2 + q * 3), v = (ny - 1) * nx + Math.min(nx - 1, i);
+        const tip = this.papTips[(q < 4) === (lf.a0 === 0) ? 0 : 1];
+        this.chordPos.set([pa.getX(v), pa.getY(v), pa.getZ(v), tip.x, tip.y, tip.z], ci * 6); ci++;
+      }
+    }
+    this.chordG.attributes.position.needsUpdate = true;
+    this.ringMat.emissiveIntensity = 0.3 + 1.2 * c * p.eject;
+    // ejection glints (few: low stroke volume)
+    if (dt > 0 && this.lastPh > ph) { const n = Math.round(3 + 24 * p.eject); for (let i = 0; i < n; i++) { this.ejL[this.ejNext] = -0.001 - i * 0.02; this.ejNext = (this.ejNext + 1) % 70; } }
+    this.lastPh = ph;
+    let ne = 0;
+    for (let i = 0; i < 70; i++) {
+      if (this.ejL[i] === -1) continue; this.ejL[i] += dt; const L2 = this.ejL[i]; if (L2 > 1.2) { this.ejL[i] = -1; continue; } if (L2 < 0) continue;
+      P.copy(this.A).add(this.ejO[i]); P.y += -1.5 + L2 * 6; P.multiplyScalar(this.beat.scale.y);
+      this.ej.setPos(ne, P); this.ej.alpha[ne] = 0.8 * (1 - L2 / 1.2); this.ej.size[ne] = 0.3; ne++;
+    }
+    this.ej.commit(ne);
+    // red cells: a slow, lazy swirl (stasis), squeezed a little in systole
+    const cam = this._cam = this._cam || new THREE.Vector3();
+    if (ctx.camera) { this.group.updateMatrixWorld(); this.group.worldToLocal(cam.copy(ctx.camera.position)); } else cam.set(1e6, 0, 0);
+    const q = ctx.quality ? ctx.quality.cells : 1, n = Math.floor(this.N * Math.max(0.4, q)); let m = 0;
+    const sq = 1 - 0.6 * k;
+    for (let i = 0; i < n; i++) {
+      this.cT[i] += dt * p.swirl * 0.22 / Math.max(0.8, this.cR[i] * 0.5); this.cA[i] += dt * this.cSp[i];
+      const y = this.cY[i] + Math.sin(t * 0.3 + i) * 0.5;
+      P.set(Math.cos(this.cT[i]) * this.cR[i] * sq * d, y * d * (1 - 0.3 * k), Math.sin(this.cT[i]) * this.cR[i] * sq * d);
+      const near = smooth((P.distanceTo(cam) - 1.6) / 3.2); if (near < 0.02) continue;
+      this._q.setFromAxisAngle(this.cAx[i], this.cA[i]); const s = this.cS[i] * near; this._s.set(s, s, s);
+      this._m.compose(P, this._q, this._s); this.cells.setMatrixAt(m++, this._m);
+    }
+    this.cells.count = m; this.cells.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < 180; i++) { const b = this.mP[i]; P.set(b.x + Math.sin(t * 0.2 + i) * 0.5, b.y + Math.sin(t * 0.13 + i * 2) * 0.4, b.z + Math.cos(t * 0.17 + i) * 0.5).multiplyScalar(d); this.motes.setPos(i, P); }
+    this.motes.commit(180);
+    this.badge.sp.visible = p.efShow > 0.02; this.badge.sp.material.opacity = clamp(p.efShow);
+    this.drawEF(p.ef);
+  }
+}
+registerActor('lvChamber', (c, x) => new LvChamber(c, x));
+
+/* ============================================================ pulmCircuit */
+class PulmCircuit extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { press: 0, amp: 0.35, flow: 1, glow: 1, leak: 0 });
+    const S = ctx.shared, r = rng(61);
+    const muscleTex = fibreTexture(7); muscleTex.repeat.set(3, 2);
+    // dilated LV (globular) + left atrium
+    this.lvMat = new THREE.MeshPhysicalMaterial({ color: '#8a1220', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.2, sheen: 0.7, sheenColor: new THREE.Color('#ff7080'), sheenRoughness: 0.4, emissive: '#3a0510', emissiveIntensity: 1, bumpMap: muscleTex, bumpScale: 2.2 });
+    this.lv = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 96, 72), hfGlob), this.lvMat);
+    this.lv.position.set(-0.6, -4.6, 0.3); this.lv.rotation.set(0.1, 0.4, 0.35); this.lv.scale.setScalar(2.7); this.group.add(this.lv);
+    this.laMat = new THREE.MeshPhysicalMaterial({ color: '#7a1428', roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.2, sheen: 0.7, sheenColor: new THREE.Color('#ff7a90'), emissive: '#3a0712', emissiveIntensity: 1, bumpMap: muscleTex, bumpScale: 1.8 });
+    this.la = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 72, 54), blobShape(2.4, 2.1, 1.5, 1.8, 0.07)), this.laMat);
+    this.la.position.set(0, 0.6, -0.6); this.group.add(this.la);
+    // four pulmonary veins (curves start at the LA so the pressure wave travels backward = +u)
+    const vPaths = [
+      [[1.6, 1.3, -0.5], [4.2, 2.8, -0.9], [7.6, 4.6, -0.4], [10.6, 5.6, 0.2]],
+      [[1.7, -0.1, -0.4], [4.4, -0.6, -1.1], [7.8, 0.2, -0.6], [10.8, 1.0, 0.3]],
+      [[-1.6, 1.3, -0.5], [-4.2, 2.9, -1.0], [-7.6, 4.5, -0.5], [-10.6, 5.5, 0.1]],
+      [[-1.7, -0.1, -0.4], [-4.4, -0.5, -1.2], [-7.8, 0.3, -0.6], [-10.8, 1.1, 0.2]]
+    ];
+    this.veins = vPaths.map((pp, k) => {
+      const c = curveOf(pp), L = c.getLength();
+      const mat = makeWallMaterial({ R: 0.5, length: L, color: '#b0182a', emissive: '#2c040a', bump: texClone(S.wallBump, 4, 1), bumpScale: 0.5, waveLen: 3.2, pulseGlow: 0, pulseCol: '#ffb030', side: THREE.FrontSide, fresAmt: 0.45, taper: 0.25 });
+      const msh = new THREE.Mesh(new THREE.TubeGeometry(c, 90, 0.5, 24, false), mat); this.group.add(msh);
+      return { c, L, mat, tab: new CurveTable(c, 160), end: V3(pp[pp.length - 1]) };
+    });
+    // capillary beds at the end of each vein: alveoli + wrapped capillaries
+    this.alvMat = new THREE.MeshPhysicalMaterial({ color: '#f3a6b6', roughness: 0.35, clearcoat: 0.6, transparent: true, opacity: 0.38, depthWrite: false, emissive: '#5a1626', emissiveIntensity: 0.8, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffd0dc') });
+    this.capMat = new THREE.MeshPhysicalMaterial({ color: '#c0182a', emissive: '#ff2a20', emissiveIntensity: 0.4, roughness: 0.3, clearcoat: 1 });
+    const capGeos = [], capCurves = [];
+    this.beds = this.veins.map((v, k) => {
+      const C = v.end.clone().add(new THREE.Vector3(Math.sign(v.end.x) * 1.4, 0.4, 0)), g = new THREE.Group(); g.position.copy(C); this.group.add(g);
+      const alvs = [];
+      for (let i = 0; i < 7; i++) {
+        const d = i === 0 ? new THREE.Vector3() : randDir(r).multiplyScalar(1.3 + 0.4 * r()); const rad = 0.85 + 0.3 * r();
+        const msh = new THREE.Mesh(new THREE.SphereGeometry(rad, 28, 20), this.alvMat); msh.position.copy(d); g.add(msh); alvs.push({ c: d.clone().add(C), rad });
+        for (let q = 0; q < 4; q++) {
+          const a = randDir(r), b = randDir(r), pts = [];
+          for (let s = 0; s <= 10; s++) pts.push(a.clone().lerp(b, s / 10).normalize().multiplyScalar(rad * 1.05).add(d).add(C));
+          const cc = new THREE.CatmullRomCurve3(pts); capCurves.push(cc); const tg = new THREE.TubeGeometry(cc, 24, 0.07, 6, false); tg.deleteAttribute('uv'); capGeos.push(tg);
+        }
+      }
+      // link the vein end into the bed
+      const lk = new THREE.CatmullRomCurve3([v.end.clone(), v.end.clone().lerp(C, 0.6), C.clone()]); const tg = new THREE.TubeGeometry(lk, 12, 0.22, 10, false); tg.deleteAttribute('uv'); capGeos.push(tg);
+      return { C, alvs };
+    });
+    this.caps = new THREE.Mesh(mergeGeos(capGeos), this.capMat); this.group.add(this.caps);
+    // forward flow (capillaries -> LA, slows as pressure builds) and the retrograde "backup" glints
+    this.fwd = new CurveSwarm(ctx, this.veins.map((v) => v.c), 220, { color: '#ff5a48', size: 0.24, jitter: 0.28, seed: 4 });
+    this.back = new CurveSwarm(ctx, this.veins.map((v) => v.c), 90, { color: '#ffb84a', size: 0.42, jitter: 0.08, seed: 5 });
+    this.capFlow = new CurveSwarm(ctx, capCurves, 260, { color: '#ff4a3a', size: 0.12, seed: 6, fadeEnds: 0.15 });
+    this.leakPts = new GlowPoints(160, ctx, { color: '#7ec8ff', size: 0.16 }); this.lkP = []; this.lkV = []; this.lkL = new Float32Array(160).fill(-1); this.lkN = 0; this.lkAcc = 0; this.lkSrc = capCurves;
+    for (let i = 0; i < 160; i++) { this.lkP.push(new THREE.Vector3()); this.lkV.push(new THREE.Vector3()); }
+    this.group.add(this.fwd.pts.points, this.back.pts.points, this.capFlow.pts.points, this.leakPts.points);
+    this.r = r; this._v = new THREE.Vector3(); this._w = new THREE.Vector3();
+    this.anchors.center = new THREE.Vector3(0, 0, 0);
+    this.anchors.lv = () => this._v.copy(this.lv.position).add(new THREE.Vector3(1.8, -0.8, 2.0));
+    this.anchors.la = () => this._v.copy(this.la.position).add(new THREE.Vector3(0.4, 0.9, 1.5));
+    this.anchors.vein = () => this.veins[0].c.getPointAt(0.5, this._v).add(new THREE.Vector3(0, 0.5, 0));
+    this.anchors.veinL = () => this.veins[2].c.getPointAt(0.5, this._v).add(new THREE.Vector3(0, 0.5, 0));
+    this.anchors.cap = () => this._v.copy(this.beds[0].C).add(new THREE.Vector3(0.2, 1.6, 0.8));
+    this.anchors.capL = () => this._v.copy(this.beds[2].C).add(new THREE.Vector3(-0.2, 1.6, 0.8));
+  }
+  update(dt, ctx) {
+    const p = this.p, ph = ctx.beat.phase, t = ctx.time, pr = clamp(p.press, 0, 1.2);
+    const c = sysOf(ph), k = 0.1 * p.amp * c;
+    this.lv.scale.set(2.7 * (1 - k), 2.7 * (1 - 0.5 * k), 2.7 * (1 - k));
+    this.lvMat.emissiveIntensity = (0.8 + 1.3 * c * p.amp) * p.glow;
+    this.la.scale.setScalar(1 + 0.22 * pr + 0.03 * kickOf(ph));
+    this.laMat.emissiveIntensity = 0.8 + 0.9 * pr * (0.6 + 0.4 * Math.sin(t * 3));
+    for (const v of this.veins) {
+      const u = v.mat.userData.u; u.uScale.value = 1 + 0.32 * pr; u.uPhase.value = t * 5.2; u.uPulseAmp.value = 0.06 + 0.1 * pr; u.uPulseGlow.value = 1.6 * pr; u.uFresAmt.value = 0.45 + 0.5 * pr;
+      u.uFresCol.value.set('#ff2a3c').lerp(_c1.set('#ffb030'), pr * 0.6);
+    }
+    this.capMat.emissiveIntensity = 0.35 + 1.3 * pr; this.capMat.emissive.set('#ff2a20').lerp(_c1.set('#ff9a20'), pr * 0.7);
+    this.caps.scale.setScalar(1); this.alvMat.opacity = 0.34;
+    // flows
+    this.fwd.update(dt, -4.2 * p.flow * (1 - 0.88 * clamp(pr)), 0.85, 1, 1 + 0.2 * pr);
+    this.back.update(dt, 3.4, clamp(pr * 1.3) * 0.95, 1, 1);
+    this.capFlow.update(dt, 1.2 * (1 - 0.8 * clamp(pr)), 0.85, 1);
+    // early leak droplets out of the capillaries
+    const r = this.r;
+    if (p.leak > 0.01 && dt > 0) { this.lkAcc += dt * 40 * p.leak; while (this.lkAcc >= 1) { this.lkAcc -= 1; const i = this.lkN; this.lkN = (this.lkN + 1) % 160; const cc = this.lkSrc[Math.floor(r() * this.lkSrc.length)]; cc.getPointAt(r(), this.lkP[i]); this.lkV[i].copy(randDir(r)).multiplyScalar(0.5); this.lkL[i] = 0; } }
+    let nl = 0;
+    for (let i = 0; i < 160; i++) { if (this.lkL[i] < 0) continue; this.lkL[i] += dt; if (this.lkL[i] > 2) { this.lkL[i] = -1; continue; } this.lkP[i].addScaledVector(this.lkV[i], dt); this.leakPts.setPos(nl, this.lkP[i]); this.leakPts.alpha[nl] = 0.9 * (1 - this.lkL[i] / 2); this.leakPts.size[nl] = 0.14; nl++; }
+    this.leakPts.commit(nl);
+  }
+}
+registerActor('pulmCircuit', (c, x) => new PulmCircuit(c, x));
+
+/* ============================================================ alveoli */
+const FLUID_VS_HEAD = 'attribute float aYn; attribute float aId; varying float vYn; varying float vId;';
+class Alveoli extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { o2: 1, flow: 1, press: 0, leak: 0, interst: 0, flood: 0, crackle: 0, glow: 1 });
+    const r = rng(83);
+    const A = this.A = [
+      { c: [0, 0, 0], r: 2.15 }, { c: [3.3, 0.7, 0.9], r: 1.85 }, { c: [-3.2, 0.5, 1.0], r: 1.9 }, { c: [0.7, 1.2, -3.2], r: 1.95 },
+      { c: [-2.4, 2.6, -1.6], r: 1.7 }, { c: [2.4, 3.0, -1.2], r: 1.65 }, { c: [0.2, 3.4, 1.4], r: 1.6 }
+    ].map((a) => ({ c: V3(a.c), r: a.r }));
+    this.off = A.map((_, i) => [0, 0.18, 0.1, 0.26, 0.32, 0.22, 0.14][i]);
+    // bronchiole + alveolar duct
+    const airMat = new THREE.MeshPhysicalMaterial({ color: '#f0b8c4', roughness: 0.4, clearcoat: 0.5, transparent: true, opacity: 0.5, depthWrite: false, emissive: '#5a2030', emissiveIntensity: 0.8, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffe0e8') });
+    const bro = new THREE.Mesh(new THREE.TubeGeometry(curveOf([[0.3, -9, 0.6], [0.2, -5.5, 0.4], [0, -2, 0]]), 30, 0.9, 24, false), airMat); this.group.add(bro);
+    // sac membranes (fresnel-lit, translucent)
+    this.memMat = new THREE.MeshPhysicalMaterial({ color: '#f5b0c0', roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2, transparent: true, opacity: 0.3, depthWrite: false, emissive: '#6a1c30', emissiveIntensity: 0.7, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffe2ea'), sheenRoughness: 0.3 });
+    this.intMat = new THREE.MeshPhysicalMaterial({ color: '#6fb6ff', roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0, depthWrite: false, emissive: '#1a5aa8', emissiveIntensity: 0.6, side: THREE.FrontSide });
+    this.ints = [];
+    for (const a of A) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(a.r, 40, 30), this.memMat); m.position.copy(a.c); this.group.add(m);
+      const sh = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 40, 30), blobShape(a.r * 3, a.r * 1.16, a.r * 1.16, a.r * 1.16, 0.04)), this.intMat); sh.position.copy(a.c); this.group.add(sh); this.ints.push(sh);
+    }
+    // capillary net wrapped around each sac
+    const capGeos = [], capCurves = [];
+    A.forEach((a, k) => {
+      for (let q = 0; q < 9; q++) {
+        const u0 = randDir(r), u1 = randDir(r).add(u0).normalize(), u2 = randDir(r).add(u1).normalize(), pts = [];
+        for (let s = 0; s <= 12; s++) { const f = s / 12; const v = f < 0.5 ? u0.clone().lerp(u1, f * 2) : u1.clone().lerp(u2, (f - 0.5) * 2); pts.push(v.normalize().multiplyScalar(a.r * 1.05).add(a.c)); }
+        const cc = new THREE.CatmullRomCurve3(pts); capCurves.push(cc);
+        const tg = new THREE.TubeGeometry(cc, 36, 0.075, 7, false); tg.deleteAttribute('uv'); capGeos.push(tg);
+      }
+    });
+    this.capMat = new THREE.MeshPhysicalMaterial({ color: '#b8162a', emissive: '#ff2a20', emissiveIntensity: 0.35, roughness: 0.28, clearcoat: 1, sheen: 0.4, sheenColor: new THREE.Color('#ff7080') });
+    this.caps = new THREE.Mesh(mergeGeos(capGeos), this.capMat); this.group.add(this.caps); this.capCurves = capCurves;
+    this.cells = new CurveSwarm(ctx, capCurves, 380, { color: '#ff3a30', size: 0.2, seed: 9, fadeEnds: 0.1 }); this.group.add(this.cells.pts.points);
+    // alveolar fluid: all sacs in one mesh, each clipped at its own level
+    const fl = [];
+    A.forEach((a, k) => {
+      const g = new THREE.SphereGeometry(a.r * 0.965, 40, 30), p = g.attributes.position, yn = new Float32Array(p.count), id = new Float32Array(p.count).fill(k);
+      for (let i = 0; i < p.count; i++) yn[i] = p.getY(i) / (a.r * 0.965);
+      g.translate(a.c.x, a.c.y, a.c.z); g.setAttribute('aYn', new THREE.BufferAttribute(yn, 1)); g.setAttribute('aId', new THREE.BufferAttribute(id, 1)); g.deleteAttribute('uv'); fl.push(g);
+    });
+    const fg = new THREE.BufferGeometry(); let nv = 0, ni = 0; fl.forEach((g) => { nv += g.attributes.position.count; ni += g.index.count; });
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), Y = new Float32Array(nv), I = new Float32Array(nv), IX = new Uint32Array(ni); let ov = 0, oi = 0;
+    fl.forEach((g) => { P.set(g.attributes.position.array, ov * 3); N.set(g.attributes.normal.array, ov * 3); Y.set(g.attributes.aYn.array, ov); I.set(g.attributes.aId.array, ov); const ix = g.index.array; for (let q = 0; q < ix.length; q++) IX[oi + q] = ix[q] + ov; oi += ix.length; ov += g.attributes.position.count; });
+    fg.setAttribute('position', new THREE.BufferAttribute(P, 3)); fg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); fg.setAttribute('aYn', new THREE.BufferAttribute(Y, 1)); fg.setAttribute('aId', new THREE.BufferAttribute(I, 1)); fg.setIndex(new THREE.BufferAttribute(IX, 1));
+    this.fu = { uLev: { value: new Array(8).fill(-2) } };
+    this.fluidMat = new THREE.MeshPhysicalMaterial({ color: '#3d86e0', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.22, transparent: true, opacity: 0.62, depthWrite: false, emissive: '#0c3a8a', emissiveIntensity: 0.9, side: THREE.DoubleSide });
+    this.fluidMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.fu);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + FLUID_VS_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\nvYn = aYn; vId = aId;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLev[8]; varying float vYn; varying float vId;')
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+int k = int(vId + 0.5); float lev = -2.0;
+for (int q = 0; q < 8; q++) { if (q == k) lev = uLev[q]; }
+if (vYn > lev) discard;`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.25, 0.55, 1.0) * (1.0 - smoothstep(0.0, 0.12, lev - vYn)) * 0.8;');
+    };
+    this.fluidMat.customProgramCacheKey = () => 'hf-alv-fluid';
+    this.fluid = new THREE.Mesh(fg, this.fluidMat); this.fluid.renderOrder = 2; this.group.add(this.fluid);
+    this.surfMat = new THREE.MeshPhysicalMaterial({ color: '#7fc0ff', roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.3, transparent: true, opacity: 0.55, depthWrite: false, emissive: '#2a70d0', emissiveIntensity: 0.7, side: THREE.DoubleSide });
+    this.discs = A.map((a) => { const d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), this.surfMat); d.rotation.x = -Math.PI / 2; d.renderOrder = 3; this.group.add(d); return d; });
+    // oxygen into the blood, leak droplets, crackle bubbles
+    this.nO = 220; this.o2 = new GlowPoints(this.nO, ctx, { color: '#c8f6ff', size: 0.2 }); this.oP = []; this.oV = []; this.oL = new Float32Array(this.nO).fill(-1); this.oN = 0; this.oAcc = 0; this.oK = new Uint8Array(this.nO);
+    this.nL = 260; this.lk = new GlowPoints(this.nL, ctx, { color: '#7ec8ff', size: 0.2 }); this.lP = []; this.lV = []; this.lL = new Float32Array(this.nL).fill(-1); this.lN = 0; this.lAcc = 0; this.lK = new Uint8Array(this.nL); this.lA = new Uint8Array(this.nL);
+    this.nC = 60; this.bub = new GlowPoints(this.nC, ctx, { color: '#ffffff', size: 0.2 }); this.cP = []; this.cL = new Float32Array(this.nC).fill(-1); this.cN = 0; this.cAcc = 0;
+    for (let i = 0; i < 260; i++) { this.oP.push(new THREE.Vector3()); this.oV.push(new THREE.Vector3()); this.lP.push(new THREE.Vector3()); this.lV.push(new THREE.Vector3()); this.cP.push(new THREE.Vector3()); }
+    this.group.add(this.o2.points, this.lk.points, this.bub.points);
+    this.r = r; this.lev = A.map(() => -1.05);
+    this._v = new THREE.Vector3(); this._w = new THREE.Vector3();
+    this.anchors.center = new THREE.Vector3(0, 0.8, 0);
+    this.anchors.sac = () => this._v.copy(A[0].c).add(new THREE.Vector3(-0.6, 1.2, A[0].r * 0.8));
+    this.anchors.cap = () => capCurves[2].getPointAt(0.5, this._v);
+    this.anchors.interst = () => this._v.copy(A[1].c).add(new THREE.Vector3(0.3, -0.4, 1).normalize().multiplyScalar(A[1].r * 1.12));
+    this.anchors.fluid = () => this._v.copy(A[0].c).add(new THREE.Vector3(0.3, this.lev[0] * A[0].r * 0.965, A[0].r * 0.55));
+    this.anchors.o2 = () => this._v.copy(A[2].c).add(new THREE.Vector3(0.2, 0.9, 0.9));
+  }
+  update(dt, ctx) {
+    const p = this.p, t = ctx.time, r = this.r, A = this.A, P = this._v;
+    const pr = clamp(p.press);
+    this.capMat.emissiveIntensity = 0.3 + 0.6 * pr; this.capMat.emissive.set('#ff2a20').lerp(_c1.set('#ff9a20'), pr * 0.6);
+    this.caps.scale.setScalar(1);
+    this.cells.update(dt, 2.2 * p.flow * (1 - 0.6 * pr), 0.95, 1, 1 + 0.25 * pr);
+    this.intMat.opacity = 0.32 * clamp(p.interst); this.intMat.emissiveIntensity = 0.4 + 0.6 * clamp(p.interst);
+    this.ints.forEach((m, k) => { m.visible = p.interst > 0.01; m.scale.setScalar(1 + 0.025 * Math.sin(t * 1.3 + k)); });
+    // fluid levels
+    A.forEach((a, k) => {
+      const f = clamp(p.flood * 1.3 - this.off[k]), lev = lerp(-1.03, 0.62, smooth(f)) + 0.015 * Math.sin(t * 1.7 + k);
+      this.lev[k] = lev; this.fu.uLev.value[k] = lev;
+      const d = this.discs[k], rr = a.r * 0.965, h = lev * rr, rad = Math.sqrt(Math.max(0, rr * rr - h * h));
+      d.visible = f > 0.01 && lev > -0.98 && lev < 0.99; d.position.set(a.c.x, a.c.y + h, a.c.z); d.scale.setScalar(Math.max(0.01, rad));
+    });
+    this.fluid.visible = p.flood > 0.005;
+    // O2: from the alveolar air (above the fluid) to the capillaries on the wall
+    if (p.o2 > 0.01 && dt > 0) {
+      this.oAcc += dt * 70 * p.o2;
+      while (this.oAcc >= 1) {
+        this.oAcc -= 1; const k = Math.floor(r() * A.length), a = A[k]; const dir = randDir(r);
+        if (dir.y < this.lev[k] + 0.08) { if (r() < 0.85) continue; }
+        const i = this.oN; this.oN = (this.oN + 1) % this.nO; this.oK[i] = k;
+        this.oP[i].copy(a.c).addScaledVector(dir, a.r * (0.15 + 0.4 * r()));
+        this.oV[i].copy(dir).multiplyScalar(a.r * (0.7 + 0.3 * r()) / 1.6); this.oL[i] = 0;
+      }
+    }
+    let no = 0;
+    for (let i = 0; i < this.nO; i++) {
+      if (this.oL[i] < 0) continue; this.oL[i] += dt; const L = this.oL[i]; if (L > 1.9) { this.oL[i] = -1; continue; }
+      this.oP[i].addScaledVector(this.oV[i], dt);
+      const a = A[this.oK[i]], d = this._w.copy(this.oP[i]).sub(a.c).length() / a.r;
+      if (d > 1.12) { this.oL[i] = -1; continue; }
+      this.o2.setPos(no, this.oP[i]); this.o2.alpha[no] = 0.95 * Math.min(1, L / 0.3) * (1 - smooth((d - 0.92) / 0.2)); this.o2.size[no] = 0.17 + 0.06 * hash(i); no++;
+    }
+    this.o2.commit(no);
+    // leak: capillary -> interstitium (outward); with flooding some cross inward and drip into the alveolus
+    if (p.leak > 0.01 && dt > 0) {
+      this.lAcc += dt * 85 * p.leak;
+      while (this.lAcc >= 1) {
+        this.lAcc -= 1; const i = this.lN; this.lN = (this.lN + 1) % this.nL;
+        const ci = Math.floor(r() * this.capCurves.length), k = Math.floor(ci / 9), a = A[k];
+        this.capCurves[ci].getPointAt(r(), this.lP[i]);
+        const nrm = this._w.copy(this.lP[i]).sub(a.c).normalize(), inward = p.flood > 0.02 && r() < 0.55;
+        this.lA[i] = inward ? 1 : 0; this.lK[i] = k;
+        this.lV[i].copy(nrm).multiplyScalar(inward ? -(0.8 + 0.5 * r()) : 0.35 + 0.3 * r()); this.lL[i] = 0;
+      }
+    }
+    let nl = 0;
+    for (let i = 0; i < this.nL; i++) {
+      if (this.lL[i] < 0) continue; this.lL[i] += dt; const L = this.lL[i]; if (L > 2.2) { this.lL[i] = -1; continue; }
+      if (this.lA[i]) { this.lV[i].y -= dt * 2.2; this.lV[i].multiplyScalar(1 - dt * 0.6); } else this.lV[i].multiplyScalar(1 - dt * 1.4);
+      this.lP[i].addScaledVector(this.lV[i], dt);
+      if (this.lA[i]) { const a = A[this.lK[i]], y = (this.lP[i].y - a.c.y) / (a.r * 0.965); if (y < this.lev[this.lK[i]]) { this.lL[i] = -1; continue; } }
+      this.lk.setPos(nl, this.lP[i]); this.lk.alpha[nl] = 0.95 * Math.min(1, L / 0.2) * (1 - smooth((L - 1.6) / 0.6)); this.lk.size[nl] = 0.15 + 0.08 * hash(i + 3); nl++;
+    }
+    this.lk.commit(nl);
+    // crackle bubbles on the fluid surfaces
+    if (p.crackle > 0.01 && dt > 0) {
+      this.cAcc += dt * 30 * p.crackle;
+      while (this.cAcc >= 1) {
+        this.cAcc -= 1; const k = Math.floor(r() * A.length), a = A[k], lev = this.lev[k]; if (lev < -0.9 || lev > 0.95) continue;
+        const rr = a.r * 0.965, h = lev * rr, rad = Math.sqrt(Math.max(0, rr * rr - h * h)) * Math.sqrt(r()), an = r() * TAU;
+        const i = this.cN; this.cN = (this.cN + 1) % this.nC; this.cP[i].set(a.c.x + Math.cos(an) * rad, a.c.y + h + 0.05, a.c.z + Math.sin(an) * rad); this.cL[i] = 0;
+      }
+    }
+    let nc = 0;
+    for (let i = 0; i < this.nC; i++) { if (this.cL[i] < 0) continue; this.cL[i] += dt; const L = this.cL[i]; if (L > 0.5) { this.cL[i] = -1; continue; } this.bub.setPos(nc, this.cP[i]); this.bub.alpha[nc] = L < 0.42 ? 0.6 : 1.0 * (1 - (L - 0.42) / 0.08); this.bub.size[nc] = 0.08 + L * 0.45; nc++; }
+    this.bub.commit(nc);
+  }
+}
+registerActor('alveoli', (c, x) => new Alveoli(c, x));
+
+/* ============================================================ hfBody */
+class HfBody extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { holo: 1, sns: 0, raas: 0, adh: 0, constrict: 0, retain: 0, cycle: 0, wet: 0, jvd: 0, liver: 0, edema: 0, venous: 1, venodil: 0, nitro: 0, kidney: 0, glow: 1 });
+    const S = ctx.shared, r = rng(101);
+    const H = cfg.heartAt ? V3(cfg.heartAt) : new THREE.Vector3(0.25, 3.55, 0.3); this.H = H;
+    // ---- holographic shell
+    this.holo = holoMat('#5ad1ff', { base: 0.025, scan: 7 });
+    const shell = new THREE.Group(); this.group.add(shell); this.shell = shell;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 40, 30), this.holo); head.position.set(0, 7.75, 0); head.scale.set(0.92, 1.08, 1); shell.add(head);
+    const prof = [[0.01, -0.75], [1.25, -0.6], [1.62, -0.1], [1.55, 0.6], [1.36, 1.5], [1.5, 2.6], [1.78, 3.9], [1.92, 5.0], [1.9, 5.65], [1.2, 6.15], [0.5, 6.35], [0.42, 6.95], [0.01, 7.0]];
+    const tg = new THREE.LatheGeometry(prof.map((q) => new THREE.Vector2(q[0], q[1])), 48); tg.scale(1, 1, 0.6);
+    shell.add(new THREE.Mesh(tg, this.holo));
+    const limb = (pts, r0, r1) => { const c = curveOf(pts); const g = new THREE.TubeGeometry(c, 40, 1, 20, false); const p = g.attributes.position, T = 40, R = 20, cc = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= T; i++) { c.getPointAt(i / T, cc); const rr = lerp(r0, r1, i / T); for (let j = 0; j <= R; j++) { const k = i * (R + 1) + j; v.fromBufferAttribute(p, k).sub(cc).multiplyScalar(rr).add(cc); p.setXYZ(k, v.x, v.y, v.z); } } g.computeVertexNormals(); shell.add(new THREE.Mesh(g, this.holo)); return c; };
+    [-1, 1].forEach((s) => {
+      limb([[s * 1.85, 5.55, 0], [s * 2.3, 3.5, 0.05], [s * 2.55, 1.3, 0.1], [s * 2.65, -0.6, 0.15]], 0.42, 0.3);
+      limb([[s * 0.78, -0.35, 0], [s * 0.84, -2.6, 0.05], [s * 0.84, -4.7, 0.05], [s * 0.8, -7.0, 0.0], [s * 0.78, -8.7, 0.0]], 0.66, 0.36);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), this.holo); foot.position.set(s * 0.8, -8.95, 0.35); foot.scale.set(0.34, 0.2, 0.62); shell.add(foot);
+    });
+    // ---- organs
+    this.lungMat = new THREE.MeshPhysicalMaterial({ color: '#f09aac', roughness: 0.4, clearcoat: 0.5, transparent: true, opacity: 0.42, depthWrite: false, emissive: '#5a1828', emissiveIntensity: 0.8, sheen: 1, sheenColor: new THREE.Color('#ffd8e0') });
+    this.lungWet = new THREE.MeshPhysicalMaterial({ color: '#4a90e8', roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0, depthWrite: false, emissive: '#1a50b0', emissiveIntensity: 0.8 });
+    this.lungs = [-1, 1].map((s) => {
+      const m = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 40, 30), blobShape(3 + s, 0.78, 1.42, 0.6, 0.05)), this.lungMat); m.position.set(s * 1.08, 4.45, -0.12); this.group.add(m);
+      const w = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 32, 24), blobShape(5 + s, 0.7, 0.62, 0.52, 0.04)), this.lungWet); w.position.set(s * 1.08, 3.55, -0.1); this.group.add(w); return { m, w };
+    });
+    this.liverMat = organMat('#7a2418', '#2a0804', { sheenColor: new THREE.Color('#ff9a80') });
+    this.liverM = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 48, 36), (d, out) => { const n = 1 + 0.05 * Math.sin(d.x * 5 + 1) * Math.sin(d.y * 4); return out.set(d.x * 1.15 * n * (1 + 0.25 * Math.max(0, -d.x)), d.y * 0.55 * n * (1 - 0.35 * Math.max(0, d.x)), d.z * 0.65 * n); }), this.liverMat);
+    this.liverM.position.set(-0.55, 2.2, 0.15); this.liverM.rotation.z = -0.12; this.group.add(this.liverM);
+    this.kidMat = organMat('#8a1c24', '#300408', { sheenColor: new THREE.Color('#ff8080') });
+    this.kidneys = [-1, 1].map((s) => {
+      const m = new THREE.Mesh(deformSphere(new THREE.SphereGeometry(1, 32, 24), (d, out) => { const bean = 1 - 0.28 * Math.exp(-Math.pow(Math.atan2(d.y, -s * d.x) / 0.5, 2)) * (Math.abs(d.y) < 0.6 ? 1 : 0); return out.set(d.x * 0.34 * bean, d.y * 0.56, d.z * 0.28); }), this.kidMat);
+      m.position.set(s * 0.88, 0.95, -0.35); m.rotation.z = s * 0.18; this.group.add(m); return m;
+    });
+    this.brain = new GlowPoints(1, ctx, { color: '#6fb7ff', size: 0.9 }); this.brain.setPos(0, new THREE.Vector3(0, 7.55, 0.2)); this.brain.commit(1); this.group.add(this.brain.points);
+    this.cordMat = new THREE.MeshPhysicalMaterial({ color: '#e8d6a0', emissive: '#ffb040', emissiveIntensity: 0.2, roughness: 0.4, clearcoat: 0.6 });
+    const spineC = curveOf([[0, 7.0, -0.45], [0, 5.5, -0.62], [0, 3.0, -0.6], [0, 0.6, -0.52], [0, -0.4, -0.45]]);
+    this.group.add(new THREE.Mesh(new THREE.TubeGeometry(spineC, 60, 0.08, 8, false), this.cordMat));
+    // ---- arteries (constrict) and veins (JVD / venodilation)
+    const aMat = this.aMat = makeWallMaterial({ R: 0.14, length: 6, color: '#c0182a', emissive: '#300408', side: THREE.FrontSide, fresAmt: 0.6, pulseGlow: 0.6, waveLen: 2.5 });
+    const vMat = this.vMat = makeWallMaterial({ R: 0.14, length: 6, color: '#3a40b0', emissive: '#0a0e40', fres: '#5a70ff', pulseCol: '#4050ff', side: THREE.FrontSide, fresAmt: 0.5, pulseGlow: 0 });
+    const jMat = this.jMat = makeWallMaterial({ R: 0.14, length: 3, color: '#3a40b0', emissive: '#0a0e40', fres: '#5a70ff', pulseCol: '#8a9aff', side: THREE.FrontSide, fresAmt: 0.5, pulseGlow: 0, waveLen: 1.2 });
+    const legV = this.legVMat = makeWallMaterial({ R: 0.14, length: 9, color: '#3a40b0', emissive: '#0a0e40', fres: '#5a70ff', pulseCol: '#4050ff', side: THREE.FrontSide, fresAmt: 0.5, pulseGlow: 0 });
+    const vessel = (pts, rad, mat, seg = 60) => { const c = curveOf(pts); this.group.add(new THREE.Mesh(new THREE.TubeGeometry(c, seg, rad, 12, false), mat)); return c; };
+    const Hx = H.x, Hy = H.y;
+    this.art = [
+      vessel([[Hx - 0.05, Hy + 0.35, 0.15], [0.3, Hy + 1.25, 0.05], [0.05, Hy + 1.5, -0.25], [-0.02, Hy + 0.7, -0.42], [0, 1.2, -0.42], [0, -0.25, -0.32]], 0.16, aMat, 90),
+      ...[-1, 1].map((s) => vessel([[0, -0.25, -0.32], [s * 0.45, -0.6, -0.1], [s * 0.82, -2.6, 0.08], [s * 0.82, -4.7, 0.1], [s * 0.78, -8.4, 0.05]], 0.1, aMat, 60)),
+      ...[-1, 1].map((s) => vessel([[0.05, Hy + 1.5, -0.25], [s * 0.26, Hy + 2.3, 0.0], [s * 0.26, 6.6, 0.05], [s * 0.24, 7.3, 0.1]], 0.085, aMat, 30)),
+      ...[-1, 1].map((s) => vessel([[0.05, Hy + 1.5, -0.25], [s * 1.2, 5.45, 0.0], [s * 2.05, 4.9, 0.05], [s * 2.45, 2.2, 0.1], [s * 2.62, -0.4, 0.15]], 0.08, aMat, 50))
+    ];
+    // veins are built periphery -> heart (positive swarm speed = venous return)
+    this.jug = [-1, 1].map((s) => vessel([[s * 0.42, 7.25, 0.22], [s * 0.42, 6.6, 0.22], [s * 0.3, 6.05, 0.22], [-0.05, Hy + 1.3, 0.28], [-0.12, Hy + 0.6, 0.3]], 0.11, jMat, 40));
+    this.legVeins = [-1, 1].map((s) => vessel([[s * 0.66, -8.4, 0.18], [s * 0.68, -4.7, 0.2], [s * 0.68, -2.6, 0.18], [s * 0.4, -0.6, 0.05], [-0.05, -0.1, -0.12]], 0.11, legV, 60));
+    this.ivc = vessel([[-0.05, -0.1, -0.12], [-0.12, 0.9, -0.14], [-0.4, 2.0, 0.08], [-0.25, Hy - 0.4, 0.2], [Hx - 0.25, Hy - 0.05, 0.28]], 0.15, legV, 60);
+    this.armVeins = [-1, 1].map((s) => vessel([[s * 2.7, -0.4, 0.3], [s * 2.55, 2.2, 0.28], [s * 2.15, 4.9, 0.24], [s * 1.2, 5.6, 0.25], [-0.05, Hy + 1.3, 0.28]], 0.07, vMat, 50));
+    // ---- edema shells on the lower legs
+    this.edMat = new THREE.MeshPhysicalMaterial({ color: '#5aa8ff', roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0, depthWrite: false, emissive: '#1a5ab8', emissiveIntensity: 0.7 });
+    this.edema = [-1, 1].map((s) => { const prof2 = []; for (let i = 0; i <= 20; i++) { const f = i / 20; prof2.push(new THREE.Vector2(0.5 + 0.18 * Math.sin(f * Math.PI) * (1 - 0.4 * f), lerp(-8.85, -4.6, f))); } const g = new THREE.LatheGeometry(prof2, 32); const m = new THREE.Mesh(g, this.edMat); m.position.x = s * 0.8; this.group.add(m); return m; });
+    // ---- particle streams
+    const kid = (s) => new THREE.Vector3(s * 0.88, 0.95, -0.35);
+    const snsC = [spineC, curveOf([[0, 4.2, -0.6], [0.2, 4.0, -0.2], [Hx, Hy, 0.2]]), ...[-1, 1].map((s) => curveOf([[0, 1.5, -0.55], [s * 0.5, 1.2, -0.45], kid(s)])), ...[-1, 1].map((s) => curveOf([[0, 0.2, -0.5], [s * 0.5, -0.5, -0.1], [s * 0.82, -3.0, 0.1], [s * 0.8, -6.5, 0.05]]))];
+    this.snsS = new CurveSwarm(ctx, snsC, 200, { color: '#ffa040', size: 0.2, jitter: 0.06, seed: 12 });
+    const raasC = [...[-1, 1].map((s) => curveOf([kid(s), [s * 0.35, 1.1, -0.42], [0, 1.6, -0.42], [-0.02, Hy + 0.7, -0.42], [0.05, Hy + 1.5, -0.25]])), ...this.art];
+    this.raasS = new CurveSwarm(ctx, raasC, 260, { colors: ['#ffd34a', '#ffd34a', '#c58bff'], size: 0.2, jitter: 0.08, seed: 13 });
+    const adhC = [-1, 1].map((s) => curveOf([[0, 7.5, 0.2], [s * 0.2, 6.6, 0.1], [s * 0.2, 5.2, -0.2], [s * 0.25, 2.5, -0.35], kid(s)]));
+    this.adhS = new CurveSwarm(ctx, adhC, 120, { color: '#6fb7ff', size: 0.22, jitter: 0.08, seed: 14 });
+    const retC = [-1, 1].map((s) => curveOf([kid(s), [s * 0.4, 0.8, -0.2], [-0.12, 0.95, -0.14], [-0.4, 2.0, 0.08], [-0.25, Hy - 0.4, 0.2], [Hx - 0.25, Hy - 0.05, 0.28]]));
+    this.retS = new CurveSwarm(ctx, retC, 180, { color: '#5ab0ff', size: 0.24, jitter: 0.1, seed: 15 });
+    const venC = [...this.jug, ...this.legVeins, this.ivc, ...this.armVeins];
+    this.venS = new CurveSwarm(ctx, venC, 260, { color: '#7a88ff', size: 0.16, jitter: 0.04, seed: 16 });
+    this.artS = new CurveSwarm(ctx, this.art, 220, { color: '#ff4a3a', size: 0.15, jitter: 0.03, seed: 17 });
+    this.nitS = new CurveSwarm(ctx, [...this.legVeins, this.ivc, ...this.armVeins], 160, { color: '#ff8ad8', size: 0.22, jitter: 0.1, seed: 18 });
+    // vicious-cycle loop in front of the torso
+    const loopPts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; loopPts.push(new THREE.Vector3(Math.cos(a) * 2.35, 2.45 + Math.sin(a) * 2.25, 1.55)); }
+    this.loopC = new THREE.CatmullRomCurve3(loopPts, true);
+    this.loopMat = new THREE.MeshBasicMaterial({ color: '#ff6a3a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    this.loop = new THREE.Mesh(new THREE.TubeGeometry(this.loopC, 120, 0.05, 8, true), this.loopMat); this.group.add(this.loop);
+    this.arrowMat = new THREE.MeshBasicMaterial({ color: '#ffb070', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    this.arrows = []; for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 14), this.arrowMat); this.group.add(m); this.arrows.push(m); }
+    this.loopS = new CurveSwarm(ctx, [this.loopC], 90, { color: '#ff8a4a', size: 0.3, seed: 19, fadeEnds: 0 });
+    [this.snsS, this.raasS, this.adhS, this.retS, this.venS, this.artS, this.nitS, this.loopS].forEach((s) => this.group.add(s.pts.points));
+    // edema droplets
+    this.nE = 120; this.ed = new GlowPoints(this.nE, ctx, { color: '#7ec8ff', size: 0.18 }); this.eP = []; this.eL = new Float32Array(this.nE).fill(-1); this.eN = 0; this.eAcc = 0;
+    for (let i = 0; i < this.nE; i++) this.eP.push(new THREE.Vector3()); this.group.add(this.ed.points);
+    this.r = r; this._v = new THREE.Vector3(); this._w = new THREE.Vector3(); this._q = new THREE.Quaternion();
+    this.anchors.center = new THREE.Vector3(0, 2.5, 0);
+    this.anchors.heart = () => this._v.copy(H).add(new THREE.Vector3(0.3, 0.2, 0.6));
+    this.anchors.lungs = () => this._v.set(1.3, 5.0, 0.4);
+    this.anchors.lungR = () => this._v.set(-1.3, 5.0, 0.4);
+    this.anchors.jvd = () => this._v.set(-0.42, 6.6, 0.3);
+    this.anchors.liver = () => this._v.set(-0.9, 2.2, 0.75);
+    this.anchors.legs = () => this._v.set(-0.95, -6.8, 0.6);
+    this.anchors.kidney = () => this._v.set(0.95, 0.95, 0);
+    this.anchors.brain = () => this._v.set(0, 7.6, 0.4);
+    this.anchors.spine = () => this._v.set(0, 2.0, -0.5);
+    this.anchors.artery = () => this.art[5].getPointAt(0.62, this._v);
+    this.anchors.vein = () => this.legVeins[0].getPointAt(0.35, this._v);
+    this.anchors.cycle = () => this._v.set(2.35 * Math.cos(-0.6), 2.45 + Math.sin(-0.6) * 2.25, 1.55);
+    this.anchors.feet = () => this._v.set(0.8, -8.8, 0.5);
+  }
+  update(dt, ctx) {
+    const p = this.p, t = ctx.time, ph = ctx.beat.phase, r = this.r;
+    this.holo.uniforms.uAlpha.value = p.holo; this.holo.uniforms.uTime.value = t;
+    // lungs wet
+    const wet = clamp(p.wet);
+    this.lungMat.color.set('#f09aac').lerp(_c1.set('#9ab6f0'), wet * 0.5); this.lungMat.emissive.set('#5a1828').lerp(_c1.set('#1a3a80'), wet * 0.6);
+    this.lungWet.opacity = 0.55 * wet; this.lungs.forEach((L) => { L.w.visible = wet > 0.01; L.w.scale.set(1, 0.6 + 0.6 * wet, 1); L.w.position.y = 3.25 + 0.35 * wet; });
+    // liver congestion
+    const lv = clamp(p.liver); this.liverM.scale.setScalar(1 + 0.22 * lv * (1 + 0.04 * Math.sin(t * 2.5)));
+    this.liverMat.color.set('#7a2418').lerp(_c1.set('#4a1440'), lv * 0.6); this.liverMat.emissive.set('#2a0804').lerp(_c1.set('#5a1a70'), lv * 0.7);
+    // kidneys glow with RAAS
+    const kg = Math.max(p.kidney, p.raas); this.kidMat.emissive.set('#300408').lerp(_c1.set('#ffb020'), kg * 0.55); this.kidMat.emissiveIntensity = 1 + 0.4 * kg * Math.sin(t * 4);
+    this.brain.alpha[0] = 0.15 + 0.85 * p.adh * (0.7 + 0.3 * Math.sin(t * 3)); this.brain.commit(1);
+    this.cordMat.emissiveIntensity = 0.2 + 1.2 * p.sns * (0.6 + 0.4 * Math.sin(t * 6));
+    // vessels
+    const au = this.aMat.userData.u; au.uScale.value = 1 - 0.42 * clamp(p.constrict); au.uPhase.value = ph * TAU; au.uPulseAmp.value = 0.08; au.uFresAmt.value = 0.6 + 0.8 * p.constrict;
+    au.uFresCol.value.set('#ff2a3c').lerp(_c1.set('#ffb030'), clamp(p.constrict) * 0.7);
+    const j = clamp(p.jvd), ju = this.jMat.userData.u; ju.uScale.value = (1 + 1.25 * j) * (1 + 0.35 * clamp(p.venodil)); ju.uPhase.value = ph * TAU * 1.0; ju.uPulseAmp.value = 0.25 * j; ju.uPulseGlow.value = 1.3 * j; ju.uFresAmt.value = 0.5 + 0.9 * j;
+    const vd = clamp(p.venodil), lu = this.legVMat.userData.u; lu.uScale.value = 1 + 0.4 * j + 0.75 * vd; lu.uFresAmt.value = 0.5 + 0.6 * vd; lu.uFresCol.value.set('#5a70ff').lerp(_c1.set('#ff8ad8'), vd * 0.5);
+    const vu = this.vMat.userData.u; vu.uScale.value = 1 + 0.6 * vd; vu.uFresCol.value.set('#5a70ff').lerp(_c1.set('#ff8ad8'), vd * 0.5);
+    // edema shells
+    const ed = clamp(p.edema); this.edMat.opacity = 0.42 * ed; this.edema.forEach((m) => { m.visible = ed > 0.01; m.scale.set(1 + 0.35 * ed, 1, 1 + 0.35 * ed); });
+    if (ed > 0.05 && dt > 0) { this.eAcc += dt * 22 * ed; while (this.eAcc >= 1) { this.eAcc -= 1; const i = this.eN; this.eN = (this.eN + 1) % this.nE; const s = r() < 0.5 ? -1 : 1, a = r() * TAU, y = lerp(-8.4, -5.0, r()); this.eP[i].set(s * 0.8 + Math.cos(a) * 0.5, y, Math.sin(a) * 0.5); this.eL[i] = 0; } }
+    let ne = 0; for (let i = 0; i < this.nE; i++) { if (this.eL[i] < 0) continue; this.eL[i] += dt; const L = this.eL[i]; if (L > 2.4) { this.eL[i] = -1; continue; } const P = this._v.copy(this.eP[i]); const s = Math.sign(P.x), dx = P.x - s * 0.8, dz = P.z, k = 1 + L * 0.18; P.x = s * 0.8 + dx * k; P.z = dz * k; P.y -= L * 0.35; this.ed.setPos(ne, P); this.ed.alpha[ne] = 0.8 * Math.min(1, L / 0.3) * (1 - L / 2.4); this.ed.size[ne] = 0.14 + 0.06 * hash(i); ne++; }
+    this.ed.commit(ne);
+    // particle streams
+    this.snsS.update(dt, 5.5, clamp(p.sns), 1);
+    this.raasS.update(dt, 3.2, clamp(p.raas), 1);
+    this.adhS.update(dt, 3.0, clamp(p.adh), 1);
+    this.retS.update(dt, 2.4, clamp(p.retain), 1, 1.1);
+    this.venS.update(dt, 2.2 * (1 - 0.55 * vd), 0.75 * clamp(p.venous), 1);
+    this.artS.update(dt, 5.0, 0.7 * clamp(p.venous), 1);
+    this.nitS.update(dt, 1.8, clamp(p.nitro), 1);
+    const cy = clamp(p.cycle); this.loopMat.opacity = 0.55 * cy; this.arrowMat.opacity = 0.95 * cy; this.loop.visible = cy > 0.01;
+    this.loopS.update(dt, -3.0, cy * 0.9, 1);
+    this.arrows.forEach((m, i) => { m.visible = cy > 0.01; const u = ((-t * 0.12 + i / 5) % 1 + 1) % 1; this.loopC.getPointAt(u, m.position); const tan = this.loopC.getTangentAt(u, this._w).negate(); m.quaternion.setFromUnitVectors(_up, tan); });
+  }
+}
+registerActor('hfBody', (c, x) => new HfBody(c, x));
+
+/* ============================================================ nephron */
+class Nephron extends BaseActor {
+  constructor(cfg, ctx) {
+    super(cfg, ctx, { flow: 1, pump: 1, drug: 0, block: 0, grad: 1, urine: 0.2, glow: 1 });
+    const r = rng(131);
+    const pts = [[-4.2, 8.6, 0], [-2.6, 8.4, 0], [-1.6, 7.0, 0], [-1.5, 3.0, 0], [-1.5, -3.5, 0], [-1.4, -6.6, 0], [-0.8, -7.9, 0], [0, -8.25, 0], [0.8, -7.9, 0], [1.4, -6.6, 0], [1.5, -3.5, 0], [1.5, 3.0, 0], [1.6, 7.0, 0], [2.5, 8.5, 0], [3.6, 8.7, 0], [4.6, 7.8, 0], [5.0, 6.0, 0], [5.1, 2.0, 0], [5.2, -4.0, 0], [5.3, -10.5, 0]];
+    const curve = this.curve = curveOf(pts), T = this.T = new CurveTable(curve, 700);
+    // u landmarks (closest curve points to key positions)
+    const uAt = (x, y) => { let best = 1e9, bi = 0; const q = new THREE.Vector3(x, y, 0); for (let i = 0; i <= T.n; i++) { const d = T.P[i].distanceTo(q); if (d < best) { best = d; bi = i; } } return bi / T.n; };
+    this.uDesc = uAt(-1.5, 2.0); this.uLoop = uAt(0, -8.25); this.uTal0 = uAt(1.5, -2.5); this.uTal1 = uAt(1.55, 6.6); this.uCD0 = uAt(5.05, 5.0); this.uEnd = 1;
+    const radAt = (u) => { let rr = 0.5; if (u > this.uTal0 - 0.02) rr = lerp(0.5, 0.64, smooth((u - this.uTal0 + 0.02) / 0.04)); if (u > this.uTal1) rr = lerp(0.64, 0.55, smooth((u - this.uTal1) / 0.04)); if (u > this.uCD0 - 0.05) rr = lerp(0.55, 0.78, smooth((u - this.uCD0 + 0.05) / 0.05)); return rr; };
+    this.radAt = radAt;
+    const g = new THREE.TubeGeometry(curve, 600, 1, 28, false), pa = g.attributes.position, uv = g.attributes.uv, cc = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i < pa.count; i++) { const u = uv.getX(i); T.sample(u, cc); v.fromBufferAttribute(pa, i).sub(cc).multiplyScalar(radAt(u)).add(cc); pa.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals();
+    const cellTex = blobTextureLike(r);
+    this.wallMat = new THREE.MeshPhysicalMaterial({ color: '#e7b0a0', roughness: 0.35, clearcoat: 0.8, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, emissive: '#4a1a14', emissiveIntensity: 0.9, sheen: 1, sheenColor: new THREE.Color('#ffe0d0'), bumpMap: cellTex, bumpScale: 1.2 });
+    this.wall = new THREE.Mesh(g, this.wallMat); this.wall.renderOrder = 4; this.group.add(this.wall);
+    // vasa recta (behind, inside the loop)
+    const vr = curveOf([[-0.55, 8.6, -1.3], [-0.55, 0, -1.3], [-0.45, -6.4, -1.3], [0, -7.1, -1.3], [0.45, -6.4, -1.3], [0.55, 0, -1.3], [0.55, 8.6, -1.3]]);
+    this.group.add(new THREE.Mesh(new THREE.TubeGeometry(vr, 120, 0.17, 12, false), organMat('#8a1426', '#2a0306', { transparent: true, opacity: 0.75 })));
+    // medullary interstitium: gradient backdrop + salty motes
+    this.bgU = { uGrad: { value: 1 }, uTime: { value: 0 } };
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(26, 24), new THREE.ShaderMaterial({
+      uniforms: this.bgU, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uGrad, uTime; varying vec2 vUv;
+void main(){
+  float depth = smoothstep(0.78, 0.08, vUv.y);
+  float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+  vec3 col = mix(vec3(0.16, 0.05, 0.07), vec3(0.62, 0.42, 0.1), depth * uGrad);
+  float a = edge * (0.55 + 0.35 * depth * uGrad);
+  gl_FragColor = vec4(col * a, a);
+  #include <colorspace_fragment>
+}` }));
+    bg.position.set(0.6, -0.6, -3); this.group.add(bg);
+    this.nS = 240; this.salt = new GlowPoints(this.nS, ctx, { color: '#ffd84a', size: 0.12 }); this.sP = []; for (let i = 0; i < this.nS; i++) { this.sP.push(new THREE.Vector3(lerp(-7, 9, r()), lerp(-9.5, 9, r()), lerp(-2.4, 1.6, r()))); this.salt.size[i] = 0.08 + 0.1 * r(); } this.group.add(this.salt.points);
+    // tubular fluid (water + salt) along the whole nephron; urine stream out of the duct
+    this.fluid = new CurveSwarm(ctx, [T], 380, { colors: ['#6fb7ff', '#6fb7ff', '#ffd84a'], size: 0.2, jitter: 0, seed: 21, fadeEnds: 0.02 });
+    this.fj = []; for (let i = 0; i < 380; i++) { const a = r() * TAU, rr = Math.sqrt(r()) * 0.75; this.fj.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+    this.group.add(this.fluid.pts.points);
+    this.nU = 200; this.uri = new GlowPoints(this.nU, ctx, { color: '#ffe680', size: 0.24 }); this.uU = new Float32Array(this.nU).map(() => r()); this.uJ = []; for (let i = 0; i < this.nU; i++) this.uJ.push([(r() - 0.5) * 1.1, (r() - 0.5) * 1.1, r()]); this.group.add(this.uri.points);
+    // NKCC2 pumps along the thick ascending limb (outer side, facing the interstitium)
+    this.pumps = [];
+    const pumpGeo = new THREE.TorusGeometry(0.2, 0.09, 10, 20);
+    this.pumpMat = new THREE.MeshPhysicalMaterial({ color: '#5aff9a', emissive: '#2aff7a', emissiveIntensity: 0.8, roughness: 0.3, clearcoat: 1 });
+    this.blockMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', emissive: '#a8d8ff', emissiveIntensity: 1, roughness: 0.2, clearcoat: 1 });
+    const N = new THREE.Vector3(), B = new THREE.Vector3(), TT = new THREE.Vector3();
+    for (let k = 0; k < 8; k++) {
+      const u = lerp(this.uTal0 + 0.01, this.uTal1 - 0.01, k / 7), P = T.sample(u, new THREE.Vector3(), N, B, TT); const side = (k % 2 ? new THREE.Vector3(0.75, 0, 0.66) : new THREE.Vector3(0.86, 0, -0.5)).normalize();
+      const pos = P.clone().addScaledVector(side, radAt(u) * 0.98);
+      const m = new THREE.Mesh(pumpGeo, this.pumpMat); m.position.copy(pos); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), side); this.group.add(m);
+      const lock = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), this.blockMat); lock.position.copy(P).addScaledVector(side, radAt(u) * 0.62); this.group.add(lock);
+      this.pumps.push({ u, P: P.clone(), side, m, lock });
+    }
+    this.nI = 240; this.ions = new GlowPoints(this.nI, ctx, { color: '#ffd84a', size: 0.18 }); this.iP = []; this.iV = []; this.iL = new Float32Array(this.nI).fill(-1); this.iN = 0; this.iAcc = 0; this.iC = [];
+    const ic = ['#ffd84a', '#c58bff', '#7dff9a', '#7dff9a'].map((c) => new THREE.Color(c));
+    for (let i = 0; i < this.nI; i++) { this.iP.push(new THREE.Vector3()); this.iV.push(new THREE.Vector3()); this.iC.push(ic[i % 4]); } this.group.add(this.ions.points);
+    // furosemide molecules in the lumen (secreted upstream, carried to the thick ascending limb)
+    this.nD = 60; this.drug = new GlowPoints(this.nD, ctx, { color: '#e8f6ff', size: 0.34 }); this.dU = new Float32Array(this.nD).map(() => r()); this.dJ = []; for (let i = 0; i < this.nD; i++) { const a = r() * TAU; this.dJ.push([Math.cos(a) * 0.3, Math.sin(a) * 0.3]); } this.group.add(this.drug.points);
+    // water leaving the descending limb / collecting duct into the salty medulla
+    this.nW = 160; this.wat = new GlowPoints(this.nW, ctx, { color: '#6fb7ff', size: 0.2 }); this.wP = []; this.wV = []; this.wL = new Float32Array(this.nW).fill(-1); this.wN = 0; this.wAcc = 0; for (let i = 0; i < this.nW; i++) { this.wP.push(new THREE.Vector3()); this.wV.push(new THREE.Vector3()); } this.group.add(this.wat.points);
+    this.r = r; this._v = new THREE.Vector3(); this._N = N; this._B = B;
+    this.anchors.center = new THREE.Vector3(0.6, 0, 0);
+    this.anchors.loop = () => T.sample(this.uLoop, this._v).add(new THREE.Vector3(0, -0.4, 0.6));
+    this.anchors.desc = () => T.sample(lerp(this.uDesc, this.uLoop, 0.2), this._v).add(new THREE.Vector3(-0.6, 0, 0.4));
+    this.anchors.asc = () => T.sample(lerp(this.uTal0, this.uTal1, 0.55), this._v).add(new THREE.Vector3(0.7, 0, 0.4));
+    this.anchors.pump = () => this._v.copy(this.pumps[3].P).addScaledVector(this.pumps[3].side, 0.8);
+    this.anchors.duct = () => T.sample(lerp(this.uCD0, 1, 0.45), this._v).add(new THREE.Vector3(0.8, 0, 0.4));
+    this.anchors.urine = () => T.sample(0.985, this._v).add(new THREE.Vector3(0.6, 0, 0.3));
+  }
+  update(dt, ctx) {
+    const p = this.p, t = ctx.time, r = this.r, T = this.T, P = this._v, N = this._N, B = this._B;
+    const act = clamp(p.pump) * (1 - clamp(p.block)), gr = clamp(p.grad);
+    this.bgU.uGrad.value = gr; this.bgU.uTime.value = t;
+    for (let i = 0; i < this.nS; i++) { const s = this.sP[i], depth = smooth((4 - s.y) / 12); P.set(s.x + Math.sin(t * 0.3 + i) * 0.15, s.y + Math.sin(t * 0.21 + i * 2) * 0.15, s.z); this.salt.setPos(i, P); this.salt.alpha[i] = (0.1 + 0.7 * depth) * gr; }
+    this.salt.commit(this.nS);
+    // tubular fluid: salt particles vanish past the pumps unless blocked; water partly leaves the descending limb
+    const sw = this.fluid, n = sw.n; let m = 0;
+    for (let i = 0; i < n; i++) {
+      let u = sw.u[i] + dt * 2.2 * p.flow * sw.sp[i] / sw.lens[0]; if (u > 1) u -= 1; sw.u[i] = u;
+      const isSalt = i % 3 === 2; let a = 0.85;
+      if (isSalt && u > this.uTal0 + 0.03) a *= lerp(1, 0.08, clamp((1 - p.block) * smooth((u - this.uTal0) / (this.uTal1 - this.uTal0))));
+      if (!isSalt && u > this.uDesc && u < this.uLoop) a *= 1 - 0.5 * gr * smooth((u - this.uDesc) / (this.uLoop - this.uDesc)) * (hash(i) < 0.5 ? 1 : 0);
+      if (!isSalt && u > this.uCD0) a *= lerp(1, 0.25 + 0.75 * clamp(p.urine), gr * (hash(i + 7) < 0.6 ? 1 : 0));
+      a *= smooth(u / 0.02) * smooth((1 - u) / 0.02); if (a < 0.02) continue;
+      T.sample(u, P, N, B); const rr = this.radAt(u); P.addScaledVector(N, this.fj[i][0] * rr).addScaledVector(B, this.fj[i][1] * rr);
+      sw.pts.setPos(m, P); sw.pts.alpha[m] = a; sw.pts.size[m] = sw.sz[i]; sw.pts.setColor(m, sw.col[i]); m++;
+    }
+    sw.pts.commit(m);
+    // urine out of the duct
+    let nu = 0; const ur = clamp(p.urine);
+    for (let i = 0; i < this.nU; i++) {
+      this.uU[i] = (this.uU[i] + dt * (0.35 + 0.5 * ur)) % 1; if (this.uJ[i][2] > ur * 1.05 + 0.04) continue;
+      const u = lerp(0.93, 1.0, this.uU[i]); T.sample(u, P); P.x += this.uJ[i][0] * 0.7; P.z += this.uJ[i][1] * 0.7; P.y -= this.uU[i] * 0.4;
+      this.uri.setPos(nu, P); this.uri.alpha[nu] = 0.85 * smooth(this.uU[i] / 0.15) * (1 - smooth((this.uU[i] - 0.8) / 0.2)); this.uri.size[nu] = 0.2 + 0.1 * hash(i); nu++;
+    }
+    this.uri.commit(nu);
+    // pumps + ions
+    this.pumpMat.emissiveIntensity = 0.25 + 1.1 * act * (0.7 + 0.3 * Math.sin(t * 6)); this.pumpMat.color.set('#5aff9a').lerp(_c1.set('#ff5a6a'), clamp(p.block) * 0.85); this.pumpMat.emissive.set('#2aff7a').lerp(_c1.set('#b01828'), clamp(p.block) * 0.85);
+    this.pumps.forEach((q, k) => { const b = clamp(p.block * 1.4 - k * 0.05); q.lock.visible = b > 0.02; q.lock.scale.setScalar(Math.max(0.01, smooth(b))); q.lock.rotation.set(t * 1.3 + k, t * 0.9, 0); });
+    this.blockMat.emissiveIntensity = 0.8 + 0.4 * Math.sin(t * 5);
+    if (act > 0.02 && dt > 0) {
+      this.iAcc += dt * 90 * act;
+      while (this.iAcc >= 1) { this.iAcc -= 1; const q = this.pumps[Math.floor(r() * this.pumps.length)], i = this.iN; this.iN = (this.iN + 1) % this.nI; this.iP[i].copy(q.P).addScaledVector(q.side, 0.2); this.iV[i].copy(q.side).multiplyScalar(1.4 + 0.8 * r()).add(randDir(r).multiplyScalar(0.35)); this.iL[i] = 0; }
+    }
+    let ni = 0;
+    for (let i = 0; i < this.nI; i++) { if (this.iL[i] < 0) continue; this.iL[i] += dt; const L = this.iL[i]; if (L > 1.8) { this.iL[i] = -1; continue; } this.iP[i].addScaledVector(this.iV[i], dt); this.iV[i].multiplyScalar(1 - dt * 0.8); this.ions.setPos(ni, this.iP[i]); this.ions.setColor(ni, this.iC[i]); this.ions.alpha[ni] = 0.95 * Math.min(1, L / 0.2) * (1 - smooth((L - 1.2) / 0.6)); this.ions.size[ni] = 0.15 + 0.05 * hash(i); ni++; }
+    this.ions.commit(ni);
+    // furosemide stream: from the start of the tubule to the pumps (u <= uTal1)
+    let nd = 0; const dg = clamp(p.drug);
+    for (let i = 0; i < this.nD; i++) {
+      this.dU[i] = (this.dU[i] + dt * 0.06 * (0.8 + 0.4 * hash(i))) % 1; if (dg < 0.02) continue;
+      const u = this.dU[i] * this.uTal1; T.sample(u, P, N, B); P.addScaledVector(N, this.dJ[i][0]).addScaledVector(B, this.dJ[i][1]);
+      this.drug.setPos(nd, P); this.drug.alpha[nd] = dg * 0.95 * smooth(this.dU[i] / 0.05) * (1 - smooth((this.dU[i] - 0.9) / 0.1)); this.drug.size[nd] = 0.3; nd++;
+    }
+    this.drug.commit(nd);
+    // water out of the descending limb / collecting duct (needs the salty gradient)
+    if (gr > 0.03 && dt > 0) {
+      this.wAcc += dt * 40 * gr;
+      while (this.wAcc >= 1) { this.wAcc -= 1; const i = this.wN; this.wN = (this.wN + 1) % this.nW; const inCD = r() < 0.5; const u = inCD ? lerp(this.uCD0 + 0.02, 0.96, r()) : lerp(this.uDesc, this.uLoop - 0.03, r()); T.sample(u, this.wP[i]); this.wV[i].set(inCD ? 1 : -1, (r() - 0.5) * 0.3, (r() - 0.5) * 0.8).multiplyScalar(0.9 + 0.5 * r()); this.wL[i] = 0; }
+    }
+    let nw = 0;
+    for (let i = 0; i < this.nW; i++) { if (this.wL[i] < 0) continue; this.wL[i] += dt; const L = this.wL[i]; if (L > 1.8) { this.wL[i] = -1; continue; } this.wP[i].addScaledVector(this.wV[i], dt); this.wat.setPos(nw, this.wP[i]); this.wat.alpha[nw] = 0.85 * Math.min(1, L / 0.2) * (1 - smooth((L - 1.1) / 0.7)); this.wat.size[nw] = 0.18; nw++; }
+    this.wat.commit(nw);
+  }
+}
+/* soft cell-lining bump for the tubule */
+function blobTextureLike(r) {
+  return canvasTex(256, (g, S) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 140; i++) { const x = r() * S, y = r() * S, rad = (0.03 + 0.05 * r()) * S; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad); gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.05)'); gr.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = gr; g.beginPath(); g.arc(x + dx, y + dy, rad, 0, TAU); g.fill(); } }
+  }, [8, 2]);
+}
+registerActor('nephron', (c, x) => new Nephron(c, x));
+
+export const HfActors = { HfHeart, LvChamber, PulmCircuit, Alveoli, HfBody, Nephron };

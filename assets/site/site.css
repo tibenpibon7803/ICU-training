@@ -107,8 +107,43 @@
 .icu-ftr { background: var(--icu-navy); color: #c9d8ea; font: .88rem/1.55 var(--icu-font); margin-top: 56px; }
 .icu-ftr-in { max-width: 1160px; margin: 0 auto; padding: 28px 16px 36px; display: grid; gap: 14px; }
 .icu-ftr a { color: #fff; }
+/* beats page-level link colors such as `.shock a { color: var(--brand) }` (same specificity, loads later) */
+footer.icu-ftr a:not(.icu-fb-btn) { color: #fff; }
 .icu-ftr strong { color: #fff; }
 .icu-ftr .icu-ekg-div { color: var(--icu-red-glow); opacity: .7; }
+
+/* Site block appended to every footer by site.js (legal lines, feedback button, ©) */
+.icu-ftr-auto { margin-top: 40px; }
+.icu-ftr-auto .icu-ftr-site { border-top: 0; padding-top: 0; } /* the EKG divider already separates it */
+.icu-ftr-site { display: grid; gap: 14px 28px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; }
+.icu-ftr-legal p { margin: 0 0 6px; }
+.icu-ftr-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.icu-ftr-fb small { color: #9fb6d1; font-size: .8rem; }
+.icu-ftr-copy { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: #9fb6d1; font-size: .84rem; }
+.icu-ftr .icu-ftr-brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 800; text-decoration: none; }
+.icu-ftr-brand svg { width: 24px; height: 24px; }
+.icu-ftr a:focus-visible { outline: none; box-shadow: var(--icu-focus); border-radius: 6px; }
+@media (min-width: 860px) {
+  .icu-ftr-site { grid-template-columns: 1.5fr 1fr; align-items: start; }
+  .icu-ftr-fb { justify-content: flex-end; }
+  .icu-ftr-copy { grid-column: 1 / -1; }
+}
+
+/* Feedback: end-of-lesson card + button (opens the configured feedback URL in a new tab; never floating) */
+.icu-fb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin: 22px 0 8px; padding: 16px 18px;
+  background: #fff; border: 1px solid var(--icu-line); border-left: 4px solid var(--icu-blue); border-radius: var(--icu-r); box-shadow: var(--icu-sh); font-family: var(--icu-font); color: var(--icu-ink); }
+.icu-fb-t { flex: 1 1 260px; min-width: 0; }
+.icu-fb-h { margin: 0 0 2px; font-weight: 800; font-size: 1.02rem; }
+.icu-fb-p { margin: 0; color: var(--icu-muted); font-size: .9rem; line-height: 1.45; }
+.icu-fb-note { white-space: nowrap; }
+a.icu-fb-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; font: 700 .95rem/1.2 var(--icu-font);
+  text-decoration: none; background: var(--icu-sky); color: var(--icu-blue-d); border: 1.5px solid var(--icu-sky-2); }
+a.icu-fb-btn:hover { border-color: var(--icu-blue); background: #fff; }
+a.icu-fb-btn:focus-visible { outline: none; box-shadow: var(--icu-focus); }
+a.icu-fb-btn svg { width: 20px; height: 20px; flex: none; }
+.icu-ftr a.icu-fb-btn-dark { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.3); }
+.icu-ftr a.icu-fb-btn-dark:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.55); }
+@media (max-width: 520px) { .icu-fb { padding: 14px; } a.icu-fb-btn { width: 100%; justify-content: center; } .icu-fb-note { white-space: normal; } }
 
 /* Heartbeat divider */
 .icu-ekg-div { display: block; width: 100%; height: 28px; color: var(--icu-red); }

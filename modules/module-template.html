@@ -7,6 +7,27 @@
        (one level deeper = "../../"), then add the topic's href + status 'live' in assets/site/curriculum.js. -->
   <title>Topic title · ICU Training</title>
   <meta name="description" content="One-line summary of the lesson for CCRN review.">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <!-- TEMPLATE: set canonical/og:url to the page's live URL, write og:title/og:description (short, compelling),
+       add a card to tools/og/cards.json, run `node tools/og/render.js <name>`, then point og:image at assets/og/<name>.png.
+       Icon hrefs below are relative to modules/; a lesson in modules/<area>/ needs "../../assets/icons/...". -->
+  <!-- TEMPLATE: remove this noindex in real lessons (it keeps this placeholder page out of search results). -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://icutraining.org/modules/AREA/FILE.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="Topic title — CCRN review">
+  <meta property="og:description" content="Topic for the CCRN — 3 short hooks: key picture, bedside priorities, simulator or quiz. Free interactive review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/AREA/FILE.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Topic title lesson: three short feature bullets. Area name.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
   <meta name="theme-color" content="#0b2545">
   <link rel="stylesheet" href="../assets/site/site.css">
 </head>
@@ -54,8 +75,12 @@
     </div>
   </main>
 
+  <!-- Footer pattern: keep this <footer class="icu-ftr"> with the lesson's own disclaimer/sources. site.js appends the
+       site-wide block (AACN non-affiliation, "not medical advice", "Report an error / suggest a fix" button, © line) and
+       puts an end-of-lesson feedback card inside an element marked data-icu-feedback-slot (or after .bn-end / .icu-pager).
+       Feedback URL + footer text are configured once in window.ICU_SITE (assets/site/site.js). -->
   <footer class="icu-ftr"><div class="icu-ftr-in">
-    <p><strong>For education only.</strong> Not a substitute for clinical judgment or local protocols. Test-plan wording: AACN Certification Corporation, CCRN Exam Handbook (Direct Care), November 2026.</p>
+    <p><strong>For education only.</strong> Not a substitute for clinical judgment or local protocols. Cases are fictional. Test-plan wording: AACN Certification Corporation, CCRN Exam Handbook (Direct Care), November 2026.</p>
   </div></footer>
 
   <script src="../assets/site/curriculum.js"></script>

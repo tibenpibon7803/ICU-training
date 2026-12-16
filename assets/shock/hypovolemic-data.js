@@ -25,6 +25,7 @@
     title: 'Hypovolemic Shock',
     lead: 'Empty tank: lost volume → ↓ preload → ↓ cardiac output → ↓ O₂ to cells.',
     eyebrow: 'CCRN test plan · Multisystem 17',
+    format: { type: 'full', min: 45 },
     hero: ['#0b2545', '#13427a', '#d32f2f'],
     chips: [
       { label: 'CVP', dir: 'down', nl: '2–6' }, { label: 'PAWP', dir: 'down', nl: '8–12' }, { label: 'CO', dir: 'down', nl: '4–8' },

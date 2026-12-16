@@ -1,0 +1,27 @@
+{
+  "_comment": "Share-card (Open Graph) images, 1200x630. Add one entry per new lesson, then run: node tools/og/render.js [name]. Output: assets/og/<name>.png",
+  "cards": [
+    { "name": "default", "kind": "site",
+      "title": "ICU Training",
+      "tagline": "Free interactive CCRN® review for ICU nurses",
+      "bullets": ["Organized by the Adult CCRN test plan", "Visual lessons, simulators & 3D journeys", "CCRN-style quizzes with rationales"] },
+    { "name": "shock", "area": "Multisystem", "accent": "#ad1457",
+      "title": "Shock states: the big picture",
+      "bullets": ["Tank · pump · pipes model", "Hemodynamic profiles for 9 shock types", "“Which shock is it?” game"] },
+    { "name": "hypovolemic", "area": "Multisystem · Shock", "accent": "#ad1457",
+      "title": "Hypovolemic shock",
+      "bullets": ["Classes of hemorrhage & compensation", "Fluid bolus simulator", "Narrated 3D journey + CCRN-style quiz"] },
+    { "name": "acs", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Acute coronary syndrome",
+      "bullets": ["12-lead territories explorer", "STEMI timeline & meds: Give / Hold-if", "Guided STEMI simulator + 3D journey"] },
+    { "name": "heart-failure", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Heart failure",
+      "bullets": ["Warm / cold, wet / dry profiles", "Starling curve & GDMT pillars", "Guided ADHF simulator + 3D journey"] },
+    { "name": "aortic", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Aortic aneurysm & dissection",
+      "bullets": ["Stanford A vs B on an interactive aorta", "Anti-impulse titration: HR & SBP targets", "TEVAR / EVAR care + mini case"] },
+    { "name": "vascular-interventions", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Vascular interventions",
+      "bullets": ["Stents, fem-pop bypass, CEA & EVAR", "Post-procedure nursing care", "Red flags + 5-question check"] }
+  ]
+}

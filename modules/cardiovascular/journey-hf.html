@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Heart failure: why the lungs flood (3D) | ICU Training</title>
+  <meta name="description" content="Narrated 3D animation (about 2½ minutes): heart failure from a weak, dilated left ventricle to pulmonary congestion, neurohormonal compensation, right-sided backup and BNP, then loop diuretics, nitroglycerin and the four GDMT pillars.">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <link rel="canonical" href="https://icutraining.org/modules/cardiovascular/journey-hf.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="Heart failure: why the lungs flood (3D)">
+  <meta property="og:description" content="Narrated 3D animation (about 2½ min): a weak left ventricle, pulmonary congestion, neurohormonal compensation and BNP, then diuretics, nitrates and GDMT. Part of a free interactive CCRN® review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/cardiovascular/journey-hf.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/heart-failure.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ICU Training share card: Heart failure, Cardiovascular. Lesson features listed on the card: warm/cold wet/dry profiles, Starling curve and GDMT pillars, guided ADHF simulator and 3D journey.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
+  <meta name="theme-color" content="#0b2545">
+  <style>
+    html, body { margin: 0; height: 100%; background: #050103; color: #f3e9ea; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; height: 100dvh; }
+    .jt-top { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 14px; background: #0b2545; border-bottom: 2px solid #d32f2f; flex: 0 0 auto; }
+    .jt-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+    .jt-nav a { color: #9fd0ff; text-decoration: none; font-weight: 650; white-space: nowrap; padding: 6px 2px; }
+    .jt-nav a:hover, .jt-nav a:focus-visible { text-decoration: underline; }
+    .jt-nav span { color: #5f7da3; }
+    @media (max-width: 420px) { .jt-nav .jt-mid { display: none; } }
+    .jt-top h1 { margin: 0; flex: 1 1 14rem; min-width: 0; font-size: clamp(14px, 3.6vw, 17px); font-weight: 650; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main { flex: 1 1 auto; min-height: 0; position: relative; }
+    #journey { position: absolute; inset: 0; }
+    .jt-foot { flex: 0 0 auto; padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); font-size: 11.5px; line-height: 1.4; color: #a9bcd3; background: #081a33; border-top: 1px solid #16345c; }
+    .jt-foot strong { color: #f3e9ea; font-weight: 600; }
+    .jt-fallback { padding: 24px; max-width: 46rem; margin: 0 auto; line-height: 1.5; }
+    .jt-fallback ol { padding-left: 1.3rem; }
+    .jt-fallback a { color: #9fd0ff; }
+    .jt-src { display: inline; } .jt-src[open] { display: block; margin-top: 2px; }
+    .jt-refs { margin: 4px 0 2px; padding-left: 1.4em; } .jt-refs li { margin: 2px 0; } .jt-refs-note { margin: 4px 0 0; }
+    .jt-src summary { display: inline; cursor: pointer; color: #9fd0ff; text-decoration: underline; }
+    body.embed .jt-top, body.embed .jt-src { display: none; }
+    body.embed .jt-legal { display: none; }
+    .jt-legal { display: block; font-size: 10.5px; } .jt-legal a { color: #9fd0ff; }
+    .jt-legal-m { display: none; }
+    @media (max-width: 520px) { .jt-legal-txt { display: none; } .jt-legal-m { display: block; } }
+    .jt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../assets/vendor/three/build/three.module.min.js",
+      "three/addons/": "../../assets/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-icu-footer="off">
+  <header class="jt-top">
+    <nav class="jt-nav" aria-label="Back">
+      <a href="heart-failure.html">← Heart failure</a><span aria-hidden="true">·</span>
+      <a class="jt-mid" href="../../index.html#cardiovascular">Cardiovascular</a><span class="jt-mid" aria-hidden="true">·</span>
+      <a href="../../index.html">Home</a>
+    </nav>
+    <h1>Heart failure: why the lungs flood (3D)</h1>
+  </header>
+  <main>
+    <div id="journey" aria-label="3D animation: heart failure, why the lungs flood"></div>
+    <noscript><div class="jt-fallback">This 3D animation needs JavaScript. See the <a href="heart-failure.html">heart failure lesson</a> for the same content as text.</div></noscript>
+  </main>
+  <footer class="jt-foot">
+    <strong>Education only: 3D illustration, not to scale. Follow local protocols.</strong>
+    <details class="jt-src"><summary>Sources</summary>
+      <ol class="jt-refs">
+        <li>Heidenreich PA, Bozkurt B, Aguilar D, et al. 2022 AHA/ACC/HFSA guideline for the management of heart failure: a report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines. Circulation. 2022;145(18):e895-e1032.</li>
+        <li>Maddox TM, Januzzi JL Jr, Allen LA, et al. 2024 ACC expert consensus decision pathway for treatment of heart failure with reduced ejection fraction: a report of the American College of Cardiology Solution Set Oversight Committee. J Am Coll Cardiol. 2024;83(15):1444-1488.</li>
+        <li>Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.</li>
+        <li>Perpetua EM, Keegan P. Cardiac Nursing. 7th ed. Philadelphia, PA: Lippincott Williams &amp; Wilkins; 2021.</li>
+        <li>AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on or after November 12, 2025.</li>
+      </ol>
+      <p class="jt-refs-note">Clinical values reflect these references; verify against your current editions and local protocols.</p>
+      <p class="jt-refs-note">Narration: <a href="../../assets/audio/CREDITS.txt" style="color:#9fd0ff">voice credits</a>.</p>
+      <p class="jt-refs-note jt-legal-m">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols.</p>
+    </details>
+    <span class="jt-legal"><span class="jt-legal-txt">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols. </span>© 2026 ICU Training · <a href="https://icutraining.org/">icutraining.org</a> <span aria-hidden="true">·</span> <a data-icu-feedback href="https://github.com/tibenpibon7803/ICU-training/issues/new?labels=feedback" target="_blank" rel="noopener">Report an error / suggest a fix<span class="jt-sr"> (opens in a new tab)</span></a> (needs a free GitHub account)</span>
+  </footer>
+
+  <script>
+    // Hide the page header when embedded (?embed=1 or inside an <iframe>).
+    (function () {
+      var embedded = /[?&]embed=1/.test(location.search);
+      try { embedded = embedded || window.self !== window.top; } catch (e) { embedded = true; }
+      if (embedded) document.body.classList.add('embed');
+    })();
+  </script>
+  <script src="../../assets/site/site.js"></script>
+  <script src="../../assets/cardio/journey-hf-data.js"></script>
+  <script>
+    // Text version of the story, shown if the 3D engine cannot start (very old browser, blocked module).
+    window.journeyFallback = function () {
+      var host = document.getElementById('journey');
+      if (!host || host.dataset.journeyReady) return;
+      var d = window.JOURNEY_DATA && window.JOURNEY_DATA.hf;
+      var html = '<div class="jt-fallback"><p>The 3D player could not start in this browser. Here is the story:</p><ol>';
+      if (d) d.scenes.forEach(function (s) {
+        var c = typeof s.caption === 'string' ? s.caption : (s.caption || []).map(function (x) { return x.text; }).join(' ');
+        if (s.endCard) c = s.endCard.items.join(' ');
+        html += '<li><strong>' + s.title + ':</strong> ' + c.replace(/\*/g, '') + '</li>';
+      });
+      html += '</ol><p><a href="heart-failure.html#profiles" target="_top">Explore warm/cold, wet/dry →</a></p></div>';
+      host.style.overflow = 'auto';
+      host.innerHTML = html;
+    };
+  </script>
+  <script type="module">
+    // engine first, then the cardio actors (they register themselves with Journey.registerActor)
+    import('../../assets/shock/journey3d.js')
+      .then(function (m) { return import('../../assets/cardio/journey-actors-cardio.js').then(function () { return m; }); })
+      .then(function (m) { m.Journey.mount(document.getElementById('journey'), window.JOURNEY_DATA.hf); })
+      .catch(function (e) { console.error(e); window.journeyFallback(); });
+  </script>
+  <script nomodule>window.journeyFallback();</script>
+</body>
+</html>

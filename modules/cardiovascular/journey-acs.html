@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Follow the clot: acute coronary syndrome in 3D | ICU Training</title>
   <meta name="description" content="Narrated 3D animation (about 2½ minutes): acute coronary syndrome from plaque rupture and thrombus to STEMI, the necrosis wavefront, VF, primary PCI and DAPT.">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <link rel="canonical" href="https://icutraining.org/modules/cardiovascular/journey-acs.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="Follow the clot: acute coronary syndrome in 3D">
+  <meta property="og:description" content="Narrated 3D animation (about 2½ min): plaque rupture, thrombus, STEMI, the necrosis wavefront, VF, primary PCI and DAPT. Part of a free interactive CCRN® review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/cardiovascular/journey-acs.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/acs.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ICU Training share card: Acute coronary syndrome, Cardiovascular. Lesson features listed on the card: 12-lead territories, STEMI timeline and medications, guided STEMI simulator and 3D journey.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
   <meta name="theme-color" content="#0b2545">
   <style>
     html, body { margin: 0; height: 100%; background: #050103; color: #f3e9ea; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -27,6 +43,11 @@
     .jt-refs { margin: 4px 0 2px; padding-left: 1.4em; } .jt-refs li { margin: 2px 0; } .jt-refs-note { margin: 4px 0 0; }
     .jt-src summary { display: inline; cursor: pointer; color: #9fd0ff; text-decoration: underline; }
     body.embed .jt-top, body.embed .jt-src { display: none; }
+    body.embed .jt-legal { display: none; }
+    .jt-legal { display: block; font-size: 10.5px; } .jt-legal a { color: #9fd0ff; }
+    .jt-legal-m { display: none; }
+    @media (max-width: 520px) { .jt-legal-txt { display: none; } .jt-legal-m { display: block; } }
+    .jt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
   </style>
   <script type="importmap">
@@ -38,7 +59,7 @@
   }
   </script>
 </head>
-<body>
+<body data-icu-footer="off">
   <header class="jt-top">
     <nav class="jt-nav" aria-label="Back">
       <a href="acs.html">← Acute coronary syndrome</a><span aria-hidden="true">·</span>
@@ -65,7 +86,9 @@
       </ol>
       <p class="jt-refs-note">Clinical values reflect these references; verify against your current editions and local protocols.</p>
       <p class="jt-refs-note">Narration: <a href="../../assets/audio/CREDITS.txt" style="color:#9fd0ff">voice credits</a>.</p>
+      <p class="jt-refs-note jt-legal-m">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols.</p>
     </details>
+    <span class="jt-legal"><span class="jt-legal-txt">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols. </span>© 2026 ICU Training · <a href="https://icutraining.org/">icutraining.org</a> <span aria-hidden="true">·</span> <a data-icu-feedback href="https://github.com/tibenpibon7803/ICU-training/issues/new?labels=feedback" target="_blank" rel="noopener">Report an error / suggest a fix<span class="jt-sr"> (opens in a new tab)</span></a> (needs a free GitHub account)</span>
   </footer>
 
   <script>
@@ -76,6 +99,7 @@
       if (embedded) document.body.classList.add('embed');
     })();
   </script>
+  <script src="../../assets/site/site.js"></script>
   <script src="../../assets/cardio/journey-acs-data.js"></script>
   <script>
     // Text version of the story, shown if the 3D engine cannot start (very old browser, blocked module).
