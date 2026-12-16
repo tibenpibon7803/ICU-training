@@ -71,6 +71,11 @@
  *               segment ids: root, asc, arch, desc, supra, infra, iliac (front view, patient's right = viewer's left)
  *   armbp     { title?, cut? (mmHg, default 20), tip? (html),
  *               presets:[{id, label, sub?, sev?, r:[sbp, dbp], l:[sbp, dbp], pulses?:{rr, lr, rf, lf: 1 | 0.5 | 0}, text (html)}] }
+ *   --- added for cardiogenic shock (generic): calc (bedside calculators, e.g. CPO / PAPi), iabp (IABP timing trainer),
+ *       classify picture type vis:{type:'mcs', dev:'iabp'|'impella'|'ecmo'|'vad'}: formats in the add-on block at the END of this file.
+ *   --- added for obstructive shock (generic): pulsus (tamponade lab: pulsus paradoxus, BP-cuff game, equalized pressures,
+ *       alternans), trend (tap-an-hour chart), site (chest landmark picker), spot (which-one-is-it case game),
+ *       classify picture type vis:{type:'obst', kind}: formats in the "part 3" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -791,6 +796,7 @@
     return '<svg class="cl-svg cl-dev" viewBox="0 0 160 150" role="img" aria-label="' + esc(d === 'icd' ? 'ICD: generator under the collarbone, one lead to the right ventricle with a shock coil' : d === 'crt' ? 'CRT: leads in the right atrium, right ventricle and, through the coronary sinus, the left ventricle' : 'LVAD: pump at the left ventricular apex, outflow graft to the aorta, driveline to an external controller') + '">' + heart + s + '</svg>';
   }
   var VIS = { ef: efSVG, side: sideSVG, course: courseSVG, device: deviceSVG };
+  window.CardioUI.addVis = function (k, f) { if (!VIS[k]) VIS[k] = f; };   // add-on picture types (e.g. vis type 'mcs' below)
   function visHTML(v) { return v && VIS[v.type] ? VIS[v.type](v) : ''; }
 
   /* ---------- classify: tap-to-compare sets (one card per item, "Compare all" table, optional ladder pairing) */
@@ -1229,4 +1235,543 @@
   S.register('repair', function (h, d) { Classify(h, d.repair); }, 'repair');
   S.register('aorta', Aorta, 'aorta');
   S.register('armbp', ArmBP, 'armbp');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 2 (added for cardiogenic shock; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   calc      { intro? (html), note? (html), tabs:[{id, label, sub?, icon?, name (result label), unit, dec?,
+ *                 formula (html), inputs:[{key, label, unit?, min, max, step, value}],
+ *                 calc(v) -> number (v = {<input key>: value}), show?(v, r) -> html (worked substitution line),
+ *                 bands:[{max?, sev, label, text (html)}] (ascending; the first band with r < max wins; last has no max),
+ *                 scale?:{min, max} (meter range; default = band edges), presets?:[{label, vals:{<key>: value}}] }] }
+ *               Bedside calculators (e.g. cardiac power output, PAPi). Sliders + presets → result, band and meter.
+ *   iabp      { intro? (html), modes:[{id, label, sev, inflate:'ok'|'early'|'late', deflate:'ok'|'early'|'late',
+ *                 look:[html], effect:[html], fix? (html)}], game?:{title?, prompt?} | false, labels?:{...} }
+ *               IABP timing trainer: arterial waveform at 1:2 assist redrawn per timing (labels PSP, DN, PDP, BAEDP,
+ *               APSP, PAEDP; balloon inflated/deflated strip) + "spot the timing error" game.
+ *   classify / devices / repair: new picture type vis:{type:'mcs', dev:'iabp'|'impella'|'ecmo'|'vad', note?}
+ *               (temporary mechanical circulatory support drawn on a heart + aorta).
+ * PUBLIC: CardioUI.iabpSVG(mode | {inflate, deflate}, opts?:{labels: true | false, strip: true | false, title}) -> svg html
+ *         (e.g. a quiz item's `fig`).
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  U.addIcons({
+    calc: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/>',
+    balloon: '<rect x="9" y="2" width="6" height="15" rx="3"/><path d="M12 17v5"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function G(x, m, s) { var d = (x - m) / s; return Math.exp(-0.5 * d * d); }
+  function fmt(n, dec) { return dec ? (+n).toFixed(dec) : String(Math.round(n)); }
+
+  /* ------------------------------------------------------------ calc: bedside hemodynamic calculators */
+  function Calc(host, data) {
+    var C = data.calc, ti = 0, vals = {};
+    host.classList.add('hcalc');
+    C.tabs.forEach(function (t) { vals[t.id] = {}; t.inputs.forEach(function (i) { vals[t.id][i.key] = i.value; }); });
+    host.innerHTML = (C.intro ? '<p class="hc-intro">' + C.intro + '</p>' : '') +
+      (C.tabs.length > 1 ? '<div class="seg seg-sm hc-tabs" role="group" aria-label="Calculator">' + C.tabs.map(function (t, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '">' + (t.icon ? icon(t.icon) : '') + '<b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' : '') + '<div class="card hc-card"></div>' + (C.note ? '<p class="fine">' + C.note + '</p>' : '');
+    var card = $('.hc-card', host);
+    function band(t, r) { for (var i = 0; i < t.bands.length; i++) { var b = t.bands[i]; if (b.max == null || r < b.max) return b; } return t.bands[t.bands.length - 1]; }
+    function render() {
+      var t = C.tabs[ti], v = vals[t.id], id = uid('hc');
+      pressed($$('.hc-tabs .seg-b', host), function (b) { return +b.dataset.i === ti; });
+      var edges = t.bands.filter(function (b) { return b.max != null; }).map(function (b) { return b.max; });
+      var lo = t.scale ? t.scale.min : 0, hi = t.scale ? t.scale.max : (edges.length ? edges[edges.length - 1] * 1.6 : 1);
+      var segs = '', prev = lo;
+      t.bands.forEach(function (b) {
+        var to = b.max == null ? hi : Math.min(hi, b.max);
+        if (to > prev) segs += '<i style="left:' + ((prev - lo) / (hi - lo) * 100) + '%;width:' + ((to - prev) / (hi - lo) * 100) + '%;' + sevVars(b.sev) + '"></i>';
+        prev = Math.max(prev, to);
+      });
+      card.innerHTML = '<div class="hc-grid"><div class="hc-in"><p class="hc-f">' + t.formula + '</p>' +
+        (t.presets ? '<div class="hc-pre" role="group" aria-label="Example patients">' + t.presets.map(function (p, k) { return '<button type="button" class="chip-b chip-sm" data-p="' + k + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+        t.inputs.map(function (i) {
+          return '<div class="hc-row"><label for="' + id + i.key + '"><b>' + esc(i.label) + '</b>' + (i.unit ? ' <small>' + esc(i.unit) + '</small>' : '') + '</label>' +
+            '<output class="hc-v" data-k="' + esc(i.key) + '" for="' + id + i.key + '"></output>' +
+            '<input type="range" id="' + id + i.key + '" data-k="' + esc(i.key) + '" min="' + i.min + '" max="' + i.max + '" step="' + i.step + '" value="' + v[i.key] + '"></div>';
+        }).join('') + '</div>' +
+        '<div class="hc-out" aria-live="polite"><span class="eyebrow">' + icon('calc') + ' ' + esc(t.name) + '</span><div class="hc-res"><b class="hc-num"></b> <span class="hc-u">' + esc(t.unit) + '</span></div>' +
+        '<span class="hc-band"></span><div class="hc-meter" aria-hidden="true">' + segs + '<em class="hc-mk"></em></div><p class="hc-show"></p><p class="hc-tx"></p></div></div>';
+      $$('input[type=range]', card).forEach(function (inp) {
+        inp.addEventListener('input', function () { v[inp.dataset.k] = +inp.value; paint(); });
+      });
+      $$('.hc-pre .chip-b', card).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = t.presets[+b.dataset.p];
+          Object.keys(p.vals).forEach(function (k) { v[k] = p.vals[k]; var inp = $('input[data-k="' + k + '"]', card); if (inp) inp.value = p.vals[k]; });
+          pressed($$('.hc-pre .chip-b', card), function (x) { return x === b; });
+          paint();
+        });
+      });
+      paint();
+      function paint() {
+        t.inputs.forEach(function (i) { var o = $('output[data-k="' + i.key + '"]', card); o.textContent = fmt(v[i.key], (String(i.step).split('.')[1] || '').length); });
+        var r = t.calc(v), ok = isFinite(r), b = ok ? band(t, r) : null;
+        $('.hc-num', card).textContent = ok ? fmt(r, t.dec) : '--';
+        var be = $('.hc-band', card);
+        be.setAttribute('style', b ? sevVars(b.sev) : ''); be.textContent = b ? b.label : '';
+        $('.hc-out', card).setAttribute('style', b ? sevVars(b.sev) : '');
+        $('.hc-mk', card).style.left = ok ? clamp((r - lo) / (hi - lo) * 100, 0, 100) + '%' : '0%';
+        $('.hc-show', card).innerHTML = t.show && ok ? t.show(v, r) : '';
+        $('.hc-tx', card).innerHTML = b ? b.text : '';
+      }
+    }
+    $$('.hc-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = +b.dataset.i; render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ IABP arterial waveform (1:2 assist) */
+  // Teaching model, mmHg vs seconds. Beat period 0.8 s; dicrotic notch ~0.305 s; beat 0's diastole is augmented,
+  // beat 1 = assisted systole, beat 2 = unassisted again. Timing: inflate ok 0.31 / early 0.2 / late 0.42;
+  // deflate ok 0.775 (just before systole) / early 0.58 / late 0.86 (into the next systole).
+  var IA = { P: 0.8, ti: { ok: 0.31, early: 0.2, late: 0.42 }, td: { ok: 0.775, early: 0.58, late: 0.86 } };
+  function unassisted(tb, m) {
+    var amp = 50 * m, p;
+    if (tb < 0.11) p = 62 + amp * (0.5 - 0.5 * Math.cos(Math.PI * tb / 0.11));
+    else if (tb < 0.3) p = 62 + amp - (amp - 24) * Math.pow((tb - 0.11) / 0.19, 1.3);
+    else { var e1 = Math.exp(-0.5 / 0.17); p = 62 + 24 * (Math.exp(-(tb - 0.3) / 0.17) - e1) / (1 - e1); }
+    return p - 6 * G(tb, 0.306, 0.009) + 2.5 * G(tb, 0.336, 0.015);
+  }
+  function iabpModel(mode) {
+    var ti = IA.ti[mode.inflate || 'ok'], td = IA.td[mode.deflate || 'ok'];
+    var m1 = mode.deflate === 'early' ? 0.98 : mode.deflate === 'late' ? 1.0 : 0.84;
+    function balloon(t) {
+      if (t < ti) return 0;
+      var a = 40 * (1 - Math.exp(-(t - ti) / 0.018)) * (0.8 + 0.2 * Math.exp(-(t - ti) / 0.25));
+      if (t > td) { var x = (t - td) / 0.03; a = a * Math.exp(-(t - td) / 0.012) - 12 * x * Math.exp(1 - x); }
+      return a;
+    }
+    function p(t) {
+      var k = Math.floor(t / IA.P), tb = t - k * IA.P;
+      return unassisted(tb, k === 1 ? m1 : 1) + balloon(t);
+    }
+    function pick(a, b, fn) { var best = null, bt = a; for (var t = a; t <= b; t += 0.002) { var v = p(t); if (best == null || fn(v, best)) { best = v; bt = t; } } return [bt, best]; }
+    var gt = function (x, y) { return x > y; }, lt = function (x, y) { return x < y; };
+    var pts = { psp: pick(0.05, 0.2, gt), pdp: pick(Math.max(ti, 0.25), Math.min(td, 0.79), gt), baedp: pick(0.7, 0.82, lt), apsp: pick(0.82, 1.05, gt), paedp: pick(1.5, 1.62, lt) };
+    if ((mode.inflate || 'ok') !== 'early') pts.dn = pick(0.29, 0.33, lt);
+    return { p: p, ti: ti, td: td, pts: pts };
+  }
+  function iabpSVG(mode, o) {
+    o = o || {};
+    if (typeof mode === 'string') mode = { inflate: 'ok', deflate: 'ok' };
+    var M = iabpModel(mode), W = 640, H = o.strip === false ? 236 : 262, x0 = 44, x1 = 628, T0 = 0, T1 = 1.85;
+    function X(t) { return x0 + (x1 - x0) * (t - T0) / (T1 - T0); }
+    function Y(pr) { return 214 - (pr - 40) * 1.9; }
+    var d = '';
+    for (var t = T0; t <= T1 + 1e-9; t += 0.004) d += (t ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(M.p(t)).toFixed(1);
+    var grid = [60, 80, 100, 120].map(function (g) { return '<path class="ib-g" d="M' + x0 + ' ' + Y(g) + 'H' + x1 + '"/><text class="ib-gl" x="' + (x0 - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + '</text>'; }).join('');
+    var lab = '';
+    if (o.labels !== false) {
+      var L = [['psp', 'PSP', 0, -10], ['dn', 'DN', 4, 18], ['pdp', 'PDP', 0, -10], ['baedp', 'BAEDP', 0, 20], ['apsp', 'APSP', 0, -10], ['paedp', 'PAEDP', 0, 20]];
+      L.forEach(function (l) {
+        var q = M.pts[l[0]]; if (!q) return;
+        lab += '<g class="ib-pt ib-' + l[0] + '"><circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="4"/><text x="' + (X(q[0]) + l[2]).toFixed(1) + '" y="' + (Y(q[1]) + l[3]).toFixed(1) + '" text-anchor="middle">' + l[1] + '</text></g>';
+      });
+    }
+    var strip = o.strip === false ? '' : '<g class="ib-strip"><text x="' + (x0 - 6) + '" y="250" text-anchor="end">IAB</text><path class="ib-off" d="M' + x0 + ' 246H' + x1 + '"/>' +
+      [0, 1.6].map(function (k) { var a = X(k + M.ti), b = X(Math.min(T1, k + M.td)); return a < x1 ? '<rect class="ib-on" x="' + a.toFixed(1) + '" y="239" width="' + Math.max(0, b - a).toFixed(1) + '" height="14" rx="4"/>' : ''; }).join('') +
+      '<path class="ib-mk" d="M' + X(M.ti).toFixed(1) + ' 24V253M' + X(M.td).toFixed(1) + ' 24V253"/><text class="ib-mt" x="' + (X(M.ti) + 3).toFixed(1) + '" y="34">inflate</text><text class="ib-mt" x="' + (X(M.td) + 3).toFixed(1) + '" y="34">deflate</text></g>';
+    var ttl = o.title || ('Arterial pressure with the balloon at 1:2: inflation ' + (mode.inflate || 'ok').replace('ok', 'on time') + ', deflation ' + (mode.deflate || 'ok').replace('ok', 'on time') + '.');
+    return '<svg class="ib-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ttl) + '">' + grid +
+      '<text class="ib-gl" x="' + x0 + '" y="14">mmHg</text>' + strip + '<path class="ib-tr" d="' + d + '"/>' + lab + '</svg>';
+  }
+  CU.iabpSVG = iabpSVG;
+
+  function Iabp(host, data) {
+    var I = data.iabp, cur = I.modes[0].id, gi = -1, order = [], score = 0, n = 0;
+    host.classList.add('iabp');
+    var game = I.game !== false;
+    host.innerHTML = (I.intro ? '<p class="ib-intro">' + I.intro + '</p>' : '') +
+      '<div class="card ib-card"><div class="ib-modes" role="group" aria-label="Balloon timing">' + I.modes.map(function (m) {
+        return '<button type="button" class="chip-b ib-m" data-id="' + esc(m.id) + '" style="' + sevVars(m.sev) + '" aria-pressed="false">' + esc(m.label) + '</button>';
+      }).join('') + '</div><figure class="ib-fig"></figure>' +
+      '<p class="ib-key fine"><b>PSP</b> patient (unassisted) systole · <b>DN</b> dicrotic notch · <b>PDP</b> peak diastolic (augmented) pressure · <b>BAEDP</b> balloon-assisted end-diastolic pressure · <b>APSP</b> assisted systole · <b>PAEDP</b> patient end-diastolic pressure</p>' +
+      '<div class="ib-det" aria-live="polite"></div></div>' +
+      (game ? '<div class="card ib-game"><div class="qz-top"><h3 class="eyebrow ib-gh" tabindex="-1">' + icon('target') + ' ' + esc((I.game && I.game.title) || 'Spot the timing error') + '</h3><span class="qz-score"></span></div>' +
+        '<p class="ib-gp">' + esc((I.game && I.game.prompt) || 'Read the waveform. What is the balloon doing?') + '</p><figure class="ib-gfig"></figure>' +
+        '<div class="ib-gopts" role="group" aria-label="Answer">' + I.modes.map(function (m) { return '<button type="button" class="chip-b ib-go" data-id="' + esc(m.id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>' +
+        '<div class="qz-fb" aria-live="polite"></div><div class="qz-nav"></div></div>' : '');
+    function show(id) {
+      cur = id; var m = find(I.modes, id);
+      pressed($$('.ib-m', host), function (b) { return b.dataset.id === id; });
+      $('.ib-fig', host).innerHTML = iabpSVG(m);
+      $('.ib-det', host).innerHTML = '<div class="ib-d" style="' + sevVars(m.sev) + '"><h3 class="ib-h">' + esc(m.label) + '</h3><div class="ib-cols"><div><p class="qd-lab">' + icon('eye') + ' On the waveform</p><ul>' + m.look.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+        '<div><p class="qd-lab">' + icon('heart') + ' What it does</p><ul>' + m.effect.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>' + (m.fix ? '<p class="ib-fix">' + icon('check') + '<span>' + m.fix + '</span></p>' : '') + '</div>';
+    }
+    $$('.ib-m', host).forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.id); }); });
+    show(cur);
+    if (!game) return;
+    var gm = $('.ib-game', host);
+    function next(focus) {
+      if (!order.length) order = shuffle(I.modes.map(function (m, i) { return i; }));
+      gi = order.pop(); var m = I.modes[gi];
+      $('.ib-gfig', gm).innerHTML = iabpSVG(m, { labels: false, strip: false, title: 'Arterial pressure waveform with the balloon at 1:2. Which timing is shown?' });
+      $('.qz-score', gm).innerHTML = '<span class="sr-only">Score </span>' + score + ' / ' + n;
+      $('.qz-fb', gm).innerHTML = ''; $('.qz-nav', gm).innerHTML = '';
+      $$('.ib-go', gm).forEach(function (b) { b.disabled = false; b.classList.remove('right', 'wrong'); });
+      if (focus) $('.ib-gh', gm).focus({ preventScroll: true });
+    }
+    $$('.ib-go', gm).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = I.modes[gi], ok = b.dataset.id === m.id;
+        n++; if (ok) score++;
+        $$('.ib-go', gm).forEach(function (x) { x.disabled = true; if (x.dataset.id === m.id) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        $('.qz-score', gm).innerHTML = '<span class="sr-only">Score </span>' + score + ' / ' + n;
+        $('.qz-fb', gm).innerHTML = '<p class="fb ' + (ok ? 'fb-ok' : 'fb-no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? 'Correct: ' : 'Not quite: ') + esc(m.label) + '.</b> ' + m.look[0] + '</span></p>';
+        $('.qz-nav', gm).innerHTML = '<button type="button" class="btn ib-next">Next waveform' + icon('right') + '</button>';
+        var nb = $('.ib-next', gm); nb.addEventListener('click', function () { next(true); }); nb.focus({ preventScroll: true });
+      });
+    });
+    next(false);
+  }
+
+  /* ------------------------------------------------------------ MCS pictures for classify (vis:{type:'mcs', dev}) */
+  function mcsSVG(v) {
+    var d = v.dev;
+    var heart = '<path class="dv-heart" d="M84 130 C52 114 38 94 42 72 C46 54 60 48 74 54 C80 57 84 62 86 66 C90 60 98 54 108 54 C124 54 132 70 128 88 C124 106 110 120 84 130Z"/>';
+    var aorta = '<path class="mc-ao" d="M92 62 C88 36 104 20 120 22 C134 24 140 36 140 52 V146"/><path class="mc-br" d="M108 24 L104 8 M122 22 L124 6 M134 30 L144 14"/>' +
+      '<path class="mc-br" d="M140 122 h12 M140 122 h-6"/><text x="150" y="12" class="cl-t" text-anchor="end">L subcl.</text><text x="158" y="118" class="cl-t" text-anchor="end">renal</text>';
+    var s = '', lab = '';
+    if (d === 'iabp') {
+      s = '<rect class="mc-bal" x="135" y="38" width="10" height="74" rx="5"/><path class="mc-cath" d="M140 112 V150"/>';
+      lab = 'IABP: balloon in the descending thoracic aorta, tip just below the left subclavian artery, above the renal arteries';
+    } else if (d === 'impella') {
+      s = '<path class="mc-cath" d="M140 150 V52 C140 36 134 24 120 22 C104 20 92 34 94 58 L98 96"/><path class="mc-imp" d="M93 56 L98 96"/><circle class="mc-in" cx="98" cy="98" r="4"/>' +
+        '<path class="mc-flow" d="M104 96 C108 80 106 66 100 50"/><text x="66" y="108" class="cl-t" text-anchor="middle">inlet (LV)</text><text x="62" y="46" class="cl-t" text-anchor="middle">outlet (aorta)</text>';
+      lab = 'Impella: microaxial pump across the aortic valve, inlet in the left ventricle, outlet in the ascending aorta';
+    } else if (d === 'ecmo') {
+      s = '<path class="mc-ven" d="M14 150 C30 140 52 132 60 118 C64 108 64 98 66 90"/><path class="mc-art" d="M14 136 C60 132 120 146 140 140"/>' +
+        '<rect class="mc-box" x="2" y="96" width="34" height="30" rx="6"/><text x="19" y="92" class="cl-t" text-anchor="middle">pump +</text><text x="19" y="138" class="cl-t" text-anchor="middle">O₂</text>' +
+        '<path class="mc-flow" d="M140 140 V100"/><text x="66" y="86" class="cl-t" text-anchor="middle">RA</text>';
+      lab = 'VA-ECMO: venous blood drained from the right atrium, pumped through an oxygenator and returned up the aorta from the femoral artery';
+    } else {
+      s = '<circle class="dv-pump" cx="96" cy="122" r="12"/><path class="dv-graft" d="M96 110 C100 84 96 66 94 62"/><path class="dv-drive" d="M96 134 C96 144 70 146 50 142 C34 139 24 142 16 134"/><rect class="dv-gen" x="4" y="116" width="20" height="16" rx="4"/>';
+      lab = 'Ventricular assist device: pump at the left ventricular apex returning blood to the aorta, driveline to a controller';
+    }
+    return '<svg class="cl-svg cl-mcs" viewBox="0 0 160 152" role="img" aria-label="' + esc(lab) + '">' + aorta + heart + s + '</svg>';
+  }
+  if (CU.addVis) CU.addVis('mcs', mcsSVG);
+
+  S.register('calc', Calc, 'calc');
+  S.register('iabp', Iabp, 'iabp');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 3 (added for obstructive shock; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   pulsus    { intro? (html), note? (html), resp? (s per breath, default 3), insp? (s of inspiration, default 1.3),
+ *               levels:[{id, label, sub?, sev, effusion (0–1, pericardial fluid in the picture), hr, sbp (expiratory),
+ *                 dbp, paradox (mmHg inspiratory SBP fall), pres?:{cvp, rvdp, pad, pawp} (mmHg; bars + "equalized" badge),
+ *                 ecg?:{amp (QRS voltage ×), alt (0–1 electrical alternans)}, text (html), signs?:[html]}],
+ *               cuff?: true (default) | false  (BP-cuff game: lower the cuff, find the first sound vs sounds on every beat) }
+ *               Tamponade lab: arterial waveform over breathing (pulsus paradoxus), heart + effusion picture,
+ *               diastolic pressures (equalization), ECG (low voltage, electrical alternans).
+ *   trend     { title?, intro? (html), note? (html), labels:[x labels, e.g. hours], start? (index),
+ *               series:[{key, label, unit?, color, type:'bar'|'line', max (scale top), vals:[numbers | null]}],
+ *               marks?:[{i (x index), sev, title, text (html)}] }   Tap-an-hour trend chart (e.g. chest-tube output vs CVP).
+ *   site      { title?, prompt (html), need? (correct spots to find; default all ok spots), side?:'right'|'left' (lines drawn),
+ *               spots:[{id, x, y (% of the chest picture), label, ok: bool, why (html)}], done? (html) }
+ *               Tap the landmark on a chest diagram (ribs, intercostal spaces, MCL / AAL / MAL), e.g. needle decompression.
+ *   spot      { title?, prompt?, options:[{id, label, icon?, sev?}], cases:[{clues:[html], answer (option id), why (html)}],
+ *               labels?:{next, again, done} }   "Which one is it?" case game: clue chips → pick an option → rationale.
+ *   classify / devices / repair: new picture type vis:{type:'obst', kind:'normal'|'tamponade'|'ptx'|'pe', note?}
+ *               (lungs + heart schematic: effusion, collapsed lung with mediastinal shift, PA clot with a D-shaped septum).
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid, reduced = U.reduced;
+  var icon = S.icon;
+  U.addIcons({
+    needle: '<path d="M3 21l5-5M8 16l2 2 9-9-2-2zM15 5l4 4M17 3l4 4"/>',
+    tube: '<path d="M4 3v6a4 4 0 0 0 4 4h8a4 4 0 0 1 4 4v4"/><path d="M14 17h8"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ------------------------------------------------------------ pulsus: tamponade lab */
+  function Pulsus(host, data) {
+    var P = data.pulsus, li = 0, cuffOn = P.cuff !== false, TR = P.resp || 3, TI = P.insp || 1.3, DUR = 6;
+    var rec = { first: null, all: null };
+    host.classList.add('pls');
+    host.innerHTML = (P.intro ? '<p class="pls-intro">' + P.intro + '</p>' : '') +
+      '<div class="seg seg-sm pls-lv" role="group" aria-label="Effusion">' + P.levels.map(function (l, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(l.sev) + '"><b>' + esc(l.label) + '</b>' + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card pls-card"><div class="pls-grid"><div class="pls-l"><figure class="pls-heart"></figure><div class="pls-bars"></div></div>' +
+      '<div class="pls-r"><div class="pls-wave"></div><div class="pls-ecg"></div>' +
+      (cuffOn ? '<div class="pls-cuff"><label class="pls-cl"><span>' + icon('gauge') + '<b>BP cuff</b> <small>slowly deflate: when do you hear Korotkoff sounds?</small></span><output class="pls-cv"></output></label>' +
+        '<input type="range" class="pls-cr" step="1" aria-label="Cuff pressure (mmHg)"><p class="pls-heard" aria-live="polite"></p><p class="pls-res" aria-live="polite"></p></div>' : '') +
+      '</div></div><div class="pls-out" aria-live="polite"></div></div>' + (P.note ? '<p class="fine">' + P.note + '</p>' : '');
+
+    function insp(t) { var q = ((t % TR) + TR) % TR; return q < TI ? Math.pow(Math.sin(Math.PI * q / TI), 2) : 0; }
+    function beats(l) {
+      var T = 60 / l.hr, out = [];
+      for (var t = 0.15; t < DUR; t += T) { var r = insp(t + 0.12); out.push({ t: t, peak: l.sbp - l.paradox * r, dia: l.dbp - l.paradox * 0.3 * r }); }
+      return out;
+    }
+    function shape(q, T) {
+      if (q < 0) return 0;
+      var up = 0.09;
+      if (q < up) return 0.5 - 0.5 * Math.cos(Math.PI * q / up);
+      var nt = Math.min(0.3, 0.55 * T);
+      var e1 = Math.exp(-Math.max(0.05, T - up) / 0.28), s = (Math.exp(-(q - up) / 0.28) - e1) / (1 - e1);
+      s += -0.08 * Math.exp(-0.5 * Math.pow((q - nt) / 0.014, 2)) + 0.06 * Math.exp(-0.5 * Math.pow((q - nt - 0.035) / 0.03, 2));
+      return s;
+    }
+    var W = 600, H = 210, L0 = 38, R0 = 592, top = 12, bot = 186, lo = 30, hi = 150;
+    function X(t) { return L0 + (R0 - L0) * t / DUR; }
+    function Y(p) { return bot - (bot - top) * (clamp(p, lo, hi) - lo) / (hi - lo); }
+    function waveSVG(l, bs) {
+      var T = 60 / l.hr, d = '', n = 600, k = 0;
+      for (var i = 0; i <= n; i++) {
+        var t = DUR * i / n;
+        while (k + 1 < bs.length && bs[k + 1].t <= t) k++;
+        var b = bs[k], pb = k > 0 ? bs[k - 1] : b, p;
+        if (t < b.t) p = pb.dia + (b.dia - pb.dia) * 0.5;
+        else {
+          var nx = bs[k + 1], dia = nx ? nx.dia : b.dia, s = shape(t - b.t, T);
+          p = dia + (b.peak - dia) * s;
+        }
+        d += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(p).toFixed(1);
+      }
+      var bands = '', t0;
+      for (t0 = 0; t0 < DUR; t0 += TR) bands += '<rect class="pls-insp" x="' + X(t0).toFixed(1) + '" y="' + top + '" width="' + (X(Math.min(DUR, t0 + TI)) - X(t0)).toFixed(1) + '" height="' + (bot - top) + '"/><text class="pls-it" x="' + (X(t0) + 4).toFixed(1) + '" y="' + (top + 12) + '">Insp</text>';
+      var grid = '';
+      for (var g = 40; g <= 140; g += 20) grid += '<path class="pls-g" d="M' + L0 + ' ' + Y(g) + 'H' + R0 + '"/><text class="pls-gl" x="' + (L0 - 4) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+      var mx = Math.max.apply(null, bs.map(function (b) { return b.peak; })), mn = Math.min.apply(null, bs.map(function (b) { return b.peak; })), pp = Math.round(mx - mn), big = pp > 10;
+      var ann = '<path class="pls-ref" d="M' + L0 + ' ' + Y(mx) + 'H' + R0 + '"/><path class="pls-ref pls-ref2" d="M' + L0 + ' ' + Y(mn) + 'H' + R0 + '"/>' +
+        '<g class="pls-br' + (big ? ' big' : '') + '"><path d="M' + (R0 - 8) + ' ' + Y(mx) + 'h6v' + (Y(mn) - Y(mx)).toFixed(1) + 'h-6"/><text x="' + (R0 - 12) + '" y="' + ((Y(mx) + Y(mn)) / 2 + 4).toFixed(1) + '" text-anchor="end">' + pp + ' mmHg</text></g>';
+      var cuff = cuffOn ? '<path class="pls-cuffl" d="M' + L0 + ' 0H' + R0 + '"/>' + bs.map(function (b, i) { return '<circle class="pls-k" data-k="' + i + '" cx="' + X(b.t + 0.09).toFixed(1) + '" cy="' + (Y(b.peak) - 9).toFixed(1) + '" r="5"/>'; }).join('') : '';
+      return '<svg class="pls-svg" viewBox="0 0 ' + W + ' ' + (H - 6) + '" role="img" aria-label="Arterial pressure over 6 seconds of breathing: systolic peaks ' + Math.round(mx) + ' in expiration and ' + Math.round(mn) + ' in inspiration, a ' + pp + ' mmHg fall' + (big ? ' (pulsus paradoxus)' : '') + '.">' +
+        bands + grid + ann + '<path class="pls-art" d="' + d + '"/>' + cuff + '<text class="pls-gl" x="' + L0 + '" y="' + (bot + 16) + '">ART (mmHg) · 6 s · shaded = inspiration</text></svg>';
+    }
+    function ecgSVG(l) {
+      var e = l.ecg || {}, amp = e.amp == null ? 1 : e.amp, alt = e.alt || 0, T = 60 / l.hr, d = '', y0 = 46, pmm = 3.4, n = 600, beatsN;
+      for (var i = 0; i <= n; i++) {
+        var t = DUR * i / n, k = Math.floor((t + 0.32) / T), bt = ((t + 0.32) % T + T) % T;
+        var a = amp * (alt && k % 2 ? 1 - 0.55 * alt : 1);
+        var y = CU.beat(bt, { p: 1.2 * amp, q: 1 * a, r: 10 * a, s: 2.4 * a, t: 2.2 * amp });
+        d += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + (y0 - y * pmm).toFixed(1);
+      }
+      beatsN = alt > 0.3 ? ' Electrical alternans: QRS height alternates beat to beat.' : '';
+      return '<svg class="pls-esvg" viewBox="0 0 ' + W + ' 70" role="img" aria-label="ECG lead II' + (amp < 0.7 ? ', low voltage' : '') + '.' + beatsN + '"><path class="pls-g" d="M' + L0 + ' ' + y0 + 'H' + R0 + '"/><path class="pls-ecgp" d="' + d + '"/>' +
+        '<text class="pls-gl" x="' + L0 + '" y="66">II' + (amp < 0.7 ? ' · low voltage' : '') + (alt > 0.3 ? ' · electrical alternans' : '') + '</text></svg>';
+    }
+    function heartSVG(l) {
+      var f = clamp(l.effusion || 0, 0, 1), ring = 6 + f * 26, rvS = 1 - f * 0.55, raS = 1 - f * 0.5;
+      return '<svg class="pls-hsvg" viewBox="0 0 200 180" role="img" aria-label="Heart in the pericardial sac' + (f > 0.05 ? ' with ' + (f > 0.6 ? 'a large' : 'a small') + ' effusion' + (f > 0.6 ? ' compressing the right atrium and ventricle' : '') : '') + '">' +
+        '<ellipse class="pls-sac" cx="100" cy="92" rx="' + (62 + ring).toFixed(1) + '" ry="' + (58 + ring * 0.9).toFixed(1) + '"/>' +
+        '<ellipse class="pls-fl" cx="100" cy="92" rx="' + (60 + ring - 3).toFixed(1) + '" ry="' + (56 + ring * 0.9 - 3).toFixed(1) + '" style="opacity:' + (f > 0.02 ? 0.85 : 0) + '"/>' +
+        '<g class="pls-hrt"><path class="pls-lv" d="M104 40 C140 36 162 66 158 100 C154 132 128 150 104 150 C112 120 112 70 104 40Z"/>' +
+        '<g transform="translate(104 96) scale(' + rvS.toFixed(2) + ' 1) translate(-104 -96)"><path class="pls-rv" d="M102 44 C70 50 46 76 50 106 C54 130 78 146 102 148 C94 118 94 74 102 44Z"/></g>' +
+        '<g transform="translate(70 44) scale(' + raS.toFixed(2) + ') translate(-70 -44)"><ellipse class="pls-ra" cx="70" cy="44" rx="22" ry="15"/></g>' +
+        '<text class="pls-ht" x="76" y="104" text-anchor="middle">RV</text><text class="pls-ht" x="132" y="104" text-anchor="middle">LV</text><text class="pls-ht" x="70" y="48" text-anchor="middle">RA</text></g>' +
+        (f > 0.05 ? '<text class="pls-ft" x="100" y="' + (172 - (1 - f) * 6).toFixed(0) + '" text-anchor="middle">' + (f > 0.6 ? 'fluid squeezes RA + RV' : 'pericardial fluid') + '</text>' : '<text class="pls-ft" x="100" y="174" text-anchor="middle">normal pericardium</text>') + '</svg>';
+    }
+    function barsHTML(l) {
+      if (!l.pres) return '';
+      var K = [['cvp', 'CVP (RA)'], ['rvdp', 'RV diastolic'], ['pad', 'PA diastolic'], ['pawp', 'PAWP']], vals = K.map(function (k) { return l.pres[k[0]]; });
+      var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals), eq = mx - mn <= 5 && mn >= 12;
+      return '<div class="pls-bh"><span class="eyebrow">' + icon('gauge') + ' Diastolic pressures</span>' + (eq ? '<span class="pls-eq">Equalized</span>' : '') + '</div><div class="pls-bg">' + K.map(function (k) {
+        var v = l.pres[k[0]];
+        return '<div class="pls-b"><span class="pls-bv">' + v + '</span><span class="pls-bt"><i style="height:' + clamp(v / 30 * 100, 4, 100).toFixed(0) + '%"></i></span><small>' + k[1] + '</small></div>';
+      }).join('') + '</div>';
+    }
+    function cuffRange(bs) {
+      var mx = Math.max.apply(null, bs.map(function (b) { return b.peak; })), mn = Math.min.apply(null, bs.map(function (b) { return b.peak; }));
+      return [Math.round(mn) - 14, Math.round(mx) + 12];
+    }
+    var bs = [];
+    function cuffSet(v) {
+      var line = $('.pls-cuffl', host); if (!line) return;
+      line.setAttribute('d', 'M' + L0 + ' ' + Y(v).toFixed(1) + 'H' + R0);
+      var heard = 0;
+      bs.forEach(function (b, i) { var on = b.peak > v; if (on) heard++; var c = $('.pls-k[data-k="' + i + '"]', host); if (c) c.classList.toggle('on', on); });
+      $('.pls-cv', host).textContent = v + ' mmHg';
+      var st = heard === 0 ? 'none' : heard === bs.length ? 'all' : 'some';
+      $('.pls-heard', host).innerHTML = st === 'none' ? icon('x') + ' No sounds: cuff above every systolic peak.' : st === 'some' ? icon('steth') + ' Sounds <b>only in expiration</b> (' + heard + ' of ' + bs.length + ' beats).' : icon('check') + ' Sounds with <b>every beat</b>.';
+      if (st !== 'none' && (rec.first == null || v > rec.first)) rec.first = v;
+      if (st === 'all' && (rec.all == null || v > rec.all)) rec.all = v;
+      var res = $('.pls-res', host);
+      if (rec.first != null && rec.all != null) {
+        var d = rec.first - rec.all, big = d > 10;
+        res.className = 'pls-res on' + (big ? ' big' : '');
+        res.innerHTML = 'First sound <b>' + rec.first + '</b> − every beat <b>' + rec.all + '</b> = <b>' + d + ' mmHg</b> ' + (big ? '→ pulsus paradoxus (&gt; 10)' : '→ normal (≤ 10)');
+      } else { res.className = 'pls-res'; res.innerHTML = rec.first == null ? 'Start high and lower the cuff.' : 'Keep lowering until you hear every beat.'; }
+    }
+    function render() {
+      var l = P.levels[li]; bs = beats(l);
+      pressed($$('.pls-lv .seg-b', host), function (b) { return +b.dataset.i === li; });
+      $('.pls-card', host).setAttribute('style', sevVars(l.sev));
+      $('.pls-heart', host).innerHTML = heartSVG(l);
+      $('.pls-bars', host).innerHTML = barsHTML(l);
+      $('.pls-wave', host).innerHTML = waveSVG(l, bs);
+      $('.pls-ecg', host).innerHTML = ecgSVG(l);
+      var mx = Math.max.apply(null, bs.map(function (b) { return b.peak; })), mn = Math.min.apply(null, bs.map(function (b) { return b.peak; })), pp = Math.round(mx - mn);
+      $('.pls-out', host).innerHTML = '<div class="pls-sum"><span class="pls-pp' + (pp > 10 ? ' big' : '') + '"><small>Pulsus paradoxus</small><b>' + pp + ' mmHg</b><em>' + (pp > 10 ? '&gt; 10: abnormal' : '≤ 10: normal') + '</em></span>' +
+        '<span class="pls-pp"><small>BP (exp / insp)</small><b>' + Math.round(mx) + ' / ' + Math.round(mn) + '</b><em>systolic</em></span><span class="pls-pp"><small>HR</small><b>' + l.hr + '</b><em>/min</em></span></div>' +
+        '<p class="pls-tx">' + l.text + '</p>' + (l.signs ? '<ul class="pls-signs">' + l.signs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' : '');
+      if (cuffOn) {
+        var r = cuffRange(bs), cr = $('.pls-cr', host);
+        rec = { first: null, all: null };
+        cr.min = r[0]; cr.max = r[1]; cr.value = r[1];
+        cuffSet(r[1]);
+      }
+    }
+    if (cuffOn) $('.pls-cr', host).addEventListener('input', function (e) { cuffSet(+e.target.value); });
+    $$('.pls-lv .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { li = +b.dataset.i; render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ trend: tap-an-hour chart */
+  function Trend(host, data) {
+    var T = data.trend, n = T.labels.length, cur = T.start == null ? n - 1 : T.start;
+    host.classList.add('trd', 'card');
+    var W = 600, H = 230, L0 = 16, R0 = 584, top = 22, bot = 196, cw = (R0 - L0) / n;
+    function cx(i) { return L0 + cw * (i + 0.5); }
+    function Y(v, s) { return bot - (bot - top) * clamp(v / s.max, 0, 1); }
+    var svg = '<svg class="trd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T.title || 'Trend') + ': ' + T.series.map(function (s) { return s.label + ' ' + s.vals.map(function (v) { return v == null ? 'none' : v; }).join(', '); }).join('; ') + '">' +
+      '<path class="trd-ax" d="M' + L0 + ' ' + bot + 'H' + R0 + '"/>' +
+      T.labels.map(function (lb, i) { return '<rect class="trd-col" data-i="' + i + '" x="' + (L0 + cw * i + 1).toFixed(1) + '" y="' + top + '" width="' + (cw - 2).toFixed(1) + '" height="' + (bot - top) + '"/><text class="trd-xl" x="' + cx(i).toFixed(1) + '" y="' + (bot + 16) + '" text-anchor="middle">' + esc(lb) + '</text>'; }).join('') +
+      T.series.filter(function (s) { return s.type === 'bar'; }).map(function (s) {
+        return s.vals.map(function (v, i) { if (v == null) return ''; var y = Y(v, s); return '<rect class="trd-bar" x="' + (cx(i) - cw * 0.28).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (cw * 0.56).toFixed(1) + '" height="' + (bot - y).toFixed(1) + '" style="fill:' + s.color + '"/><text class="trd-v" x="' + cx(i).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" style="fill:' + s.color + '">' + v + '</text>'; }).join('');
+      }).join('') +
+      T.series.filter(function (s) { return s.type !== 'bar'; }).map(function (s) {
+        var d = '';
+        s.vals.forEach(function (v, i) { if (v == null) return; d += (d ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + Y(v, s).toFixed(1); });
+        return '<path class="trd-line" d="' + d + '" style="stroke:' + s.color + '"/>' + s.vals.map(function (v, i) { return v == null ? '' : '<circle class="trd-pt" cx="' + cx(i).toFixed(1) + '" cy="' + Y(v, s).toFixed(1) + '" r="4" style="stroke:' + s.color + '"/>'; }).join('');
+      }).join('') +
+      (T.marks || []).map(function (m) { return '<g class="trd-mk" style="' + sevVars(m.sev) + '"><circle cx="' + cx(m.i).toFixed(1) + '" cy="12" r="8"/><text x="' + cx(m.i).toFixed(1) + '" y="16" text-anchor="middle">!</text></g>'; }).join('') + '</svg>';
+    host.innerHTML = (T.title ? '<span class="eyebrow">' + icon('clock') + ' ' + esc(T.title) + '</span>' : '') + (T.intro ? '<p class="trd-intro">' + T.intro + '</p>' : '') +
+      '<div class="trd-leg">' + T.series.map(function (s) { return '<span><i class="trd-sw trd-sw-' + (s.type === 'bar' ? 'bar' : 'line') + '" style="--c:' + s.color + '"></i>' + esc(s.label) + (s.unit ? ' <small>(' + esc(s.unit) + ')</small>' : '') + '</span>'; }).join('') + '</div>' +
+      '<div class="trd-fig">' + svg + '</div>' +
+      '<div class="trd-x" role="group" aria-label="Choose a time">' + T.labels.map(function (lb, i) {
+        var m = (T.marks || []).filter(function (x) { return x.i === i; })[0];
+        return '<button type="button" class="chip-b chip-sm trd-b" data-i="' + i + '"' + (m ? ' style="' + sevVars(m.sev) + '"' : '') + '>' + (m ? icon('warn') : '') + esc(lb) + '</button>';
+      }).join('') + '</div><div class="trd-det" aria-live="polite"></div>' + (T.note ? '<p class="fine">' + T.note + '</p>' : '');
+    function show(i) {
+      cur = i;
+      pressed($$('.trd-b', host), function (b) { return +b.dataset.i === i; });
+      $$('.trd-col', host).forEach(function (r) { r.classList.toggle('on', +r.getAttribute('data-i') === i); });
+      var m = (T.marks || []).filter(function (x) { return x.i === i; })[0];
+      $('.trd-det', host).innerHTML = '<div class="trd-vals"><b>' + esc(T.labels[i]) + '</b>' + T.series.map(function (s) { var v = s.vals[i]; return '<span style="--c:' + s.color + '"><small>' + esc(s.label) + '</small><b>' + (v == null ? '—' : v) + '</b>' + (s.unit ? '<em>' + esc(s.unit) + '</em>' : '') + '</span>'; }).join('') + '</div>' +
+        (m ? '<p class="trd-m" style="' + sevVars(m.sev) + '">' + icon('warn') + '<span><b>' + esc(m.title) + '</b> ' + m.text + '</span></p>' : '');
+    }
+    $$('.trd-b', host).forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+    show(cur);
+  }
+
+  /* ------------------------------------------------------------ site: tap the landmark on a chest diagram */
+  function chestSVG(side) {
+    var r = side !== 'left';           // lines on the patient's right = viewer's left
+    var ribs = '';
+    [[2, 70], [3, 98], [4, 126], [5, 154], [6, 182]].forEach(function (rb) {
+      var y = rb[1];
+      ribs += '<path class="nds-rib" d="M176 ' + (y - 8) + ' C150 ' + (y - 4) + ' 104 ' + (y + 2) + ' 62 ' + (y + 20) + '"/><path class="nds-rib" d="M184 ' + (y - 8) + ' C210 ' + (y - 4) + ' 256 ' + (y + 2) + ' 298 ' + (y + 20) + '"/>';
+      ribs += '<text class="nds-rl" x="' + (r ? 66 : 294) + '" y="' + (y + 14) + '" text-anchor="' + (r ? 'end' : 'start') + '">' + rb[0] + '</text>';
+    });
+    var mcl = r ? 118 : 242, aal = r ? 76 : 284, mal = r ? 54 : 306;
+    return '<svg class="nds-svg" viewBox="0 0 360 300" role="img" aria-label="Front of the chest: clavicles, ribs 2 to 6, sternum, nipples, and the midclavicular, anterior axillary and midaxillary lines on the patient\'s ' + (r ? 'right' : 'left') + ' side">' +
+      '<path class="nds-body" d="M40 300 C34 220 30 140 44 70 C56 40 100 30 140 26 L220 26 C260 30 304 40 316 70 C330 140 326 220 320 300Z"/>' +
+      '<path class="nds-arm" d="M44 70 C30 110 22 180 18 300M316 70 C330 110 338 180 342 300"/>' +
+      '<path class="nds-clav" d="M172 46 C140 40 104 42 70 52M188 46 C220 40 256 42 290 52"/>' + ribs +
+      '<rect class="nds-st" x="170" y="44" width="20" height="150" rx="8"/>' +
+      '<circle class="nds-nip" cx="112" cy="168" r="5"/><circle class="nds-nip" cx="248" cy="168" r="5"/>' +
+      '<path class="nds-line" d="M' + mcl + ' 40V260"/><path class="nds-line" d="M' + aal + ' 60V270"/><path class="nds-line nds-mal" d="M' + mal + ' 70V280"/>' +
+      '<text class="nds-ll" x="' + mcl + '" y="276" text-anchor="middle">MCL</text><text class="nds-ll" x="' + aal + '" y="286" text-anchor="middle">AAL</text><text class="nds-ll" x="' + mal + '" y="296" text-anchor="middle">MAL</text>' +
+      '<text class="nds-side" x="' + (r ? 92 : 268) + '" y="22" text-anchor="middle">patient\'s ' + (r ? 'RIGHT' : 'LEFT') + '</text></svg>';
+  }
+  function Site(host, data) {
+    var Sd = data.site, found = {}, need = Sd.need || Sd.spots.filter(function (s) { return s.ok; }).length;
+    host.classList.add('nds', 'card');
+    host.innerHTML = '<div class="qz-top"><h3 class="eyebrow">' + icon('needle') + ' ' + esc(Sd.title || 'Find the spot') + '</h3><span class="qz-score nds-score" aria-live="polite"></span></div>' +
+      '<p class="nds-p">' + Sd.prompt + '</p><div class="nds-grid"><div class="nds-fig">' + chestSVG(Sd.side) +
+      Sd.spots.map(function (s) { return '<button type="button" class="nds-s" data-id="' + esc(s.id) + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + esc(s.label) + '"><span aria-hidden="true">' + esc(s.id.toUpperCase()) + '</span></button>'; }).join('') +
+      '</div><div class="nds-out" aria-live="polite"><p class="nds-hint">' + icon('hand') + ' Tap a lettered spot.</p></div></div>';
+    function score() { var k = Object.keys(found).length; $('.nds-score', host).textContent = k + ' / ' + need + ' found'; return k; }
+    $$('.nds-s', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = find(Sd.spots, b.dataset.id);
+        b.classList.add(s.ok ? 'ok' : 'no'); $$('.nds-s', host).forEach(function (x) { x.classList.toggle('cur', x === b); });
+        if (s.ok) found[s.id] = 1;
+        var k = score();
+        $('.nds-out', host).innerHTML = '<p class="fb ' + (s.ok ? 'fb-ok' : 'fb-no') + '">' + icon(s.ok ? 'check' : 'x') + '<span><b>' + esc(s.label) + ':</b> ' + s.why + '</span></p>' +
+          (k >= need && Sd.done ? '<p class="nds-done">' + icon('star') + '<span>' + Sd.done + '</span></p>' : '');
+      });
+    });
+    score();
+  }
+
+  /* ------------------------------------------------------------ spot: "which one is it?" case game */
+  function Spot(host, data) {
+    var Q = data.spot, Lb = Object.assign({ next: 'Next patient', again: 'Play again', done: 'Done' }, Q.labels || {}), order = [], k = 0, score = 0, n = 0;
+    host.classList.add('spt', 'card');
+    function start() { order = shuffle(Q.cases.map(function (c, i) { return i; })); k = 0; score = 0; n = 0; show(false); }
+    function show(focus) {
+      if (k >= order.length) {
+        host.innerHTML = '<div class="qz-top"><h3 class="eyebrow spt-h" tabindex="-1">' + icon('target') + ' ' + esc(Q.title || 'Which one is it?') + '</h3><span class="qz-score">' + score + ' / ' + n + '</span></div>' +
+          '<p class="spt-end"><b>' + score + ' / ' + n + '</b> ' + (score === n ? 'perfect: you can spot every obstruction.' : 'right. Replay to lock it in.') + '</p><div class="qz-nav"><button type="button" class="btn spt-again">' + icon('refresh') + esc(Lb.again) + '</button></div>';
+        $('.spt-again', host).addEventListener('click', function () { start(); $('.spt-h', host).focus({ preventScroll: true }); });
+        if (focus) $('.spt-h', host).focus({ preventScroll: true });
+        return;
+      }
+      var ci = order[k], c = Q.cases[ci];
+      host.innerHTML = '<div class="qz-top"><h3 class="eyebrow spt-h" tabindex="-1">' + icon('target') + ' ' + esc(Q.title || 'Which one is it?') + ' <span class="spt-n">' + (k + 1) + ' / ' + order.length + '</span></h3><span class="qz-score"><span class="sr-only">Score </span>' + score + ' / ' + n + '</span></div>' +
+        (Q.prompt ? '<p class="spt-p">' + esc(Q.prompt) + '</p>' : '') + '<ul class="spt-clues" data-c="' + ci + '">' + c.clues.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '<div class="spt-opts" role="group" aria-label="Choose">' + Q.options.map(function (o) { return '<button type="button" class="qz-o spt-o" data-id="' + esc(o.id) + '" style="' + sevVars(o.sev || 'info') + '">' + (o.icon ? icon(o.icon) : '') + '<span>' + esc(o.label) + '</span></button>'; }).join('') + '</div>' +
+        '<div class="qz-fb" aria-live="polite"></div><div class="qz-nav"></div>';
+      if (focus) $('.spt-h', host).focus({ preventScroll: true });
+      $$('.spt-o', host).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var ok = b.dataset.id === c.answer, ans = find(Q.options, c.answer); n++; if (ok) score++;
+          $$('.spt-o', host).forEach(function (x) { x.disabled = true; x.classList.add('done'); if (x.dataset.id === c.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+          $('.qz-score', host).innerHTML = '<span class="sr-only">Score </span>' + score + ' / ' + n;
+          $('.qz-fb', host).innerHTML = '<p class="fb ' + (ok ? 'fb-ok' : 'fb-no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? 'Right: ' : 'It\'s ') + esc(ans.label) + '.</b> ' + c.why + '</span></p>';
+          $('.qz-nav', host).innerHTML = '<button type="button" class="btn spt-next">' + esc(k + 1 >= order.length ? Lb.done : Lb.next) + icon('right') + '</button>';
+          var nb = $('.spt-next', host); nb.addEventListener('click', function () { k++; show(true); }); nb.focus({ preventScroll: true });
+        });
+      });
+    }
+    start();
+  }
+
+  /* ------------------------------------------------------------ vis 'obst': lungs + heart schematic for classify cards */
+  function obstSVG(v) {
+    var k = v.kind || 'normal';
+    var lungR = k === 'ptx' ? 'M64 40 C52 44 46 62 48 82 C50 96 58 100 66 96 C72 88 72 60 64 40Z' : 'M70 22 C44 24 26 54 26 88 C26 112 38 122 54 120 C66 118 72 104 72 88 Z';
+    var shift = k === 'ptx' ? 14 : 0;
+    var heart = '<g transform="translate(' + shift + ' 0)">' +
+      (k === 'tamponade' ? '<ellipse class="ob-fl" cx="86" cy="98" rx="30" ry="27"/>' : '') +
+      '<ellipse class="ob-peri" cx="86" cy="98" rx="' + (k === 'tamponade' ? 30 : 22) + '" ry="' + (k === 'tamponade' ? 27 : 21) + '"/>' +
+      '<path class="ob-rv' + (k === 'pe' ? ' big' : '') + '" d="' + (k === 'pe' ? 'M86 78 C66 80 58 92 60 104 C62 116 74 120 86 118 C82 108 82 90 86 78Z' : k === 'tamponade' ? 'M86 84 C78 86 74 94 75 102 C76 110 80 113 86 113 C84 104 84 92 86 84Z' : 'M86 80 C72 82 66 92 67 102 C68 112 76 117 86 117 C83 106 83 92 86 80Z') + '"/>' +
+      '<path class="ob-lv" d="' + (k === 'pe' ? 'M88 80 C100 80 108 90 107 101 C106 112 98 118 90 118 C94 108 94 92 88 80Z' : 'M88 80 C102 80 110 90 109 101 C108 112 100 118 90 118 C86 106 86 92 88 80Z') + '"/>' +
+      '<text x="' + (k === 'pe' ? 73 : 77) + '" y="103" class="ob-k">RV</text><text x="98" y="103" class="ob-k">LV</text></g>';
+    var pa = '<path class="ob-pa" d="M' + (84 + shift) + ' 78 C' + (84 + shift) + ' 62 ' + (92 + shift) + ' 56 104 56 M' + (104) + ' 56 C116 56 122 60 126 66 M104 56 C88 54 80 58 74 64"/>' + (k === 'pe' ? '<circle class="ob-clot" cx="104" cy="56" r="7"/>' : '');
+    var trach = '<path class="ob-tr" d="M' + (90 + shift * 0.6) + ' 4 L' + (90 + shift * 0.4) + ' 36"/>';
+    var air = k === 'ptx' ? '<path class="ob-air" d="M70 22 C44 24 26 54 26 88 C26 112 38 122 54 120 C58 112 50 96 48 82 C46 62 52 44 64 40Z"/><text x="36" y="70" class="ob-k ob-aw">air</text><path class="ob-arw" d="M104 66 l14 0 m-5 -4 l5 4 l-5 4"/>' : '';
+    var lab = { normal: 'Normal: lungs expanded, heart free', tamponade: 'Tamponade: fluid in the pericardium squeezes the heart', ptx: 'Tension pneumothorax: trapped air collapses the lung and shifts the heart and trachea away', pe: 'Massive PE: clot in the pulmonary artery; the RV dilates and bows the septum into the LV' }[k] || k;
+    return '<svg class="cl-svg ob-svg" viewBox="0 0 180 140" role="img" aria-label="' + esc(lab + (v.note ? ', ' + v.note : '')) + '">' +
+      '<path class="ob-lung" d="' + lungR + '"/><path class="ob-lung" d="M110 22 C136 24 154 54 154 88 C154 112 142 122 126 120 C114 118 108 104 108 88 Z"/>' + air + trach + pa + heart +
+      (k === 'tamponade' ? '<text x="' + 86 + '" y="136" text-anchor="middle" class="ob-k ob-fk">fluid</text>' : '') +
+      (k === 'pe' ? '<text x="116" y="48" class="ob-k ob-ck">clot</text>' : '') + '</svg>';
+  }
+  if (CU.addVis) CU.addVis('obst', obstSVG);
+
+  S.register('pulsus', Pulsus, 'pulsus');
+  S.register('trend', Trend, 'trend');
+  S.register('site', Site, 'site');
+  S.register('spot', Spot, 'spot');
 })();

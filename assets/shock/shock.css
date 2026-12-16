@@ -952,3 +952,7 @@ footer.wrap { padding-bottom: 40px; }
   .gd-c[data-st="cur"] .gd-dot, .act.act-hintme, .gd-fb.gd-pop { animation: none; }
   .gd-track { scroll-behavior: auto; }
 }
+/* quiz figure (quiz item `fig`, e.g. a waveform) + end-bar "Next" button (backnav.next) */
+.qz-fig { margin: 8px 0 12px; }
+.qz-fig svg { width: 100%; height: auto; display: block; }
+.bn-next b { font-weight: 900; }

@@ -1,7 +1,9 @@
 Narration audio (3D journeys)
 - assets/audio/acs/*.mp3  (narration script: assets/cardio/journey-acs-data.js)
+- assets/audio/cardiogenic/*.mp3  (narration script: assets/shock/journey-cardiogenic-data.js)
 - assets/audio/hf/*.mp3  (narration script: assets/cardio/journey-hf-data.js)
 - assets/audio/hypovolemic/*.mp3  (narration script: assets/shock/journey-hypovolemic-data.js)
+- assets/audio/obstructive/*.mp3  (narration script: assets/shock/journey-obstructive-data.js)
 
 Synthesised offline with Piper neural text-to-speech (https://github.com/OHF-Voice/piper1-gpl).
 Voice: en_US-joe-medium (https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/joe/medium)
