@@ -89,7 +89,8 @@
  *   Overview types items: {name, icon, line, href?, badge? (link badge text, default 'Open')}
  *   Overview page: scale (data.scale: normal/shock/formula html), types, circuit, profiles, guess (data.profiles)
  *
- * PUBLIC API: ShockUI.mount, Monitor, Patient, icon, components, SEV, SEV_T, simKit, ranges
+ * PUBLIC API: ShockUI.mount, register(name, fn, dataKey) (add-on components, e.g. assets/cardio/cardio.js), util,
+ *             Monitor (vitals.rhythm / st / lead: see Monitor), Patient, icon, components, SEV, SEV_T, simKit, ranges
  */
 (function () {
   'use strict';
@@ -308,6 +309,28 @@
     return 0.12 * gauss(t, 0.06, 0.022) - 0.12 * gauss(t, 0.152, 0.008) + 1.0 * gauss(t, 0.17, 0.011) -
       0.26 * gauss(t, 0.188, 0.009) + 0.28 * gauss(t, tT, 0.042);
   }
+  // Rhythm library for the monitor's lead strip (vitals.rhythm). 'sinus' (default) | 'vf' | 'vt' | 'chb' (complete
+  // heart block, narrow junctional escape) | 'chbw' (wide ventricular escape) | 'asys'. vitals.st = ST shift in mm.
+  var PULSELESS = { vf: 1, asys: 1, pvt: 1 };
+  var RHY_LABEL = { sinus: '', vf: 'VF', vt: 'VT', pvt: 'pulseless VT', chb: '3° AV block', chbw: '3° AV block', asys: 'Asystole' };
+  function sig(x) { return 1 / (1 + Math.exp(-x)); }
+  function wideQRS(t) { return 0.85 * gauss(t, 0.12, 0.035) - 0.55 * gauss(t, 0.2, 0.04) - 0.3 * gauss(t, 0.36, 0.06); }
+  function ecgRhythm(rh, t, T, gt, ap, st) {
+    if (rh === 'vf') return 0.1 + (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.45 * gt)) * (0.2 * Math.sin(2 * Math.PI * 5.1 * gt) + 0.12 * Math.sin(2 * Math.PI * 3.3 * gt + 1) + 0.07 * Math.sin(2 * Math.PI * 7.7 * gt + 2));
+    if (rh === 'asys') return 0.015 * Math.sin(2 * Math.PI * 0.7 * gt);
+    if (rh === 'vt' || rh === 'pvt') return 0.95 * Math.sin(2 * Math.PI * t / T) * (0.75 + 0.25 * Math.sin(2 * Math.PI * t / T * 2 + 1));
+    var p = 0;
+    if (rh === 'chb' || rh === 'chbw') {
+      p = 0.12 * gauss(ap % 0.72, 0.06, 0.022);
+      return p + (rh === 'chbw' ? wideQRS(t) : ecgAt(t, T) - 0.12 * gauss(t, 0.06, 0.022));
+    }
+    var e = ecgAt(t, T);
+    if (st) {
+      var tT = 0.17 + 0.2 * Math.sqrt(T);
+      e += st * 0.1 * sig((t - 0.196) / 0.004) * (1 - sig((t - (tT + 0.07)) / 0.022)) + (st > 0 ? st * 0.03 * gauss(t, tT, 0.05) : 0);
+    }
+    return e;
+  }
   function pulseShape(q, T, up, notch) {
     // q: time since upstroke start (s), wrapped into [0,T). returns 0..1
     if (q < 0) q += T;
@@ -328,7 +351,9 @@
    *   opts.hemo       optional 2nd row {title:'Central line / PA catheter', keys:['cvp','pawp','ci','svr','scvo2']}
    *   opts.mapTarget  dashed target line on the ART wave (default 65)
    *   opts.title, opts.compact
-   * returns { set(vitals, {silent}) } — vitals: hr,sbp,dbp,spo2,rr,pleth(0-1) + any extra keys. */
+   * returns { set(vitals, {silent}) } — vitals: hr,sbp,dbp,spo2,rr,pleth(0-1) + any extra keys.
+   *   optional: rhythm ('sinus'|'vf'|'vt'|'pvt'|'chb'|'chbw'|'asys'; VF/pVT/asystole = no pulse: flat ART + pleth,
+   *   numbers '--'), st (ST shift in mm on the lead strip), lead (strip label, default 'II'), rhythmLabel (text). */
   function Monitor(host, opts) {
     opts = opts || {};
     var ranges = Object.assign({}, DEF_RANGES, opts.ranges || {});
@@ -361,10 +386,13 @@
 
     var cv = $('canvas', host), ctx = cv.getContext('2d');
     var waves = $('.mon-waves', host), mapLine = $('.map-line', host);
-    var live = $('p.sr-only', host), beatEl = $('.beat', host), clockEl = $('.mon-clock', host);
-    var W = 0, H = 0, dpr = 1, x = 0, prev = null, tb = 0, rp = 0, acc = 0, raf = 0, last = 0, visible = true, beatTimer = 0;
+    var live = $('p.sr-only', host), beatEl = $('.beat', host), clockEl = $('.mon-clock', host), wl1 = $('.wl-1', host);
+    var W = 0, H = 0, dpr = 1, x = 0, prev = null, tb = 0, rp = 0, acc = 0, raf = 0, last = 0, visible = !('IntersectionObserver' in window), beatTimer = 0;   // offscreen until the first IO callback: set() snaps numbers to targets
     var SPEED = opts.compact ? 70 : 95; // px per second
-    var tgt = { hr: 78, sbp: 120, dbp: 78, spo2: 98, rr: 16, pleth: 1, temp: 36.9, uo: 60, cr: 1.5, lact: 1 };
+    var tgt = { hr: 78, sbp: 120, dbp: 78, spo2: 98, rr: 16, pleth: 1, temp: 36.9, uo: 60, cr: 1.5, lact: 1, st: 0 };
+    var gt = 0, ap = 0;
+    function rhy() { return tgt.rhythm || 'sinus'; }
+    function noPulse() { return !!PULSELESS[rhy()]; }
     var cur = Object.assign({}, tgt);
     var COLORS = ['#3dff86', '#ff4d5e', '#38d9f5', '#ffd43b'];
     var PAD = 0.12;
@@ -375,10 +403,11 @@
     }
     function sample() {
       var T = 60 / Math.max(20, cur.hr);
-      var e = ecgAt(tb, T);
-      var art = pulseShape(tb - 0.2, T, 0.09, true);
-      var p = cur.dbp + art * (cur.sbp - cur.dbp);
-      var pl = pulseShape(tb - 0.3, T, 0.13, false);
+      var e = ecgRhythm(rhy(), tb, T, gt, ap, cur.st || 0);
+      var np = noPulse();
+      var art = np ? 0 : pulseShape(tb - 0.2, T, 0.09, true);
+      var p = np ? 12 + 2 * Math.sin(2 * Math.PI * 0.6 * gt) : cur.dbp + art * (cur.sbp - cur.dbp);
+      var pl = np ? 0 : pulseShape(tb - 0.3, T, 0.13, false);
       var r = 0.5 - 0.5 * Math.cos(2 * Math.PI * rp);
       return [
         rowY(0, (e + 0.32) / 1.4),
@@ -390,9 +419,11 @@
     function advance(dt) {
       var T = 60 / Math.max(20, cur.hr);
       var before = tb;
-      tb += dt;
+      tb += dt; gt += dt; ap += dt;
+      if (gt > 1e4) gt = 0;
+      if (ap > 72) ap -= 72;
       if (tb >= T) tb -= T;
-      if (before < 0.17 && tb >= 0.17) flash();
+      if (before < 0.17 && tb >= 0.17 && !noPulse()) flash();
       rp = (rp + dt * cur.rr / 60) % 1;
     }
     function flash() {
@@ -422,14 +453,14 @@
       if (!W) return;
       ctx.clearRect(0, 0, W, H);
       ctx.lineWidth = 2; ctx.lineJoin = 'round';
-      var saveTb = tb, saveRp = rp; tb = 0; rp = 0.2;
+      var saveTb = tb, saveRp = rp, saveGt = gt, saveAp = ap; tb = 0; rp = 0.2;
       var p = null;
       for (var px = 0; px < W; px += 1) {
         var pt = { x: px, y: sample() };
         if (p) seg(p, pt);
         p = pt; advance(1 / SPEED);
       }
-      tb = saveTb; rp = saveRp;
+      tb = saveTb; rp = saveRp; gt = saveGt; ap = saveAp;
     }
     function prefill() { drawStatic(); x = 0; prev = null; }
     function step(px) {
@@ -489,14 +520,21 @@
     function statusOf(t) {
       var tm = Math.round(t.dbp + (t.sbp - t.dbp) / 3), s = {};
       [['hr', t.hr], ['map', tm], ['spo2', t.spo2], ['rr', t.rr]].forEach(function (p) { s[p[0]] = [rangeStatus(ranges[p[0]], p[1]), rangeDir(ranges[p[0]], p[1])]; });
+      if (noPulse()) { s.hr = ['crit', 'low']; s.map = ['crit', 'low']; s.spo2 = ['crit', 'low']; }
       allEx.forEach(function (d) { var r = exVal(d, t); s[d.key] = [rangeStatus(ranges[d.key], r), rangeDir(ranges[d.key], r)]; });
+      if (noPulse()) allEx.forEach(function (d) { if (d.key !== 'temp') s[d.key] = ['ok', null]; });   // pulseless: no derived numbers, no flags
       return s;
     }
     function paintNums() {
       var v = cur, map = Math.round(v.dbp + (v.sbp - v.dbp) / 3);
       setTxt('hr', Math.round(v.hr)); setTxt('sbp', Math.round(v.sbp)); setTxt('dbp', Math.round(v.dbp)); setTxt('map', map);
       setTxt('spo2', Math.round(v.spo2)); setTxt('rr', Math.round(v.rr));
+      if (noPulse()) { setTxt('hr', '---'); setTxt('sbp', '--'); setTxt('dbp', '--'); setTxt('map', '--'); setTxt('spo2', '--'); }
+      var rl = tgt.rhythmLabel != null ? tgt.rhythmLabel : (RHY_LABEL[rhy()] || '');
+      wl1.textContent = (tgt.lead || 'II') + (rl ? ' · ' + rl : '');
+      host.classList.toggle('mon-nopulse', noPulse());
       allEx.forEach(function (d) { setTxt(d.key, exFmt(d, exVal(d, d.key === 'cr' ? tgt : v))); });
+      if (noPulse()) allEx.forEach(function (d) { if (d.key !== 'temp') setTxt(d.key, '--'); });
       var st = statusOf(tgt), any = false;
       Object.keys(st).forEach(function (k) { mark(k, st[k][0], st[k][1]); if (st[k][0] === 'crit' && k !== 'pp') any = true; });
       host.classList.toggle('alarming', any);
@@ -512,7 +550,8 @@
       paintNums();
       if (!(o && o.silent)) {
         var t = tgt, map = Math.round(t.dbp + (t.sbp - t.dbp) / 3), s = statusOf(t);
-        live.textContent = 'Monitor: heart rate ' + Math.round(t.hr) + word(s.hr) + '; blood pressure ' + Math.round(t.sbp) + ' over ' + Math.round(t.dbp) +
+        if (noPulse()) live.textContent = 'Monitor: ' + ((tgt.rhythmLabel || RHY_LABEL[rhy()]) || rhy()) + ', no pulse.';
+        else live.textContent = 'Monitor: ' + (RHY_LABEL[rhy()] ? RHY_LABEL[rhy()] + ', ' : '') + 'heart rate ' + Math.round(t.hr) + word(s.hr) + '; blood pressure ' + Math.round(t.sbp) + ' over ' + Math.round(t.dbp) +
           ', MAP ' + map + word(s.map) + '; SpO2 ' + Math.round(t.spo2) + ' percent' + word(s.spo2) + '; respiratory rate ' + Math.round(t.rr) + word(s.rr) + '.';
       }
       start();
@@ -523,7 +562,7 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) {
         var was = visible; visible = e[e.length - 1].isIntersecting;
-        if (visible && !was) { prefill(); start(); }
+        if (visible && !was) { easeVitals(); paintNums(); prefill(); start(); }   // numbers match the flags the moment it scrolls in
       }).observe(host);
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
@@ -889,6 +928,7 @@
     function stripHTML(v) {
       var map = Math.round(v.dbp + (v.sbp - v.dbp) / 3), R = Object.assign({}, DEF_RANGES, B.ranges || {});
       function c(k, val, txt, lab) { return '<span class="st st-' + rangeStatus(R[k], val) + '"><small>' + lab + '</small><b>' + txt + '</b></span>'; }
+      if (PULSELESS[v.rhythm]) return '<span class="st st-crit"><small>Rhythm</small><b>' + esc(v.rhythmLabel || RHY_LABEL[v.rhythm]) + '</b></span><span class="st st-crit"><small>Pulse</small><b>none</b></span>' + c('rr', v.rr, Math.round(v.rr), 'RR');
       return c('hr', v.hr, Math.round(v.hr), 'HR') + c('map', map, Math.round(v.sbp) + '/' + Math.round(v.dbp) + ' (' + map + ')', 'BP') +
         c('spo2', v.spo2, Math.round(v.spo2) + '%', 'SpO₂') + c('rr', v.rr, Math.round(v.rr), 'RR');
     }
@@ -2072,5 +2112,9 @@
     var hs = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     if (hs) requestAnimationFrame(function () { hs.scrollIntoView({ block: 'start', behavior: 'auto' }); });
   }
-  window.ShockUI = { mount: mount, Monitor: Monitor, Patient: Patient, icon: icon, components: REG, SEV: SEV, SEV_T: SEV_T, simKit: simKit, ranges: DEF_RANGES };
+  // Add-on component packs (e.g. assets/cardio/cardio.js) register here BEFORE mount(): register(name, fn(host, data), dataKey?)
+  function register(name, fn, need) { REG[name] = fn; if (need) NEEDS[name] = need; }
+  function addIcons(o) { Object.keys(o || {}).forEach(function (k) { if (!IC[k]) IC[k] = o[k]; }); }
+  var util = { addIcons: addIcons, $: $, $$: $$, esc: esc, el: el, uid: uid, clamp: clamp, lerp: lerp, sevVars: sevVars, reduced: reduced, warn: warn, gauss: gauss, Hotspots: Hotspots };
+  window.ShockUI = { mount: mount, register: register, util: util, Monitor: Monitor, Patient: Patient, icon: icon, components: REG, SEV: SEV, SEV_T: SEV_T, simKit: simKit, ranges: DEF_RANGES };
 })();

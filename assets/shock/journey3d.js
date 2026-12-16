@@ -8,22 +8,28 @@
  *   const player = Journey.mount(document.getElementById('journey'), window.JOURNEY_DATA.hypovolemic);
  *   player.play() / pause() / next() / prev() / goTo(sceneIndex, seconds) / replay() / getState()
  *   Journey.registerActor('myActor', (cfg, ctx) => new MyActor(cfg, ctx));   // add new 3D "actors"
+ *   class MyActor extends Journey.BaseActor { ... }   // helpers for actor modules: Journey.helpers, Journey.THREE
+ *   (example of an external actor module: assets/cardio/journey-actors-cardio.js)
  *
  * DATA FORMAT (see journey-hypovolemic-data.js for a full example)
  *   {
  *     id, title,
  *     actors: { <name>: { type:'vesselTree'|'heart'|'tissueCell'|'dust'|<registered>, position:[x,y,z], ...cfg } },
- *     env:    { <param>: default }       // bg, fogColor, fog (FogExp2 density), bloom, exposure, key, rim, head, hemi, alarm
- *     hud:    { title, init:{hr:80,...}, fields:[{ key, label, unit, color, help, calc:'bp'|'map'|'pp'|'co', digits }] },
+ *     env:    { <param>: default }       // bg, fogColor, fog (FogExp2 density), bloom, exposure, key, rim, head, hemi, alarm,
+ *                                        // flash (0..1 white screen flash, e.g. a defibrillator shock)
+ *     hud:    { title, init:{hr:80,...}, ecgHeight (px, optional),
+ *               fields:[{ key, label, unit, color, help, calc:'bp'|'map'|'pp'|'co', digits, blankWhen:'<vital>' (shows --- while > 0.5) }] },
+ *             mini ECG: optional vitals st (ST deviation, mm: elevation > 0, with hyperacute T) and vf (0..1 blend to VF)
  *     scenes: [{
  *       id, title, duration (s), cut:true (fade through black), hold:true (stay, e.g. end card),
  *       caption: 'text' | [{ at: seconds, text }],
  *       chips:   [{ text, help, tone:'good'|'bad'|'warn'|'info', at: seconds }],
- *       labels:  [{ at:'<actor>.<anchor>', text, tone, from: seconds }],
+ *       labels:  [{ at:'<actor>.<anchor>', text, tone, from: seconds, to?: seconds (hide again) }],
  *       hudShow: ['hr','bp','map', ...],       // monitor rows visible in this scene (carried over if omitted)
  *       camera:  { relativeTo:'<actor>.<anchor>',
  *                  pos:[[x,y,z],...], look:[[x,y,z],...]            // keyframes spread over the scene
  *                | rail:{ actor, curve:'trunk', from, to, lookAhead, offset:[n,b] }   // fly inside a vessel
+ *                       (if the actor has railLook(curve) the camera looks at that curve at u + lookAhead instead)
  *                | orbit:{ radius, height, from, to | speed },        // radians; speed = rad/s (endless)
  *                  fov, ease:'inOut'|'linear' },
  *       actors:  { <name>: { <param>: VALUE } },  env: { <param>: VALUE },  vitals: { <key>: VALUE },
@@ -864,6 +870,7 @@ const STYLE = `
 .j3d-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
 .j3d-alarm{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 40px rgba(255,10,30,.85)}
 .j3d-fade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
+.j3d-flash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#fff,#dff4ff 60%,#9fd8ff);pointer-events:none;opacity:0;mix-blend-mode:screen}
 .j3d-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .j3d-label{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .5s;color:#fff}
 .j3d-label i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px 3px currentColor}
@@ -969,7 +976,7 @@ const QUALITY = [
   { name: 'medium', dpr: 1.5, bloom: true, cells: 0.75, msaa: 2 },
   { name: 'high', dpr: 2, bloom: true, cells: 1, msaa: 4 }
 ];
-const ENV_DEFAULTS = { bg: '#060103', fogColor: '#060103', fog: 0.01, bloom: 0.6, bloomRadius: 0.5, bloomThreshold: 0.55, exposure: 1.05, key: 2.2, rim: 2.2, head: 40, hemi: 0.6, alarm: 0 };
+const ENV_DEFAULTS = { bg: '#060103', fogColor: '#060103', fog: 0.01, bloom: 0.6, bloomRadius: 0.5, bloomThreshold: 0.55, exposure: 1.05, key: 2.2, rim: 2.2, head: 40, hemi: 0.6, alarm: 0, flash: 0 };
 
 /* ================================================================ MOUNT */
 export function mount(container, data, opts = {}) {
@@ -986,7 +993,7 @@ export function mount(container, data, opts = {}) {
   container.setAttribute('aria-label', data.title || '3D journey');
   container.innerHTML = '';
   const canvas = el('canvas', 'j3d-canvas'); canvas.setAttribute('aria-hidden', 'true');
-  const vig = el('div', 'j3d-vig'), alarmEl = el('div', 'j3d-alarm'), labelsEl = el('div', 'j3d-labels'), fadeEl = el('div', 'j3d-fade');
+  const vig = el('div', 'j3d-vig'), alarmEl = el('div', 'j3d-alarm'), labelsEl = el('div', 'j3d-labels'), fadeEl = el('div', 'j3d-fade'), flashEl = el('div', 'j3d-flash');
   labelsEl.setAttribute('aria-hidden', 'true');
   const top = el('div', 'j3d-top', `<b>${esc(data.kicker || data.title || '')}</b><span></span>`);
   const hud = el('div', 'j3d-hud'); hud.setAttribute('role', 'group'); hud.setAttribute('aria-label', (data.hud && data.hud.title) || 'Monitor');
@@ -1012,7 +1019,7 @@ export function mount(container, data, opts = {}) {
   const endEl = el('div', 'j3d-end'); endEl.setAttribute('aria-hidden', 'true');
   const dbg = debug ? el('div', 'j3d-debug') : null;
   const srText = el('div', 'j3d-sr');
-  container.append(canvas, vig, alarmEl, labelsEl, fadeEl, top, hud, endEl, bottom, tip, srText, startEl);
+  container.append(canvas, vig, alarmEl, flashEl, labelsEl, fadeEl, top, hud, endEl, bottom, tip, srText, startEl);
   if (dbg) container.append(dbg);
 
   /* ---- HUD rows */
@@ -1026,6 +1033,7 @@ export function mount(container, data, opts = {}) {
     hud.appendChild(b); rows[f.key] = { f, b, out: b.querySelector('output'), last: '' };
   }
   const ecgC = hud.querySelector('.j3d-ecg'), ecg = ecgC.getContext('2d');
+  if (hd.ecgHeight) ecgC.style.height = hd.ecgHeight + 'px';
   let ecgX = 0, ecgY = 0;
 
   let tipTimer = 0;
@@ -1084,7 +1092,7 @@ export function mount(container, data, opts = {}) {
     s.duration *= k;
     if (Array.isArray(s.caption)) s.caption = s.caption.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
     if (s.chips) s.chips = s.chips.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
-    if (s.labels) s.labels = s.labels.map((c) => Object.assign({}, c, { from: (c.from || 0) * k }));
+    if (s.labels) s.labels = s.labels.map((c) => Object.assign({}, c, { from: (c.from || 0) * k }, c.to != null ? { to: c.to * k } : {}));
     if (Array.isArray(s.narration)) s.narration = s.narration.map((c) => Object.assign({}, c, { at: (c.at || 0) * k }));
     if (s.camera && s.camera.orbit && s.camera.orbit.speed != null) s.camera.orbit = Object.assign({}, s.camera.orbit, { speed: s.camera.orbit.speed / k });
     for (const grp of [s.actors, s.vitals]) if (grp) for (const a in grp) {
@@ -1125,6 +1133,7 @@ export function mount(container, data, opts = {}) {
     scene = new THREE.Scene(); scene.background = new THREE.Color('#060103'); scene.fog = new THREE.FogExp2('#060103', 0.01);
     camera = new THREE.PerspectiveCamera(50, 1, 0.05, 900);
     scene.add(camera);
+    ctx.camera = camera;   // read-only for actors (e.g. keep particles off the lens)
     hemi = new THREE.HemisphereLight('#ff9aa4', '#1a0208', 0.6); scene.add(hemi);
     key = new THREE.DirectionalLight('#ffc8c0', 2.2); key.position.set(0.5, 1, 0.8); scene.add(key); scene.add(key.target);
     rim = new THREE.DirectionalLight('#ff4a6a', 2.2); rim.position.set(-0.6, 0.3, -1); scene.add(rim); scene.add(rim.target);
@@ -1198,7 +1207,9 @@ export function mount(container, data, opts = {}) {
       const tb = actors[c.rail.actor].rail(c.rail.curve);
       const u = lerp(c.rail.from, c.rail.to, f), off = c.rail.offset || [0, 0];
       tb.sample(u, out.pos, _n, _bn); out.pos.addScaledVector(_n, off[0]).addScaledVector(_bn, off[1]);
-      tb.sample(u + (c.rail.lookAhead || 0.03), out.look, _n, _bn); out.look.addScaledVector(_n, off[0] * 0.6).addScaledVector(_bn, off[1] * 0.6);
+      const lt = actors[c.rail.actor].railLook ? actors[c.rail.actor].railLook(c.rail.curve) : null;   // optional separate look-at curve
+      if (lt) lt.sample(clamp(u + (c.rail.lookAhead || 0)), out.look);
+      else { tb.sample(u + (c.rail.lookAhead || 0.03), out.look, _n, _bn); out.look.addScaledVector(_n, off[0] * 0.6).addScaledVector(_bn, off[1] * 0.6); }
       actors[c.rail.actor].group.localToWorld(out.pos); actors[c.rail.actor].group.localToWorld(out.look);
       // gentle sway
       out.pos.x += Math.sin(t * 0.7) * 0.15; out.pos.y += Math.sin(t * 0.9 + 1) * 0.12;
@@ -1279,7 +1290,7 @@ export function mount(container, data, opts = {}) {
     const maxY = Math.min(H - 60, (chipsEl.childElementCount ? br.top : capEl.getBoundingClientRect().top) - cr.top - 6);
     const hudL = hr.left - cr.left - 8, hudB = hr.bottom - cr.top + 34;
     for (const L of labelEls) {
-      const show = t >= (L.l.from || 0) || reduced;
+      const show = (t >= (L.l.from || 0) && (L.l.to == null || t < L.l.to)) || (reduced && L.l.to == null);
       anchorPos(L.l.at, _a);
       _a.project(camera);
       const vis = show && _a.z < 1 && Math.abs(_a.x) < 1.15 && Math.abs(_a.y) < 1.15;
@@ -1295,6 +1306,7 @@ export function mount(container, data, opts = {}) {
   /* ---- HUD */
   function calcField(f) {
     const v = ctx.vitals;
+    if (f.blankWhen && (v[f.blankWhen] || 0) > 0.5) return '---';
     switch (f.calc) {
       case 'bp': return `${Math.round(v.sbp)}/${Math.round(v.dbp)}`;
       case 'map': return String(Math.round(v.dbp + (v.sbp - v.dbp) / 3));
@@ -1318,7 +1330,11 @@ export function mount(container, data, opts = {}) {
       const p = ph, qrs = (x) => Math.exp(-(x * x) / 0.00008);
       let wv = 0; const d0 = ((p + 0.5) % 1) - 0.5;
       wv += 1.0 * qrs(d0) - 0.18 * qrs(d0 + 0.02) - 0.25 * qrs(d0 - 0.022);
-      wv += 0.22 * Math.exp(-Math.pow(p - 0.3, 2) / 0.003) + 0.1 * Math.exp(-Math.pow(p - 0.86, 2) / 0.0012);
+      // optional ST deviation (vitals.st in mm, ~10 mm = R wave) with hyperacute T, and VF blend (vitals.vf 0..1)
+      const stv = (ctx.vitals.st || 0) / 10, stw = stv ? smooth((p - 0.035) / 0.02) * (1 - smooth((p - 0.3) / 0.14)) : 0;
+      wv += stv * stw * 0.9 + (0.22 + Math.abs(stv) * 0.25) * Math.exp(-Math.pow(p - 0.3, 2) / (0.003 + Math.abs(stv) * 0.002)) + 0.1 * Math.exp(-Math.pow(p - 0.86, 2) / 0.0012);
+      const vfk = ctx.vitals.vf || 0;
+      if (vfk > 0) { const tt = ctx.time; const f2 = 0.3 * (Math.sin(tt * 31) + 0.7 * Math.sin(tt * 47 + 1.3) + 0.5 * Math.sin(tt * 19 + 2.1)) * (0.65 + 0.35 * Math.sin(tt * 1.7)); wv = lerp(wv, 0.3 + f2, vfk); }
       const ny = h * 0.75 - wv * h * 0.62, nx = ecgX + Math.max(1, dt * pxs);
       ecg.clearRect(ecgX + 1, 0, 14 * (w / ecgC.clientWidth || 1), h);
       ecg.strokeStyle = '#41ff8a'; ecg.lineWidth = 1.6 * (w / ecgC.clientWidth || 1); ecg.beginPath(); ecg.moveTo(ecgX, ecgY || ny); ecg.lineTo(nx, ny); ecg.stroke();
@@ -1345,6 +1361,7 @@ export function mount(container, data, opts = {}) {
     }
     fadeEl.style.opacity = fade.toFixed(3);
     const al = ctx.env.alarm || 0;
+    const fl = ctx.env.flash || 0; flashEl.style.opacity = fl > 0.01 ? (reduced ? Math.min(0.5, fl) : fl).toFixed(3) : '0';
     alarmEl.style.opacity = al > 0.01 ? (al * (reduced ? 0.6 : 0.45 + 0.45 * Math.max(0, Math.sin(ctx.time * 6)))).toFixed(3) : '0';
   }
 
@@ -1672,6 +1689,8 @@ export function mount(container, data, opts = {}) {
   return api;
 }
 
-export const Journey = { mount, registerActor, helpers: { CurveTable, CellFlow, GlowPoints, makeWallMaterial, rbcGeometry, rng }, THREE };
+export { BaseActor };
+export const Journey = { mount, registerActor, BaseActor,
+  helpers: { CurveTable, CellFlow, GlowPoints, makeWallMaterial, rbcGeometry, rng, heartShape, blobShape, deformSphere, smoothSeams, canvasTex, blobTexture, fibreTexture, stripeTexture, texClone, randDir, clamp, lerp, smooth, easeIO, mixVal, V3 }, THREE };
 if (typeof window !== 'undefined') window.Journey3D = Journey;
 export default Journey;

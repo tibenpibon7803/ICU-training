@@ -38,7 +38,11 @@
     {
       id: 'cardiovascular', code: 'I.A', title: 'Cardiovascular', short: 'Cardio', weight: 13, domain: 'cj', icon: 'heart',
       groups: [{ num: null, title: null, topics: [
-        T('1', 'Acute coronary syndrome', 'full', 'acs', ['ACS', 'STEMI', 'NSTEMI', 'MI', 'myocardial infarction', 'unstable angina', 'chest pain', 'heart attack']),
+        T('1', 'Acute coronary syndrome', 'full', 'acs', ['ACS', 'STEMI', 'NSTEMI', 'UA', 'NSTE-ACS', 'MI', 'myocardial infarction', 'unstable angina', 'chest pain', 'heart attack', 'troponin', '12-lead', 'ST elevation'],
+          { href: 'modules/cardiovascular/acs.html', status: 'live', lessons: [
+            { title: 'Acute coronary syndrome', href: 'modules/cardiovascular/acs.html', status: 'live', aliases: ['ACS', 'STEMI', 'NSTEMI', 'UA', 'MI', 'heart attack', 'chest pain', '12-lead ECG', 'ST elevation', 'door-to-balloon', 'fibrinolytic', 'thrombolytic', 'troponin', 'RV infarct', 'posterior MI', 'nitroglycerin', 'DAPT'] },
+            { title: 'Acute coronary syndrome: 3D journey', href: 'modules/cardiovascular/journey-acs.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'ACS', 'STEMI', 'MI', 'heart attack', 'plaque rupture'] }
+          ] }),
         T('2', 'Aortic aneurysm, dissection, rupture (i.e. thoracic, abdominal)', 'standard', 'aortic-aneurysm-dissection', ['AAA', 'aortic dissection', 'TAA', 'aortic rupture']),
         T('3', 'Cardiac infection and inflammatory diseases', 'quick', 'cardiac-infection-inflammation', ['endocarditis', 'pericarditis', 'myocarditis']),
         T('4', 'Cardiac surgery', 'standard', 'cardiac-surgery', ['CABG', 'valve replacement', 'open heart', 'post-op cardiac']),
