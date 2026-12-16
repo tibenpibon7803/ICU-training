@@ -20,7 +20,8 @@
  *               format?:{type:'full'|'standard'|'quick', min (minutes), label?}  (hero badge "Lesson format: Standard · ~25 min";
  *                 the three formats are specified in assets/lesson/lesson.js),
  *               chips?:[{label, dir:'up'|'down'|'nl'|'up/nl'|'down/nl'|'var', nl?:'2–6'} | 'text'],
- *               sections:[{id, nav, title, sub? ('{quizCount}' is replaced), components:[names],
+ *               sections:[{id, nav, title, sub? ('{quizCount}' is replaced), components:[names] ('name@key' = another
+ *                          instance of a component fed from data[key], e.g. 'calc@calcAna', 'classify@warmCold'),
  *                          links?:[{label, href, ghost?}] }] }
  *   causes    [{group, color, icon?, items:[{icon, label, note}]}]
  *   bedside   { stageTitle, teaching (html), pearls?:[{icon, text (html)}],
@@ -33,7 +34,8 @@
  *                          vitals:{hr,sbp,dbp,spo2,rr,temp,uo,cr,pleth(0-1), + any extras/hemo key},
  *                          patient:{see Patient params}, info:{<infoRow key>: text} }],
  *               infoRows:[{key,label}], infoTitle?, infoNote? (html),
- *               signs:[{label, from (stage index), early?, late?}],
+ *               signs:[{label, from (stage index), early?, late?} | {label, at:[stage indices] (explicit cells, e.g. stages = causes)}],
+ *               signsTitle? (default 'Early → late signs'), signsIcon?,
  *               zoom?:[{label, icon?, viewBox:'x y w h'}]  (close-up crops of the patient),
  *               hotspots:[{id, x, y (pin, patient viewBox 640x420), ax?, ay? (leader-line target),
  *                          icon, title, short?, look:[..], now:[text per stage], demo?:'caprefill'}] }
@@ -80,9 +82,11 @@
  *               scenario.wrong?: {id: text|fn} (scenario-wide wrong rationales), labels.intro/wrong (defaults).
  *               g = {last: last correct action id, done: [ids done in this step]}. In guided mode a wrong action
  *               is NOT applied (patient unchanged) and counts as a retry. actions[].guided:true = shown in guided only.
+ *               actions[].only?:[scenario ids] = action shown only in those scenarios (default: all).
  *   quiz      [{tag?, plan?, q, options:[..], answer:index, why}
  *              |{type:'sata', ..., answer:[indices]}  |{type:'monitor', vitals:{...}, extras?:[keys], ...}]
  *              plan = exam test-plan item(s) the question maps to (text or [text]); shown after answering.
+ *              fig? (html, e.g. an SVG waveform shown above the question), figCap? (html).
  *   journey   { src (iframe URL, e.g. 'journey-x.html?embed=1'), title, href? (full-screen page; default = src
  *               without ?embed), caption? (html), aspect?:{narrow:'9:16', wide:'16:9'}, maxVh? (default 85),
  *               openLabel? }   Lazy-loaded <iframe>; src is set only after the host page has loaded.
@@ -355,7 +359,9 @@
    *   opts.title, opts.compact
    * returns { set(vitals, {silent}) } — vitals: hr,sbp,dbp,spo2,rr,pleth(0-1) + any extra keys.
    *   optional: rhythm ('sinus'|'vf'|'vt'|'pvt'|'chb'|'chbw'|'asys'; VF/pVT/asystole = no pulse: flat ART + pleth,
-   *   numbers '--'), st (ST shift in mm on the lead strip), lead (strip label, default 'II'), rhythmLabel (text). */
+   *   numbers '--'), st (ST shift in mm on the lead strip), lead (strip label, default 'II'), rhythmLabel (text),
+   *   ecgAmp (QRS voltage multiplier, e.g. 0.45 = low voltage), alternans (0–1: electrical alternans),
+   *   paradox (mmHg: inspiratory fall of the ART wave = pulsus paradoxus). Pass 0 / 1 to clear them on a later set(). */
   function Monitor(host, opts) {
     opts = opts || {};
     var ranges = Object.assign({}, DEF_RANGES, opts.ranges || {});
@@ -392,7 +398,7 @@
     var W = 0, H = 0, dpr = 1, x = 0, prev = null, tb = 0, rp = 0, acc = 0, raf = 0, last = 0, visible = !('IntersectionObserver' in window), beatTimer = 0;   // offscreen until the first IO callback: set() snaps numbers to targets
     var SPEED = opts.compact ? 70 : 95; // px per second
     var tgt = { hr: 78, sbp: 120, dbp: 78, spo2: 98, rr: 16, pleth: 1, temp: 36.9, uo: 60, cr: 1.5, lact: 1, st: 0 };
-    var gt = 0, ap = 0;
+    var gt = 0, ap = 0, beatN = 0;
     function rhy() { return tgt.rhythm || 'sinus'; }
     function noPulse() { return !!PULSELESS[rhy()]; }
     var cur = Object.assign({}, tgt);
@@ -411,6 +417,10 @@
       var p = np ? 12 + 2 * Math.sin(2 * Math.PI * 0.6 * gt) : cur.dbp + art * (cur.sbp - cur.dbp);
       var pl = np ? 0 : pulseShape(tb - 0.3, T, 0.13, false);
       var r = 0.5 - 0.5 * Math.cos(2 * Math.PI * rp);
+      // optional (generic): ecgAmp (QRS voltage ×, e.g. 0.45 = low voltage), alternans (0–1 beat-to-beat QRS height swing),
+      // paradox (mmHg: ART + pleth fall with each spontaneous inspiration = pulsus paradoxus). Absent = unchanged.
+      if (tgt.ecgAmp != null || tgt.alternans) e *= (tgt.ecgAmp == null ? 1 : tgt.ecgAmp) * (tgt.alternans && beatN % 2 ? 1 - 0.5 * tgt.alternans : 1);
+      if (cur.paradox && !np) { p -= cur.paradox * r * (0.35 + 0.65 * art); pl *= 1 - clamp(cur.paradox / 40, 0, 0.6) * r; }
       return [
         rowY(0, (e + 0.32) / 1.4),
         rowY(1, clamp(p / 170, -0.05, 1.05)),
@@ -424,7 +434,7 @@
       tb += dt; gt += dt; ap += dt;
       if (gt > 1e4) gt = 0;
       if (ap > 72) ap -= 72;
-      if (tb >= T) tb -= T;
+      if (tb >= T) { tb -= T; beatN += 1; }
       if (before < 0.17 && tb >= 0.17 && !noPulse()) flash();
       rp = (rp + dt * cur.rr / 60) % 1;
     }
@@ -894,7 +904,7 @@
       '<div class="bs-side"><div class="bs-mon"></div>' +
       '<details class="bs-info card"' + (wide ? ' open' : '') + '><summary></summary><div class="bs-info-b"></div></details></div>' +
       '</div>' +
-      '<div class="bs-signs card"><div class="bs-signs-h"><span class="eyebrow">' + icon('clock') + ' Early → late signs</span>' +
+      '<div class="bs-signs card"><div class="bs-signs-h"><span class="eyebrow">' + icon(B.signsIcon || 'clock') + ' ' + esc(B.signsTitle || 'Early → late signs') + '</span>' +
       '<p class="teach">' + B.teaching + '</p></div>' +
       (B.pearls ? '<ul class="pearls">' + B.pearls.map(function (p) { return '<li>' + icon(p.icon || 'info') + '<span>' + p.text + '</span></li>'; }).join('') + '</ul>' : '') +
       '<div class="sg" role="table" aria-label="Signs by stage"></div></div>';
@@ -924,7 +934,7 @@
     }).join('') + '</div>';
     sg.innerHTML = head + B.signs.map(function (g) {
       return '<div class="sg-r' + (g.late ? ' late' : '') + '" role="row"><span class="sg-l" role="rowheader">' + esc(g.label) + (g.late ? ' <em>LATE</em>' : g.early ? ' <em class="early">EARLY</em>' : '') + '</span>' +
-        S.map(function (s, i) { var on = i >= g.from; return '<span role="cell" class="sg-c' + (on ? ' y' : '') + '" data-i="' + i + '" style="' + sevVars(s.sev) + '">' + (on ? icon('check') + '<span class="sr-only">present</span>' : '<span class="sr-only">absent</span>') + '</span>'; }).join('') + '</div>';
+        S.map(function (s, i) { var on = g.at ? g.at.indexOf(i) >= 0 : i >= g.from; return '<span role="cell" class="sg-c' + (on ? ' y' : '') + '" data-i="' + i + '" style="' + sevVars(s.sev) + '">' + (on ? icon('check') + '<span class="sr-only">present</span>' : '<span class="sr-only">absent</span>') + '</span>'; }).join('') + '</div>';
     }).join('');
 
     function stripHTML(v) {
@@ -1486,6 +1496,7 @@
       $$('.act', host).forEach(function (b) {
         var a = actById(b.dataset.a), ok = a && (a.enabled ? !!a.enabled(st) : true);
         b.hidden = !!(a && a.guided && mode !== 'guided');      // guided-only actions: Free play keeps the original set
+        if (a && a.only && a.only.indexOf(scn.id) < 0) b.hidden = true;   // scenario-specific action set
         if (b.hidden || (mode === 'guided' && G && G.finished)) ok = false;
         b.disabled = !ok;                                      // not applicable now (e.g. bleeding already controlled)
         b.setAttribute('aria-disabled', !ok ? 'true' : 'false');
@@ -1790,6 +1801,7 @@
         '<div class="qz-bar" aria-hidden="true"><i style="width:' + (i / pool.length * 100) + '%"></i></div>' +
         '<div class="qz-tags">' + (it.tag ? '<span class="pill pill-l">' + esc(it.tag) + '</span>' : '') + (multi ? '<span class="pill pill-sata">Select all that apply</span>' : '') + '</div>' +
         (it.type === 'monitor' ? miniMonitor(it.vitals, it.extras) : '') +
+        (it.fig ? '<figure class="qz-fig">' + it.fig + (it.figCap ? '<figcaption class="fine">' + it.figCap + '</figcaption>' : '') + '</figure>' : '') +
         '<h3 class="qz-q" tabindex="-1">' + esc(it.q) + '</h3><div class="qz-opts" role="group" aria-label="Answer options">' +
         perm(it.options.length).map(function (n, pos) {
           return '<button type="button" class="qz-o' + (multi ? ' qz-multi' : '') + '" data-n="' + n + '"' + (multi ? ' aria-pressed="false"' : '') + '><span class="qz-l">' + 'ABCDEFG'[pos] + '</span><span>' + esc(it.options[n]) + '</span></button>';
@@ -2038,7 +2050,8 @@
    * Host: <div data-shock="page"></div>. A new shock page = this shell + a new data file. */
   /* ------------------------------------------------------------ back navigation (data-driven)
    * backnav = { back?: {label, href}  (the "← parent" button), links?: [{label, href, icon?}],
-   *             crumbs?: [{label, href?}] (last = current page), end? (heading of the end-of-page bar) }
+   *             crumbs?: [{label, href?}] (last = current page), end? (heading of the end-of-page bar),
+ *             next?: {label, href, pre? (default 'Next')} (primary button on the end bar, e.g. the next lesson in a series) }
    * Hosts: <div data-shock="backnav" data-variant="top|crumbs|end"></div>. The page shell adds all three. */
   function BackNav(host, data) {
     var N = data.backnav, v = host.getAttribute('data-variant') || 'top';
@@ -2051,8 +2064,10 @@
       return;
     }
     if (v === 'end') {
+      var nx = N.next;   // optional "Next: <lesson>" primary button (e.g. the next shock type); the back button then turns ghost
       host.outerHTML = '<nav class="bn-end card" aria-label="Leave this page"><p class="bn-end-h">' + esc(N.end || 'Where next?') + '</p><div class="bn-end-l">' +
-        (N.back ? '<a class="btn" href="' + esc(N.back.href) + '">' + icon('left') + esc(N.back.label) + '</a>' : '') +
+        (nx ? '<a class="btn bn-next" href="' + esc(nx.href) + '"><span>' + esc(nx.pre || 'Next') + ': <b>' + esc(nx.label) + '</b></span>' + icon('right') + '</a>' : '') +
+        (N.back && !(nx && nx.href === N.back.href) ? '<a class="btn' + (nx ? ' btn-ghost' : '') + '" href="' + esc(N.back.href) + '">' + icon('left') + esc(N.back.label) + '</a>' : '') +
         (N.links || []).map(function (l) { return '<a class="btn btn-ghost" href="' + esc(l.href) + '">' + (l.icon ? icon(l.icon) : '') + esc(l.label) + '</a>'; }).join('') + '</div></nav>';
       return;
     }
@@ -2119,10 +2134,16 @@
       try { Page(n, data); } catch (e) { if (window.console) console.error('ShockUI page shell failed:', e); }
     });
     $$('[data-shock]').forEach(function (n) {
-      var name = n.getAttribute('data-shock'), f = REG[name];
+      // "name@key" = a 2nd instance of a component fed from data[key] (e.g. 'calc@calcAna', 'classify@warmCold')
+      var name = n.getAttribute('data-shock'), at = name.indexOf('@'), key = at > 0 ? name.slice(at + 1) : '', d = data;
+      if (key) name = name.slice(0, at);
+      var f = REG[name];
       if (!f) { if (name !== 'page') warn('unknown component "' + name + '"'); return; }
-      if (NEEDS[name] && !data[NEEDS[name]]) { warn('component "' + name + '" needs data.' + NEEDS[name] + ' — skipped'); return; }
-      try { f(n, data); } catch (e) { if (window.console) console.error('ShockUI component failed:', name, e); }
+      if (key) {
+        if (!data[key]) { warn('component "' + name + '@' + key + '" needs data.' + key + ' — skipped'); return; }
+        d = Object.assign({}, data); d[NEEDS[name] || name] = data[key];
+      } else if (NEEDS[name] && !data[NEEDS[name]]) { warn('component "' + name + '" needs data.' + NEEDS[name] + ' — skipped'); return; }
+      try { f(n, d); } catch (e) { if (window.console) console.error('ShockUI component failed:', name, e); }
     });
     // sections are built by script: re-apply a #hash jump once they exist (scroll-margin keeps them clear of the sticky bar)
     var hs = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;

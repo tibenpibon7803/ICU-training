@@ -27,17 +27,21 @@
       { name: 'Follow the blood (3D)', icon: 'play', line: 'About 2½-minute narrated 3D journey through hypovolemic shock', href: 'journey-hypovolemic.html', badge: 'Watch' }
     ] },
     { group: 'Cardiogenic', cat: 'cardio', color: '#e8590c', icon: 'pump', what: 'Weak pump', items: [
-      { name: 'Cardiogenic', icon: 'heart', line: 'MI, heart failure, arrhythmia, valve failure' }
+      { name: 'Cardiogenic', icon: 'heart', line: 'MI, heart failure, arrhythmia, valve failure', href: 'cardiogenic.html' },
+      { name: 'Devices (MCS)', icon: 'pump', line: 'IABP, Impella, VA-ECMO; SCAI stages, CPO', href: 'cardiogenic.html#mcs' },
+      { name: 'When the pump fails (3D)', icon: 'play', line: 'About 2½-minute narrated 3D journey through cardiogenic shock', href: 'journey-cardiogenic.html', badge: 'Watch' }
     ] },
     { group: 'Obstructive', cat: 'obst', color: '#7048e8', icon: 'block', what: 'Blocked flow', items: [
-      { name: 'Pulmonary embolism', icon: 'lungs', line: 'Clot blocks the pulmonary artery' },
-      { name: 'Cardiac tamponade', icon: 'heart', line: 'Fluid in the pericardium squeezes the heart' },
-      { name: 'Tension pneumothorax', icon: 'lungs', line: 'Trapped air compresses heart and great veins' }
+      { name: 'Pulmonary embolism', icon: 'lungs', line: 'Clot blocks the pulmonary artery', href: 'obstructive.html#pe' },
+      { name: 'Cardiac tamponade', icon: 'heart', line: 'Fluid in the pericardium squeezes the heart', href: 'obstructive.html#tamponade' },
+      { name: 'Tension pneumothorax', icon: 'lungs', line: 'Trapped air compresses heart and great veins', href: 'obstructive.html#ptx' },
+      { name: 'Blocked pipes (3D)', icon: 'play', line: 'About 2½-minute narrated 3D journey through obstructive shock', href: 'journey-obstructive.html', badge: 'Watch' }
     ] },
     { group: 'Distributive', cat: 'dist', color: '#1971c2', icon: 'pipes', what: 'Pipes too wide, leaky', items: [
-      { name: 'Septic', icon: 'virus', line: 'Infection → vasodilation + capillary leak' },
-      { name: 'Anaphylactic', icon: 'bee', line: 'Allergen → histamine → massive vasodilation' },
-      { name: 'Neurogenic', icon: 'spine', line: 'Spinal cord injury (T6 or above) → lost sympathetic tone' }
+      { name: 'Septic', icon: 'virus', line: 'Infection → vasodilation + capillary leak', href: 'distributive.html#septic' },
+      { name: 'Anaphylactic', icon: 'bee', line: 'Allergen → histamine → massive vasodilation', href: 'distributive.html#anaphylaxis' },
+      { name: 'Neurogenic', icon: 'spine', line: 'Spinal cord injury (T6 or above) → lost sympathetic tone', href: 'distributive.html#neurogenic' },
+      { name: 'When the pipes open wide (3D)', icon: 'play', line: 'About 2½-minute narrated 3D journey through distributive shock', href: 'journey-distributive.html', badge: 'Watch' }
     ] }
   ];
   D.related = '<b>Related — endocrine:</b> adrenal crisis (no cortisol) causes hypotension that does not respond to fluids and pressors → IV hydrocortisone.';

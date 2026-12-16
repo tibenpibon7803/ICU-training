@@ -19,7 +19,7 @@ Absolute `https://icutraining.org/...` URLs are used only where they must be abs
 - `modules/module-template.html` — starting point for a new lesson (new look + back-nav convention, share-card `<head>` block, footer pattern).
 - `assets/og/` — share-card images (1200×630 PNG, < 300 KB) used by `og:image`; `default.png` is the site card. Made by `tools/og/` (not linked from the site).
 - `assets/icons/` — favicon (`favicon.svg`, `favicon-32.png`) and `apple-touch-icon.png` (180 px); `favicon.ico` in the root.
-- `modules/shock/` — Shock states lessons: `index.html` (overview), `hypovolemic.html`, `journey-hypovolemic.html` (3D). Shared code in `assets/shock/`; Three.js vendored in `assets/vendor/three/`.
+- `modules/shock/` — Shock states lessons: `index.html` (overview), `hypovolemic.html`, `cardiogenic.html`, `obstructive.html`, `distributive.html` (each with data in `assets/shock/<type>-data.js`) and their 3D journeys `journey-<type>.html` (actors for the new types in `assets/shock/journey-actors-shock.js`). Shared code in `assets/shock/`; Three.js vendored in `assets/vendor/three/`.
 
 ## Links and anchors
 - Areas: `index.html#cardiovascular`, `#respiratory`, `#endo-heme-gi-renal-integ`, `#msk-neuro-behavioral`, `#multisystem`, `#professional`.

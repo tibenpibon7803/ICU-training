@@ -17,7 +17,8 @@
     back: { label: 'Shock states', href: 'index.html' },
     links: [{ label: 'Multisystem', href: '../../index.html#multisystem', icon: 'grid' }, { label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Hypovolemic' }],
-    end: 'Done with hypovolemic shock?'
+    end: 'Done with hypovolemic shock?',
+    next: { label: 'Cardiogenic shock', href: 'cardiogenic.html' }
   };
 
   /* ---------- page shell (hero + sections) ---------- */
