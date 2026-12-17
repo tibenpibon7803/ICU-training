@@ -69,7 +69,8 @@
             { title: 'Heart failure', href: 'modules/cardiovascular/heart-failure.html', status: 'live', aliases: ['HF', 'CHF', 'HFrEF', 'HFpEF', 'ADHF', 'GDMT', 'BNP', 'NT-proBNP', 'pulmonary edema', 'warm and wet', 'cold and wet', 'diuretic', 'furosemide', 'LVAD', 'ICD', 'CRT', 'daily weight', 'ARNI', 'SGLT2'] },
             { title: 'Heart failure: 3D journey', href: 'modules/cardiovascular/journey-hf.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'HF', 'CHF', 'pulmonary edema', 'alveoli'] }
           ] }),
-        T('12', 'Hypertensive crisis', 'standard', 'hypertensive-crisis', ['hypertensive emergency', 'hypertensive urgency', 'HTN crisis']),
+        T('12', 'Hypertensive crisis', 'standard', 'hypertensive-crisis', ['hypertensive emergency', 'hypertensive urgency', 'HTN crisis', 'malignant hypertension', 'hypertensive encephalopathy', 'autoregulation', '25% rule', 'nicardipine', 'clevidipine', 'labetalol', 'nitroprusside', 'cyanide toxicity', 'pheochromocytoma', 'phentolamine', 'severe preeclampsia', 'preeclampsia BP', 'cocaine hypertension'],
+          live('modules/cardiovascular/hypertensive-crisis.html')),
         T('13', 'Myocardial conduction system defects (e.g., prolonged QT interval, Wolff-Parkinson-White)', 'standard', 'conduction-defects', ['long QT', 'QT prolongation', 'WPW', 'torsades', 'bundle branch block']),
         T('14', 'Structural heart defects (acquired and congenital, including valvular disease)', 'standard', 'structural-heart-defects', ['valve', 'aortic stenosis', 'mitral regurgitation', 'VSD', 'papillary muscle rupture', 'murmur']),
         T('15', 'Vascular disorders (e.g., arterial/venous stenosis)', 'quick', 'vascular-disorders', ['PAD', 'DVT', 'peripheral arterial disease', 'carotid stenosis']),

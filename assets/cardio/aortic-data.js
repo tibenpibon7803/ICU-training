@@ -16,7 +16,8 @@
     back: { label: 'Cardiovascular', href: '../../index.html#cardiovascular' },
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '2. Aortic aneurysm, dissection, rupture' }],
-    end: 'Done with aortic disease?'
+    end: 'Done with aortic disease?',
+    endLinks: [{ label: 'Related: Hypertensive crisis', href: 'hypertensive-crisis.html', icon: 'gauge' }]
   };
 
   /* ---------- page shell (STANDARD format: key picture → bedside → topic → fix → watch for → mini case → test) ---------- */

@@ -38,6 +38,8 @@
  *               signs:[html], do:[html], link?:{label, href}}] }
  *   --- added for heart failure (generic) ---
  *   classify  { label?, title? + icon? (optional heading), note? (html), sets:[{id, label, sub?, icon?, compareLabel?, compare? (default true when rows),
+ *                 cols?, colsSm? (optional: item buttons as a grid of N columns, colsSm on phones (default min(cols, 4)); for many items; with > 3 items the
+ *                 "Compare all" table stays a sideways-scrolling table with a sticky label column on phones),
  *                 rows:[{key, label}], items:[{id, label, short, sub?, sev, text? (html), rows:{<key>: html},
  *                 vis?:{type:'ef', ef (0–1), from? (0–1, improved EF), wall:'thin'|'normal'|'thick', note?}
  *                     | {type:'side', side:'left'|'right'|'both'} | {type:'course', mode:'acute'|'chronic'}
@@ -81,6 +83,9 @@
  *   --- added for dysrhythmias (generic): rhythm library (CardioUI.rhythm; also registered as bedside-monitor rhythms), strips
  *       (rhythm-strip explorer + "Name that rhythm"), conduction, rtools (6-s rate, 5 steps, QTc), acls (decision flowcharts +
  *       H's & T's), shocks (defibrillator trainer), pacer (pacing lab): formats in the "part 5" block at the END of this file.
+ *   --- added for cardiac tamponade (generic): sac (pericardial pressure–volume lab): format in the "part 6" block.
+ *   --- added for hypertensive crisis (generic): crisis (urgency vs emergency: BP dial + target-organ body map), autoreg
+ *       (autoregulation curve + "how fast to lower" slider and timeline): formats in the "part 7" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -833,11 +838,14 @@
       if (multi) pressed($$('.cls-sets .seg-b', host), function (b) { return +b.dataset.i === si; });
       if (set.ladder) { body.innerHTML = ladder(set); wire(); return; }
       var canCmp = set.compare !== false && (set.rows || []).length > 0;
-      var top = '<div class="spec-top"><div class="seg cls-items" role="group" aria-label="' + esc(set.label) + '">' + set.items.map(function (it) {
+      // optional set.cols / set.colsSm: lay many items out as a grid (e.g. 8 → 8 columns on desktop, 4 on phones) instead of one row
+      var colsAttr = set.cols ? ' cls-cols" style="--cols:' + (+set.cols) + ';--cols-sm:' + (+(set.colsSm || Math.min(set.cols, 4))) : '';
+      var top = '<div class="spec-top"><div class="seg cls-items' + colsAttr + '" role="group" aria-label="' + esc(set.label) + '">' + set.items.map(function (it) {
         return '<button type="button" class="seg-b" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '" aria-pressed="' + (!cmp[si] && it.id === cur[si]) + '"><b>' + esc(it.short) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>';
       }).join('') + '</div>' + (canCmp ? '<button type="button" class="chip-b cls-cmp" aria-pressed="' + !!cmp[si] + '">' + icon('grid') + esc(set.compareLabel || 'Compare all') + '</button>' : '') + '</div>';
       if (cmp[si]) {
-        body.innerHTML = top + '<div class="card spec-cmpt cls-cmpt"><div class="tbl-wrap"><table><thead><tr><th scope="col"><span class="sr-only">Feature</span></th>' + set.items.map(function (it) {
+        // > 3 items: on phones keep a real table that scrolls sideways with a sticky label column (cls-cmpt-many)
+        body.innerHTML = top + '<div class="card spec-cmpt cls-cmpt' + (set.items.length > 3 ? ' cls-cmpt-many" style="--n:' + set.items.length + '"><p class="cls-cmpt-hint">Swipe the table sideways →</p>' : '">') + '<div class="tbl-wrap"><table><thead><tr><th scope="col"><span class="sr-only">Feature</span></th>' + set.items.map(function (it) {
           return '<th scope="col" style="' + sevVars(it.sev) + '"><span class="spec-th">' + esc(it.short) + '</span></th>';
         }).join('') + '</tr></thead><tbody>' +
           (set.items.some(function (it) { return it.vis; }) ? '<tr><th scope="row">Picture</th>' + set.items.map(function (it) { return '<td><div class="cls-mini">' + visHTML(it.vis) + '</div></td>'; }).join('') + '</tr>' : '') +
@@ -2970,4 +2978,216 @@
     setMode(0, false);
   }
   S.register('sac', Sac, 'sac');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 7 (added for hypertensive crisis; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   crisis    "Urgency vs emergency": BP dial + body map of target organs + finding toggles → live verdict card.
+ *             { intro? (html), cut?:{sbp, dbp} (crisis threshold, default 180/120), bp:{min, max, start, step?} (SBP slider, mmHg),
+ *               dbp?: fn(sbp) -> dbp (default Math.round(40 + 0.45 · sbp)), dial?:{min, max, bands:[{to, sev, label}]} (SBP arc),
+ *               organs:[{id: 'brain'|'eyes'|'heart'|'lungs'|'aorta'|'kidneys'|'uterus' (body-map region), label, icon?,
+ *                 findings:[{id, label, text (html), speed? (html: a compelling-exception target shown in the verdict)}]}],
+ *               triggers?:{label, items:[{id, label, icon?, text (html), speed? (html), emergency? (false = shows its text and
+ *                 speed note but does not by itself force EMERGENCY, e.g. rebound after a stopped drug)}]},
+ *               rows:[{key, label}] (verdict rows), verdicts:{none, urgency, emergency: {label, sub?, sev, rows:{<key>: html}, low? (html,
+ *                 emergency below the cut)}}, excRow? (verdict row key replaced by the active exception speeds; default 'speed'),
+ *               labels?:{bp, clear, finds, tap, exc, now} }
+ *             Verdict = EMERGENCY when any finding / trigger is on (whatever the number; triggers with emergency:false excepted);
+ *             else URGENCY when SBP ≥ cut.sbp or DBP ≥ cut.dbp; else "none". MAP = DBP + (SBP − DBP) / 3.
+ *             When an active finding / trigger has a speed, the excRow cell shows those exception speeds INSTEAD of the default
+ *             speed (no conflicting instructions on one card). The finding-detail panel repeats the live verdict in one line,
+ *             so the label flip stays visible next to the chips on phones.
+ *   autoreg   "How fast to lower": cerebral autoregulation curve (normal vs shifted right in chronic HTN), a "% drop in hour 1"
+ *             slider and a timeline of the phases.
+ *             { intro? (html), start:{sbp, dbp}, x?:{min, max} (MAP axis, default 40–200), safe? (% default 25), max? (slider %, default 50),
+ *               curves:[{id, label, sub?, lo (lower limit, MAP), hi (upper limit, MAP), sev?}] (first = selected at start),
+ *               texts:{ok, over, low, high, none?} (html; {map}, {pct}, {lo}, {hi}, {bp}, {s25}, {d25}, {m25}, {map0} are filled in;
+ *                 none = shown at a 0% drop instead of "ok", e.g. "not lowered yet"), curves[].note? (html, extra line for that curve),
+ *               phases:[{id, label, time, sev?, pct? (sets the slider), text (html; {s25} {d25} {m25} {map0} filled in)}],
+ *               note? (html), labels?:{drop, start, now, flow, axis} }
+ *             The drop is applied to SBP and DBP alike, so SBP, DBP and MAP all fall by the same %. The slider track is coloured by
+ *             zone (green ≤ safe %, amber up to the selected curve's lower limit, red beyond) via --ar-s / --ar-l.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars;
+  var icon = S.icon;
+  U.addIcons({
+    preg: '<circle cx="12" cy="4" r="2"/><path d="M10 8h3c1 0 2 1 2 2v1a4 4 0 0 1 0 7v4M10 8v14M10 13h2"/>',
+    vessel: '<path d="M2 8h20M2 16h20"/><path d="M9 8c1 2 3 3 6 3v-3" fill="currentColor"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function mapOf(s, d) { return Math.round(d + (s - d) / 3); }
+  function fill(t, o) { return String(t || '').replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+
+  /* ------------------------------------------------------------ crisis: urgency vs emergency (BP dial + target organs) */
+  var BODY = {   // front-view body map regions (viewBox 160x250)
+    lungs: '<path d="M56 78c-12 4-18 22-17 44 1 10 9 12 17 8 4-14 5-34 4-50zM104 78c12 4 18 22 17 44-1 10-9 12-17 8-4-14-5-34-4-50z"/>',
+    aorta: '<path class="cr-tube" d="M82 82c0-10 14-12 14-2 0 6-6 6-14 10v86"/>',
+    heart: '<path d="M88 96c8-6 20 0 16 12-3 8-12 14-18 18-4-6-6-16-4-22 1-5 3-7 6-8z"/>',
+    kidneys: '<path d="M60 146c-8 0-10 16-2 20 5 2 9-2 8-8-1-3-2-5 0-8 1-3-2-4-6-4zM100 146c8 0 10 16 2 20-5 2-9-2-8-8 1-3 2-5 0-8-1-3 2-4 6-4z"/>',
+    uterus: '<path d="M72 186c0-6 16-6 16 0 0 6-4 10-8 14-4-4-8-8-8-14z"/>',
+    brain: '<path d="M67 24c0-10 26-10 26 0 3 1 3 7 0 8-5 3-21 3-26 0-3-1-3-7 0-8z"/>',
+    eyes: '<circle cx="74" cy="40" r="3"/><circle cx="86" cy="40" r="3"/>'
+  };
+  function bodySVG() {
+    return '<svg class="cr-body" viewBox="0 0 160 250" aria-hidden="true">' +
+      '<path class="cr-skin" d="M80 6c14 0 22 10 22 24s-6 22-12 26v8c14 2 26 8 30 18l10 52c1 6-8 8-10 2l-10-40v56l6 76c0 6-12 8-14 1l-10-60h-4l-10 60c-2 7-14 5-14-1l6-76V96l-10 40c-2 6-11 4-10-2l10-52c4-10 16-16 30-18v-8c-6-4-12-12-12-26S66 6 80 6z"/>' +
+      ['lungs', 'aorta', 'heart', 'kidneys', 'uterus', 'brain', 'eyes'].map(function (k) { return '<g class="cr-o" data-o="' + k + '">' + BODY[k] + '</g>'; }).join('') + '</svg>';
+  }
+  function Crisis(host, data) {
+    var C = data.crisis, cut = C.cut || { sbp: 180, dbp: 120 }, on = {}, last = null;
+    var Lb = Object.assign({ bp: 'Blood pressure', clear: 'Clear all', finds: 'Tap any acute organ damage', tap: 'Tap a finding (or an organ) to switch it on.', exc: 'Compelling exception', now: 'Verdict' }, C.labels || {});
+    var excRow = C.excRow || 'speed';
+    var dbpOf = C.dbp || function (s) { return Math.round(40 + 0.45 * s); };
+    var dial = C.dial || { min: 100, max: 260, bands: [{ to: 130, sev: 'normal', label: '' }, { to: 180, sev: 'moderate', label: '' }, { to: 260, sev: 'critical', label: '≥ 180' }] };
+    var sbp = C.bp.start, all = [];
+    C.organs.forEach(function (o) { o.findings.forEach(function (f) { all.push({ f: f, o: o }); }); });
+    (C.triggers ? C.triggers.items : []).forEach(function (f) { all.push({ f: f, o: null }); });
+    host.classList.add('cr');
+    host.innerHTML = (C.intro ? '<p class="cr-intro">' + C.intro + '</p>' : '') +
+      '<div class="card cr-card"><div class="cr-top"><div class="cr-dialw"><div class="cr-dial"></div>' +
+      '<label class="cr-cl"><span>' + icon('gauge') + '<b>' + esc(Lb.bp) + '</b></span></label>' +
+      '<input type="range" class="cr-r" min="' + C.bp.min + '" max="' + C.bp.max + '" step="' + (C.bp.step || 2) + '" value="' + sbp + '" aria-label="' + esc(Lb.bp) + ' (systolic, mmHg)"></div>' +
+      '<div class="cr-bw">' + bodySVG() + '</div></div>' +
+      '<div class="cr-v" aria-live="polite"></div>' +
+      '<p class="cr-fh">' + icon('target') + '<b>' + esc(Lb.finds) + '</b><button type="button" class="chip-b chip-sm cr-clear">' + icon('refresh') + esc(Lb.clear) + '</button></p>' +
+      '<div class="cr-groups">' + C.organs.map(function (o) {
+        return '<div class="cr-g" data-o="' + esc(o.id) + '"><span class="cr-gl">' + icon(o.icon || 'target') + esc(o.label) + '</span><div class="cr-fs">' + o.findings.map(function (f) {
+          return '<button type="button" class="cr-f" data-id="' + esc(f.id) + '" aria-pressed="false">' + esc(f.label) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('') + (C.triggers ? '<div class="cr-g cr-trig"><span class="cr-gl">' + icon('flask') + esc(C.triggers.label) + '</span><div class="cr-fs">' + C.triggers.items.map(function (f) {
+        return '<button type="button" class="cr-f" data-id="' + esc(f.id) + '" aria-pressed="false">' + (f.icon ? icon(f.icon) : '') + esc(f.label) + '</button>';
+      }).join('') + '</div></div>' : '') + '</div>' +
+      '<div class="cr-d" aria-live="polite"></div></div>';
+    var W = 200, cx = 100, cy = 100, R = 80;
+    function ang(v) { return Math.PI * (1 - (clamp(v, dial.min, dial.max) - dial.min) / (dial.max - dial.min)); }
+    function pt(a, r) { return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+    function arc(a0, a1, r) { var p = pt(a0, r), q = pt(a1, r); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+    function dialSVG(s, d, sev) {
+      var from = dial.min, g = '';
+      dial.bands.forEach(function (b) { g += '<path class="cr-band" d="' + arc(ang(from), ang(b.to), R) + '" style="' + sevVars(b.sev) + '"/>'; from = b.to; });
+      var cAng = ang(cut.sbp), c1 = pt(cAng, R - 14), c2 = pt(cAng, R + 12), n = pt(ang(s), R - 6);
+      [dial.min, cut.sbp, dial.max].forEach(function (t) { var q = pt(ang(t), R + 20); g += '<text class="cr-tk" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="middle">' + t + '</text>'; });
+      return '<svg class="cr-dsvg" viewBox="-26 -14 ' + (W + 52) + ' 140" role="img" aria-label="Blood pressure ' + s + '/' + d + ' mmHg, MAP ' + mapOf(s, d) + '. Crisis range starts at ' + cut.sbp + '/' + cut.dbp + '.">' + g +
+        '<path class="cr-cut" d="M' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + 'L' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + '"/>' +
+        '<path class="cr-needle" d="M' + cx + ' ' + cy + 'L' + n[0].toFixed(1) + ' ' + n[1].toFixed(1) + '" style="' + sevVars(sev) + '"/><circle class="cr-hub" cx="' + cx + '" cy="' + cy + '" r="6"/>' +
+        '<text class="cr-bp" x="' + cx + '" y="' + (cy + 24) + '" text-anchor="middle">' + s + '/' + d + '</text></svg>' +
+        '<p class="cr-map">MAP <b>' + mapOf(s, d) + '</b> mmHg</p>';
+    }
+    function verdict() {
+      var act = all.filter(function (x) { return on[x.f.id]; }), d = dbpOf(sbp);
+      var key = act.some(function (x) { return x.f.emergency !== false; }) ? 'emergency' : (sbp >= cut.sbp || d >= cut.dbp) ? 'urgency' : 'none';
+      return { key: key, v: C.verdicts[key], act: act, d: d };
+    }
+    function paint() {
+      var r = verdict(), V = r.v, d = r.d;
+      $('.cr-card', host).setAttribute('style', sevVars(V.sev));
+      $('.cr-dial', host).innerHTML = dialSVG(sbp, d, V.sev);
+      $('.cr-r', host).setAttribute('aria-valuetext', sbp + '/' + d + ' mmHg: ' + V.label);
+      var orgOn = {};
+      r.act.forEach(function (x) { if (x.o) orgOn[x.o.id] = 1; });
+      $$('.cr-o', host).forEach(function (g) { g.classList.toggle('on', !!orgOn[g.dataset.o]); });
+      $$('.cr-g', host).forEach(function (g) { g.classList.toggle('on', !!orgOn[g.dataset.o] || (g.classList.contains('cr-trig') && r.act.some(function (x) { return !x.o; }))); });
+      pressed($$('.cr-f', host), function (b) { return !!on[b.dataset.id]; });
+      var sp = r.act.filter(function (x) { return x.f.speed; });
+      $('.cr-v', host).innerHTML = '<div class="cr-vh"><span class="cr-vl">' + esc(V.label) + '</span>' + (V.sub ? '<span class="cr-vs">' + V.sub + '</span>' : '') + '</div>' +
+        (r.key === 'emergency' && sbp < cut.sbp && d < cut.dbp && V.low ? '<p class="cr-low">' + icon('warn') + '<span>' + V.low + '</span></p>' : '') +
+        '<dl class="spec-kv cr-kv">' + C.rows.map(function (row) {
+          var swap = sp.length && row.key === excRow;
+          return '<div' + (swap ? ' class="cr-kx"' : '') + '><dt>' + esc(row.label) + '</dt><dd>' + (swap ? '<span class="cr-xl">' + icon('star') + esc(Lb.exc) + '</span> ' + sp.map(function (x) { return x.f.speed; }).join('<br>') : (V.rows[row.key] || '—')) + '</dd></div>';
+        }).join('') + '</dl>' +
+        (sp.length && !C.rows.some(function (row) { return row.key === excRow; }) ? '<p class="cr-exc">' + icon('star') + '<span><b>' + esc(Lb.exc) + ':</b> ' + sp.map(function (x) { return x.f.speed; }).join(' · ') + '</span></p>' : '');
+      var L = last && all.filter(function (x) { return x.f.id === last; })[0];
+      var vline = '<p class="cr-dv" style="' + sevVars(V.sev) + '"><span class="ar-dk"></span><small>' + esc(Lb.now) + ' at ' + sbp + '/' + d + ':</small> <b>' + esc(V.label) + '</b>' + (V.sub ? ' <small>' + V.sub + '</small>' : '') + '</p>';
+      $('.cr-d', host).innerHTML = vline + (L ? '<p class="cr-dh">' + icon(L.o ? (L.o.icon || 'target') : (L.f.icon || 'flask')) + '<b>' + esc(L.f.label) + '</b>' + (on[last] ? '' : ' <small>(off)</small>') + '</p><p class="cr-dt">' + L.f.text + '</p>' : '<p class="cr-dt cr-hint">' + esc(Lb.tap) + '</p>');
+    }
+    function toggle(id) { on[id] = !on[id]; last = id; paint(); }
+    $$('.cr-f', host).forEach(function (b) { b.addEventListener('click', function () { toggle(b.dataset.id); }); });
+    $$('.cr-o', host).forEach(function (g) {
+      g.addEventListener('click', function () {
+        var o = C.organs.filter(function (x) { return x.id === g.dataset.o; })[0]; if (!o) return;
+        var any = o.findings.filter(function (f) { return on[f.id]; });
+        if (any.length) { any.forEach(function (f) { on[f.id] = false; }); last = any[0].id; paint(); } else toggle(o.findings[0].id);
+      });
+    });
+    $('.cr-r', host).addEventListener('input', function () { sbp = +this.value; paint(); });
+    $('.cr-clear', host).addEventListener('click', function () { on = {}; last = null; paint(); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ autoreg: how fast to lower (autoregulation curve + timeline) */
+  function Autoreg(host, data) {
+    var A = data.autoreg, ci = 0, pct = 0, pi = -1, X0 = (A.x || {}).min || 40, X1 = (A.x || {}).max || 200, safe = A.safe || 25;
+    var Lb = Object.assign({ drop: 'Drop in the first hour', start: 'Start', now: 'Now', flow: 'Blood flow to the brain', axis: 'MAP (mmHg)' }, A.labels || {});
+    var s0 = A.start.sbp, d0 = A.start.dbp, m0 = mapOf(s0, d0);
+    var ctx = { s25: Math.round(s0 * (1 - safe / 100)), d25: Math.round(d0 * (1 - safe / 100)), map0: m0 };
+    ctx.m25 = mapOf(ctx.s25, ctx.d25);
+    host.classList.add('ar');
+    host.innerHTML = (A.intro ? '<p class="ar-intro">' + A.intro + '</p>' : '') +
+      '<div class="seg seg-sm ar-cv" role="group" aria-label="Whose brain?">' + A.curves.map(function (c, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(c.sev || 'info') + '"><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card ar-card"><div class="ar-grid"><div class="ar-chart"></div><div class="ar-side">' +
+      '<div class="ar-nums" role="group" aria-label="Blood pressure"><div class="ar-t"><small>' + esc(Lb.start) + '</small><b>' + s0 + '/' + d0 + '</b><em>MAP ' + m0 + '</em></div>' +
+      '<div class="ar-t ar-now"><small>' + esc(Lb.now) + '</small><b></b><em></em></div><div class="ar-t ar-pct"><small>Drop</small><b></b><em>of the start</em></div></div>' +
+      '<div class="ar-ctl"><label class="ar-cl"><span>' + icon('clock') + '<b>' + esc(Lb.drop) + '</b></span><output class="ar-o"></output></label>' +
+      '<input type="range" class="ar-r" min="0" max="' + (A.max || 50) + '" step="1" value="0" aria-label="' + esc(Lb.drop) + ' (%)"></div>' +
+      '<div class="ar-zone" aria-live="polite"></div></div></div>' +
+      '<ol class="ar-tl" aria-label="Timeline">' + A.phases.map(function (p, i) {
+        return '<li><button type="button" class="ar-p" data-i="' + i + '" aria-pressed="false" style="' + sevVars(p.sev || 'info') + '"><small>' + esc(p.time) + '</small><b>' + esc(p.label) + '</b></button></li>';
+      }).join('') + '</ol><div class="ar-pd" aria-live="polite"></div></div>' + (A.note ? '<p class="fine">' + A.note + '</p>' : '');
+    var W = 320, H = 200, L0 = 30, R0 = 312, T0 = 14, B0 = 170, YM = 1.6;
+    function X(m) { return L0 + (R0 - L0) * (clamp(m, X0, X1) - X0) / (X1 - X0); }
+    function Y(f) { return B0 - (B0 - T0) * clamp(f, 0, YM) / YM; }
+    function cbf(c, m) { if (m < c.lo) return Math.max(0.15, 1 - (c.lo - m) * 0.018); if (m > c.hi) return Math.min(YM, 1 + (m - c.hi) * 0.02); return 1; }
+    function path(c) { var d = ''; for (var m = X0, i = 0; m <= X1; m += 2, i++) d += (i ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(cbf(c, m)).toFixed(1); return d; }
+    function now() { var s = Math.round(s0 * (1 - pct / 100)), d = Math.round(d0 * (1 - pct / 100)); return { s: s, d: d, m: mapOf(s, d) }; }
+    function zone(c, m) { return m < c.lo ? 'low' : m > c.hi ? 'high' : pct > safe ? 'over' : (pct === 0 && A.texts.none) ? 'none' : 'ok'; }
+    var ZS = { ok: 'normal', over: 'moderate', low: 'critical', high: 'severe', none: 'moderate' };
+    function chart(c, v) {
+      var g = '';
+      g += '<rect class="ar-isch" x="' + L0 + '" y="' + T0 + '" width="' + (X(c.lo) - L0).toFixed(1) + '" height="' + (B0 - T0) + '"/>';
+      g += '<rect class="ar-brk" x="' + X(c.hi).toFixed(1) + '" y="' + T0 + '" width="' + (R0 - X(c.hi)).toFixed(1) + '" height="' + (B0 - T0) + '"/>';
+      g += '<text class="ar-zl ar-zl-i" x="' + (L0 + 4) + '" y="' + (T0 + 12) + '">ischemia</text><text class="ar-zl ar-zl-b" x="' + (R0 - 4) + '" y="' + (T0 + 12) + '" text-anchor="end">edema</text>';
+      [60, 100, 140, 180].forEach(function (t) { if (t >= X0 && t <= X1) g += '<text class="ar-gl" x="' + X(t).toFixed(1) + '" y="' + (B0 + 13) + '" text-anchor="middle">' + t + '</text><path class="ar-g" d="M' + X(t).toFixed(1) + ' ' + B0 + 'v4"/>'; });
+      var lim = '<path class="ar-25" d="M' + X(ctx.m25).toFixed(1) + ' ' + T0 + 'V' + B0 + '"/><text class="ar-25l" x="' + (X(ctx.m25) - 3).toFixed(1) + '" y="' + (B0 - 6) + '" text-anchor="end">−' + safe + '%</text>';
+      var cs = A.curves.map(function (o, i) { return '<path class="ar-c' + (i === ci ? ' on' : '') + '" d="' + path(o) + '" style="' + sevVars(o.sev || 'info') + '"/>'; }).join('');
+      var st = '<circle class="ar-st" cx="' + X(m0).toFixed(1) + '" cy="' + Y(cbf(c, m0)).toFixed(1) + '" r="5"/>';
+      var z = zone(c, v.m), dot = '<circle class="ar-dot" cx="' + X(v.m).toFixed(1) + '" cy="' + Y(cbf(c, v.m)).toFixed(1) + '" r="7.5" style="' + sevVars(ZS[z]) + '"/>';
+      return '<svg class="ar-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(Lb.flow) + ' versus MAP, ' + esc(c.label) + ': flow is flat between MAP ' + c.lo + ' and ' + c.hi + '. Now MAP ' + v.m + '.">' +
+        g + '<path class="ar-ax" d="M' + L0 + ' ' + T0 + 'V' + B0 + 'H' + R0 + '"/>' + lim + cs + st + dot +
+        '<text class="ar-at" x="' + ((L0 + R0) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">' + esc(Lb.axis) + '</text>' +
+        '<text class="ar-at" x="10" y="' + ((T0 + B0) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((T0 + B0) / 2) + ')">' + esc(Lb.flow) + '</text></svg>';
+    }
+    var r = $('.ar-r', host);
+    function paint() {
+      var c = A.curves[ci], v = now(), z = zone(c, v.m), o = Object.assign({}, ctx, { map: v.m, pct: pct, lo: c.lo, hi: c.hi, bp: v.s + '/' + v.d });
+      pressed($$('.ar-cv .seg-b', host), function (b) { return +b.dataset.i === ci; });
+      $('.ar-card', host).setAttribute('style', sevVars(ZS[z]));
+      $('.ar-chart', host).innerHTML = chart(c, v);
+      $('.ar-now b', host).textContent = v.s + '/' + v.d; $('.ar-now em', host).textContent = 'MAP ' + v.m;
+      $('.ar-pct b', host).textContent = pct + '%';
+      $('.ar-pct', host).className = 'ar-t ar-pct st-' + (z === 'low' ? 'crit' : pct > safe ? 'warn' : 'ok');
+      $('.ar-o', host).textContent = pct + '%';
+      r.value = pct; r.setAttribute('aria-valuetext', pct + '% drop: ' + v.s + '/' + v.d + ', MAP ' + v.m);
+      $('.ar-zone', host).innerHTML = '<p class="ar-zh"><span class="ar-dk"></span><b>' + esc({ ok: 'Safe pace', over: 'Too much for hour 1', low: 'Below the lower limit: ischemia', high: 'Above the upper limit: breakthrough', none: 'Not lowered yet' }[z]) + '</b></p><p class="ar-zt">' + fill(A.texts[z], o) + '</p>' + (c.note ? '<p class="ar-zt ar-cn">' + icon('star') + '<span>' + fill(c.note, o) + '</span></p>' : '');
+      var mx = A.max || 50, lp = Math.max(0, (1 - c.lo / m0) * 100);
+      r.style.setProperty('--ar-s', Math.min(100, safe / mx * 100).toFixed(1) + '%');
+      r.style.setProperty('--ar-l', Math.min(100, lp / mx * 100).toFixed(1) + '%');
+      pressed($$('.ar-p', host), function (b) { return +b.dataset.i === pi; });
+      var P = A.phases[pi];
+      $('.ar-pd', host).innerHTML = P ? '<p>' + fill(P.text, ctx) + '</p>' : '';
+      $('.ar-pd', host).setAttribute('style', P ? sevVars(P.sev || 'info') : '');
+    }
+    $$('.ar-cv .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ci = +b.dataset.i; paint(); }); });
+    r.addEventListener('input', function () { pct = +r.value; paint(); });
+    $$('.ar-p', host).forEach(function (b) { b.addEventListener('click', function () { pi = +b.dataset.i; var P = A.phases[pi]; if (P.pct != null) pct = P.pct; paint(); }); });
+    paint();
+  }
+  S.register('crisis', Crisis, 'crisis');
+  S.register('autoreg', Autoreg, 'autoreg');
 })();

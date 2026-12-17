@@ -36,7 +36,7 @@ hero badge from `page.format = { type: 'full'|'standard'|'quick', min }` ("Lesso
   flowcharts, shock and pacer labs in `assets/cardio/cardio.js` part 5), `modules/shock/hypovolemic.html`.
 - `standard` (~20–25 min, no 3D) — Key picture (one interactive hero infographic) → Bedside (monitor + hotspots, or a
   signs grid) → 1–2 topic sections → Fix it (steps + Give/Hold-if cards) → Watch for (red flags) → Mini case (3–5
-  "What's next?" steps) → Test (8 Q). Examples: `modules/cardiovascular/aortic.html` (+ `assets/cardio/aortic-data.js`), `modules/cardiovascular/cardiac-tamponade.html` (+ `assets/cardio/cardiac-tamponade-data.js`; key picture = `sac` P–V lab from cardio.js part 6).
+  "What's next?" steps) → Test (8 Q). Examples: `modules/cardiovascular/aortic.html` (+ `assets/cardio/aortic-data.js`), `modules/cardiovascular/cardiac-tamponade.html` (+ `assets/cardio/cardiac-tamponade-data.js`; key picture = `sac` P–V lab from cardio.js part 6), `modules/cardiovascular/hypertensive-crisis.html` (+ `assets/cardio/hypertensive-crisis-data.js`; key picture = `crisis` urgency-vs-emergency map + `autoreg` curve from cardio.js part 7).
 - `quick` (~5 min) — At a glance (flip-card deck) → 5 must-know icon chips → Red flags → Test (5 Q).
   Example: `modules/cardiovascular/vascular-interventions.html` (+ `assets/cardio/vascular-interventions-data.js`).
 
