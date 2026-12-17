@@ -25,7 +25,8 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '5. Cardiac tamponade' }],
     end: 'Done with cardiac tamponade?',
     next: { pre: 'Related', label: 'Obstructive shock: tamponade vs PTX vs PE', href: '../shock/obstructive.html#tamponade' },
-    endLinks: [{ label: '3D journey: obstructive shock (tamponade chapter)', href: '../shock/journey-obstructive.html', icon: 'cube' }]
+    endLinks: [{ label: '3D journey: obstructive shock (tamponade chapter)', href: '../shock/journey-obstructive.html', icon: 'cube' },
+      { label: 'Related: Cardiac surgery (post-op care)', href: 'cardiac-surgery.html', icon: 'heart' }]
   };
 
   /* ---------- page shell (STANDARD format: key picture → bedside → topic → fix → watch for → mini case → test) ---------- */

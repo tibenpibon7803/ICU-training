@@ -12,8 +12,8 @@
  * conduction delay. Circulation. 2019;140(8):e382-e482. Al-Khatib SM, Stevenson WG, Ackerman MJ, et al. 2017 AHA/ACC/HRS
  * guideline for management of patients with ventricular arrhythmias and the prevention of sudden cardiac death.
  * Circulation. 2018;138(13):e272-e391. Sandau KE, Funk M, Auerbach A, et al. Update to practice standards for
- * electrocardiographic monitoring in hospital settings. Circulation. 2017;136(19):e273-e344. Hartjes TM, ed. Core
- * Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. Elsevier; 2023. American Heart Association.
+ * electrocardiographic monitoring in hospital settings. Circulation. 2017;136(19):e273-e344. Hartjes TM, ed. AACN Core
+ * Curriculum for Progressive and Critical Care Nursing. 8th ed. Elsevier; 2023. American Heart Association.
  * 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care.
  * Circulation. 2025.
  */

@@ -40,6 +40,9 @@
       "bullets": ["Speed vs size: pericardial pressure–volume lab", "Pulsus paradoxus cuff lab & equalized pressures", "Post-op chest tubes, pericardiocentesis + mini case"] },
     { "name": "hypertensive-crisis", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Hypertensive crisis",
-      "bullets": ["Urgency vs emergency: it's the organ damage", "How fast to lower: autoregulation & the 25% rule", "Dissection, preeclampsia, stroke targets + IV drips"] }
+      "bullets": ["Urgency vs emergency: it's the organ damage", "How fast to lower: autoregulation & the 25% rule", "Dissection, preeclampsia, stroke targets + IV drips"] },
+    { "name": "cardiac-surgery", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Cardiac surgery",
+      "bullets": ["Every post-op line & tube in the first 24 h", "Bleeding vs low output vs vasoplegia", "Arrest after cardiac surgery (CALS) + mini case"] }
   ]
 }

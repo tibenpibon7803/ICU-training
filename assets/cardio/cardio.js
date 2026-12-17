@@ -86,6 +86,8 @@
  *   --- added for cardiac tamponade (generic): sac (pericardial pressure–volume lab): format in the "part 6" block.
  *   --- added for hypertensive crisis (generic): crisis (urgency vs emergency: BP dial + target-organ body map), autoreg
  *       (autoregulation curve + "how fast to lower" slider and timeline): formats in the "part 7" block at the END of this file.
+ *   --- added for cardiac surgery (generic): lines (lines / tubes / devices map on a body figure + time slider of the expected
+ *       course): format in the "part 8" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -2549,7 +2551,8 @@
   function Acls(host, data) {
     var A = data.acls, ti = 0, path = [];
     host.classList.add('acx');
-    host.innerHTML = '<div class="seg seg-sm acx-tabs" role="group" aria-label="Algorithm">' + A.tabs.map(function (t, i) {
+    // one tab only: no tab bar (generic, backward-compatible; pages with 2+ tabs unchanged)
+    host.innerHTML = '<div class="seg seg-sm acx-tabs" role="group" aria-label="Algorithm"' + (A.tabs.length < 2 ? ' hidden' : '') + '>' + A.tabs.map(function (t, i) {
       return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(t.sev || 'critical') + '">' + (t.icon ? icon(t.icon) : '') + '<b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
     }).join('') + '</div><div class="acx-flow" aria-live="polite"></div><div class="acx-hts"></div>';
     var flow = $('.acx-flow', host), hts = $('.acx-hts', host);
@@ -3190,4 +3193,100 @@
   }
   S.register('crisis', Crisis, 'crisis');
   S.register('autoreg', Autoreg, 'autoreg');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 8 (added for cardiac surgery; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   lines     "Lines, tubes and devices" map on a body figure + a time slider of the expected course.
+ *             { intro? (html), note? (html),
+ *               items:[{id, label, short? (chip text), icon?, pin:[x, y] (numbered pin, figure viewBox 300x520; patient's right =
+ *                 viewer's left), draw (svg markup drawn on the figure in the same viewBox), opt? (true = only some patients:
+ *                 drawn dashed, chip says "if used"), check:[html], normal:[html], flag:[html] (red flags),
+ *                 out? (phase index from which the device is usually out: drawn faded, chip struck through), outText? (html)}],
+ *               phases:[{id, label (e.g. '0 h'), sub?, sev?, title, course:[html] (expected course), problems:[{label, sev}]
+ *                 (typical problems in that window)}],
+ *               start?:{item (id), phase (index)}, labels?:{time, course, problems, check, normal, flag, out, opt, tap} }
+ *             Tap a pin on the figure or a chip beside it → check / expected / red-flag card. Drag the time slider (or tap a
+ *             phase) → devices that are usually out by then fade, and the expected course + typical problems update.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, sevVars = U.sevVars;
+  var icon = S.icon;
+  U.addIcons({
+    wire: '<path d="M3 20c4-4 4-10 9-10s5 6 9 2M18 8l3-3M6 18l-3 3"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function bodySVG() {   // front view, viewBox 300x520: outline stroke under a skin stroke = a soft silhouette
+    var limbs = 'M104 112 L76 206 L60 298M196 112 L224 206 L240 298M128 286 L122 398 L120 500M172 286 L178 398 L180 500';
+    var torso = 'M100 100 Q150 88 200 100 L208 150 Q206 230 198 292 L102 292 Q94 230 92 150 Z';
+    return '<g class="ln-body" aria-hidden="true">' +
+      '<path class="ln-out" d="' + limbs + '"/><path class="ln-skin" d="' + limbs + '"/>' +
+      '<path class="ln-outf" d="' + torso + '"/>' +
+      '<rect class="ln-outf" x="136" y="70" width="28" height="36" rx="8"/><ellipse class="ln-outf" cx="150" cy="46" rx="28" ry="32"/>' +
+      '<circle class="ln-outf" cx="58" cy="312" r="13"/><circle class="ln-outf" cx="242" cy="312" r="13"/>' +
+      '<path class="ln-line" d="M116 146 Q132 156 146 148M154 148 Q168 156 184 146"/></g>';
+  }
+  function Lines(host, data) {
+    var L = data.lines, items = L.items, P = L.phases;
+    var Lb = Object.assign({ time: 'Time after surgery', course: 'Expected course', problems: 'Typical problems now', check: 'Check', normal: 'Expected', flag: 'Red flag', out: 'usually out by now', opt: 'if used', tap: 'Tap a numbered pin or a chip.' }, L.labels || {});
+    var st = L.start || {}, cur = st.item || null, ph = st.phase || 0;
+    host.classList.add('ln');
+    host.innerHTML = (L.intro ? '<p class="ln-intro">' + L.intro + '</p>' : '') +
+      '<div class="card ln-card"><div class="ln-time"><div class="ln-tl"><span>' + icon('clock') + '<b>' + esc(Lb.time) + '</b></span><output class="ln-o"></output></div>' +
+      '<input type="range" class="ln-r rng-rev" min="0" max="' + (P.length - 1) + '" step="1" value="' + ph + '" aria-label="' + esc(Lb.time) + '">' +
+      '<ol class="ln-ph" style="--n:' + P.length + '">' + P.map(function (p, i) {
+        return '<li><button type="button" class="ln-p" data-i="' + i + '" style="' + sevVars(p.sev || 'info') + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button></li>';
+      }).join('') + '</ol></div>' +
+      '<div class="ln-grid"><figure class="ln-fig"><svg class="ln-svg" viewBox="0 0 300 520" role="img" aria-label="Patient after cardiac surgery with numbered lines, tubes and devices">' + bodySVG() +
+      items.map(function (it) { return '<g class="ln-dev' + (it.opt ? ' ln-optd' : '') + '" data-id="' + esc(it.id) + '">' + it.draw + '</g>'; }).join('') +
+      items.map(function (it, n) {
+        return '<g class="ln-pin" data-id="' + esc(it.id) + '" transform="translate(' + it.pin[0] + ' ' + it.pin[1] + ')"><circle r="12"/><text y="0" dy=".35em" text-anchor="middle">' + (n + 1) + '</text></g>';
+      }).join('') + '</svg></figure>' +
+      '<div class="ln-side"><div class="ln-chips" role="group" aria-label="Lines, tubes and devices">' + items.map(function (it, n) {
+        return '<button type="button" class="ln-c" data-id="' + esc(it.id) + '" aria-pressed="false"><span class="ln-n">' + (n + 1) + '</span><span class="ln-cl">' + esc(it.short || it.label) + (it.opt ? ' <small>' + esc(Lb.opt) + '</small>' : '') + '</span></button>';
+      }).join('') + '</div><div class="ln-d" aria-live="polite"></div></div></div>' +
+      '<div class="ln-now" aria-live="polite"></div></div>' + (L.note ? '<p class="fine ln-note">' + L.note + '</p>' : '');
+    var r = $('.ln-r', host);
+    function list(cls, ic, label, arr) {
+      return arr && arr.length ? '<div class="ln-k ' + cls + '"><p class="ln-kh">' + icon(ic) + '<b>' + esc(label) + '</b></p><ul>' + arr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '';
+    }
+    function isOut(it) { return it.out != null && ph >= it.out; }
+    function paint() {
+      var p = P[ph];
+      r.value = ph; r.setAttribute('aria-valuetext', p.label + (p.sub ? ' (' + p.sub + ')' : '') + ': ' + p.title);
+      $('.ln-o', host).textContent = p.label + (p.sub ? ' · ' + p.sub : '');
+      $('.ln-card', host).setAttribute('style', sevVars(p.sev || 'info'));
+      pressed($$('.ln-p', host), function (b) { return +b.dataset.i === ph; });
+      items.forEach(function (it) {
+        var o = isOut(it), on = it.id === cur;
+        $$('[data-id="' + it.id + '"]', host).forEach(function (n) { n.classList.toggle('out', o); n.classList.toggle('on', on); });
+      });
+      pressed($$('.ln-c', host), function (b) { return b.dataset.id === cur; });
+      var it = cur ? find(items, cur) : null, d = $('.ln-d', host);
+      if (!it) d.innerHTML = '<p class="ln-hint">' + icon('target') + '<span>' + esc(Lb.tap) + '</span></p>';
+      else {
+        var n = items.indexOf(it) + 1;
+        d.innerHTML = '<h4 class="ln-h"><span class="ln-n">' + n + '</span>' + esc(it.label) + (it.opt ? ' <small>(' + esc(Lb.opt) + ')</small>' : '') + '</h4>' +
+          (isOut(it) ? '<p class="ln-outl">' + icon('clock') + '<span><b>' + esc(p.label) + ': ' + esc(Lb.out) + '.</b> ' + (it.outText || '') + '</span></p>' : '') +
+          '<div class="ln-ks">' + list('ln-kc', 'search', Lb.check, it.check) + list('ln-kn', 'check', Lb.normal, it.normal) + list('ln-kf', 'warn', Lb.flag, it.flag) + '</div>';
+      }
+      $('.ln-now', host).innerHTML = '<p class="ln-nh">' + icon('clock') + '<span><b>' + esc(p.label) + (p.sub ? ' · ' + esc(p.sub) : '') + ':</b> ' + esc(p.title) + '</span></p><div class="ln-ng"><div><p class="eyebrow">' + esc(Lb.course) + '</p><ul class="ticks">' + p.course.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+        '<div><p class="eyebrow">' + esc(Lb.problems) + '</p><div class="ln-pr">' + p.problems.map(function (x) { return '<span class="ln-pb" style="' + sevVars(x.sev || 'moderate') + '">' + esc(x.label) + '</span>'; }).join('') + '</div></div></div>';
+    }
+    function pick(id, fromFig) {
+      cur = id; paint();
+      if (fromFig) { var d = $('.ln-d', host); if (d && d.getBoundingClientRect && d.getBoundingClientRect().top > window.innerHeight - 80 && d.scrollIntoView && !U.reduced()) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }
+    $$('.ln-c', host).forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.id); }); });
+    $$('.ln-pin, .ln-dev', host).forEach(function (g) { g.addEventListener('click', function () { pick(g.getAttribute('data-id'), true); }); });
+    $$('.ln-p', host).forEach(function (b) { b.addEventListener('click', function () { ph = +b.dataset.i; paint(); }); });
+    r.addEventListener('input', function () { ph = +r.value; paint(); });
+    paint();
+  }
+  S.register('lines', Lines, 'lines');
 })();
