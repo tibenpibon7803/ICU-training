@@ -95,7 +95,8 @@
  *   Overview types items: {name, icon, line, href?, badge? (link badge text, default 'Open')}
  *   Overview page: scale (data.scale: normal/shock/formula html), types, circuit, profiles, guess (data.profiles)
  *
- * PUBLIC API: ShockUI.mount, register(name, fn, dataKey) (add-on components, e.g. assets/cardio/cardio.js), util,
+ * PUBLIC API: ShockUI.mount, register(name, fn, dataKey) (add-on components, e.g. assets/cardio/cardio.js),
+ *             addRhythm(id, {label, pulseless?, wave(gt, hr, res), beat?(gt, hr)}) (add-on monitor rhythms; see Monitor), util,
  *             Monitor (vitals.rhythm / st / lead: see Monitor), Patient, icon, components, SEV, SEV_T, simKit, ranges
  */
 (function () {
@@ -319,9 +320,19 @@
   // heart block, narrow junctional escape) | 'chbw' (wide ventricular escape) | 'asys'. vitals.st = ST shift in mm.
   var PULSELESS = { vf: 1, asys: 1, pvt: 1 };
   var RHY_LABEL = { sinus: '', vf: 'VF', vt: 'VT', pvt: 'pulseless VT', chb: '3° AV block', chbw: '3° AV block', asys: 'Asystole' };
+  // Add-on rhythms (generic, backward-compatible): ShockUI.addRhythm(id, {label, pulseless?, wave(gt, hr, res) -> mV
+  // (sinus R ≈ 1), beat?(gt, hr) -> {since (s since the last PERFUSED beat), rr (s)} (ART + pleth follow it)}).
+  // Built-in ids above are never replaced. Used by assets/cardio/cardio.js (rhythm library: AF, flutter, paced ...).
+  var RHY_EXT = {};
+  function addRhythm(id, def) {
+    if (!id || !def || !def.wave || RHY_LABEL.hasOwnProperty(id) && !RHY_EXT[id]) return false;
+    RHY_EXT[id] = def; RHY_LABEL[id] = def.label || ''; if (def.pulseless) PULSELESS[id] = 1; else delete PULSELESS[id];
+    return true;
+  }
   function sig(x) { return 1 / (1 + Math.exp(-x)); }
   function wideQRS(t) { return 0.85 * gauss(t, 0.12, 0.035) - 0.55 * gauss(t, 0.2, 0.04) - 0.3 * gauss(t, 0.36, 0.06); }
-  function ecgRhythm(rh, t, T, gt, ap, st) {
+  function ecgRhythm(rh, t, T, gt, ap, st, res) {
+    if (RHY_EXT[rh]) return RHY_EXT[rh].wave(gt, 60 / T, res || 0.01);
     if (rh === 'vf') return 0.1 + (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.45 * gt)) * (0.2 * Math.sin(2 * Math.PI * 5.1 * gt) + 0.12 * Math.sin(2 * Math.PI * 3.3 * gt + 1) + 0.07 * Math.sin(2 * Math.PI * 7.7 * gt + 2));
     if (rh === 'asys') return 0.015 * Math.sin(2 * Math.PI * 0.7 * gt);
     if (rh === 'vt' || rh === 'pvt') return 0.95 * Math.sin(2 * Math.PI * t / T) * (0.75 + 0.25 * Math.sin(2 * Math.PI * t / T * 2 + 1));
@@ -398,7 +409,7 @@
     var W = 0, H = 0, dpr = 1, x = 0, prev = null, tb = 0, rp = 0, acc = 0, raf = 0, last = 0, visible = !('IntersectionObserver' in window), beatTimer = 0;   // offscreen until the first IO callback: set() snaps numbers to targets
     var SPEED = opts.compact ? 70 : 95; // px per second
     var tgt = { hr: 78, sbp: 120, dbp: 78, spo2: 98, rr: 16, pleth: 1, temp: 36.9, uo: 60, cr: 1.5, lact: 1, st: 0 };
-    var gt = 0, ap = 0, beatN = 0;
+    var gt = 0, ap = 0, beatN = 0, lastSince = 0;
     function rhy() { return tgt.rhythm || 'sinus'; }
     function noPulse() { return !!PULSELESS[rhy()]; }
     var cur = Object.assign({}, tgt);
@@ -411,11 +422,19 @@
     }
     function sample() {
       var T = 60 / Math.max(20, cur.hr);
-      var e = ecgRhythm(rhy(), tb, T, gt, ap, cur.st || 0);
-      var np = noPulse();
-      var art = np ? 0 : pulseShape(tb - 0.2, T, 0.09, true);
+      var e = ecgRhythm(rhy(), tb, T, gt, ap, cur.st || 0, 1 / SPEED);
+      var np = noPulse(), X = RHY_EXT[rhy()], xb = X && X.beat && !np ? X.beat(gt, cur.hr) : null;
+      var art, pl;
+      if (xb) {   // add-on rhythm: pressure + pleth follow its own (possibly irregular) perfused beats
+        art = Math.max(0, pulseShape(xb.since - 0.2, Math.max(0.3, xb.rr), 0.09, true));
+        pl = Math.max(0, pulseShape(xb.since - 0.3, Math.max(0.3, xb.rr), 0.13, false));
+        if (xb.since < lastSince) flash();
+        lastSince = xb.since;
+      } else {
+        art = np ? 0 : pulseShape(tb - 0.2, T, 0.09, true);
+        pl = np ? 0 : pulseShape(tb - 0.3, T, 0.13, false);
+      }
       var p = np ? 12 + 2 * Math.sin(2 * Math.PI * 0.6 * gt) : cur.dbp + art * (cur.sbp - cur.dbp);
-      var pl = np ? 0 : pulseShape(tb - 0.3, T, 0.13, false);
       var r = 0.5 - 0.5 * Math.cos(2 * Math.PI * rp);
       // optional (generic): ecgAmp (QRS voltage ×, e.g. 0.45 = low voltage), alternans (0–1 beat-to-beat QRS height swing),
       // paradox (mmHg: ART + pleth fall with each spontaneous inspiration = pulsus paradoxus). Absent = unchanged.
@@ -435,7 +454,7 @@
       if (gt > 1e4) gt = 0;
       if (ap > 72) ap -= 72;
       if (tb >= T) { tb -= T; beatN += 1; }
-      if (before < 0.17 && tb >= 0.17 && !noPulse()) flash();
+      if (before < 0.17 && tb >= 0.17 && !noPulse() && !(RHY_EXT[rhy()] && RHY_EXT[rhy()].beat)) flash();
       rp = (rp + dt * cur.rr / 60) % 1;
     }
     function flash() {
@@ -465,14 +484,14 @@
       if (!W) return;
       ctx.clearRect(0, 0, W, H);
       ctx.lineWidth = 2; ctx.lineJoin = 'round';
-      var saveTb = tb, saveRp = rp, saveGt = gt, saveAp = ap; tb = 0; rp = 0.2;
+      var saveTb = tb, saveRp = rp, saveGt = gt, saveAp = ap, saveLs = lastSince; tb = 0; rp = 0.2;
       var p = null;
       for (var px = 0; px < W; px += 1) {
         var pt = { x: px, y: sample() };
         if (p) seg(p, pt);
         p = pt; advance(1 / SPEED);
       }
-      tb = saveTb; rp = saveRp; gt = saveGt; ap = saveAp;
+      tb = saveTb; rp = saveRp; gt = saveGt; ap = saveAp; lastSince = saveLs;
     }
     function prefill() { drawStatic(); x = 0; prev = null; }
     function step(px) {
@@ -2153,5 +2172,5 @@
   function register(name, fn, need) { REG[name] = fn; if (need) NEEDS[name] = need; }
   function addIcons(o) { Object.keys(o || {}).forEach(function (k) { if (!IC[k]) IC[k] = o[k]; }); }
   var util = { addIcons: addIcons, $: $, $$: $$, esc: esc, el: el, uid: uid, clamp: clamp, lerp: lerp, sevVars: sevVars, reduced: reduced, warn: warn, gauss: gauss, Hotspots: Hotspots };
-  window.ShockUI = { mount: mount, register: register, util: util, Monitor: Monitor, Patient: Patient, icon: icon, components: REG, SEV: SEV, SEV_T: SEV_T, simKit: simKit, ranges: DEF_RANGES };
+  window.ShockUI = { mount: mount, register: register, addRhythm: addRhythm, util: util, Monitor: Monitor, Patient: Patient, icon: icon, components: REG, SEV: SEV, SEV_T: SEV_T, simKit: simKit, ranges: DEF_RANGES };
 })();

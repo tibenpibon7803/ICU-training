@@ -31,7 +31,7 @@
  *               t1? (problem id = thrombus), texts:{ok, bad, type1, type2 (html)} }
  *   troponin  { curves:[{id, label, color, pts:[[hours, ×URL]]}], phases:[{to (h), text}], draws?:{label, at:[h,h], text}}
  *   timeline  { paths:[{id, label, sub?, max (min), marks:[{t, at? (label), short, sev, icon?, detail (html)}]}], note? (html) }
- *   meds      { labels?:{give, hold, tap, all?, filter?}, groups?:[{id, label}] (filter chips; optional),
+ *   meds      { labels?:{give, hold, tap, all?, filter?}, groups?:[{id, label}] (filter chips; optional), start? (group id shown first),
  *               items:[{id, name, icon?, dose (html), give:[html], hold:[html], tag?, group? (id from groups)}] }
  *   contra    { title, prompt, items:[{text, kind:'abs'|'rel'|'no', why}], labels?:{abs, rel, no} }
  *   complications { phases:[{id, label}], items:[{id, label, phase, when, sev, icon?, pin:[x,y] (viewBox 420x300),
@@ -78,6 +78,9 @@
  *       classify picture type vis:{type:'obst', kind}: formats in the "part 3" block at the END of this file.
  *   --- added for distributive shock (generic): receptors (vasopressor receptor explorer + escalation ladder), criteria
  *       (definition checker, e.g. Sepsis-3), classify picture type vis:{type:'vessel', kind}: formats in the "part 4" block.
+ *   --- added for dysrhythmias (generic): rhythm library (CardioUI.rhythm; also registered as bedside-monitor rhythms), strips
+ *       (rhythm-strip explorer + "Name that rhythm"), conduction, rtools (6-s rate, 5 steps, QTc), acls (decision flowcharts +
+ *       H's & T's), shocks (defibrillator trainer), pacer (pacing lab): formats in the "part 5" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -656,6 +659,8 @@
         $$('.med', host).forEach(function (b) { b.hidden = g !== '*' && b.dataset.g !== g; });
       });
     });
+    // optional M.start = group id shown first (shorter page on phones); default = All
+    var st0 = M.start && $('.meds-f .chip-b[data-g="' + M.start + '"]', host); if (st0) st0.click();
   }
 
   /* ------------------------------------------------------------ "tap the contraindications" game */
@@ -1923,4 +1928,881 @@
 
   S.register('receptors', Receptors, 'receptors');
   S.register('criteria', Criteria, 'criteria');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 5 (added for dysrhythmias; generic, backward-compatible). Same loading rules as above.
+ *
+ * RHYTHM LIBRARY  CardioUI.rhythm — procedural ECG (lead II, mV; 25 mm/s, 10 mm/mV on strips). Every rhythm is a
+ *   repeating schedule of P waves, QRS-T complexes, pacer spikes and/or a continuous baseline (fibrillatory /
+ *   flutter / VF / torsades), so strips loop seamlessly and the bedside monitor can show it.
+ *   ids: nsr, sbrady, stach, sarr, pac, afib, flutter, svt, mat, wap, junc, ajunc, avb1, wenck, mobitz2, chb3, pvc,
+ *        bigem, idio, aivr, vtm, tdp, vfib, asystole, pea, apace, vpace, dpace, ftc, fts (undersensing),
+ *        ovs (oversensing / failure to pace), tcp (transcutaneous, capture), tcpnc (transcutaneous, no capture).
+ *   API: rhythm.sched(id, rate?) -> {P (loop s), ev:[...], cont?}, rhythm.sample(sched, t) -> mV,
+ *        rhythm.strip(id | sched, opts?) -> svg html  (opts: {rate, sec (6), h (mm, 30), anim (scroll), marks (sync
+ *          triangles on R waves), cls, label (aria), over (extra svg in mm units), from (start s)}),
+ *        rhythm.qrs(sched) -> [{t, perf, k}] (QRS onsets), rhythm.ps(sched) -> [{t}] (P onsets),
+ *        rhythm.pacer(o) -> sched (VVI pacing model: {rate, output, thr, sens, rAmp?, tAmp?, noise?, miss?, off?,
+ *          under:'mobitz'|'chb'|'sinus'})
+ *   Every library rhythm is also registered as a bedside-monitor rhythm (ShockUI.addRhythm): vitals.rhythm = id
+ *   (the monitor's own built-ins 'sinus', 'vf', 'vt', 'pvt', 'chb', 'chbw', 'asys' are unchanged).
+ *
+ * DATA FORMAT  (? = optional)
+ *   strips    { intro? (html), groups:[{id, label, sev?}], items:[{id, rhythm (library id), rate?, name, short?, group, sev,
+ *                 crit:{rate, reg, p, pr, qrs} (criteria chips), look (html), stable:[html], unstable:[html],
+ *                 stableLabel?, unstableLabel? (e.g. 'Pulse' / 'No pulse'), meds?:[text], note? (html), game? (false = not
+ *                 in the game)}],
+ *               game?:{title?, prompt?, rounds? (default 10)}, labels?:{...} }
+ *               Rhythm-strip explorer: group chips → rhythm chips → animated 6-s strip + criteria + stable/unstable
+ *               actions + meds; "Name that rhythm" game (random strip, 4 choices, streak).
+ *   conduction { intro? (html), waves:[{id:'p'|'pr'|'qrs'|'st'|'t'|'qt', label, norm, text (html), parts:[part ids]}],
+ *                parts:{sa, atria, av, his, bb, purk, vent: label} }  Conduction system synced to a live ECG beat;
+ *                tap a wave / interval to measure it (calipers) and light up where it comes from.
+ *   rtools    { rate?:{strips:[{rhythm, rate?, label}], note? (html)},
+ *               steps?:{examples:[{rhythm, rate?, label, name, notes:{rate, reg, p, pr, qrs} (html)}]},
+ *               qtc?:{...one ShockUI 'calc' tab (assets/cardio/cardio.js part 2)} }
+ *               Tabs: 6-second rate method, 5-step interpretation (auto overlays from the schedule), QTc calculator.
+ *   acls      { tabs:[{id, label, sub?, icon?, sev?, start (node id), hts? (true = show data.acls.hts under it),
+ *                 nodes:{<id>:{title, text? (html), sev?, opts?:[{label, to, sev?}], do?:[html], drugs?:[{name, dose (html)}],
+ *                 note? (html)}}}],
+ *               hts?:{title?, items:[{id, label, group:'H'|'T', clue (html), fix (html)}]} }
+ *               Tappable ACLS flowcharts: each answer reveals the next box (path kept as a mini flowchart).
+ *   shocks    { modes:[{id, label, sub?, sev?, rhythm, rate?, needSync (bool), after (rhythm id), afterRate?,
+ *                 rows:[{label, html}], ok (html), noSync? (html: shock pressed with SYNC on but no R waves),
+ *                 rOnT? (html: unsynchronized shock on a T wave)}],
+ *               safety?:[html] (the "clear" chant / checks), pads?:[{id, label, text (html)}] }
+ *               Defibrillator trainer: SYNC → Charge → Clear → Shock, sync markers on R waves, R-on-T demo, pad positions.
+ *   pacer     { gen?:{intro? (html), thr (mA), under?, rates:[..], outputs:[..], sens:[..], start:{rate, output, sens},
+ *                 texts:{ok, ftc, under, over, async? } (html)},
+ *               cases?:[{id, label?, set:{rate, output, sens}, thr?, under?, problem (problem id), fix (fix id), why (html)}],
+ *               problems?:[{id, label}], fixes?:[{id, label}],
+ *               tcp?:{thr (mA), rate, steps:[html], pulse:{carotid (html), femoral (html)}},
+ *               nbg?:{letters:[{pos, label, opts:[{k, label}]}], presets:[{code, text (html)}]},
+ *               icd?:[{icon?, label, text (html)}] }
+ *               Pacing lab: temporary pulse generator (rate / output mA / sensitivity mV → live strip), malfunction
+ *               troubleshooting game (problem + fix), transcutaneous pacing (mA to capture, femoral pulse), NBG code.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid, reduced = U.reduced;
+  var icon = S.icon;
+  U.addIcons({
+    paddle: '<rect x="3" y="7" width="7" height="11" rx="2"/><rect x="14" y="7" width="7" height="11" rx="2"/><path d="M6.5 7V4M17.5 7V4"/>',
+    sync: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',
+    pacer: '<rect x="3" y="6" width="10" height="12" rx="3"/><path d="M13 12h3l2-4 2 8 1-4h2"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function G(x, m, s) { var d = (x - m) / s; return Math.exp(-0.5 * d * d); }
+  function AG(x, m, sl, sr) { var d = (x - m) / (x < m ? sl : sr); return Math.exp(-0.5 * d * d); }
+  function rng(seed) { var a = (seed >>> 0) || 1; return function () { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
+  var TAU = 2 * Math.PI;
+
+  /* ------------------------------------------------------------ rhythm library */
+  // QRS shapes, u = s from QRS onset (lead II)
+  var QRS = {
+    n: function (u) { return -0.08 * G(u, 0.012, 0.006) + 1.05 * G(u, 0.04, 0.0095) - 0.24 * G(u, 0.066, 0.008); },
+    b: function (u) { return -0.06 * G(u, 0.012, 0.006) + 0.92 * G(u, 0.045, 0.012) - 0.34 * G(u, 0.1, 0.024); },
+    v: function (u) { return 0.95 * G(u, 0.06, 0.027) - 0.4 * G(u, 0.135, 0.026); },
+    vt: function (u) { return 0.9 * G(u, 0.07, 0.034) - 0.55 * G(u, 0.19, 0.042); },
+    p: function (u) { return 0.3 * G(u, 0.035, 0.016) - 0.85 * G(u, 0.1, 0.03) + 0.08 * G(u, 0.165, 0.03); },
+    tc: function (u) { return 0.45 * G(u, 0.05, 0.03) - 1.0 * G(u, 0.14, 0.04); }
+  };
+  // T wave per shape: [amp, peak offset from QRS onset (null = from the QT rule), sigma left, sigma right]
+  var TW = { n: [0.28, null, 0.05, 0.036], b: [-0.14, null, 0.05, 0.04], v: [-0.36, 0.33, 0.06, 0.05], vt: [0, 0.3, 0.05, 0.05], p: [0.3, 0.36, 0.06, 0.05], tc: [0.32, 0.4, 0.07, 0.06] };
+  function regular(rate, P0) { var RR = 60 / rate, N = Math.max(1, Math.round(rate * (P0 || 6) / 60)); return { RR: RR, N: N, P: N * RR }; }
+  function P_(ev, onset, a, w) { ev.push({ k: 'p', t: onset + 0.05 * (w || 1), a: a == null ? 0.15 : a, w: w || 1 }); }
+  function Q_(ev, t, m, o) { ev.push(Object.assign({ k: 'q', t: t, m: m || 'n', a: 1, rr: 0.8, perf: true }, o || {})); }
+  function SP(ev, t, a, ch) { ev.push({ k: 's', t: t, a: a || 1.4, ch: ch || 'v' }); }
+  function normRR(list, P) { var s = list.reduce(function (x, y) { return x + y; }, 0); return list.map(function (x) { return x * P / s; }); }
+  function fromRR(rrs, start, each) { var t = start; rrs.forEach(function (rr, i) { each(t, rr, i); t += rr; }); }
+  function sinusLike(rate, pr, m, o) {
+    var R = regular(rate), ev = [];
+    for (var i = 0; i < R.N; i++) { var t = 0.2 + i * R.RR; if (pr) P_(ev, t - pr); Q_(ev, t, m, Object.assign({ rr: R.RR }, o || {})); }
+    return { P: R.P, ev: ev };
+  }
+  function fib(t) { return (0.75 + 0.25 * Math.sin(TAU * t / 3)) * (0.045 * Math.sin(TAU * 37 / 6 * t) + 0.035 * Math.sin(TAU * 29 / 6 * t + 1.3) + 0.028 * Math.sin(TAU * 47 / 6 * t + 2.1) + 0.02 * Math.sin(TAU * 53 / 6 * t + 0.4)); }
+  function saw(t) { var ph = (t / 0.2) % 1; if (ph < 0) ph += 1; return ph < 0.72 ? 0.07 - 0.3 * (ph / 0.72) : -0.23 + 0.3 * ((ph - 0.72) / 0.28); }
+  function vfw(t) { return (0.62 + 0.28 * Math.sin(TAU * 0.5 * t + 0.5)) * (0.48 * Math.sin(TAU * 25 / 6 * t) + 0.3 * Math.sin(TAU * 19 / 6 * t + 1) + 0.2 * Math.sin(TAU * 33 / 6 * t + 2) + 0.12 * Math.sin(TAU * 41 / 6 * t + 0.4)); }
+  function tdpw(t) { var A = 0.95 * Math.sin(TAU * t / 3), f = 4; return A * (Math.sin(TAU * f * t) + 0.35 * Math.sin(2 * TAU * f * t + 0.9)) * 0.8; }
+
+  var LIB = {};
+  function def(id, label, rate, build, o) { LIB[id] = Object.assign({ id: id, label: label, rate: rate, build: build }, o || {}); }
+  def('nsr', 'Sinus rhythm', 80, function (r) { return sinusLike(r, 0.16); });
+  def('sbrady', 'Sinus bradycardia', 50, function (r) { return sinusLike(r, 0.17); });
+  def('stach', 'Sinus tachycardia', 120, function (r) { return sinusLike(r, 0.13, 'n', { ta: 0.24 }); });
+  def('sarr', 'Sinus arrhythmia', 70, function (r) {
+    var N = Math.max(3, Math.round(r / 10)), rr = [], ev = [], i;
+    for (i = 0; i < N; i++) rr.push(1 + 0.3 * Math.sin(TAU * i / N));
+    fromRR(normRR(rr, 6), 0.2, function (t, x) { P_(ev, t - 0.16); Q_(ev, t, 'n', { rr: x }); });
+    return { P: 6, ev: ev };
+  });
+  def('pac', 'Sinus rhythm with PACs', 80, function () {
+    var ev = [], rr = [0.78, 0.78, 0.5, 0.92, 0.78, 0.78, 0.5, 0.96];
+    fromRR(rr, 0.2, function (t, x, i) {
+      if (i === 3 || i === 7) { ev.push({ k: 'p', t: t - 0.14 + 0.04, a: 0.11, w: 0.75 }); ev.push({ k: 'p', t: t - 0.14 + 0.085, a: -0.05, w: 0.5 }); }
+      else P_(ev, t - 0.16);
+      Q_(ev, t, 'n', { rr: x });
+    });
+    return { P: 6, ev: ev };
+  });
+  def('afib', 'Atrial fibrillation', 100, function (r) {
+    var N = Math.max(3, Math.round(r / 10)), R = rng(7 + N), rr = [], ev = [];
+    for (var i = 0; i < N; i++) rr.push(0.55 + R() * 0.75);
+    fromRR(normRR(rr, 6), 0.15, function (t, x) { Q_(ev, t, 'n', { rr: x, ta: 0.2 }); });
+    return { P: 6, ev: ev, cont: fib };
+  }, { irregular: true });
+  def('flutter', 'Atrial flutter', 75, function (r) {
+    var k = clamp(Math.round(300 / r), 2, 4), P = k === 3 ? 6 : 6.4, n = Math.round(P / 0.2), ev = [];
+    for (var j = 0; j * k < n; j++) Q_(ev, j * k * 0.2 + 0.15, 'n', { rr: k * 0.2, ta: 0.1 });
+    return { P: P, ev: ev, cont: saw };
+  });
+  def('svt', 'SVT (AVNRT)', 180, function (r) { return sinusLike(r, 0, 'n', { ta: 0.2 }); });
+  def('mat', 'Multifocal atrial tachycardia', 110, function (r) {
+    var N = Math.max(4, Math.round(r / 10)), R = rng(31), rr = [], ev = [], PA = [0.18, 0.07, -0.08, 0.13, 0.11], PW = [0.75, 1.2, 0.9, 1, 0.65];
+    for (var i = 0; i < N; i++) rr.push(0.7 + R() * 0.6);
+    fromRR(normRR(rr, 6), 0.25, function (t, x, j) { var m = j % 5, pr = 0.12 + ((j * 7) % 5) * 0.02; P_(ev, t - pr, PA[m], PW[m]); Q_(ev, t, 'n', { rr: x, ta: 0.22 }); });
+    return { P: 6, ev: ev };
+  }, { irregular: true });
+  def('wap', 'Wandering atrial pacemaker', 70, function () {
+    var ev = [], rr = [0.86, 0.9, 0.82, 0.88, 0.84, 0.9, 0.8], A = [0.16, 0.12, 0.07, 0.03, -0.05, 0.06, 0.12], PR = [0.18, 0.17, 0.15, 0.13, 0.12, 0.14, 0.17];
+    fromRR(normRR(rr, 6), 0.25, function (t, x, i) { P_(ev, t - PR[i], A[i], 0.9); Q_(ev, t, 'n', { rr: x }); });
+    return { P: 6, ev: ev };
+  });
+  def('junc', 'Junctional rhythm', 50, function (r) {
+    var R = regular(r), ev = [];
+    for (var i = 0; i < R.N; i++) { var t = 0.3 + i * R.RR; P_(ev, t - 0.11, -0.14, 0.9); Q_(ev, t, 'n', { rr: R.RR }); }
+    return { P: R.P, ev: ev };
+  });
+  def('ajunc', 'Accelerated junctional', 80, function (r) {
+    var R = regular(r), ev = [];
+    for (var i = 0; i < R.N; i++) { var t = 0.2 + i * R.RR; Q_(ev, t, 'n', { rr: R.RR }); P_(ev, t + 0.13, -0.1, 0.8); }
+    return { P: R.P, ev: ev };
+  });
+  def('avb1', 'First-degree AV block', 70, function (r) { return sinusLike(r, 0.3); });
+  def('wenck', 'Second-degree type I (Wenckebach)', 60, function () {
+    var ev = [], PRS = [0.18, 0.28, 0.35, null];
+    for (var i = 0; i < 8; i++) { var p = 0.1 + i * 0.75, pr = PRS[i % 4]; P_(ev, p); if (pr) Q_(ev, p + pr, 'n', { rr: 0.9 }); }
+    return { P: 6, ev: ev };
+  });
+  def('mobitz2', 'Second-degree type II (Mobitz II)', 60, function () {
+    var ev = [];
+    for (var i = 0; i < 8; i++) { var p = 0.1 + i * 0.75; P_(ev, p); if (i % 4 !== 3) Q_(ev, p + 0.18, 'b', { rr: 0.75 }); }
+    return { P: 6, ev: ev };
+  });
+  def('chb3', 'Third-degree (complete) AV block', 40, function (r) {
+    var ev = [], N = Math.max(1, Math.round(r * 12 / 60)), RR = 12 / N, i;
+    // 18 P waves per 12 s (PP 0.667 s, atrial 90): RR / PP is never a whole number (40/min: 2.25; 34–35/min: 2.57),
+    // so P waves truly march through (P-to-QRS varies beat to beat, some buried in QRS / T) instead of looking like
+    // 2:1 block, and without a steady PR drift that could pass for Wenckebach.
+    for (i = 0; i < 18; i++) P_(ev, 0.1 + i * 12 / 18, 0.2);
+    for (i = 0; i < N; i++) Q_(ev, 0.55 + i * RR, 'v', { rr: RR, a: 0.9 });
+    return { P: 12, ev: ev };
+  }, { atrial: 90 });
+  def('pvc', 'Sinus rhythm with a PVC', 80, function () {
+    var ev = [], i;
+    for (i = 0; i < 8; i++) {
+      var t = 0.2 + i * 0.75;
+      P_(ev, t - 0.16);
+      if (i === 5) continue;                     // this sinus P is buried in the PVC: not conducted
+      Q_(ev, t, 'n', { rr: 0.75 });
+    }
+    Q_(ev, 0.2 + 4 * 0.75 + 0.44, 'v', { rr: 0.44, pvc: true });
+    return { P: 6, ev: ev };
+  });
+  def('bigem', 'Ventricular bigeminy', 80, function () {
+    var ev = [];
+    for (var i = 0; i < 8; i++) { var t = 0.2 + i * 0.75; P_(ev, t - 0.16); if (i % 2 === 0) { Q_(ev, t, 'n', { rr: 1.06 }); Q_(ev, t + 0.44, 'v', { rr: 0.44, pvc: true }); } }
+    return { P: 6, ev: ev };
+  });
+  def('idio', 'Idioventricular rhythm', 30, function (r) { return sinusLike(r, 0, 'v'); });
+  def('aivr', 'Accelerated idioventricular (AIVR)', 70, function (r) { return sinusLike(r, 0, 'v'); });
+  def('vtm', 'Monomorphic VT', 170, function (r) { return sinusLike(r, 0, 'vt'); });
+  def('tdp', 'Torsades de pointes', 240, function () { return { P: 6, ev: [], cont: tdpw }; }, { pulseless: false });
+  def('vfib', 'Ventricular fibrillation', 0, function () { return { P: 6, ev: [], cont: vfw }; }, { pulseless: true });
+  def('asystole', 'Asystole', 0, function () { return { P: 6, ev: [], cont: function (t) { return 0.012 * Math.sin(TAU * t / 3) + 0.006 * Math.sin(TAU * 7 * t / 6); } }; }, { pulseless: true });
+  def('pea', 'PEA', 60, function (r) { var s = sinusLike(r, 0.18, 'n', { a: 0.75, perf: false }); return s; }, { pulseless: true });
+  def('apace', 'Atrial paced (AAI)', 70, function (r) {
+    var R = regular(r), ev = [];
+    for (var i = 0; i < R.N; i++) { var s = 0.15 + i * R.RR; SP(ev, s, 1.1, 'a'); P_(ev, s + 0.02, 0.13, 1.1); Q_(ev, s + 0.2, 'n', { rr: R.RR }); }
+    return { P: R.P, ev: ev };
+  });
+  def('vpace', 'Ventricular paced (VVI)', 70, function (r) {
+    var R = regular(r), ev = [];
+    for (var i = 0; i < R.N; i++) { var s = 0.2 + i * R.RR; SP(ev, s, 1.4); Q_(ev, s + 0.004, 'p', { rr: R.RR, paced: true }); }
+    return { P: R.P, ev: ev };
+  });
+  def('dpace', 'Dual-chamber paced (DDD)', 70, function (r) {
+    var R = regular(r), ev = [];
+    for (var i = 0; i < R.N; i++) { var s = 0.15 + i * R.RR; SP(ev, s, 1.1, 'a'); P_(ev, s + 0.02, 0.12, 1.1); SP(ev, s + 0.17, 1.4); Q_(ev, s + 0.174, 'p', { rr: R.RR, paced: true }); }
+    return { P: R.P, ev: ev };
+  });
+  // Paced rhythms with malfunctions come from the VVI model below.
+  def('ftc', 'Failure to capture', 70, function () { return pacer({ rate: 70, output: 5, thr: 2, sens: 2, under: 'chb', miss: [2, 4, 5] }); });
+  def('fts', 'Undersensing (failure to sense)', 60, function () { return pacer({ rate: 60, output: 5, thr: 1, sens: 20, under: 'sinus' }); });
+  def('ovs', 'Oversensing (failure to pace)', 70, function () { return pacer({ rate: 70, output: 5, thr: 1, sens: 0.5, under: 'chb', noise: [[2.0, 3.6]] }); });
+  def('tcp', 'Transcutaneous pacing: capture', 70, function (r) {
+    var R = regular(r), ev = [], i;
+    for (i = 0; i < 16; i++) P_(ev, 0.1 + i * 0.75);
+    for (i = 0; i < R.N; i++) { var s = 0.25 + i * R.RR; SP(ev, s, 2.2, 't'); Q_(ev, s + 0.03, 'tc', { rr: R.RR, paced: true }); }
+    return { P: R.N * R.RR, ev: ev.filter(function (e) { return e.t < R.N * R.RR; }) };
+  });
+  def('tcpnc', 'Transcutaneous pacing: no capture', 70, function () {
+    var ev = [], i;
+    for (i = 0; i < 16; i++) P_(ev, 0.1 + i * 0.75);
+    for (i = 0; i < 14; i++) SP(ev, 0.25 + i * (60 / 70), 2.2, 't');
+    for (i = 0; i < 7; i++) Q_(ev, 0.55 + i * 12 / 7, 'v', { rr: 12 / 7, a: 0.9 });
+    return { P: 12, ev: ev.filter(function (e) { return e.t < 12; }) };
+  });
+
+  /* VVI pacing model (temporary transvenous pacer teaching model).
+   *   o.rate (ppm), o.output (mA), o.thr (capture threshold mA), o.sens (mV; LOWER number = MORE sensitive),
+   *   o.off (true = no output at all: battery / connection failure),
+ *   o.miss ([spike numbers in the 0–6 s window that fail to capture anyway: intermittent loss of capture]),
+ *   o.rAmp (intrinsic R wave as seen by the lead, default 5 mV), o.tAmp (T wave, default 0.8 mV), o.noise ([[t0, t1]]
+   *   myopotential bursts, ~1.5 mV), o.under: 'chb' (P waves only, no escape), 'mobitz' (sinus 80 with dropped beats),
+   *   'sinus' (sinus 70). Sensed events reset the escape timer; a spike captures if output >= thr and the ventricle is
+   *   not refractory (0.3 s after a depolarization). Simulated from -6 s so the 0–6 s window is steady state. */
+  function pacer(o) {
+    var rate = o.rate || 60, esc0 = 60 / rate, out = o.output == null ? 5 : o.output, thr = o.thr || 1, sens = o.sens == null ? 2 : o.sens;
+    var rAmp = o.rAmp || 5, tAmp = o.tAmp || 0.8, noiseAmp = 1.5;
+    var under = o.under || 'mobitz', P = 6, intr = [], pw = [], k, t;
+    if (under === 'sinus') { for (k = -7; k < 7; k++) { t = 0.2 + k * (60 / 70); pw.push(t - 0.16); intr.push(t); } }
+    else if (under === 'mobitz') { for (k = -8; k < 8; k++) { t = 0.15 + k * 0.75; pw.push(t); if (((k % 4) + 4) % 4 !== 2) intr.push(t + 0.18); } }
+    else { for (k = -8; k < 8; k++) pw.push(0.1 + k * 0.75); }
+    var noise = [];
+    (o.noise || []).forEach(function (n) { noise.push([n[0] - P, n[1] - P]); noise.push(n); });
+    var noisy = function (x) { for (var i = 0; i < noise.length; i++) if (x >= noise[i][0] && x <= noise[i][1]) return true; return false; };
+    var ev = [], lastV = -99, lastReset = -6, step = 0.002, ii = 0, refUntil = -99, tq = [], nSp = 0;
+    // walk time, handling intrinsic beats, T waves (possibly sensed), noise and the escape timer
+    for (t = -6; t < P; t += step) {
+      while (ii < intr.length && intr[ii] <= t) {
+        var ti = intr[ii]; ii++;
+        if (ti - lastV < 0.3) continue;                                   // ventricle refractory: conduction blocked
+        lastV = ti; ev.push({ k: 'q', t: ti, m: 'n', a: 1, rr: 0.8, perf: true });
+        tq.push(ti + 0.3);
+        if (sens <= rAmp && ti > refUntil) { lastReset = ti; refUntil = ti + 0.25; ev.push({ k: 'sense', t: ti + 0.03 }); }
+      }
+      for (var q = 0; q < tq.length; q++) {
+        if (tq[q] != null && tq[q] <= t) {
+          if (sens <= tAmp && tq[q] > refUntil) { lastReset = tq[q]; refUntil = tq[q] + 0.25; ev.push({ k: 'sense', t: tq[q], tw: true }); }
+          tq[q] = null;
+        }
+      }
+      if (sens <= noiseAmp * 0.6 && noisy(t) && t > refUntil) { lastReset = t; refUntil = t + 0.1; }
+      if (t - lastReset >= esc0 && !o.off) {
+        ev.push({ k: 's', t: t, a: 1.4, ch: 'v' });
+        var sn = t >= 0 ? nSp++ : -1;
+        if (out >= thr && t - lastV >= 0.3 && (!o.miss || o.miss.indexOf(sn) < 0)) { lastV = t; ev.push({ k: 'q', t: t + 0.004, m: 'p', a: 1, rr: esc0, perf: true, paced: true }); tq.push(t + 0.36); }
+        lastReset = t; refUntil = t + 0.25;
+      }
+    }
+    pw.forEach(function (p) { P_(ev, p); });
+    var keep = ev.filter(function (e) { return e.t >= -0.7 && e.t < P + 0.7; });
+    return { P: P, ev: keep, noLoop: true, cont: o.noise && o.noise.length ? function (x) { return noisy(x) ? 0.07 * Math.sin(TAU * 31 * x) * Math.sin(TAU * 7.3 * x + 1) + 0.04 * Math.sin(TAU * 53 * x) : 0; } : null };
+  }
+
+  var CACHE = {};
+  function sched(id, rate) {
+    if (id && typeof id === 'object') return id;
+    var L = LIB[id] || LIB.nsr, r = rate || L.rate || 60, key = L.id + '@' + r;
+    if (!CACHE[key]) {
+      var s = L.build(r);
+      s.ev.sort(function (a, b) { return a.t - b.t; });
+      s.id = L.id; s.rate = r;
+      CACHE[key] = s;
+    }
+    return CACHE[key];
+  }
+  // value (mV) at time t; spikes are drawn separately on strips (rect of half-width spk on the monitor)
+  function sample(s, t, spk) {
+    var P = s.P, tm = ((t % P) + P) % P, v = s.cont ? s.cont(tm) : 0, ev = s.ev;
+    for (var i = 0; i < ev.length; i++) {
+      var e = ev[i], d = tm - e.t;
+      if (!s.noLoop) { if (d > P / 2) d -= P; else if (d < -P / 2) d += P; }
+      if (d < -0.2 || d > 0.75) continue;
+      if (e.k === 'p') v += e.a * G(d, 0, 0.021 * e.w);
+      else if (e.k === 'q') {
+        var u = d, f = QRS[e.m] || QRS.n, tw = TW[e.m] || TW.n;
+        v += e.a * f(u);
+        var ta = e.ta != null ? e.ta : tw[0];
+        if (ta) {
+          var qt = clamp(0.4 * Math.sqrt(Math.max(0.3, e.rr)), 0.24, 0.46), pk = tw[1] != null ? tw[1] : qt - 0.085;
+          v += ta * e.a * AG(u, pk, tw[2], tw[3]) * (e.m === 'n' && e.rr < 0.45 ? 0.8 : 1);
+        }
+      } else if (e.k === 's' && spk) { if (Math.abs(d) <= spk) v += e.a; }
+    }
+    return v;
+  }
+  function qrsList(s) { return s.ev.filter(function (e) { return e.k === 'q'; }); }
+  function pList(s) { return s.ev.filter(function (e) { return e.k === 'p'; }).map(function (e) { return { t: e.t - 0.05 * e.w, a: e.a }; }); }
+
+  // SVG strip: viewBox in mm (25 mm/s, 10 mm/mV)
+  function stripSVG(id, o) {
+    o = o || {};
+    var s = sched(id, o.rate), sec = o.sec || 6, H = o.h || 30, base = o.base != null ? o.base : H * 0.62, from = o.from || 0;
+    var anim = !!o.anim && !s.noLoop, len = sec + (anim ? s.P : 0), W = sec * 25, gid = uid('rsg'), cid = uid('rsc');
+    var d = '', step = 0.004, spikes = s.ev.filter(function (e) { return e.k === 's'; }), n = Math.round(len / step);
+    function y(v) { return clamp(base - v * 10, -2, H + 2).toFixed(2); }
+    function spikesBetween(a, b) {
+      var out = [];
+      spikes.forEach(function (e) {
+        for (var k = -2; k <= 4; k++) { var ts = e.t + (s.noLoop ? 0 : k * s.P) - from; if (ts > a && ts <= b) out.push({ t: ts, a: e.a }); if (s.noLoop) break; }
+      });
+      return out.sort(function (p, q) { return p.t - q.t; });
+    }
+    for (var i = 0; i <= n; i++) {
+      var t = i * step;
+      if (i) spikesBetween(t - step, t).forEach(function (sp) {
+        var xs = (sp.t * 25).toFixed(2), yb = y(sample(s, sp.t + from));
+        d += 'L' + xs + ' ' + yb + 'L' + xs + ' ' + y(sample(s, sp.t + from) + sp.a) + 'L' + (sp.t * 25 + 0.3).toFixed(2) + ' ' + yb;
+      });
+      d += (i ? 'L' : 'M') + (t * 25).toFixed(2) + ' ' + y(sample(s, t + from));
+    }
+    var marks = '';
+    if (o.marks) qrsList(s).forEach(function (e) {
+      for (var k = 0; k < 4; k++) { var tt = e.t + k * s.P - from; if (tt >= 0 && tt <= len) marks += '<path class="rs-mk" d="M' + (tt * 25 + 1).toFixed(1) + ' 2.2l-1.2 -1.8h2.4z"/>'; }
+    });
+    var dur = s.P.toFixed(3);
+    return '<svg class="rs' + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(o.label || ((LIB[s.id] || {}).label || 'ECG') + ' rhythm strip') + '">' +
+      '<defs><pattern id="' + gid + '" width="5" height="5" patternUnits="userSpaceOnUse"><path class="rs-g1" d="M1 0V5M2 0V5M3 0V5M4 0V5M0 1H5M0 2H5M0 3H5M0 4H5"/><path class="rs-g5" d="M0 0V5M0 0H5"/></pattern>' +
+      '<clipPath id="' + cid + '"><rect width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<rect class="rs-bg" width="' + W + '" height="' + H + '"/><rect width="' + W + '" height="' + H + '" fill="url(#' + gid + ')"/>' +
+      '<g clip-path="url(#' + cid + ')"><g class="rs-tr' + (anim ? ' rs-run' : '') + '"' + (anim ? ' style="--dx:-' + (s.P * 25).toFixed(2) + 'px;animation-duration:' + dur + 's"' : '') + '>' + marks + '<path class="rs-ln" d="' + d + '"/></g></g>' +
+      (o.over || '') + '</svg>';
+  }
+  CU.rhythm = { lib: LIB, sched: sched, sample: sample, strip: stripSVG, qrs: qrsList, ps: pList, pacer: pacer };
+
+  // register every library rhythm with the bedside monitor
+  if (S.addRhythm) Object.keys(LIB).forEach(function (id) {
+    var L = LIB[id];
+    S.addRhythm(id, {
+      label: L.label, pulseless: !!L.pulseless,
+      wave: function (gt, hr, res) { var r = L.rate ? Math.max(20, Math.round(hr / 5) * 5) : 0; return sample(sched(id, /^(pac|pvc|bigem|wenck|mobitz2|wap|ftc|fts|ovs|tcpnc)$/.test(id) ? null : r || null), gt, Math.max(0.003, res * 0.6)); },
+      beat: L.pulseless ? null : function (gt, hr) {
+        var r = L.rate ? Math.max(20, Math.round(hr / 5) * 5) : 0, s = sched(id, /^(pac|pvc|bigem|wenck|mobitz2|wap|ftc|fts|ovs|tcpnc)$/.test(id) ? null : r || null);
+        var q = qrsList(s).filter(function (e) { return e.perf !== false; });
+        if (!q.length) return { since: 9, rr: 1 };
+        var P = s.P, tm = ((gt % P) + P) % P, last = null, prev = null;
+        for (var i = q.length - 1; i >= 0; i--) if (q[i].t <= tm) { last = q[i]; prev = q[i - 1] || q[q.length - 1]; break; }
+        var since;
+        if (!last) { last = q[q.length - 1]; prev = q[q.length - 2] || last; since = tm + P - last.t; } else since = tm - last.t;
+        var rr = last.t - prev.t; if (rr <= 0) rr += P;
+        return { since: since, rr: rr };
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------ strips: rhythm-strip explorer + "Name that rhythm" */
+  function Strips(host, data) {
+    var R = data.strips, Lb = Object.assign({ stable: 'If stable', unstable: 'If unstable', meds: 'Key meds', look: 'Look for', game: 'Name that rhythm', next: 'Next strip', streak: 'Streak', best: 'Best', start: 'Play', score: 'Score' }, R.labels || {});
+    var gi = R.groups[0].id, cur = null, side = 'stable', io = null;
+    host.classList.add('rsx');
+    host.innerHTML = (R.intro ? '<p class="rsx-intro">' + R.intro + '</p>' : '') +
+      '<div class="rsx-gr" role="group" aria-label="Rhythm origin">' + R.groups.map(function (g) {
+        var n = R.items.filter(function (i) { return i.group === g.id; }).length;
+        return '<button type="button" class="chip-b chip-sm" data-g="' + esc(g.id) + '" style="' + sevVars(g.sev || 'info') + '">' + esc(g.label) + ' <small>' + n + '</small></button>';
+      }).join('') + '</div><div class="rsx-items" role="group" aria-label="Rhythm"></div>' +
+      '<div class="card rsx-card" aria-live="polite"></div>' +
+      (R.game !== false ? '<div class="card rsx-game"><div class="rsx-gh"><span class="eyebrow">' + icon('ecg') + ' ' + esc((R.game && R.game.title) || Lb.game) + '</span>' +
+        '<span class="rsx-sc"><span>' + esc(Lb.streak) + ' <b class="rsx-streak">0</b></span><span>' + esc(Lb.best) + ' <b class="rsx-best">0</b></span><span>' + esc(Lb.score) + ' <b class="rsx-score">0 / 0</b></span></span></div>' +
+        '<div class="rsx-gbody"><p class="rsx-gp">' + esc((R.game && R.game.prompt) || 'A random strip. Which rhythm is it?') + '</p><button type="button" class="btn rsx-go">' + icon('play') + esc(Lb.start) + '</button></div></div>' : '');
+    var itemsEl = $('.rsx-items', host), card = $('.rsx-card', host);
+    function showGroup(g) {
+      gi = g;
+      pressed($$('.rsx-gr .chip-b', host), function (b) { return b.dataset.g === g; });
+      var list = R.items.filter(function (i) { return i.group === g; });
+      itemsEl.innerHTML = list.map(function (it) { return '<button type="button" class="rsx-i" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '">' + esc(it.short || it.name) + '</button>'; }).join('');
+      $$('.rsx-i', itemsEl).forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.id); }); });
+      show(list[0].id);
+    }
+    function lst(a) { return '<ul class="ticks">' + (a || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+    function show(id) {
+      var it = find(R.items, id); cur = id;
+      pressed($$('.rsx-i', itemsEl), function (b) { return b.dataset.id === id; });
+      var c = it.crit || {};
+      var CR = [['Rate', c.rate], ['Rhythm', c.reg], ['P waves', c.p], ['PR', c.pr], ['QRS', c.qrs]].filter(function (x) { return x[1]; });
+      var sl = it.stableLabel || Lb.stable, ul = it.unstableLabel || Lb.unstable;
+      card.setAttribute('style', sevVars(it.sev));
+      card.innerHTML = '<div class="rsx-h"><h3>' + esc(it.name) + '</h3>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
+        '<div class="rsx-strip">' + stripSVG(it.rhythm, { rate: it.rate, anim: true, label: it.name + ' rhythm strip, 6 seconds' }) + '<span class="rsx-6">6 s</span></div>' +
+        '<dl class="rsx-crit">' + CR.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+        (it.look ? '<p class="rsx-look">' + icon('eye') + '<span><b>' + esc(Lb.look) + ':</b> ' + it.look + '</span></p>' : '') +
+        '<div class="seg seg-sm rsx-side" role="group" aria-label="Patient status"><button type="button" class="seg-b" data-s="stable" style="' + sevVars('normal') + '"><b>' + esc(sl) + '</b></button>' +
+        '<button type="button" class="seg-b" data-s="unstable" style="' + sevVars('critical') + '"><b>' + esc(ul) + '</b></button></div>' +
+        '<div class="rsx-do"></div>' +
+        (it.meds && it.meds.length ? '<p class="rsx-meds"><span class="eyebrow">' + icon('syringe') + ' ' + esc(Lb.meds) + '</span>' + it.meds.map(function (m) { return '<span class="chip">' + esc(m) + '</span>'; }).join('') + '</p>' : '') +
+        (it.note ? '<p class="fine">' + it.note + '</p>' : '');
+      function side_(sd) {
+        side = sd;
+        pressed($$('.rsx-side .seg-b', card), function (b) { return b.dataset.s === sd; });
+        $('.rsx-do', card).innerHTML = lst(sd === 'stable' ? it.stable : it.unstable);
+      }
+      $$('.rsx-side .seg-b', card).forEach(function (b) { b.addEventListener('click', function () { side_(b.dataset.s); }); });
+      side_(it.unstable && it.unstable.length && !(it.stable && it.stable.length) ? 'unstable' : 'stable');
+      watchRun(card);
+    }
+    // only animate strips that are on screen
+    function watchRun(root) {
+      if (!('IntersectionObserver' in window)) return;
+      if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('rs-on', e.isIntersecting); }); });
+      $$('svg.rs', root).forEach(function (s) { io.observe(s); });
+    }
+    $$('.rsx-gr .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { showGroup(b.dataset.g); }); });
+    showGroup(gi);
+    // game
+    var gb = $('.rsx-gbody', host);
+    if (gb) {
+      var pool = R.items.filter(function (i) { return i.game !== false; }), streak = 0, best = 0, right = 0, total = 0, last = null;
+      var score = function () { $('.rsx-streak', host).textContent = streak; $('.rsx-best', host).textContent = best; $('.rsx-score', host).textContent = right + ' / ' + total; };
+      var round = function () {
+        var q; do { q = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && q === last);
+        last = q;
+        var same = shuffle(pool.filter(function (x) { return x !== q && x.group === q.group && x.name !== q.name; })), other = shuffle(pool.filter(function (x) { return x !== q && x.group !== q.group; }));
+        var opts = shuffle([q].concat(same.slice(0, 2), other).slice(0, 4));
+        gb.innerHTML = '<div class="rsx-strip">' + stripSVG(q.rhythm, { rate: q.rate, anim: true, label: 'Mystery rhythm strip, 6 seconds' }) + '</div>' +
+          '<div class="rsx-opts" role="group" aria-label="Your answer">' + opts.map(function (x) { return '<button type="button" class="qz-o rsx-o" data-id="' + esc(x.id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div><div class="rsx-fb" aria-live="polite"></div>';
+        gb.dataset.answer = q.id;
+        watchRun(gb);
+        $$('.rsx-o', gb).forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (gb.classList.contains('done')) return;
+            gb.classList.add('done'); total += 1;
+            var ok = b.dataset.id === q.id;
+            if (ok) { streak += 1; right += 1; best = Math.max(best, streak); } else streak = 0;
+            $$('.rsx-o', gb).forEach(function (x) { x.disabled = true; if (x.dataset.id === q.id) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+            $('.rsx-fb', gb).innerHTML = '<p class="rsx-res ' + (ok ? 'ok' : 'no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? 'Correct: ' : 'It is ') + esc(q.name) + '.</b> ' + (q.look || '') + '</span></p>' +
+              '<button type="button" class="btn rsx-next">' + esc(Lb.next) + icon('right') + '</button>';
+            score();
+            var nRounds = (R.game && R.game.rounds) || 10, nb = $('.rsx-next', gb);
+            if (total >= nRounds) {
+              nb.innerHTML = icon('refresh') + ' ' + esc(Lb.again || 'Play again');
+              $('.rsx-fb', gb).insertAdjacentHTML('beforeend', '<p class="rsx-res ' + (right >= nRounds * 0.8 ? 'ok' : 'no') + '"><span><b>Round over: ' + right + ' / ' + nRounds + '</b> (best streak ' + best + ').</span></p>');
+              $('.rsx-fb', gb).appendChild(nb);
+              nb.addEventListener('click', function () { streak = 0; right = 0; total = 0; score(); gb.classList.remove('done'); round(); });
+            } else nb.addEventListener('click', function () { gb.classList.remove('done'); round(); });
+          });
+        });
+      };
+      $('.rsx-go', gb).addEventListener('click', round);
+    }
+  }
+
+  /* ------------------------------------------------------------ conduction: conduction system + live ECG */
+  // Reference beat: 60/min (1 s), P 0.10–0.20, PR 0.16 (QRS onset 0.26), QRS 0.08 (to 0.34), T peak ~0.57, T end ~0.66 → QT 0.40.
+  var BEAT = { p0: 0.1, p1: 0.2, q0: 0.26, q1: 0.34, t0: 0.44, t1: 0.66 };
+  var WIN = { p: ['p0', 'p1'], pr: ['p0', 'q0'], qrs: ['q0', 'q1'], st: ['q1', 't0'], t: ['t0', 't1'], qt: ['q0', 't1'] };
+  function heartSVG() {
+    return '<svg class="cd-heart" viewBox="0 0 260 260" role="img" aria-label="Heart with the conduction system: SA node, atria, AV node, bundle of His, bundle branches, Purkinje fibers">' +
+      '<path class="cd-myo" data-part="vent" d="M54 118 C40 160 64 214 130 246 C196 214 222 160 206 118 C190 104 168 100 150 108 L130 122 L110 108 C92 100 70 104 54 118Z"/>' +
+      '<path class="cd-atr" data-part="atria" d="M52 112 C38 70 60 34 102 32 C116 32 124 40 130 50 C136 40 146 32 160 32 C200 34 222 70 208 112 C190 100 168 98 150 106 L130 118 L110 106 C92 98 70 100 52 112Z"/>' +
+      '<path class="cd-sep" d="M130 50 V246"/>' +
+      '<text x="80" y="76" class="cd-lb">RA</text><text x="170" y="76" class="cd-lb">LA</text><text x="88" y="178" class="cd-lb">RV</text><text x="162" y="178" class="cd-lb">LV</text>' +
+      '<path class="cd-path" data-part="atria" d="M70 58 C92 70 108 90 122 112 M70 58 C100 50 140 52 182 70 M70 58 C80 84 100 104 122 114"/>' +
+      '<path class="cd-path cd-his" data-part="his" d="M126 118 L130 140"/>' +
+      '<path class="cd-path cd-bb" data-part="bb" d="M130 140 C126 166 112 196 98 214 M130 140 C140 162 156 190 168 212 M130 140 C150 150 168 162 182 178"/>' +
+      '<path class="cd-path cd-pk" data-part="purk" d="M98 214 C90 222 82 222 74 214 M98 214 C104 226 116 232 126 232 M168 212 C176 222 186 222 194 212 M168 212 C160 226 146 232 136 232 M182 178 C192 176 200 168 204 156 M98 214 C84 206 70 190 64 170"/>' +
+      '<circle class="cd-node" data-part="sa" cx="70" cy="58" r="8"/><circle class="cd-node" data-part="av" cx="124" cy="116" r="7"/>' +
+      '<text x="56" y="44" class="cd-nl">SA</text><text x="96" y="132" class="cd-nl">AV</text></svg>';
+  }
+  function beatPath(o) {   // 2 reference beats, viewBox mm: 50 x 24 (25 mm/s, 10 mm/mV)
+    var d = '', s = sched('nsr', 60), off = 0.26 - 0.2;   // library nsr@60: QRS onset at 0.2 → shift so it sits at 0.26
+    for (var i = 0; i <= 500; i++) { var t = i * 0.004; d += (i ? 'L' : 'M') + (t * 25).toFixed(2) + ' ' + (15 - sample(s, t - off) * 10).toFixed(2); }
+    return d;
+  }
+  function Conduction(host, data) {
+    var C = data.conduction, W = C.waves, sel = null, playing = !reduced(), slow = true, t0 = 0, raf = 0, ph = 0;
+    var gid = uid('cdg');
+    host.classList.add('cdx');
+    host.innerHTML = (C.intro ? '<p class="cdx-intro">' + C.intro + '</p>' : '') +
+      '<div class="card cdx-card"><div class="cdx-grid"><figure class="cdx-fig">' + heartSVG() + '</figure>' +
+      '<div class="cdx-right"><div class="cdx-ecg"><svg class="rs cd-ecg" viewBox="0 0 50 24" role="img" aria-label="Two normal beats, lead II, with a moving cursor">' +
+      '<defs><pattern id="' + gid + '" width="5" height="5" patternUnits="userSpaceOnUse"><path class="rs-g1" d="M1 0V5M2 0V5M3 0V5M4 0V5M0 1H5M0 2H5M0 3H5M0 4H5"/><path class="rs-g5" d="M0 0V5M0 0H5"/></pattern></defs>' +
+      '<rect class="rs-bg" width="50" height="24"/><rect width="50" height="24" fill="url(#' + gid + ')"/><g class="cd-band"></g><path class="rs-ln" d="' + beatPath() + '"/><path class="cd-cur" d="M0 1V23"/></svg></div>' +
+      '<div class="cdx-ctl"><button type="button" class="chip-b chip-sm cdx-play" aria-pressed="' + playing + '">' + icon('play') + '<span>Play</span></button>' +
+      '<button type="button" class="chip-b chip-sm cdx-slow" aria-pressed="true">Slow motion</button><span class="cdx-now" aria-live="off"></span></div>' +
+      '<div class="cdx-waves" role="group" aria-label="Tap a wave or interval">' + W.map(function (w) { return '<button type="button" class="chip-b chip-sm cdx-w" data-w="' + esc(w.id) + '" aria-pressed="false"><b>' + esc(w.label) + '</b></button>'; }).join('') + '</div>' +
+      '<div class="cdx-info" aria-live="polite"></div></div></div></div>';
+    var svg = $('.cd-heart', host), cur = $('.cd-cur', host), band = $('.cd-band', host), info = $('.cdx-info', host), nowEl = $('.cdx-now', host);
+    var PHASES = [[0.1, 0.2, ['sa', 'atria'], 'SA node fires → atria depolarize (P)'], [0.2, 0.26, ['av'], 'AV node delay (PR segment)'], [0.26, 0.275, ['his'], 'Bundle of His'],
+      [0.275, 0.3, ['his', 'bb'], 'Bundle branches'], [0.3, 0.34, ['bb', 'purk', 'vent'], 'Purkinje → ventricles depolarize (QRS)'], [0.34, 0.44, ['vent'], 'Plateau (ST segment)'], [0.44, 0.66, ['rep'], 'Ventricles repolarize (T)']];
+    function light(parts) { $$('[data-part]', svg).forEach(function (n) { n.classList.toggle('on', parts.indexOf(n.getAttribute('data-part')) >= 0); }); svg.classList.toggle('rep', parts.indexOf('rep') >= 0); }
+    function at(t) {   // t in s within a 1-s beat
+      var x = (t + 1) * 25; cur.setAttribute('transform', 'translate(' + x.toFixed(2) + ' 0)');
+      var p = null; PHASES.forEach(function (q) { if (t >= q[0] && t < q[1]) p = q; });
+      if (!sel) { light(p ? p[2] : []); nowEl.textContent = p ? p[3] : 'Resting (isoelectric)'; }
+    }
+    function frame(ts) {
+      raf = 0; if (!playing) return;
+      if (!t0) t0 = ts;
+      ph = ((ts - t0) / 1000 / (slow ? 3 : 1)) % 1;
+      at(ph);
+      raf = requestAnimationFrame(frame);
+    }
+    function play(on) {
+      playing = on; $('.cdx-play', host).setAttribute('aria-pressed', on ? 'true' : 'false'); $('.cdx-play span', host).textContent = on ? 'Pause' : 'Play';
+      if (on && !raf) { t0 = 0; raf = requestAnimationFrame(frame); }
+    }
+    function pick(id) {
+      sel = sel === id ? null : id;
+      pressed($$('.cdx-w', host), function (b) { return b.dataset.w === sel; });
+      if (!sel) { band.innerHTML = ''; info.innerHTML = ''; return; }
+      var w = find(W, id), k = WIN[id], a = BEAT[k[0]] + 1, b = BEAT[k[1]] + 1, x0 = a * 25, x1 = b * 25, ms = Math.round((b - a) * 1000);
+      band.innerHTML = '<rect class="cd-b" x="' + x0.toFixed(2) + '" y="1" width="' + (x1 - x0).toFixed(2) + '" height="22"/><path class="cd-cal" d="M' + x0.toFixed(2) + ' 21.5H' + x1.toFixed(2) + 'M' + x0.toFixed(2) + ' 20.3V22.7M' + x1.toFixed(2) + ' 20.3V22.7"/>' +
+        '<text class="cd-ms" x="' + ((x0 + x1) / 2).toFixed(2) + '" y="20">' + (ms / 1000).toFixed(2) + ' s</text>';
+      light(w.parts || []);
+      info.innerHTML = '<p class="cdx-it"><b>' + esc(w.label) + '</b> <span class="chip">' + esc(w.norm) + '</span></p><p>' + w.text + '</p>';
+      nowEl.textContent = '';
+    }
+    $('.cdx-play', host).addEventListener('click', function () { play(!playing); });
+    $('.cdx-slow', host).addEventListener('click', function () { slow = !slow; this.setAttribute('aria-pressed', slow ? 'true' : 'false'); t0 = 0; });
+    $$('.cdx-w', host).forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.w); }); });
+    at(0.15);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v && playing && !raf) { t0 = 0; raf = requestAnimationFrame(frame); } if (!v && raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(host);
+    else play(playing);
+  }
+
+  /* ------------------------------------------------------------ rtools: 6-second rate, 5 steps, QTc */
+  function RTools(host, data) {
+    var T = data.rtools, tabs = [];
+    if (T.rate) tabs.push(['rate', '6-second rate', 'timer']);
+    if (T.steps) tabs.push(['steps', '5 steps', 'list']);
+    if (T.qtc) tabs.push(['qtc', 'QTc', 'calc']);
+    var ti = tabs[0][0];
+    host.classList.add('rtl');
+    host.innerHTML = '<div class="seg seg-sm rtl-tabs" role="group" aria-label="Rhythm tools">' + tabs.map(function (t) { return '<button type="button" class="seg-b" data-t="' + t[0] + '"><b>' + icon(t[2]) + ' ' + esc(t[1]) + '</b></button>'; }).join('') + '</div><div class="rtl-body"></div>';
+    var body = $('.rtl-body', host);
+    function ticks6(H) { var s = ''; [0, 3, 6].forEach(function (k) { var x = k * 25; s += '<path class="rs-tick" d="M' + Math.min(149.6, Math.max(0.4, x)) + ' 0v3"/><text class="rs-tt" x="' + Math.min(146, Math.max(1, x + 1)) + '" y="5.2">' + k + ' s</text>'; }); return s; }
+    function inWin(e) { return e.t >= 0 && e.t < 6; }
+    function rate() {
+      var si = 0;
+      body.innerHTML = '<div class="card"><div class="rtl-ch" role="group" aria-label="Strip">' + T.rate.strips.map(function (x, i) { return '<button type="button" class="chip-b chip-sm" data-i="' + i + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' +
+        '<div class="rtl-strip"></div><div class="rtl-row"><button type="button" class="btn rtl-count">' + icon('timer') + 'Count the QRS complexes</button><p class="rtl-out" aria-live="polite"></p></div>' + (T.rate.note ? '<p class="fine">' + T.rate.note + '</p>' : '') + '</div>';
+      function draw(counted) {
+        var x = T.rate.strips[si], s = sched(x.rhythm, x.rate), q = qrsList(s).filter(inWin), over = ticks6();
+        if (counted) q.forEach(function (e, i) { over += '<circle class="rs-num" cx="' + (e.t * 25 + 1).toFixed(2) + '" cy="3.6" r="2.2"/><text class="rs-numt" x="' + (e.t * 25 + 1).toFixed(2) + '" y="4.6">' + (i + 1) + '</text>'; });
+        $('.rtl-strip', body).innerHTML = stripSVG(s, { label: x.label + ' rhythm strip, 6 seconds', over: over });
+        pressed($$('.rtl-ch .chip-b', body), function (b) { return +b.dataset.i === si; });
+        $('.rtl-out', body).innerHTML = counted ? '<b>' + q.length + ' QRS × 10 = ' + q.length * 10 + '/min</b>' + (x.why ? ' · ' + x.why : '') : 'Count every QRS inside the 6-second window, then × 10.';
+      }
+      $$('.rtl-ch .chip-b', body).forEach(function (b) { b.addEventListener('click', function () { si = +b.dataset.i; draw(false); }); });
+      $('.rtl-count', body).addEventListener('click', function () { draw(true); });
+      draw(false);
+    }
+    var STEPN = ['Rate', 'Regularity', 'P waves', 'PR interval', 'QRS width', 'Name it'];
+    function steps() {
+      var ei = 0, k = 0;
+      body.innerHTML = '<div class="card"><div class="rtl-ch" role="group" aria-label="Example strip">' + T.steps.examples.map(function (x, i) { return '<button type="button" class="chip-b chip-sm" data-i="' + i + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' +
+        '<div class="rtl-strip"></div><ol class="rtl-steps" role="list">' + STEPN.map(function (n, i) { return '<li><button type="button" class="rtl-st" data-k="' + i + '"><span>' + (i + 1) + '</span>' + esc(n) + '</button></li>'; }).join('') + '</ol>' +
+        '<p class="rtl-out" aria-live="polite"></p><div class="step-nav"><button type="button" class="btn btn-ghost rtl-prev">' + icon('left') + 'Prev</button><button type="button" class="btn rtl-next">Next' + icon('right') + '</button></div></div>';
+      function draw() {
+        var x = T.steps.examples[ei], s = sched(x.rhythm, x.rate), q = qrsList(s).filter(inWin), ps = pList(s).filter(inWin), over = '';
+        var notes = x.notes || {}, key = ['rate', 'reg', 'p', 'pr', 'qrs', 'name'][k];
+        if (k === 0) q.forEach(function (e, i) { over += '<circle class="rs-num" cx="' + (e.t * 25 + 1).toFixed(2) + '" cy="3.6" r="2.2"/><text class="rs-numt" x="' + (e.t * 25 + 1).toFixed(2) + '" y="4.6">' + (i + 1) + '</text>'; });
+        if (k === 1) for (var i = 1; i < q.length; i++) { var a = q[i - 1].t * 25 + 1, b = q[i].t * 25 + 1; over += '<path class="rs-rr" d="M' + a.toFixed(2) + ' 3V5H' + b.toFixed(2) + 'V3"/><text class="rs-rrt" x="' + ((a + b) / 2).toFixed(2) + '" y="2.6">' + (q[i].t - q[i - 1].t).toFixed(2) + '</text>'; }
+        if (k === 2) ps.forEach(function (p) { over += '<path class="rs-pm" d="M' + (p.t * 25 + 1.25).toFixed(2) + ' ' + (p.a < 0 ? 26 : 13.5) + 'l-1.3 ' + (p.a < 0 ? 2 : -2) + 'h2.6z"/>'; });
+        if (k === 3) q.forEach(function (e) {
+          var pp = null; ps.forEach(function (p) { if (p.t < e.t - 0.08 && e.t - p.t < 0.45) pp = p; });   // a P buried in the QRS has no measurable PR
+          if (pp && pp.a > 0) { var a = pp.t * 25, b = e.t * 25; over += '<rect class="rs-band" x="' + a.toFixed(2) + '" y="6" width="' + (b - a).toFixed(2) + '" height="22"/><text class="rs-bt" x="' + ((a + b) / 2).toFixed(2) + '" y="29.2">' + (e.t - pp.t).toFixed(2) + '</text>'; }
+        });
+        if (k === 4) q.forEach(function (e) { var wd = e.m === 'n' ? 0.08 : e.m === 'b' ? 0.14 : 0.18, a = e.t * 25, b = (e.t + wd) * 25; over += '<rect class="rs-band rs-bq" x="' + a.toFixed(2) + '" y="6" width="' + (b - a).toFixed(2) + '" height="22"/>'; });
+        $('.rtl-strip', body).innerHTML = stripSVG(s, { label: x.label + ' rhythm strip, 6 seconds', over: ticks6() + over });
+        pressed($$('.rtl-ch .chip-b', body), function (b) { return +b.dataset.i === ei; });
+        $$('.rtl-st', body).forEach(function (b) { var n = +b.dataset.k; b.setAttribute('aria-current', n === k ? 'step' : 'false'); b.classList.toggle('done', n < k); });
+        $('.rtl-out', body).innerHTML = '<b>' + (k + 1) + '. ' + STEPN[k] + ':</b> ' + (key === 'name' ? '<span class="rtl-name">' + esc(x.name) + '</span>' : (notes[key] || ''));
+        $('.rtl-prev', body).disabled = k === 0; $('.rtl-next', body).disabled = k === STEPN.length - 1;
+      }
+      $$('.rtl-ch .chip-b', body).forEach(function (b) { b.addEventListener('click', function () { ei = +b.dataset.i; k = 0; draw(); }); });
+      $$('.rtl-st', body).forEach(function (b) { b.addEventListener('click', function () { k = +b.dataset.k; draw(); }); });
+      $('.rtl-prev', body).addEventListener('click', function () { k = Math.max(0, k - 1); draw(); });
+      $('.rtl-next', body).addEventListener('click', function () { k = Math.min(STEPN.length - 1, k + 1); draw(); });
+      draw();
+    }
+    function qtc() {
+      body.innerHTML = '<div class="rtl-qtc"></div>';
+      var f = S.components.calc;
+      if (f) f($('.rtl-qtc', body), { calc: { tabs: [T.qtc], intro: T.qtc.intro, note: T.qtc.note } });
+    }
+    function render() {
+      pressed($$('.rtl-tabs .seg-b', host), function (b) { return b.dataset.t === ti; });
+      ({ rate: rate, steps: steps, qtc: qtc })[ti]();
+    }
+    $$('.rtl-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = b.dataset.t; render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ acls: tappable decision flowcharts */
+  function Acls(host, data) {
+    var A = data.acls, ti = 0, path = [];
+    host.classList.add('acx');
+    host.innerHTML = '<div class="seg seg-sm acx-tabs" role="group" aria-label="Algorithm">' + A.tabs.map(function (t, i) {
+      return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(t.sev || 'critical') + '">' + (t.icon ? icon(t.icon) : '') + '<b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
+    }).join('') + '</div><div class="acx-flow" aria-live="polite"></div><div class="acx-hts"></div>';
+    var flow = $('.acx-flow', host), hts = $('.acx-hts', host);
+    function box(t, id, i, last) {
+      var n = t.nodes[id], chosen = path[i + 1] ? path[i + 1].via : null;
+      return '<div class="acx-box card' + (last ? ' cur' : ' past') + '" style="' + sevVars(n.sev || 'info') + '"><h4>' + esc(n.title) + '</h4>' + (n.text ? '<p class="acx-tx">' + n.text + '</p>' : '') +
+        (n.do ? '<ul class="ticks">' + n.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        (n.drugs ? '<dl class="acx-drugs">' + n.drugs.map(function (d) { return '<div><dt>' + icon('syringe') + esc(d.name) + '</dt><dd>' + d.dose + '</dd></div>'; }).join('') + '</dl>' : '') +
+        (n.note ? '<p class="warnline">' + icon('warn') + '<span>' + n.note + '</span></p>' : '') +
+        (n.opts ? '<div class="acx-opts">' + n.opts.map(function (o, k) {
+          var on = chosen === k;
+          return '<button type="button" class="acx-o' + (on ? ' on' : '') + '" data-k="' + k + '" data-i="' + i + '" style="' + sevVars(o.sev || 'info') + '"' + (last || on ? '' : ' disabled') + ' aria-pressed="' + on + '">' + esc(o.label) + '</button>';
+        }).join('') + '</div>' : '') + '</div>';
+    }
+    function render() {
+      var t = A.tabs[ti];
+      pressed($$('.acx-tabs .seg-b', host), function (b) { return +b.dataset.i === ti; });
+      flow.innerHTML = path.map(function (p, i) { return (i ? '<span class="acx-arw" aria-hidden="true">' + (p.label ? '<em>' + esc(p.label) + '</em>' : '') + '</span>' : '') + box(t, p.id, i, i === path.length - 1); }).join('') +
+        (path.length > 1 ? '<div class="acx-nav"><button type="button" class="btn btn-ghost btn-sm acx-back">' + icon('left') + 'Back</button><button type="button" class="btn btn-ghost btn-sm acx-re">' + icon('refresh') + 'Start over</button></div>' : '');
+      $$('.acx-o', flow).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.dataset.i, k = +b.dataset.k, o = t.nodes[path[i].id].opts[k];
+          path = path.slice(0, i + 1); path.push({ id: o.to, via: k, label: o.label });
+          render();
+          var bx = $$('.acx-box', flow); if (bx.length && bx[bx.length - 1].scrollIntoView && !reduced()) bx[bx.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+      });
+      var bk = $('.acx-back', flow); if (bk) bk.addEventListener('click', function () { path.pop(); render(); });
+      var re = $('.acx-re', flow); if (re) re.addEventListener('click', function () { path = [{ id: t.start }]; render(); });
+      hts.innerHTML = t.hts && A.hts ? htsHTML() : '';
+      if (t.hts && A.hts) wireHts();
+    }
+    function htsHTML() {
+      var H = A.hts;
+      return '<div class="card acx-ht"><span class="eyebrow">' + icon('search') + ' ' + esc(H.title || "H's and T's") + '</span><div class="acx-htg">' + ['H', 'T'].map(function (g) {
+        return '<div class="acx-col"><b class="acx-gl">' + g + '</b>' + H.items.filter(function (x) { return x.group === g; }).map(function (x) { return '<button type="button" class="chip-b chip-sm acx-h" data-id="' + esc(x.id) + '" aria-pressed="false">' + esc(x.label) + '</button>'; }).join('') + '</div>';
+      }).join('') + '</div><div class="acx-hd" aria-live="polite"><p class="fine">Tap one: clue → fix.</p></div></div>';
+    }
+    function wireHts() {
+      $$('.acx-h', hts).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var x = find(A.hts.items, b.dataset.id);
+          pressed($$('.acx-h', hts), function (y) { return y === b; });
+          b.classList.add('seen');
+          $('.acx-hd', hts).innerHTML = '<p><b>' + esc(x.label) + '</b></p><p class="acx-cl">' + icon('eye') + '<span>' + x.clue + '</span></p><p class="acx-cl">' + icon('check') + '<span>' + x.fix + '</span></p>';
+        });
+      });
+    }
+    $$('.acx-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = +b.dataset.i; path = [{ id: A.tabs[ti].start }]; render(); }); });
+    path = [{ id: A.tabs[0].start }];
+    render();
+  }
+
+  /* ------------------------------------------------------------ shocks: defibrillator trainer */
+  function Shocks(host, data) {
+    var D = data.shocks, mi = 0, st = {};
+    host.classList.add('shx');
+    host.innerHTML = '<div class="seg seg-sm shx-modes" role="group" aria-label="Electrical therapy">' + D.modes.map(function (m, i) {
+      return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(m.sev || 'critical') + '"><b>' + esc(m.label) + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : '') + '</button>';
+    }).join('') + '</div><div class="card shx-card"></div>' +
+      (D.pads ? '<div class="card shx-pads"><span class="eyebrow">' + icon('paddle') + ' Pad position</span><div class="shx-pg"><svg class="shx-torso" viewBox="0 0 120 120" role="img" aria-label="Torso with defibrillation pads"><path class="shx-body" d="M30 14 C40 8 80 8 90 14 L104 36 L98 112 H22 L16 36 Z"/><g class="shx-pd"></g></svg><div><div class="seg seg-sm shx-pb" role="group" aria-label="Pad position">' + D.pads.map(function (p) {
+        return '<button type="button" class="seg-b" data-id="' + esc(p.id) + '"><b>' + esc(p.label) + '</b></button>';
+      }).join('') + '</div><p class="shx-pt"></p></div></div></div>' : '');
+    var card = $('.shx-card', host);
+    function render() {
+      var m = D.modes[mi];
+      st = { sync: false, charged: false, clear: false, done: false };
+      pressed($$('.shx-modes .seg-b', host), function (b) { return +b.dataset.i === mi; });
+      card.setAttribute('style', sevVars(m.sev || 'critical'));
+      card.innerHTML = '<div class="shx-scr"><div class="shx-top"><span class="shx-lb">' + esc((LIB[m.rhythm] || {}).label || m.rhythm) + '</span><span class="shx-syn" aria-live="polite">SYNC OFF</span><span class="shx-en">' + esc(m.energy || '') + '</span></div><div class="shx-strip"></div></div>' +
+        '<div class="shx-btns"><button type="button" class="shx-b shx-sync" aria-pressed="false">' + icon('sync') + '<span>SYNC</span></button>' +
+        '<button type="button" class="shx-b shx-chg">' + icon('bolt') + '<span>1 Charge</span></button><button type="button" class="shx-b shx-clr">' + icon('hand') + '<span>2 Clear</span></button>' +
+        '<button type="button" class="shx-b shx-go" disabled>' + icon('zap') + '<span>3 Shock</span></button><button type="button" class="shx-b shx-rst" aria-label="Reset">' + icon('refresh') + '</button></div>' +
+        '<p class="shx-msg" aria-live="polite">' + (m.hint || 'Follow the sequence. Is SYNC needed for this rhythm?') + '</p>' +
+        '<dl class="spec-kv shx-kv">' + m.rows.map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + r.html + '</dd></div>'; }).join('') + '</dl>';
+      strip();
+      wire();
+    }
+    function strip(o) {
+      var m = D.modes[mi];
+      $('.shx-strip', card).innerHTML = o ? o : stripSVG(m.rhythm, { rate: m.rate, anim: true, marks: st.sync, label: (LIB[m.rhythm] || {}).label + ' on the defibrillator screen' });
+      var s = $('.shx-strip svg', card); if (s) s.classList.add('rs-on');
+    }
+    function msg(h, sev) { var e = $('.shx-msg', card); e.innerHTML = h; e.className = 'shx-msg' + (sev ? ' ' + sev : ''); }
+    function after(m, tShock, post, postRate) {   // pre-shock rhythm, shock artifact, then the new rhythm
+      var pre = sched(m.rhythm, m.rate), ps = sched(post, postRate), comp = { P: 6, noLoop: true, ev: [], cont: function (t) {
+        if (t < tShock) return sample(pre, t, 0.003);
+        var u = t - tShock;
+        if (u < 0.5) return 1.8 * Math.exp(-u / 0.06) * (u < 0.01 ? 1 : 1) - 0.25 * Math.exp(-u / 0.2);
+        return sample(ps, u - 0.5, 0.003);
+      } };
+      return stripSVG(comp, { label: 'Strip after the shock' , over: '<path class="shx-bolt" d="M' + (tShock * 25 - 1.2).toFixed(2) + ' 1l2.4 0-1.2 3h1.6l-3 4 0.6-3h-1.4z"/>' });
+    }
+    function wire() {
+      var m = D.modes[mi];
+      $('.shx-sync', card).addEventListener('click', function () {
+        if (st.done) return;
+        st.sync = !st.sync; this.setAttribute('aria-pressed', st.sync ? 'true' : 'false');
+        $('.shx-syn', card).textContent = st.sync ? 'SYNC ON' : 'SYNC OFF'; $('.shx-syn', card).classList.toggle('on', st.sync);
+        strip();
+        msg(st.sync ? (m.rhythm === 'vfib' ? 'SYNC on: the device looks for R waves to time the shock. Do you see any in VF?' : 'SYNC on: a marker sits on every R wave. The shock will be timed to one of them (never on the T wave).') : 'SYNC off: the shock fires the moment you press it.');
+      });
+      $('.shx-chg', card).addEventListener('click', function () { if (st.done) return; st.charged = true; this.classList.add('on'); msg('Charging to ' + esc(m.energy || 'the set energy') + '… charged. ' + (m.chargeMsg || (m.needSync ? 'Check that a sync marker sits on every R wave, then clear.' : 'Continue compressions while charging (arrest).'))); upd(); });
+      $('.shx-clr', card).addEventListener('click', function () { if (st.done) return; st.clear = true; this.classList.add('on'); msg((D.safety || ['"I\'m clear, you\'re clear, everybody clear." O₂ away from the chest; no one touching the patient or bed.']).join(' ')); upd(); });
+      $('.shx-go', card).addEventListener('click', function () {
+        if (!st.charged || !st.clear || st.done) return;
+        if (m.needSync === false && st.sync) { msg(m.noSync || 'Nothing happens: in SYNC mode the defibrillator waits for an R wave. Turn SYNC off.', 'bad'); return; }
+        st.done = true; upd();
+        if (m.needSync && !st.sync) {
+          var q = qrsList(sched(m.rhythm, m.rate)).filter(function (e) { return e.t > 1.6; })[0], ts = q ? q.t + 0.26 : 2.5;
+          strip(after(m, ts, 'vfib'));
+          msg(m.rOnT || 'Unsynchronized shock landed on the T wave (R-on-T) → VF! Now defibrillate (unsynchronized) and start CPR.', 'bad');
+        } else {
+          var q2 = qrsList(sched(m.rhythm, m.rate)).filter(function (e) { return e.t > 2; })[0], ts2 = st.sync && q2 ? q2.t + 0.02 : 2.6;
+          strip(after(m, ts2, m.after || 'nsr', m.afterRate));
+          msg(m.ok, 'good');
+          if (st.sync) { st.sync = false; $('.shx-sync', card).setAttribute('aria-pressed', 'false'); $('.shx-syn', card).textContent = 'SYNC OFF'; $('.shx-syn', card).classList.remove('on'); }
+        }
+      });
+      $('.shx-rst', card).addEventListener('click', render);
+      function upd() { $('.shx-go', card).disabled = !(st.charged && st.clear) || st.done; }
+    }
+    $$('.shx-modes .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { mi = +b.dataset.i; render(); }); });
+    render();
+    if (D.pads) {
+      var pads = function (id) {
+        var p = find(D.pads, id);
+        pressed($$('.shx-pb .seg-b', host), function (b) { return b.dataset.id === id; });
+        $('.shx-pd', host).innerHTML = id === 'ap' ? '<rect class="shx-pad" x="44" y="40" width="20" height="26" rx="4"/><rect class="shx-pad shx-back" x="66" y="44" width="22" height="28" rx="4"/><text class="shx-pl" x="54" y="36">front</text><text class="shx-pl" x="77" y="82">back (dashed)</text>'
+          : '<rect class="shx-pad" x="32" y="24" width="22" height="16" rx="4"/><rect class="shx-pad" x="76" y="56" width="18" height="26" rx="4"/><text class="shx-pl" x="43" y="20">R infraclavicular</text><text class="shx-pl" x="85" y="92">L midaxillary (apex)</text>';
+        $('.shx-pt', host).innerHTML = p.text;
+      };
+      $$('.shx-pb .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { pads(b.dataset.id); }); });
+      pads(D.pads[0].id);
+    }
+  }
+
+  /* ------------------------------------------------------------ pacer: pacing lab */
+  function Pacer(host, data) {
+    var P = data.pacer, tabs = [];
+    if (P.gen) tabs.push(['gen', 'Temp pacer', 'pacer']);
+    if (P.cases) tabs.push(['trb', 'Troubleshoot', 'warn']);
+    if (P.tcp) tabs.push(['tcp', 'Transcutaneous', 'paddle']);
+    if (P.nbg || P.icd) tabs.push(['nbg', 'Codes · ICD', 'grid']);
+    var ti = tabs[0][0];
+    host.classList.add('pcx');
+    host.innerHTML = '<div class="seg seg-sm pcx-tabs" role="group" aria-label="Pacing lab">' + tabs.map(function (t) { return '<button type="button" class="seg-b" data-t="' + t[0] + '"><b>' + icon(t[2]) + ' ' + esc(t[1]) + '</b></button>'; }).join('') + '</div><div class="pcx-body"></div>';
+    var body = $('.pcx-body', host);
+    function classify(set, thr, under) {   // what the strip shows
+      var s = pacer({ rate: set.rate, output: set.output, thr: thr, sens: set.sens, under: under, noise: set.noise });
+      var sp = s.ev.filter(function (e) { return e.k === 's' && e.t >= 0 && e.t < 6; }), cap = s.ev.filter(function (e) { return e.k === 'q' && e.paced; });
+      var problem = set.output < thr ? 'ftc' : set.sens > 5 ? 'under' : set.sens <= 0.8 ? 'over' : 'ok';
+      return { s: s, spikes: sp.length, captured: cap.length, problem: problem };
+    }
+    function stepper(key, label, unit, list, v, hint) {
+      return '<div class="pcx-k" data-k="' + key + '"><span class="pcx-kl">' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span><div class="pcx-kc"><button type="button" class="pcx-m" aria-label="Decrease ' + esc(label) + '">−</button><output class="pcx-v">' + v + '</output><span class="pcx-u">' + esc(unit) + '</span><button type="button" class="pcx-p" aria-label="Increase ' + esc(label) + '">+</button></div></div>';
+    }
+    function gen() {
+      var g = P.gen, set = Object.assign({}, g.start), L = { rate: g.rates, output: g.outputs, sens: g.sens };
+      body.innerHTML = '<div class="card pcx-gen">' + (g.intro ? '<p class="pcx-intro">' + g.intro + '</p>' : '') + '<div class="pcx-gg"><div class="pcx-box"><span class="pcx-brand">' + icon('pacer') + ' Pulse generator · VVI</span>' +
+        stepper('rate', 'Rate', 'ppm', g.rates, set.rate) + stepper('output', 'Output', 'mA', g.outputs, set.output) + stepper('sens', 'Sensitivity', 'mV', g.sens, set.sens, 'lower number = MORE sensitive') +
+        '<div class="pcx-leds"><span class="pcx-led pace">PACE</span><span class="pcx-led sense">SENSE</span></div></div>' +
+        '<div class="pcx-r"><div class="pcx-strip"></div><p class="pcx-out" aria-live="polite"></p><p class="fine">Capture threshold in this patient: ' + g.thr + ' mA. Underlying rhythm: sinus with intermittent AV block (pauses).</p></div></div></div>';
+      function draw() {
+        var r = classify(set, g.thr, g.under || 'mobitz'), sensed = r.s.ev.filter(function (e) { return e.k === 'sense' && e.t >= 0 && e.t < 6; }), over = '';
+        sensed.forEach(function (e) { over += '<path class="rs-sn" d="M' + (e.t * 25).toFixed(2) + ' 29.6l-1 -1.7h2z"/>'; });
+        $('.pcx-strip', body).innerHTML = stripSVG(r.s, { label: 'Temporary pacer strip, 6 seconds', over: over }) + '<span class="pcx-key"><i class="pcx-ks"></i> sensed event</span>';
+        var tx = g.texts[r.problem] || '', inh = r.spikes === 0 && (r.problem === 'ok' || r.problem === 'ftc');
+        if (inh) tx = g.texts.inhibited || 'Own rhythm is above the set rate: the pacer is fully inhibited (sensing OK). Capture can\'t be judged until it paces.';
+        $('.pcx-out', body).innerHTML = '<b>' + r.spikes + ' spikes, ' + r.captured + ' captured.</b> ' + tx;
+        $('.pcx-out', body).className = 'pcx-out ' + (r.problem === 'ok' || inh ? 'good' : 'bad');
+        $$('.pcx-k', body).forEach(function (k) { $('.pcx-v', k).textContent = set[k.dataset.k]; });
+        $('.pcx-led.pace', body).classList.toggle('on', r.spikes > 0); $('.pcx-led.sense', body).classList.toggle('on', sensed.length > 0);
+      }
+      $$('.pcx-k', body).forEach(function (k) {
+        var key = k.dataset.k, list = L[key];
+        function mv(d) { var i = list.indexOf(set[key]); i = clamp((i < 0 ? 0 : i) + d, 0, list.length - 1); set[key] = list[i]; draw(); }
+        $('.pcx-m', k).addEventListener('click', function () { mv(-1); });
+        $('.pcx-p', k).addEventListener('click', function () { mv(1); });
+      });
+      draw();
+    }
+    function trb() {
+      var order = P.cases.map(function (c, i) { return i; }), ci = 0, stage = 0, right = 0, tries = 0;
+      body.innerHTML = '<div class="card pcx-trb"><div class="pcx-th"><span class="eyebrow">' + icon('warn') + ' Case <b class="pcx-cn">1</b> / ' + P.cases.length + '</span><span class="pcx-sc">First-try score <b>0</b></span></div><div class="pcx-tb"></div></div>';
+      function draw() {
+        var c = P.cases[order[ci]], s = pacer(Object.assign({ thr: c.thr || 1, under: c.under || 'mobitz' }, c.set)), tb = $('.pcx-tb', body);
+        var opts = stage === 0 ? P.problems : P.fixes;
+        tb.innerHTML = (c.label ? '<p class="pcx-cl">' + c.label + '</p>' : '') + '<div class="pcx-strip">' + stripSVG(s, { label: 'Pacemaker strip, 6 seconds' }) + '</div>' +
+          '<p class="pcx-set">VVI · rate ' + c.set.rate + ' · output ' + c.set.output + ' mA · sensitivity ' + c.set.sens + ' mV</p>' +
+          '<p class="pcx-q"><b>' + (stage === 0 ? '1. What is the problem?' : '2. Best first fix?') + '</b></p><div class="pcx-opts">' + opts.map(function (o) { return '<button type="button" class="qz-o pcx-o" data-id="' + esc(o.id) + '">' + esc(o.label) + '</button>'; }).join('') + '</div><div class="pcx-fb" aria-live="polite"></div>';
+        $$('.pcx-o', tb).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var want = stage === 0 ? c.problem : c.fix, ok = b.dataset.id === want, fb = $('.pcx-fb', tb);
+            if (!ok) { tries += 1; b.classList.add('wrong'); b.disabled = true; fb.innerHTML = '<p class="pcx-no">' + icon('x') + 'Not this one: look again at the spikes and what follows them.</p>'; return; }
+            b.classList.add('right'); $$('.pcx-o', tb).forEach(function (x) { x.disabled = true; });
+            if (stage === 0) {
+              fb.innerHTML = '<p class="pcx-ok">' + icon('check') + '<span>Right: <b>' + esc(find(P.problems, want).label) + '</b>.</span></p><button type="button" class="btn pcx-nx">Now the fix' + icon('right') + '</button>';
+              $('.pcx-nx', tb).addEventListener('click', function () { stage = 1; draw(); });
+            } else {
+              if (!tries) right += 1;
+              $('.pcx-sc b', body).textContent = right;
+              fb.innerHTML = '<p class="pcx-ok">' + icon('check') + '<span>' + c.why + '</span></p>' + (ci < P.cases.length - 1 ? '<button type="button" class="btn pcx-nx">Next case' + icon('right') + '</button>' : '<p class="pcx-done"><b>Done: ' + right + ' / ' + P.cases.length + ' cases right first time.</b></p><button type="button" class="btn btn-ghost pcx-again">' + icon('refresh') + 'Again</button>');
+              var nx = $('.pcx-nx', tb); if (nx) nx.addEventListener('click', function () { ci += 1; stage = 0; tries = 0; $('.pcx-cn', body).textContent = ci + 1; draw(); });
+              var ag = $('.pcx-again', tb); if (ag) ag.addEventListener('click', function () { ci = 0; stage = 0; tries = 0; right = 0; $('.pcx-sc b', body).textContent = 0; $('.pcx-cn', body).textContent = 1; draw(); });
+            }
+          });
+        });
+      }
+      draw();
+    }
+    function tcp() {
+      var T = P.tcp, ma = 0;
+      body.innerHTML = '<div class="card pcx-tcp"><div class="pcx-gg"><div><ol class="pcx-ts">' + T.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="pcx-r"><div class="pcx-strip"></div><label class="pcx-ma"><span><b>Output</b> <output class="pcx-mav">0</output> mA · rate ' + T.rate + ' · demand</span><input type="range" min="0" max="140" step="10" value="0" aria-label="Transcutaneous pacer output, mA"></label>' +
+        '<p class="pcx-out" aria-live="polite"></p><div class="pcx-pulse"><span class="eyebrow">' + icon('hand') + ' Confirm mechanical capture</span><button type="button" class="chip-b chip-sm" data-p="carotid">Carotid pulse</button><button type="button" class="chip-b chip-sm" data-p="femoral">Femoral pulse</button></div><p class="pcx-pr" aria-live="polite"></p></div></div></div>';
+      function draw() {
+        var cap = ma >= T.thr;
+        $('.pcx-mav', body).textContent = ma;
+        $('.pcx-strip', body).innerHTML = stripSVG(ma === 0 ? 'chb3' : cap ? 'tcp' : 'tcpnc', { rate: ma === 0 ? 34 : T.rate, label: 'Transcutaneous pacing strip' });
+        $('.pcx-out', body).innerHTML = ma === 0 ? '<b>Pacer off:</b> complete heart block, ventricular escape ~35/min.' : cap ? '<b>Electrical capture at ' + ma + ' mA:</b> every spike is followed by a wide QRS and a T wave. Set the output slightly above threshold (safety margin per protocol), then confirm a pulse.' : '<b>No capture at ' + ma + ' mA:</b> large spikes, nothing after them. Keep increasing the mA.';
+        $('.pcx-out', body).className = 'pcx-out ' + (cap ? 'good' : 'bad');
+        $('.pcx-pr', body).innerHTML = '';
+        pressed($$('.pcx-pulse .chip-b', body), function () { return false; });
+      }
+      $('.pcx-ma input', body).addEventListener('input', function () { ma = +this.value; draw(); });
+      $$('.pcx-pulse .chip-b', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          pressed($$('.pcx-pulse .chip-b', body), function (x) { return x === b; });
+          var p = b.dataset.p, cap = ma >= T.thr;
+          $('.pcx-pr', body).innerHTML = p === 'carotid' ? T.pulse.carotid : cap ? T.pulse.femoral : 'Femoral: pulse at the escape rate only (~35/min): <b>no mechanical capture</b> yet. Increase the mA.';
+          $('.pcx-pr', body).className = 'pcx-pr ' + (p === 'femoral' && cap ? 'good' : 'bad');
+        });
+      });
+      draw();
+    }
+    function nbg() {
+      var N = P.nbg, code = N ? N.presets[0].code : '';
+      body.innerHTML = '<div class="card pcx-nbg">' + (N ? '<div class="pcx-code" aria-live="polite"></div><div class="pcx-pre" role="group" aria-label="Pacing mode">' + N.presets.map(function (p) { return '<button type="button" class="chip-b chip-sm" data-c="' + esc(p.code) + '">' + esc(p.code) + '</button>'; }).join('') + '</div><p class="pcx-ct"></p>' : '') +
+        (P.icd ? '<div class="pcx-icd">' + P.icd.map(function (x) { return '<div class="pcx-ic">' + icon(x.icon || 'zap') + '<div><b>' + esc(x.label) + '</b><p>' + x.text + '</p></div></div>'; }).join('') + '</div>' : '') + '</div>';
+      function draw() {
+        var p = find(N.presets.map(function (x) { return { id: x.code, text: x.text }; }), code);
+        $('.pcx-code', body).innerHTML = N.letters.map(function (L, i) {
+          var ch = code.charAt(i) || '–', o = null; L.opts.forEach(function (x) { if (x.k === ch) o = x; });
+          return '<div class="pcx-lt' + (i >= code.length ? ' off' : '') + '"><b>' + esc(ch) + '</b><small>' + esc(L.label) + '</small><span>' + esc(o ? o.label : '—') + '</span></div>';
+        }).join('');
+        $('.pcx-ct', body).innerHTML = p ? p.text : '';
+        pressed($$('.pcx-pre .chip-b', body), function (b) { return b.dataset.c === code; });
+      }
+      if (N) { $$('.pcx-pre .chip-b', body).forEach(function (b) { b.addEventListener('click', function () { code = b.dataset.c; draw(); }); }); draw(); }
+    }
+    function render() {
+      pressed($$('.pcx-tabs .seg-b', host), function (b) { return b.dataset.t === ti; });
+      ({ gen: gen, trb: trb, tcp: tcp, nbg: nbg })[ti]();
+    }
+    $$('.pcx-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = b.dataset.t; render(); }); });
+    render();
+  }
+
+  S.register('strips', Strips, 'strips');
+  S.register('conduction', Conduction, 'conduction');
+  S.register('rtools', RTools, 'rtools');
+  S.register('acls', Acls, 'acls');
+  S.register('shocks', Shocks, 'shocks');
+  S.register('pacer', Pacer, 'pacer');
 })();

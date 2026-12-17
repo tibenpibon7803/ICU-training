@@ -57,7 +57,11 @@
             { title: 'Cardiogenic shock: 3D journey', href: 'modules/shock/journey-cardiogenic.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'cardiogenic', 'pump failure'] }
           ] }),
         T('9', 'Cardiomyopathy', 'standard', 'cardiomyopathy', ['dilated', 'hypertrophic', 'HOCM', 'restrictive', 'takotsubo']),
-        T('10', 'Dysrhythmias', 'full', 'dysrhythmias', ['arrhythmia', 'AFib', 'atrial fibrillation', 'VT', 'VF', 'heart block', 'bradycardia', 'tachycardia', 'ACLS', 'ECG', 'EKG', 'pacemaker', 'temporary pacing', 'transcutaneous pacing']),
+        T('10', 'Dysrhythmias', 'full', 'dysrhythmias', ['arrhythmia', 'dysrhythmia', 'AFib', 'A-fib', 'atrial fibrillation', 'atrial flutter', 'SVT', 'VT', 'VF', 'heart block', 'bradycardia', 'tachycardia', 'ACLS', 'ECG', 'EKG', 'rhythm strip', 'Wenckebach', 'Mobitz', 'complete heart block', 'torsades', 'cardioversion', 'defibrillation', 'pacemaker', 'temporary pacing', 'transcutaneous pacing', 'TCP', 'transvenous pacing', 'adenosine', 'amiodarone', 'QTc', "H's and T's"],
+          { href: 'modules/cardiovascular/dysrhythmias.html', status: 'live', lessons: [
+            { title: 'Dysrhythmias', href: 'modules/cardiovascular/dysrhythmias.html', status: 'live', aliases: ['arrhythmia', 'AFib', 'atrial fibrillation', 'atrial flutter', 'SVT', 'VT', 'VF', 'rhythm strip', 'Wenckebach', 'Mobitz', 'complete heart block', 'torsades', 'cardioversion', 'defibrillation', 'pacemaker', 'TCP', 'transcutaneous pacing', 'transvenous pacing', 'adenosine', 'amiodarone', 'QTc', "H's and T's", 'ACLS', 'ICD', 'ablation'] },
+            { title: 'Dysrhythmias: 3D journey', href: 'modules/cardiovascular/journey-dysrhythmias.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'conduction system', 'SA node', 'AV node', 'AFib', 'heart block', 'pacing', 'VF', 'defibrillation'] }
+          ] }),
         T('11', 'Heart failure', 'full', 'heart-failure', ['HF', 'CHF', 'HFrEF', 'HFpEF', 'HFmrEF', 'ADHF', 'systolic', 'diastolic', 'pulmonary edema', 'BNP', 'NT-proBNP', 'GDMT', 'warm and wet', 'cold and wet', 'diuretic', 'LVAD', 'ICD', 'CRT', 'daily weight', 'ARNI', 'SGLT2'],
           { href: 'modules/cardiovascular/heart-failure.html', status: 'live', lessons: [
             { title: 'Heart failure', href: 'modules/cardiovascular/heart-failure.html', status: 'live', aliases: ['HF', 'CHF', 'HFrEF', 'HFpEF', 'ADHF', 'GDMT', 'BNP', 'NT-proBNP', 'pulmonary edema', 'warm and wet', 'cold and wet', 'diuretic', 'furosemide', 'LVAD', 'ICD', 'CRT', 'daily weight', 'ARNI', 'SGLT2'] },

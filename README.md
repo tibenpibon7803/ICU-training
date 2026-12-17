@@ -32,7 +32,8 @@ Full spec: header of `assets/lesson/lesson.js`. Every format shares the header +
 breadcrumb, "On the CCRN exam" panel (verbatim test-plan items), end nav card, AMA references + disclaimer, and shows a
 hero badge from `page.format = { type: 'full'|'standard'|'quick', min }` ("Lesson format: Standard · ~25 min").
 - `full` (~45–60 min) — Watch (3D journey) → Bedside → Inside → topic sections → Fix it → guided simulator → Test (12–15 Q).
-  Examples: `modules/cardiovascular/acs.html`, `heart-failure.html`, `modules/shock/hypovolemic.html`.
+  Examples: `modules/cardiovascular/acs.html`, `heart-failure.html`, `dysrhythmias.html` (rhythm-strip library, ACLS
+  flowcharts, shock and pacer labs in `assets/cardio/cardio.js` part 5), `modules/shock/hypovolemic.html`.
 - `standard` (~20–25 min, no 3D) — Key picture (one interactive hero infographic) → Bedside (monitor + hotspots, or a
   signs grid) → 1–2 topic sections → Fix it (steps + Give/Hold-if cards) → Watch for (red flags) → Mini case (3–5
   "What's next?" steps) → Test (8 Q). Example: `modules/cardiovascular/aortic.html` (+ `assets/cardio/aortic-data.js`).

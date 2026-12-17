@@ -21,6 +21,12 @@
  *               fields:[{ key, label, unit, color, help, calc:'bp'|'map'|'pp'|'co', digits, blankWhen:'<vital>' (shows --- while > 0.5),
  *                         meter:{ min, max, log:true|false, mark } (optional bar under the value; mark = threshold tick) }] },
  *             mini ECG: optional vitals st (ST deviation, mm: elevation > 0, with hyperacute T) and vf (0..1 blend to VF)
+ *             hud.ecg: optional function (ctx) -> trace value (0 = baseline, ~1 = R wave) replacing the built-in sinus trace;
+ *                      sweep speed is 55 px/s × ctx.ecgSpeed (default 1; a rhythm hook can slow it for slow motion)
+ *             field texts: ['Sinus', 'AFib', ...] shows texts[round(vitals[key])] as a short text value (rhythm name)
+ *     rhythm: optional function (ctx, dt, { idx, t, scene }) called every frame (and while settling) INSTEAD of the default
+ *             beat clock (ctx.beat.phase += dt × hr / 60): it owns ctx.beat (phase + any extra fields its actors read),
+ *             may set ctx.ecgSpeed and ctx.vitals entries (e.g. a rhythm-name index for a texts field)
  *     scenes: [{
  *       id, title, duration (s), cut:true (fade through black), hold:true (stay, e.g. end card),
  *       caption: 'text' | [{ at: seconds, text }],
@@ -899,6 +905,7 @@ const STYLE = `
 .j3d-meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c,#fff);border-radius:3px;box-shadow:0 0 6px var(--c,#fff);transition:width .25s}
 .j3d-meter u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;opacity:.75}
 .j3d-row.hot output{color:#ff4a5c}
+.j3d-row.t output{font-size:clamp(12px,3.2vw,15px);white-space:nowrap}
 .j3d-tip{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);width:max-content;max-width:min(88%,520px);background:#fff;color:#14181c;padding:9px 14px;border-radius:12px;font-size:clamp(13px,3.5vw,15px);line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:5}
 .j3d-tip[hidden]{display:none}
 .j3d-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72) 45%);pointer-events:none}
@@ -990,6 +997,7 @@ export function mount(container, data, opts = {}) {
   const reduced = opts.reducedMotion ?? (qs.get('motion') === 'reduce' || (qs.get('motion') !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const debug = qs.has('debug');
   const scenes = data.scenes, NS = scenes.length;
+  const rhythmFn = typeof data.rhythm === 'function' ? data.rhythm : null;
 
   /* ---- DOM */
   container.classList.add('j3d'); container.tabIndex = 0;
@@ -1041,6 +1049,7 @@ export function mount(container, data, opts = {}) {
       const m = el('span', 'j3d-meter', `<i></i>${mt.mark != null ? `<u style="left:${(fr(mt.mark) * 100).toFixed(1)}%"></u>` : ''}`);
       m.setAttribute('aria-hidden', 'true'); b.classList.add('m'); b.appendChild(m); bar = { i: m.querySelector('i'), fr, last: -1 };
     }
+    if (f.texts) b.classList.add('t');
     hud.appendChild(b); rows[f.key] = { f, b, out: b.querySelector('output'), last: '', bar };
   }
   const ecgC = hud.querySelector('.j3d-ecg'), ecg = ecgC.getContext('2d');
@@ -1325,7 +1334,7 @@ export function mount(container, data, opts = {}) {
       case 'map': return String(Math.round(v.dbp + (v.sbp - v.dbp) / 3));
       case 'pp': return String(Math.round(v.sbp - v.dbp));
       case 'co': return (v.hr * v.sv / 1000).toFixed(1);
-      default: { const x = v[f.key]; return x == null ? '--' : Number(x).toFixed(f.digits || 0); }
+      default: { const x = v[f.key]; if (f.texts) return x == null ? '--' : String(f.texts[clamp(Math.round(x), 0, f.texts.length - 1)]); return x == null ? '--' : Number(x).toFixed(f.digits || 0); }
     }
   }
   function updateHud(dt) {
@@ -1340,15 +1349,17 @@ export function mount(container, data, opts = {}) {
     // ECG sweep
     if (dt > 0 || ecgY === 0) {
       const w = ecgC.width, h = ecgC.height; if (!w) return;
-      const ph = ctx.beat.phase, pxs = 55 * (w / ecgC.clientWidth || 1);
+      const ph = ctx.beat.phase, pxs = 55 * (ctx.ecgSpeed ?? 1) * (w / ecgC.clientWidth || 1);
       const p = ph, qrs = (x) => Math.exp(-(x * x) / 0.00008);
       let wv = 0; const d0 = ((p + 0.5) % 1) - 0.5;
+      if (hd.ecg) wv = hd.ecg(ctx); else {
       wv += 1.0 * qrs(d0) - 0.18 * qrs(d0 + 0.02) - 0.25 * qrs(d0 - 0.022);
       // optional ST deviation (vitals.st in mm, ~10 mm = R wave) with hyperacute T, and VF blend (vitals.vf 0..1)
       const stv = (ctx.vitals.st || 0) / 10, stw = stv ? smooth((p - 0.035) / 0.02) * (1 - smooth((p - 0.3) / 0.14)) : 0;
       wv += stv * stw * 0.9 + (0.22 + Math.abs(stv) * 0.25) * Math.exp(-Math.pow(p - 0.3, 2) / (0.003 + Math.abs(stv) * 0.002)) + 0.1 * Math.exp(-Math.pow(p - 0.86, 2) / 0.0012);
       const vfk = ctx.vitals.vf || 0;
       if (vfk > 0) { const tt = ctx.time; const f2 = 0.3 * (Math.sin(tt * 31) + 0.7 * Math.sin(tt * 47 + 1.3) + 0.5 * Math.sin(tt * 19 + 2.1)) * (0.65 + 0.35 * Math.sin(tt * 1.7)); wv = lerp(wv, 0.3 + f2, vfk); }
+      }
       const ny = h * 0.75 - wv * h * 0.62, nx = ecgX + Math.max(1, dt * pxs);
       ecg.clearRect(ecgX + 1, 0, 14 * (w / ecgC.clientWidth || 1), h);
       ecg.strokeStyle = '#41ff8a'; ecg.lineWidth = 1.6 * (w / ecgC.clientWidth || 1); ecg.beginPath(); ecg.moveTo(ecgX, ecgY || ny); ecg.lineTo(nx, ny); ecg.stroke();
@@ -1568,7 +1579,8 @@ export function mount(container, data, opts = {}) {
   function update(dt) {
     ctx.dt = dt; ctx.time += dt;
     applyChannels(st.idx, st.t);
-    const hr = ctx.vitals.hr || 80; ctx.beat.phase = (ctx.beat.phase + dt * hr / 60) % 1;
+    if (rhythmFn) rhythmFn(ctx, dt, { idx: st.idx, t: st.t, scene: scenes[st.idx] });
+    else { const hr = ctx.vitals.hr || 80; ctx.beat.phase = (ctx.beat.phase + dt * hr / 60) % 1; }
     if (three) {
       placeCamera(st.idx, st.t); applyEnv();
       for (const n in actors) { const a = actors[n]; a.group.visible = a.p.on > 0.5; if (a.group.visible) a.update(dt, ctx); }
@@ -1616,7 +1628,7 @@ export function mount(container, data, opts = {}) {
   }
   function settle(n) {
     if (!three) return;
-    for (let k = 0; k < n; k++) { applyChannels(st.idx, st.t); for (const a in actors) { const A = actors[a]; if (A.p.on > 0.5) A.update(1 / 30, ctx); } ctx.time += 1 / 30; }
+    for (let k = 0; k < n; k++) { applyChannels(st.idx, st.t); if (rhythmFn) rhythmFn(ctx, 1 / 30, { idx: st.idx, t: st.t, scene: scenes[st.idx], settle: true }); for (const a in actors) { const A = actors[a]; if (A.p.on > 0.5) A.update(1 / 30, ctx); } ctx.time += 1 / 30; }
   }
   function enterScene(i, t = 0, manual = true) {
     st.idx = clamp(i, 0, NS - 1); st.t = reduced && !st.playing ? (scenes[st.idx].still ?? scenes[st.idx].duration * 0.85) : t;
