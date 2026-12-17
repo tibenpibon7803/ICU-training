@@ -23,7 +23,7 @@
  *               sections:[{id, nav, title, sub? ('{quizCount}' is replaced), components:[names] ('name@key' = another
  *                          instance of a component fed from data[key], e.g. 'calc@calcAna', 'classify@warmCold'),
  *                          links?:[{label, href, ghost?}] }] }
- *   causes    [{group, color, icon?, items:[{icon, label, note}]}]
+ *   causes    [{group, color, icon?, items:[{icon, label, note}]}]   (data.causesLayout?: 'list' = compact rows, icon left)
  *   bedside   { stageTitle, teaching (html), pearls?:[{icon, text (html)}],
  *               monitorTitle?, bagLabel?, mapTarget? (default 65),
  *               extras?: ['pp','si','uo','cr','temp','lact', ...] (monitor tiles; or {key,label,unit,dec,calc}),
@@ -34,7 +34,8 @@
  *                          vitals:{hr,sbp,dbp,spo2,rr,temp,uo,cr,pleth(0-1), + any extras/hemo key},
  *                          patient:{see Patient params}, info:{<infoRow key>: text} }],
  *               infoRows:[{key,label}], infoTitle?, infoNote? (html),
- *               signs:[{label, from (stage index), early?, late?} | {label, at:[stage indices] (explicit cells, e.g. stages = causes)}],
+ *               signs?:[{label, from (stage index), early?, late?} | {label, at:[stage indices] (explicit cells, e.g. stages = causes)}]
+ *                 (optional: leave out for a shorter bedside = teaching + pearls card without the grid),
  *               signsTitle? (default 'Early → late signs'), signsIcon?,
  *               zoom?:[{label, icon?, viewBox:'x y w h'}]  (close-up crops of the patient),
  *               hotspots:[{id, x, y (pin, patient viewBox 640x420), ax?, ay? (leader-line target),
@@ -926,7 +927,7 @@
       '<div class="bs-signs card"><div class="bs-signs-h"><span class="eyebrow">' + icon(B.signsIcon || 'clock') + ' ' + esc(B.signsTitle || 'Early → late signs') + '</span>' +
       '<p class="teach">' + B.teaching + '</p></div>' +
       (B.pearls ? '<ul class="pearls">' + B.pearls.map(function (p) { return '<li>' + icon(p.icon || 'info') + '<span>' + p.text + '</span></li>'; }).join('') + '</ul>' : '') +
-      '<div class="sg" role="table" aria-label="Signs by stage"></div></div>';
+      (B.signs && B.signs.length ? '<div class="sg" role="table" aria-label="Signs by stage"></div>' : '') + '</div>';
 
     var wrap = $('.pt-wrap', host);
     var patient = Patient(wrap, { bag: B.bagLabel });
@@ -945,13 +946,13 @@
     });
 
     // signs grid (column header can use a short form, e.g. 'N' for Normal, via stage.col)
-    var sg = $('.sg', host);
-    sg.style.setProperty('--cols', S.length);
+    var sg = $('.sg', host);   // optional: no bedside.signs = teaching + pearls only (no grid)
+    if (sg) sg.style.setProperty('--cols', S.length);
     var head = '<div class="sg-r sg-head" role="row"><span class="sg-l" role="columnheader">Sign</span>' + S.map(function (s, i) {
       var c = s.col || s.short;
       return '<span role="columnheader" class="sg-c" data-i="' + i + '" title="' + esc(s.label) + '">' + (c !== s.label ? '<span aria-hidden="true">' + esc(c) + '</span><span class="sr-only">' + esc(s.label) + '</span>' : esc(c)) + '</span>';
     }).join('') + '</div>';
-    sg.innerHTML = head + B.signs.map(function (g) {
+    if (sg) sg.innerHTML = head + B.signs.map(function (g) {
       return '<div class="sg-r' + (g.late ? ' late' : '') + '" role="row"><span class="sg-l" role="rowheader">' + esc(g.label) + (g.late ? ' <em>LATE</em>' : g.early ? ' <em class="early">EARLY</em>' : '') + '</span>' +
         S.map(function (s, i) { var on = g.at ? g.at.indexOf(i) >= 0 : i >= g.from; return '<span role="cell" class="sg-c' + (on ? ' y' : '') + '" data-i="' + i + '" style="' + sevVars(s.sev) + '">' + (on ? icon('check') + '<span class="sr-only">present</span>' : '<span class="sr-only">absent</span>') + '</span>'; }).join('') + '</div>';
     }).join('');
@@ -979,7 +980,7 @@
       $('.bs-info summary', host).innerHTML = '<span class="dot"></span><b>' + esc(s.label) + '</b>' + (B.infoTitle ? '<span class="bs-info-t">' + esc(B.infoTitle) + '</span>' : '') + (s.tag ? '<span class="tag">' + esc(s.tag) + '</span>' : '');
       $('.bs-info-b', host).innerHTML = '<dl class="kv">' + B.infoRows.map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + esc(s.info[r.key] || '—') + '</dd></div>'; }).join('') + '</dl>' +
         (B.infoNote ? '<p class="fine">' + B.infoNote + '</p>' : '');
-      $$('.sg-c', sg).forEach(function (c) { c.classList.toggle('cur', +c.dataset.i === idx); });
+      if (sg) $$('.sg-c', sg).forEach(function (c) { c.classList.toggle('cur', +c.dataset.i === idx); });
       hs.refresh();
     }
     $$('.seg-b', host).forEach(function (b) { b.addEventListener('click', function () { setStage(+b.dataset.i); }); });
@@ -990,6 +991,7 @@
   /* ------------------------------------------------------------ causes grid */
   function Causes(host, data) {
     host.classList.add('causes');
+    if (data.causesLayout === 'list') host.classList.add('causes--list');   // optional compact rows (icon left), e.g. Standard lessons
     host.innerHTML = data.causes.map(function (g) {
       return '<div class="cg card" style="--c:' + (g.color || SEV.info) + '"><h3 class="cg-h">' + icon(g.icon || 'drop') + esc(g.group) + '</h3><ul class="cg-list">' +
         g.items.map(function (it) {
@@ -2070,7 +2072,8 @@
   /* ------------------------------------------------------------ back navigation (data-driven)
    * backnav = { back?: {label, href}  (the "← parent" button), links?: [{label, href, icon?}],
    *             crumbs?: [{label, href?}] (last = current page), end? (heading of the end-of-page bar),
- *             next?: {label, href, pre? (default 'Next')} (primary button on the end bar, e.g. the next lesson in a series) }
+ *             next?: {label, href, pre? (default 'Next')} (primary button on the end bar, e.g. the next lesson in a series),
+ *             endLinks?: [{label, href, icon?}] (extra ghost buttons on the END bar only, before links; e.g. a related 3D journey) }
    * Hosts: <div data-shock="backnav" data-variant="top|crumbs|end"></div>. The page shell adds all three. */
   function BackNav(host, data) {
     var N = data.backnav, v = host.getAttribute('data-variant') || 'top';
@@ -2087,7 +2090,7 @@
       host.outerHTML = '<nav class="bn-end card" aria-label="Leave this page"><p class="bn-end-h">' + esc(N.end || 'Where next?') + '</p><div class="bn-end-l">' +
         (nx ? '<a class="btn bn-next" href="' + esc(nx.href) + '"><span>' + esc(nx.pre || 'Next') + ': <b>' + esc(nx.label) + '</b></span>' + icon('right') + '</a>' : '') +
         (N.back && !(nx && nx.href === N.back.href) ? '<a class="btn' + (nx ? ' btn-ghost' : '') + '" href="' + esc(N.back.href) + '">' + icon('left') + esc(N.back.label) + '</a>' : '') +
-        (N.links || []).map(function (l) { return '<a class="btn btn-ghost" href="' + esc(l.href) + '">' + (l.icon ? icon(l.icon) : '') + esc(l.label) + '</a>'; }).join('') + '</div></nav>';
+        (N.endLinks || []).concat(N.links || []).map(function (l) { return '<a class="btn btn-ghost" href="' + esc(l.href) + '">' + (l.icon ? icon(l.icon) : '') + esc(l.label) + '</a>'; }).join('') + '</div></nav>';
       return;
     }
     // site chrome (assets/site/site.js, if loaded): ICU Training logo -> home, and the site-wide search dialog

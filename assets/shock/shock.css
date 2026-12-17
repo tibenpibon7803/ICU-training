@@ -956,3 +956,16 @@ footer.wrap { padding-bottom: 40px; }
 .qz-fig { margin: 8px 0 12px; }
 .qz-fig svg { width: 100%; height: auto; display: block; }
 .bn-next b { font-weight: 900; }
+
+/* causes: optional compact list layout (data.causesLayout = 'list'; backward-compatible) */
+.causes.causes--list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.causes--list .cg-h { margin-bottom: 8px !important; }
+.causes--list .cg-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.causes--list .cause { flex-direction: row; align-items: center; min-height: 0; padding: 7px 10px; gap: 10px; text-align: left; }
+.causes--list .cause:hover { transform: none; }
+.causes--list .cause-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; }
+.causes--list .cause-ic .ico { width: 20px; height: 20px; }
+.causes--list .cause-l { font-size: .88rem; line-height: 1.25; }
+.causes--list .cause-n { text-align: left; padding: 6px 4px 2px; }
+@media (max-width: 980px) { .causes.causes--list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 980px) and (min-width: 0px) { .causes--list .cg-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

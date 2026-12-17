@@ -1480,7 +1480,9 @@
  *               levels:[{id, label, sub?, sev, effusion (0–1, pericardial fluid in the picture), hr, sbp (expiratory),
  *                 dbp, paradox (mmHg inspiratory SBP fall), pres?:{cvp, rvdp, pad, pawp} (mmHg; bars + "equalized" badge),
  *                 ecg?:{amp (QRS voltage ×), alt (0–1 electrical alternans)}, text (html), signs?:[html]}],
- *               cuff?: true (default) | false  (BP-cuff game: lower the cuff, find the first sound vs sounds on every beat) }
+ *               cuff?: true (default) | false  (BP-cuff game: lower the cuff, find the first sound vs sounds on every beat),
+ *               start? (level index shown first; default 0), heart?: false (hide the heart picture, e.g. when the page already
+ *                 has one; the pressure bars stay) }
  *               Tamponade lab: arterial waveform over breathing (pulsus paradoxus), heart + effusion picture,
  *               diastolic pressures (equalization), ECG (low voltage, electrical alternans).
  *   trend     { title?, intro? (html), note? (html), labels:[x labels, e.g. hours], start? (index),
@@ -1510,14 +1512,14 @@
 
   /* ------------------------------------------------------------ pulsus: tamponade lab */
   function Pulsus(host, data) {
-    var P = data.pulsus, li = 0, cuffOn = P.cuff !== false, TR = P.resp || 3, TI = P.insp || 1.3, DUR = 6;
+    var P = data.pulsus, li = clamp(P.start || 0, 0, P.levels.length - 1), cuffOn = P.cuff !== false, TR = P.resp || 3, TI = P.insp || 1.3, DUR = 6;
     var rec = { first: null, all: null };
     host.classList.add('pls');
     host.innerHTML = (P.intro ? '<p class="pls-intro">' + P.intro + '</p>' : '') +
       '<div class="seg seg-sm pls-lv" role="group" aria-label="Effusion">' + P.levels.map(function (l, i) {
         return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(l.sev) + '"><b>' + esc(l.label) + '</b>' + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="card pls-card"><div class="pls-grid"><div class="pls-l"><figure class="pls-heart"></figure><div class="pls-bars"></div></div>' +
+      '<div class="card pls-card"><div class="pls-grid' + (P.heart === false ? ' pls-noheart' : '') + '"><div class="pls-l">' + (P.heart === false ? '' : '<figure class="pls-heart"></figure>') + '<div class="pls-bars"></div></div>' +
       '<div class="pls-r"><div class="pls-wave"></div><div class="pls-ecg"></div>' +
       (cuffOn ? '<div class="pls-cuff"><label class="pls-cl"><span>' + icon('gauge') + '<b>BP cuff</b> <small>slowly deflate: when do you hear Korotkoff sounds?</small></span><output class="pls-cv"></output></label>' +
         '<input type="range" class="pls-cr" step="1" aria-label="Cuff pressure (mmHg)"><p class="pls-heard" aria-live="polite"></p><p class="pls-res" aria-live="polite"></p></div>' : '') +
@@ -1623,7 +1625,7 @@
       var l = P.levels[li]; bs = beats(l);
       pressed($$('.pls-lv .seg-b', host), function (b) { return +b.dataset.i === li; });
       $('.pls-card', host).setAttribute('style', sevVars(l.sev));
-      $('.pls-heart', host).innerHTML = heartSVG(l);
+      if (P.heart !== false) $('.pls-heart', host).innerHTML = heartSVG(l);
       $('.pls-bars', host).innerHTML = barsHTML(l);
       $('.pls-wave', host).innerHTML = waveSVG(l, bs);
       $('.pls-ecg', host).innerHTML = ecgSVG(l);
@@ -2805,4 +2807,167 @@
   S.register('acls', Acls, 'acls');
   S.register('shocks', Shocks, 'shocks');
   S.register('pacer', Pacer, 'pacer');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 6 (added for cardiac tamponade; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   sac       { intro? (html), note? (html), pMax? (mmHg, top of the y axis; default 30), vMax? (mL, end of the x axis;
+ *               default 2000; the x axis is square-root scaled so 100 mL and 2 L both fit), bsa? (m², default 2.0),
+ *               ticks?:[mL] (x-axis labels), ranges? ({key:{lo, hi, critLo, critHi}} over ShockUI.ranges),
+ *               modes:[{id, label, sub?, sev?, max (slider end, mL), step? (mL), start (mL), k (mL), p0 (mmHg),
+ *                 reserve (mL: end of the flat part, marked on the curve), examples? (html)}]
+ *                 curve: pericardial pressure P = p0 · (e^(V/k) − 1), capped at pMax,
+ *               table:[{p (pericardial pressure, mmHg), hr, sbp, dbp, cvp, pad, pawp, sv (mL), paradox (mmHg)}]
+ *                 (sorted by p; linearly interpolated; MAP, CO = HR × SV, CI = CO / bsa and SVR = (MAP − CVP) × 80 / CO
+ *                 are computed from the rounded numbers so every screen agrees),
+ *               zones:[{p (from, mmHg), label, sev, text (html)}] (sorted by p), collapse?:{ra, rv} (mmHg: chamber
+ *                 diastolic-collapse chips), drain?:{ml, label} (button that removes fluid), labels?:{volume, curve, now} }
+ *               Pericardial pressure–volume lab: heart in its sac (fluid ring, RA / RV compressed), the P–V curve for fast vs
+ *               slow accumulation, live numbers and status chips (RA / RV collapse, equalized pressures, pulsus > 10).
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function rStat(r, v) {
+    if (!r || v == null || isNaN(v)) return 'ok';
+    if ((r.critLo != null && v < r.critLo) || (r.critHi != null && v > r.critHi)) return 'crit';
+    if ((r.lo != null && v < r.lo) || (r.hi != null && v > r.hi)) return 'warn';
+    return 'ok';
+  }
+
+  /* ------------------------------------------------------------ sac: pericardial pressure–volume lab */
+  function Sac(host, data) {
+    var D = data.sac, M = D.modes, mi = 0, vol = M[0].start, pMax = D.pMax || 30, vMax = D.vMax || 2000, bsa = D.bsa || 2;
+    var Lb = Object.assign({ volume: 'Pericardial fluid', curve: 'Pericardial pressure–volume curve', now: 'Now' }, D.labels || {});
+    var R = Object.assign({}, S.ranges || {}, { pdx: { hi: 10, critHi: 20 }, pad: { lo: 8, hi: 15 } }, D.ranges || {});
+    var CL = D.collapse || { ra: 8, rv: 14 };
+    host.classList.add('sac');
+    var TILES = [['hr', 'HR', '/min'], ['bp', 'BP', 'mmHg'], ['cvp', 'CVP', 'mmHg'], ['pad', 'PAD', 'mmHg'], ['pawp', 'PAWP', 'mmHg'], ['ci', 'CI', 'L/min/m²'], ['svr', 'SVR', 'dyn·s/cm⁵'], ['pdx', 'Pulsus', 'mmHg']];
+    host.innerHTML = (D.intro ? '<p class="sac-intro">' + D.intro + '</p>' : '') +
+      '<div class="seg seg-sm sac-modes" role="group" aria-label="How fast the fluid builds up">' + M.map(function (m, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(m.sev || 'info') + '"><b>' + esc(m.label) + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card sac-card"><p class="sac-ex"></p><div class="sac-grid"><figure class="sac-fig"></figure><div class="sac-chart"></div></div>' +
+      '<div class="sac-ctl"><label class="sac-cl"><span>' + icon('drop') + '<b>' + esc(Lb.volume) + '</b></span><output class="sac-v"></output></label>' +
+      '<div class="sac-row"><input type="range" class="sac-r" aria-label="' + esc(Lb.volume) + ' (mL)">' +
+      (D.drain ? '<button type="button" class="btn btn-sm btn-ghost sac-drain">' + icon('needle') + esc(D.drain.label || ('Drain ' + D.drain.ml + ' mL')) + '</button>' : '') + '</div>' +
+      '<p class="sac-log" aria-live="polite"></p></div>' +
+      '<div class="sac-zone" aria-live="polite"></div>' +
+      '<div class="sac-nums" role="group" aria-label="Monitor numbers">' + TILES.map(function (t) {
+        return '<div class="sac-t" data-k="' + t[0] + '"><small>' + t[1] + '</small><b>--</b><em>' + t[2] + '</em></div>';
+      }).join('') + '</div><div class="sac-chips"></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+
+    function P(m, v) { return Math.min(pMax + 4, m.p0 * (Math.exp(v / m.k) - 1)); }
+    function interp(p) {
+      var T = D.table, o = {}, i, a = T[0], b = T[T.length - 1], f = 0;
+      if (p <= T[0].p) b = a; else if (p >= b.p) a = b;
+      else for (i = 1; i < T.length; i++) if (p <= T[i].p) { a = T[i - 1]; b = T[i]; f = (p - a.p) / (b.p - a.p); break; }
+      Object.keys(a).forEach(function (k) { o[k] = a[k] + (b[k] - a[k]) * f; });
+      return o;
+    }
+    function numbers(p) {
+      var x = interp(p), v = {};
+      ['hr', 'sbp', 'dbp', 'cvp', 'pad', 'pawp', 'sv', 'paradox'].forEach(function (k) { v[k] = Math.round(x[k]); });
+      v.map = Math.round(v.dbp + (v.sbp - v.dbp) / 3);
+      v.co = Math.round(v.hr * v.sv / 100) / 10;
+      v.ci = Math.round(v.co / bsa * 10) / 10;
+      v.svr = Math.round((v.map - v.cvp) * 80 / v.co);
+      v.pdx = v.paradox;
+      return v;
+    }
+    function zone(p) { var z = D.zones[0]; D.zones.forEach(function (x) { if (p >= x.p) z = x; }); return z; }
+    // geometry
+    var W = 320, H = 214, L0 = 40, R0 = 308, T0 = 12, B0 = 180;
+    function X(v) { return L0 + (R0 - L0) * Math.sqrt(clamp(v, 0, vMax) / vMax); }
+    function Y(p) { return B0 - (B0 - T0) * clamp(p, 0, pMax) / pMax; }
+    function curve(m) {
+      var d = '', v, n = 160;
+      for (var i = 0; i <= n; i++) {
+        v = vMax * Math.pow(i / n, 2);
+        var p = P(m, v);
+        d += (i ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(p).toFixed(1);
+        if (p >= pMax) break;
+      }
+      return d;
+    }
+    function chart(m, p) {
+      var g = '', ticks = D.ticks || [0, 100, 250, 500, 1000, 2000];
+      [0, 10, 20, 30].filter(function (q) { return q <= pMax; }).forEach(function (q) { g += '<path class="sac-g" d="M' + L0 + ' ' + Y(q) + 'H' + R0 + '"/><text class="sac-gl" x="' + (L0 - 5) + '" y="' + (Y(q) + 3.5) + '" text-anchor="end">' + q + '</text>'; });
+      ticks.forEach(function (t) { g += '<text class="sac-gl" x="' + X(t).toFixed(1) + '" y="' + (B0 + 13) + '" text-anchor="middle">' + (t >= 1000 ? (t / 1000) + ' L' : t) + '</text>'; });
+      var zl = CL.rv != null ? '<rect class="sac-danger" x="' + L0 + '" y="' + T0 + '" width="' + (R0 - L0) + '" height="' + (Y(CL.rv) - T0).toFixed(1) + '"/><text class="sac-dl" x="' + (R0 - 4) + '" y="' + (Y(CL.rv) - 5).toFixed(1) + '" text-anchor="end">tamponade zone</text>' : '';
+      var cs = M.map(function (o, i) { return '<path class="sac-c' + (i === mi ? ' on' : '') + '" d="' + curve(o) + '" style="' + sevVars(o.sev || 'info') + '"/>'; }).join('');
+      var lab = M.map(function (o, i) {
+        var v = o.reserve * 1.18, pp = Math.min(pMax * 0.55, P(o, v));
+        return '<text class="sac-cn' + (i === mi ? ' on' : '') + '" x="' + (X(v) + 6).toFixed(1) + '" y="' + (Y(pp) + 4).toFixed(1) + '" style="' + sevVars(o.sev || 'info') + '">' + esc(o.label) + '</text>';
+      }).join('');
+      var rx = X(m.reserve), ry = Y(P(m, m.reserve));
+      var res = '<g class="sac-res"><circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="3.5"/><text x="' + (rx - 6).toFixed(1) + '" y="' + (ry - 7).toFixed(1) + '" text-anchor="end">reserve used up</text></g>';
+      var dot = '<circle class="sac-dot" cx="' + X(vol).toFixed(1) + '" cy="' + Y(p).toFixed(1) + '" r="7" style="' + sevVars(zone(p).sev) + '"/>';
+      return '<svg class="sac-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(Lb.curve) + ': ' + Math.round(vol) + ' mL gives a pericardial pressure of about ' + Math.round(p) + ' mmHg on the ' + esc(m.label) + ' curve.">' +
+        zl + g + '<path class="sac-ax" d="M' + L0 + ' ' + T0 + 'V' + B0 + 'H' + R0 + '"/>' + cs + lab + res + dot +
+        '<text class="sac-at" x="' + ((L0 + R0) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">Fluid in the sac (mL)</text>' +
+        '<text class="sac-at" x="10" y="' + ((T0 + B0) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((T0 + B0) / 2) + ')">Pressure (mmHg)</text></svg>';
+    }
+    function heart(p) {
+      var f = Math.sqrt(clamp(vol, 0, vMax) / vMax), ring = 3 + 34 * f, t = clamp(p / pMax, 0, 1);
+      var ra = 1 - 0.6 * clamp((p - (CL.ra || 8) + 4) / 14, 0, 1), rv = 1 - 0.55 * clamp((p - (CL.rv || 14) + 6) / 14, 0, 1), lv = 1 - 0.12 * clamp((p - 10) / 16, 0, 1);
+      var tight = t > 0.4;
+      return '<svg class="sac-hsvg" viewBox="0 0 220 200" role="img" aria-label="Heart in the pericardial sac with ' + Math.round(vol) + ' mL of fluid' + (p >= (CL.rv || 14) ? ': the right atrium and right ventricle are squeezed in diastole' : p >= (CL.ra || 8) ? ': the right atrium starts to collapse' : '') + '.">' +
+        '<ellipse class="sac-sac' + (tight ? ' tight' : '') + '" cx="110" cy="100" rx="' + (62 + ring).toFixed(1) + '" ry="' + (58 + ring * 0.9).toFixed(1) + '" style="--t:' + t.toFixed(2) + '"/>' +
+        '<ellipse class="sac-fl" cx="110" cy="100" rx="' + (60 + ring - 2).toFixed(1) + '" ry="' + (56 + ring * 0.9 - 2).toFixed(1) + '" style="opacity:' + (vol > 5 ? 0.9 : 0) + '"/>' +
+        '<g class="sac-hrt"><g transform="translate(112 104) scale(' + lv.toFixed(2) + ') translate(-112 -104)"><path class="sac-lv" d="M114 48 C150 44 172 74 168 108 C164 140 138 158 114 158 C122 128 122 78 114 48Z"/></g>' +
+        '<g transform="translate(112 104) scale(' + rv.toFixed(2) + ' 1) translate(-112 -104)"><path class="sac-rv" d="M112 52 C80 58 56 84 60 114 C64 138 88 154 112 156 C104 126 104 82 112 52Z"/></g>' +
+        '<g transform="translate(80 52) scale(' + ra.toFixed(2) + ') translate(-80 -52)"><ellipse class="sac-ra" cx="80" cy="52" rx="22" ry="15"/></g>' +
+        '<text class="sac-ht" x="86" y="112" text-anchor="middle">RV</text><text class="sac-ht" x="142" y="112" text-anchor="middle">LV</text>' + (ra > 0.55 ? '<text class="sac-ht" x="80" y="56" text-anchor="middle">RA</text>' : '') + '</g></svg>';
+    }
+    var r = $('.sac-r', host), last = null;
+    function paint(msg) {
+      // pr = the integer pressure shown; zone, chips, numbers and the dot all use it so every readout agrees.
+      var m = M[mi], praw = P(m, vol), p = Math.round(Math.min(praw, pMax)), z = zone(p), v = numbers(p);
+      $('.sac-card', host).setAttribute('style', sevVars(z.sev));
+      $('.sac-ex', host).innerHTML = m.examples ? icon('info') + '<span>' + m.examples + '</span>' : '';
+      $('.sac-fig', host).innerHTML = heart(p) + '<figcaption><b>' + Math.round(vol) + ' mL</b> · pericardial pressure <b>' + p + (praw > pMax ? '+' : '') + ' mmHg</b></figcaption>';
+      $('.sac-chart', host).innerHTML = chart(m, p);
+      $('.sac-v', host).textContent = Math.round(vol) + ' mL';
+      r.setAttribute('aria-valuetext', Math.round(vol) + ' mL, ' + z.label);
+      $('.sac-zone', host).innerHTML = '<p class="sac-zh"><span class="sac-dotk"></span><b>' + esc(z.label) + '</b></p><p class="sac-zt">' + z.text + '</p>';
+      TILES.forEach(function (t) {
+        var box = $('.sac-t[data-k="' + t[0] + '"]', host), x, s;
+        if (t[0] === 'bp') { x = v.map; s = v.sbp + '/' + v.dbp + ' (' + v.map + ')'; box.className = 'sac-t st-' + rStat(R.map, x); }
+        else { x = v[t[0]]; s = t[0] === 'ci' ? x.toFixed(1) : String(x); box.className = 'sac-t st-' + rStat(R[t[0]], x); }
+        $('b', box).textContent = s;
+      });
+      var eqv = [v.cvp, v.pad, v.pawp], eq = Math.max.apply(null, eqv) - Math.min.apply(null, eqv) <= 5 && v.cvp >= 12;
+      var chips = [[p >= CL.ra, 'RA collapse', 'RA fills'], [p >= CL.rv, 'RV collapse', 'RV fills'], [eq, 'Equalized pressures', 'Not equalized'], [v.pdx > 10, 'Pulsus > 10', 'Pulsus ≤ 10']];
+      $('.sac-chips', host).innerHTML = chips.map(function (c) { return '<span class="sac-chip' + (c[0] ? ' on' : '') + '">' + icon(c[0] ? 'warn' : 'check') + '<span>' + esc(c[0] ? c[1] : c[2]) + '</span></span>'; }).join('');
+      $('.sac-log', host).innerHTML = msg || '';
+      last = p;
+    }
+    function setMode(i, keepFrac) {
+      var f = keepFrac ? vol / M[mi].max : null;
+      mi = i; var m = M[mi];
+      pressed($$('.sac-modes .seg-b', host), function (b) { return +b.dataset.i === mi; });
+      r.min = 0; r.max = m.max; r.step = m.step || 5;
+      vol = f == null ? m.start : clamp(Math.round(f * m.max / (m.step || 5)) * (m.step || 5), 0, m.max);
+      r.value = vol;
+      paint();
+    }
+    $$('.sac-modes .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { setMode(+b.dataset.i, false); }); });
+    r.addEventListener('input', function () { vol = +r.value; paint(); });
+    if (D.drain) $('.sac-drain', host).addEventListener('click', function () {
+      var m = M[mi], q0 = P(m, vol), p0 = Math.round(Math.min(pMax, q0)), v0 = vol;
+      vol = Math.max(0, vol - D.drain.ml); r.value = vol;
+      var q1 = P(m, vol), p1 = Math.round(Math.min(pMax, q1));
+      function lab(q, pr) { return q > pMax ? pMax + '+' : String(pr); }
+      paint(v0 === 0 ? 'Nothing to drain.' : '<b>Removed ' + Math.round(v0 - vol) + ' mL:</b> pressure ' + lab(q0, p0) + ' → ' + lab(q1, p1) + ' mmHg' +
+        (q1 > pMax ? '. Still above ' + pMax + ' mmHg: keep draining; on the steep part each 50 mL drops it fast.' : (q0 - q1 >= 8 ? '. On the steep part of the curve a small volume makes a big difference.' : '.')));
+    });
+    setMode(0, false);
+  }
+  S.register('sac', Sac, 'sac');
 })();

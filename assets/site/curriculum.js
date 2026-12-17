@@ -47,8 +47,10 @@
           live('modules/cardiovascular/aortic.html')),
         T('3', 'Cardiac infection and inflammatory diseases', 'quick', 'cardiac-infection-inflammation', ['endocarditis', 'pericarditis', 'myocarditis']),
         T('4', 'Cardiac surgery', 'standard', 'cardiac-surgery', ['CABG', 'valve replacement', 'open heart', 'post-op cardiac']),
-        T('5', 'Cardiac tamponade', 'standard', 'cardiac-tamponade', ['tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardial effusion', 'obstructive shock'],
-          { lessons: [{ title: 'Related: tamponade in Obstructive shock', href: 'modules/shock/obstructive.html#tamponade', status: 'live', aliases: ['tamponade', 'cardiac tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardiocentesis', 'electrical alternans', 'equalization of pressures'] }] }),
+        T('5', 'Cardiac tamponade', 'standard', 'cardiac-tamponade', ['tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardial effusion', 'obstructive shock', 'pericardiocentesis', 'electrical alternans', 'equalization of pressures', 'chest tube', 'mediastinal tube', 'epicardial wires', 'post-op tamponade', 'chest tube stopped', 'pericardial drain', 'malignant effusion'],
+          { href: 'modules/cardiovascular/cardiac-tamponade.html', status: 'live', lessons: [
+            { title: 'Cardiac tamponade', href: 'modules/cardiovascular/cardiac-tamponade.html', status: 'live', aliases: ['tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardiocentesis', 'pericardial effusion', 'post-op tamponade', 'chest tube', 'chest tube stopped', 'epicardial wire removal', 'equalization of pressures', 'electrical alternans', 'pericardial drain', 'malignant effusion'] },
+            { title: 'Related: tamponade in Obstructive shock', href: 'modules/shock/obstructive.html#tamponade', status: 'live', aliases: ['tamponade', 'cardiac tamponade', 'Beck triad', 'pulsus paradoxus', 'pericardiocentesis', 'electrical alternans', 'equalization of pressures'] }] }),
         T('6', 'Cardiac trauma', 'quick', 'cardiac-trauma', ['blunt cardiac injury', 'myocardial contusion']),
         T('7', 'Cardiac/vascular catheterization', 'standard', 'cardiac-catheterization', ['cardiac cath', 'PCI', 'angiogram', 'sheath', 'femoral access']),
         T('8', 'Cardiogenic shock', 'full', 'cardiogenic-shock', ['cardiogenic', 'pump failure', 'IABP', 'Impella', 'ECMO', 'VA-ECMO', 'SCAI', 'cardiac power output', 'CPO', 'PAPi', 'RV infarct', 'mechanical circulatory support', 'MCS'],
