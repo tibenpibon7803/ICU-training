@@ -1,0 +1,28 @@
+3D anatomy credits (assets/3d/)
+===============================
+
+heart.glb, heart-points.json
+  Source: Z-Anatomy by Gauthier Kervyn (design, 3D, anatomy; Python script by Marcin Zielinski)
+          https://github.com/Z-Anatomy/Models-of-human-anatomy  (Z-Anatomy.zip -> Startup.blend)
+  Derived from: BodyParts3D, (c) The Database Center for Life Science (DBCLS), licensed under Creative Commons
+                Attribution-ShareAlike 2.1 Japan (CC BY-SA 2.1 JP), https://creativecommons.org/licenses/by-sa/2.1/jp/
+  License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+           https://creativecommons.org/licenses/by-sa/4.0/
+           Legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode  (see LICENSE-CC-BY-SA-4.0.txt)
+
+Changes made by ICU Training (2026):
+  - selection of the heart structures only (ventricles, atria, great vessels, coronary arteries, cardiac veins);
+    other atlas objects removed; subdivision removed; vessel tubes re-meshed coarsely (same per-point radius)
+  - per-vertex weights added to the ventricles: coronary territories (_lad, _lcx, _rca) and ECG wall regions
+    (_inf, _rv, _ant, _sept, _lat, _post), computed from artery proximity and wall orientation
+  - anchor points (heart-points.json) for clot markers and complication pins
+  - geometry stored compactly (quantized positions / normals, KHR_mesh_quantization; no texture coordinates)
+  - colors and lighting are applied at run time by assets/cardio/heart3d.js (the GLB has no materials)
+  Build scripts: tools/heart3d/ (see its README).
+
+The modified model (heart.glb + heart-points.json) and any renders or screenshots of it are shared under
+CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
+(text, questions, figures, code, audio) stays (c) ICU Training, all rights reserved (see legal.html).
+
+Attribution line shown under each 3D view: "3D heart: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
+Teaching model: coronary territories and wall regions are approximate and assume a right-dominant system.

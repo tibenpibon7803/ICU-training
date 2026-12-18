@@ -980,7 +980,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const fmtText = (s) => esc(s).replace(/\*(.+?)\*/g, '<mark>$1</mark>');
 
 function webglAvailable() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; }
+  try {                                            // probe, then give the context back right away
+    const c = document.createElement('canvas'), gl = window.WebGL2RenderingContext && c.getContext('webgl2');
+    if (!gl) return false;
+    const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+    return true;
+  } catch (e) { return false; }
 }
 
 const QUALITY = [

@@ -22,7 +22,10 @@
  *                 mark?:{lead:'ste'|'std'|'eq'}, badge?:{lead:text}, artery?, regions?, occ?, show?, title,
  *                 tag? (e.g. 'Clinician decision'), watch:[html], note?}],
  *               criteria:{title, lines:[html], v23:{label, opts:[{id,label,mm}]}, extra?:[html], source?},
- *               evolution:{title, stages:[{label, time, text}]}, arteries?:{<id>: name} }
+ *               evolution:{title, stages:[{label, time, text}]}, arteries?:{<id>: name},
+ *               heart3d? (true = 3D heart from assets/cardio/heart3d.js instead of the flat drawing, when WebGL works;
+ *                 territories / equivalents then take h3d?:{clot (point in assets/3d/heart-points.json), view (region id,
+ *                 point or named view: front below behind left right rightbelow postlat leftfront lao inferior lateral crux)}) }
  *               Lead params (mm unless noted): p, q (depth), qw (Q width ×), r, s, st (+elev / −depr), t (T height,
  *               negative = inverted), tw (T width ×), w (QRS width ×). Contiguous leads + reciprocal changes come from data.
  *   ischemia  { steps:[{label, art:0–4 (cascade picture), text (html), drugs?:[text]}],
@@ -35,7 +38,9 @@
  *               items:[{id, name, icon?, dose (html), give:[html], hold:[html], tag?, group? (id from groups)}] }
  *   contra    { title, prompt, items:[{text, kind:'abs'|'rel'|'no', why}], labels?:{abs, rel, no} }
  *   complications { phases:[{id, label}], items:[{id, label, phase, when, sev, icon?, pin:[x,y] (viewBox 420x300),
- *               signs:[html], do:[html], link?:{label, href}}] }
+ *               signs:[html], do:[html], link?:{label, href}, h3d?:{at (point in assets/3d/heart-points.json), push?, off?:[x,y,z], view?, glow? (artery ids lit while selected)}}],
+ *               heart3d? (true = items with h3d get pins on a 3D heart; the others stay on a small body map; the flat
+ *               drawing is the fallback without WebGL) }
  *   --- added for heart failure (generic) ---
  *   classify  { label?, title? + icon? (optional heading), note? (html), sets:[{id, label, sub?, icon?, compareLabel?, compare? (default true when rows),
  *                 startCompare? (true = the set opens on its "Compare all" table, e.g. a 2-way side-by-side),
@@ -116,6 +121,45 @@
   function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  /* ------------------------------------------------------------ optional 3D heart (assets/cardio/heart3d.js, ES module)
+   * Used only when a component's data has heart3d:true, the browser has WebGL + ES modules, and the page has the
+   * "three" import map. The module is imported only when the view comes near the screen. Any failure falls back to
+   * the component's SVG drawing (the original code path). h3dOk() is a cheap check at render time (no WebGL context);
+   * the real WebGL probe runs in h3dLater(), only when a view comes near the screen. Save-Data users get the drawings. */
+  var H3D_URL = (function () { try { var s = document.currentScript; return s && s.src ? new URL('heart3d.js', s.src).href : null; } catch (e) { return null; } })();
+  var h3dYes = null, h3dMod = null;
+  function h3dOk() {
+    if (h3dYes !== null) return h3dYes;
+    h3dYes = false;
+    try {
+      if (!H3D_URL || !('noModule' in HTMLScriptElement.prototype) || !document.querySelector('script[type="importmap"]')) return false;
+      if (!window.WebGLRenderingContext) return false;
+      if (navigator.connection && navigator.connection.saveData) return false;
+      h3dYes = true;
+    } catch (e) { h3dYes = false; }
+    return h3dYes;
+  }
+  var h3dGL = null;
+  function h3dProbe() {                   // real WebGL check (creates and frees one context), once per page
+    if (h3dGL !== null) return h3dGL;
+    h3dGL = false;
+    try {
+      var c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (gl) { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); h3dGL = true; }
+    } catch (e) { h3dGL = false; }
+    return h3dGL;
+  }
+  function h3dLater(node, ok, bad) {      // import heart3d.js once `node` is about to scroll into view
+    var go = function () {
+      if (!h3dProbe()) { bad(new Error('WebGL not available')); return; }
+      if (!h3dMod) { try { h3dMod = (new Function('u', 'return import(u)'))(H3D_URL); } catch (e) { h3dMod = Promise.reject(e); } }
+      h3dMod.then(ok).catch(function (e) { if (window.console) console.warn('heart3d: 3D view unavailable', e); bad(e); });
+    };
+    if (!('IntersectionObserver' in window)) { go(); return; }
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '400px 0px' });
+    io.observe(node);
+  }
 
   /* ------------------------------------------------------------ ECG beat generator (mm, seconds from beat start) */
   function beat(t, L) {
@@ -304,6 +348,38 @@
         (E.criteria.source ? '<p class="fine">' + esc(E.criteria.source) + '</p>' : '') + '</div>' : '');
 
     var paper = $('.ecg-paper', host), cor = $('.cor', host);
+    // optional 3D heart in place of the flat coronary drawing (data flag heart3d:true; per item h3d:{clot, view})
+    var h3 = null, h3touched = false;
+    if (E.heart3d && h3dOk()) {
+      // the flat drawing stays visible (with a small "Loading 3D heart" badge) until the 3D view is ready
+      var corCard = $('.ecg-cor', host), h3host = el('<div class="ecg-h3d"></div>');
+      host.classList.add('ecg-3d');
+      corCard.insertBefore(h3host, $('.ecg-art', host)); corCard.classList.add('h3d-wait');
+      corCard.insertBefore(el('<span class="h3d-badge" aria-hidden="true">Loading 3D heart…</span>'), corCard.firstChild);
+      var h3off = function () {
+        corCard.classList.remove('h3d-on', 'h3d-wait'); host.classList.remove('ecg-3d');
+        if (h3) { h3.destroy(); h3 = null; } if (h3host.parentNode) h3host.parentNode.removeChild(h3host);
+      };
+      h3dLater(h3host, function (M) {
+        h3 = M.mount(h3host, { autoRotate: true, reduced: reduced, label: 'Rotatable 3D heart: the selected territory is shaded, the culprit artery glows and a dark dot marks the clot', onError: h3off,
+          onReady: function () { corCard.classList.remove('h3d-wait'); corCard.classList.add('h3d-on'); } });
+        sync3d();
+      }, h3off);
+    }
+    function show3d() {      // phones: after a tap, bring the heart into view if it is off screen (it sits right under the chips)
+      if (!h3 || !window.matchMedia || !window.matchMedia('(max-width: 700px)').matches) return;
+      var c = $('.ecg-cor', host), r = c.getBoundingClientRect(), vh = window.innerHeight || 0;
+      if (r.top < 0 || r.bottom > vh) c.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    }
+    function sync3d() {
+      if (!h3) return;
+      var T = active(), src = eq || T;
+      if (!src) { h3.setRegions([]); h3.setArteries([]); h3.setClot(null); if (h3touched) h3.focus('front'); return; }
+      h3touched = true;
+      var art = (eq && eq.artery) || (T && T.artery) || [], reg = (eq && eq.regions) || (T && T.regions) || [], v = (eq && eq.h3d) || (T && T.h3d) || {};
+      h3.setRegions(reg, { pulse: true }); h3.setArteries(art); h3.setClot(v.clot || null);
+      if (v.view || reg[0]) h3.focus(v.view || reg[0]);
+    }
     function active() { return eq && eq.territory ? find(E.territories, eq.territory) : (eq ? null : cur); }
     // per-lead params + display state
     function lead(name) {
@@ -384,12 +460,13 @@
         setCoronary(cor, [], [], null);
         $('.ecg-art', host).textContent = 'Tap a territory: the culprit artery lights up.';
         box.innerHTML = '<h3 class="ecg-ih">' + icon('ecg') + 'Normal 12-lead</h3><p class="ecg-il">Sinus rhythm, no ST changes. Tap a territory or an equivalent.</p>';
+        sync3d();
         return;
       }
       var art = (eq && eq.artery) || (T && T.artery) || [], reg = (eq && eq.regions) || (T && T.regions) || [], occ = (eq && eq.occ) || (T && T.occ) || null;
-      setCoronary(cor, art, reg, occ);
+      setCoronary(cor, art, reg, occ); sync3d();
       var names = E.arteries || {};
-      $('.ecg-art', host).innerHTML = art.length ? '<b>Culprit:</b> ' + esc(src.culprit || art.filter(function (a) { return names[a]; }).map(function (a) { return names[a]; }).join(' / ')) : '<b>Culprit:</b> varies';
+      $('.ecg-art', host).innerHTML = art.length ? '<b>Culprit:</b> ' + esc(src.culprit || art.filter(function (a) { return names[a]; }).map(function (a) { return names[a]; }).filter(function (n, i, all) { return all.indexOf(n) === i; }).join(' / ')) : '<b>Culprit:</b> varies';
       var up = T ? leadsWith(T.elev) : [], dn = T ? leadsWith(T.depr) : [];
       box.innerHTML = '<h3 class="ecg-ih">' + icon('heart') + esc(src.title || src.label) + (src.tag ? ' <span class="pill ecg-tag">' + esc(src.tag) + '</span>' : '') + '</h3>' +
         (T && !eq ? '<p class="ecg-il"><span class="ecg-k k-ste">ST↑</span> ' + esc(up.join(', ')) + (dn.length ? ' <span class="ecg-k k-std">ST↓</span> ' + esc(dn.join(', ')) : '') + '</p>' : '') +
@@ -417,7 +494,7 @@
       showX = { right: !!(cur && cur.show === 'right'), post: !!(cur && cur.show === 'post') };
       update();
     }
-    $$('[data-ter]', host).forEach(function (b) { b.addEventListener('click', function () { pickTer(b.dataset.ter); }); });
+    $$('[data-ter]', host).forEach(function (b) { b.addEventListener('click', function () { pickTer(b.dataset.ter); if (b.dataset.ter) show3d(); }); });
     $$('[data-eq]', host).forEach(function (b) {
       b.addEventListener('click', function () {
         var q = find(E.equivalents, b.dataset.eq);
@@ -425,7 +502,7 @@
         eq = q; cur = q.territory ? find(E.territories, q.territory) : null; evo = 200;
         var sh = q.show || (cur && cur.show);
         showX = { right: sh === 'right', post: sh === 'post' };
-        update();
+        update(); show3d();
       });
     });
     $$('[data-x]', host).forEach(function (b) { b.addEventListener('click', function () { showX[b.dataset.x] = !showX[b.dataset.x]; xtraUI(); draw(); }); });
@@ -443,7 +520,8 @@
     if ('ResizeObserver' in window) new ResizeObserver(function () { var n = paper.clientWidth < 620; if (n !== narrow) { clearTimeout(rt); rt = setTimeout(draw, 60); } }).observe(paper);
     update();
     host.ecgTest = { leads: function () { var o = {}; $$('.ld', paper).forEach(function (g) { o[g.getAttribute('data-lead')] = g.getAttribute('data-state'); }); return o; },
-      arteries: function () { return $$('[data-artery].on', cor).map(function (p) { return p.getAttribute('data-artery'); }); } };
+      arteries: function () { return $$('[data-artery].on', cor).map(function (p) { return p.getAttribute('data-artery'); }); },
+      heart3d: function () { return h3 ? h3.state() : null; } };
   }
 
   /* ------------------------------------------------------------ 3) inside the heart: cascade + time is muscle */
@@ -705,12 +783,27 @@
   }
 
   /* ------------------------------------------------------------ complications explorer (heart + body map) */
+  var CX_BODY = '<g class="cx-body"><circle cx="340" cy="34" r="16" fill="#e9ecef" stroke="#adb5bd"/>' +
+      '<path d="M310 56 h60 l10 90 h-80z" fill="#e9ecef" stroke="#adb5bd"/>' +
+      '<path d="M300 146 h80 l-6 30 h-68z" fill="#dee2e6" stroke="#adb5bd"/>' +
+      '<path d="M310 176 l-6 110 h22 l8-110M370 176 l6 110 h-22 l-8-110" fill="#e9ecef" stroke="#adb5bd"/>' +
+      '<path d="M310 60 l-30 80 l10 6 l28-68M370 60 l30 80 l-10 6 l-28-68" fill="#e9ecef" stroke="#adb5bd"/>' +
+      '<ellipse cx="322" cy="128" rx="7" ry="11" fill="#c0716a"/><ellipse cx="358" cy="128" rx="7" ry="11" fill="#c0716a"/>' +
+      '<text x="390" y="180" class="cx-t">groin</text></g>';
+  function cxPinsSVG(items, all, r) {
+    r = r || 11;
+    return items.map(function (it) {
+      var n = all.indexOf(it) + 1;
+      return '<g class="cx-pin" data-id="' + esc(it.id) + '" data-ph="' + esc(it.phase) + '" style="' + sevVars(it.sev) + '"><circle cx="' + it.pin[0] + '" cy="' + it.pin[1] + '" r="' + r + '"/><text x="' + it.pin[0] + '" y="' + (it.pin[1] + Math.round(r * 0.36)) + '" text-anchor="middle"' + (r > 11 ? ' style="font-size:' + Math.round(r) + 'px"' : '') + '>' + n + '</text></g>';
+    }).join('');
+  }
+  var CX_HEART = '<path d="M104 52 C62 52 34 96 38 146 C42 198 90 240 130 266 C170 240 212 196 214 144 C218 96 186 58 146 60 C132 52 116 50 104 52Z" fill="#f3c2b8" stroke="#b5655a" stroke-width="2"/>';
   function compSVG(items) {
     return '<svg class="cx-svg" viewBox="0 0 420 300" role="img" aria-label="Heart cut-away and body map with complication sites">' +
       // heart cut-away
       '<path d="M100 40 C50 38 18 88 22 144 C26 204 82 256 130 284 C178 254 226 202 228 144 C232 90 196 44 150 46 C134 38 114 36 100 40Z" fill="none" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>' +
       '<text x="190" y="34" class="cx-t">pericardium</text>' +
-      '<path d="M104 52 C62 52 34 96 38 146 C42 198 90 240 130 266 C170 240 212 196 214 144 C218 96 186 58 146 60 C132 52 116 50 104 52Z" fill="#f3c2b8" stroke="#b5655a" stroke-width="2"/>' +
+      CX_HEART +
       '<path d="M64 110 C58 150 72 196 108 230 C100 190 98 140 112 100 C94 96 76 100 64 110Z" fill="#fff5f5" stroke="#b5655a"/>' +
       '<path d="M132 96 C120 140 124 196 140 236 C176 204 196 160 192 124 C186 100 160 90 132 96Z" fill="#fff5f5" stroke="#b5655a"/>' +
       '<path d="M146 200 C150 186 160 178 170 180" stroke="#9c4a40" stroke-width="5" stroke-linecap="round" fill="none"/>' +
@@ -719,24 +812,30 @@
       '<circle cx="118" cy="92" r="5" fill="#f08c00"/><text x="60" y="78" class="cx-t">AV node</text>' +
       '<path d="M104 52 C104 30 120 18 140 22" stroke="#b5655a" stroke-width="10" fill="none"/>' +
       // body
-      '<g class="cx-body"><circle cx="340" cy="34" r="16" fill="#e9ecef" stroke="#adb5bd"/>' +
-      '<path d="M310 56 h60 l10 90 h-80z" fill="#e9ecef" stroke="#adb5bd"/>' +
-      '<path d="M300 146 h80 l-6 30 h-68z" fill="#dee2e6" stroke="#adb5bd"/>' +
-      '<path d="M310 176 l-6 110 h22 l8-110M370 176 l6 110 h-22 l-8-110" fill="#e9ecef" stroke="#adb5bd"/>' +
-      '<path d="M310 60 l-30 80 l10 6 l28-68M370 60 l30 80 l-10 6 l-28-68" fill="#e9ecef" stroke="#adb5bd"/>' +
-      '<ellipse cx="322" cy="128" rx="7" ry="11" fill="#c0716a"/><ellipse cx="358" cy="128" rx="7" ry="11" fill="#c0716a"/>' +
-      '<text x="390" y="180" class="cx-t">groin</text></g>' +
-      items.map(function (it, i) {
-        return '<g class="cx-pin" data-id="' + esc(it.id) + '" data-ph="' + esc(it.phase) + '" style="' + sevVars(it.sev) + '"><circle cx="' + it.pin[0] + '" cy="' + it.pin[1] + '" r="11"/><text x="' + it.pin[0] + '" y="' + (it.pin[1] + 4) + '" text-anchor="middle">' + (i + 1) + '</text></g>';
-      }).join('') + '</svg>';
+      CX_BODY + cxPinsSVG(items, items) + '</svg>';
+  }
+  function bodySVG(items, all) {   // the body map alone (after-PCI sites), for the 3D layout
+    return '<svg class="cx-svg cx-bsvg" viewBox="274 4 146 292" role="img" aria-label="Body map with after-PCI complication sites">' + CX_BODY + cxPinsSVG(items, all, 16) + '</svg>';
   }
   function Complications(host, data) {
-    var C = data.complications, ph = 'all', open = null;
+    var C = data.complications, ph = 'all', open = null, h3 = null;
+    var heart = C.heart3d && h3dOk() ? C.items.filter(function (it) { return it.h3d && it.h3d.at; }) : [];
+    var body = C.items.filter(function (it) { return heart.indexOf(it) < 0; });
     host.classList.add('cx');
+    function fig3d() {
+      // heart items: HTML pins, first at their flat-drawing position, then placed on the 3D heart once it loads
+      // while loading: a faint outline of the flat heart under the pins + a "Loading" label
+      return '<div class="cx-3d"><div class="cx-hwrap"><span class="eyebrow">' + icon('heart') + ' Heart</span><div class="cx-h3d"><div class="cx-pre">' +
+        '<svg class="cx-ghost" viewBox="20 30 210 260" preserveAspectRatio="none" aria-hidden="true">' + CX_HEART + '</svg><span class="cx-loading" aria-hidden="true">Loading 3D heart…</span>' + heart.map(function (it) {
+        var n = C.items.indexOf(it) + 1, x = clamp((it.pin[0] - 20) / 210 * 100, 4, 96), y = clamp((it.pin[1] - 30) / 260 * 100, 4, 96);
+        return '<button type="button" class="cx-pin h3d-pin" data-id="' + esc(it.id) + '" data-ph="' + esc(it.phase) + '" style="' + sevVars(it.sev) + ';left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%" aria-label="' + n + '. ' + esc(it.label) + '">' + n + '</button>';
+      }).join('') + '</div></div><div class="cx-sel" aria-live="polite" hidden></div></div>' +
+        (body.length ? '<div class="cx-bwrap"><span class="eyebrow">' + icon('user') + ' Body</span>' + bodySVG(body, C.items) + '</div>' : '') + '</div>';
+    }
     host.innerHTML = '<div class="cx-ctl seg seg-sm" role="group" aria-label="When">' + [{ id: 'all', label: 'All' }].concat(C.phases).map(function (p) {
       return '<button type="button" class="seg-b" data-ph="' + esc(p.id) + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
-      '<div class="cx-grid"><figure class="card cx-fig">' + compSVG(C.items) + '<figcaption class="fine">Tap a number or a card.</figcaption></figure>' +
+      '<div class="cx-grid"><figure class="card cx-fig' + (heart.length ? ' cx-fig3d' : '') + '">' + (heart.length ? fig3d() : compSVG(C.items)) + '<figcaption class="fine">Tap a number or a card.</figcaption></figure>' +
       '<div class="cx-list">' + C.items.map(function (it, i) {
         return '<div class="cx-card card" data-id="' + esc(it.id) + '" data-ph="' + esc(it.phase) + '" style="' + sevVars(it.sev) + '"><button type="button" class="cx-b" aria-expanded="false"><span class="cx-n">' + (i + 1) + '</span>' + icon(it.icon || 'warn') + '<span class="cx-l"><b>' + esc(it.label) + '</b><small>' + esc(it.when) + '</small></span>' + icon('right', 'cx-ch') + '</button>' +
           '<div class="cx-d" hidden><p class="cx-k">Signs</p><ul>' + it.signs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul><p class="cx-k cx-do">Do</p><ul>' + it.do.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' +
@@ -754,14 +853,52 @@
       if (c.hidden) filt('all');
       var willOpen = open !== id;
       $$('.cx-card', host).forEach(function (x) { var on = willOpen && x === c; $('.cx-d', x).hidden = !on; $('.cx-b', x).setAttribute('aria-expanded', on ? 'true' : 'false'); x.classList.toggle('on', on); });
-      $$('.cx-pin', host).forEach(function (g) { g.classList.toggle('on', willOpen && g.getAttribute('data-id') === id); });
+      $$('.cx-pin', host).forEach(function (g) { var on = willOpen && g.getAttribute('data-id') === id; g.classList.toggle('on', on); if (g.tagName === 'BUTTON') g.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       open = willOpen ? id : null;
-      if (fromPin && willOpen && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      var hit = open ? find(heart, open) : null;
+      if (h3) { h3.selectPin(hit ? open : null); h3.setArteries(hit && hit.h3d.glow ? hit.h3d.glow : []); }
+      selBar(hit);
+      // phones: a pin on the 3D heart keeps the heart in view (the camera turns to the site); the bar under it links to the card
+      var stay = fromPin && hit && h3 && window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
+      if (fromPin && willOpen && !stay && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }
+    function selBar(it) {
+      var b = $('.cx-sel', host); if (!b) return;
+      if (!it || !h3) { b.hidden = true; b.innerHTML = ''; return; }
+      var n = C.items.indexOf(it) + 1;
+      b.style.cssText = sevVars(it.sev);
+      b.innerHTML = '<span class="cx-n">' + n + '</span><span class="cx-l"><b>' + esc(it.label) + '</b><small>' + esc(it.when) + '</small></span><button type="button" class="btn btn-sm btn-ghost cx-go">Details ↓</button>';
+      b.hidden = false;
+      $('.cx-go', b).addEventListener('click', function () { var c = $('.cx-card[data-id="' + it.id + '"]', host); if (c) { c.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); var x = $('.cx-b', c); if (x) x.focus({ preventScroll: true }); } });
+    }
+    function bindPins() { $$('.cx-pin', host).forEach(function (g) { g.addEventListener('click', function () { toggle(g.getAttribute('data-id'), true); }); }); }
     $$('.cx-ctl .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { filt(b.dataset.ph); }); });
     $$('.cx-b', host).forEach(function (b) { b.addEventListener('click', function () { toggle(b.parentNode.dataset.id); }); });
-    $$('.cx-pin', host).forEach(function (g) { g.addEventListener('click', function () { toggle(g.getAttribute('data-id'), true); }); });
+    bindPins();
     filt('all');
+    if (heart.length) {
+      var fig = $('.cx-fig', host), hh = $('.cx-h3d', host);
+      var off = function () {     // back to the original flat drawing
+        if (h3) { h3.destroy(); h3 = null; }
+        selBar(null);
+        fig.classList.remove('cx-fig3d');
+        fig.innerHTML = compSVG(C.items) + '<figcaption class="fine">Tap a number or a card.</figcaption>';
+        heart = []; bindPins(); filt(ph);
+        if (open) $$('.cx-pin', host).forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-id') === open); });
+      };
+      h3dLater(hh, function (M) {
+        var pre = $('.cx-pre', hh);
+        h3 = M.mount(hh, { reduced: reduced, zoom: 0.86, label: 'Rotatable 3D heart with numbered complication sites', onError: off });
+        h3.setPins(heart.map(function (it) {
+          return { id: it.id, anchor: it.h3d.at, offset: it.h3d.off, push: it.h3d.push, view: it.h3d.view, el: $('.h3d-pin[data-id="' + it.id + '"]', pre) };
+        }));
+        var gh = pre && $('.cx-ghost', pre), stg = $('.h3d-stage', hh);
+        if (gh && stg) stg.insertBefore(gh, stg.firstChild);    // keep the outline under the pins until the model is in
+        if (pre && pre.parentNode) pre.parentNode.removeChild(pre);
+        if (open && find(heart, open)) { h3.selectPin(open); h3.setArteries(find(heart, open).h3d.glow || []); selBar(find(heart, open)); } else h3.focus('lao');   // left anterior oblique: LV in view
+      }, off);
+    }
+    host.cxTest = { heart3d: function () { return h3 ? h3.state() : null; }, open: function () { return open; } };
   }
 
   /* ============================================================ heart-failure add-ons (generic; data formats in the header)

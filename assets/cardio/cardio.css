@@ -1667,3 +1667,72 @@ svg.rs.ld-sm { display: inline-block; width: 30%; max-width: 110px; vertical-ali
   .ql .ql-pre .ql-p { font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .wr-p.flow, .wr-af .wr-fibw, .wr-slow .wr-v { animation: none; } .ql-mt i { transition: none; } }
+
+/* ---------- 3D heart (assets/cardio/heart3d.js): ecg12 + complications with data heart3d:true ---------- */
+.h3d-stage { position: relative; width: 100%; aspect-ratio: 1 / 1.08; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, #eef2f8 58%, #dde5f0 100%); }
+.h3d-cv { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: pan-y; }
+.h3d-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: .85rem; }
+.h3d-hint { position: absolute; left: 8px; bottom: 8px; background: rgba(11, 37, 69, .78); color: #fff; font-size: .72rem; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px; pointer-events: none; transition: opacity .5s; opacity: 0; }
+.h3d-stage.ready .h3d-hint { opacity: 1; }
+.h3d-stage.ready .h3d-hint.off { opacity: 0; }
+.h3d-zoom { position: absolute; right: 6px; top: 6px; display: none; flex-direction: column; gap: 4px; z-index: 3; }
+.h3d-stage.ready .h3d-zoom { display: flex; }
+.h3d-zoom button { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; border: 1px solid rgba(11, 37, 69, .18); background: rgba(255, 255, 255, .88);
+  color: #0b2545; font-size: 1.15rem; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.h3d-zoom button:hover { background: #fff; }
+.h3d-zoom button:focus-visible { outline: 3px solid #ffd166; outline-offset: 1px; }
+.h3d-credit { margin: 6px 0 0 !important; font-size: .7rem; color: var(--muted); text-align: center; }
+.h3d-credit a { color: var(--muted); }
+.h3d-pins { position: absolute; inset: 0; pointer-events: none; }
+button.h3d-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; min-width: 30px; padding: 0; border-radius: 50%;
+  border: 2.5px solid #fff; background: var(--sev); color: var(--sev-ink, #fff); font-size: .8rem; font-weight: 900; line-height: 1; display: grid; place-items: center;
+  cursor: pointer; pointer-events: auto; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); transition: opacity .25s, transform .15s; z-index: 1; }
+.h3d-pin::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }   /* 46px tap target */
+.h3d-pin.back { opacity: .78; filter: grayscale(.75); z-index: 0; }   /* far side: greyed, number still readable */
+.h3d-pin.dim { opacity: .18; }
+.h3d-pin.on, .h3d-pin.sel { transform: translate(-50%, -50%) scale(1.2); border-color: #0b2545; z-index: 2; opacity: 1; }
+.h3d-pin:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+/* ecg12: the 3D heart replaces the flat coronary drawing (kept in the DOM, hidden). While the model loads the flat
+   drawing stays visible with a small badge; the 3D host is laid out (so it can start) but invisible. */
+.ecg-cor.h3d-on .cor { display: none; }
+.ecg-h3d { max-width: 300px; margin: 0 auto 6px; }
+.ecg-cor { position: relative; }
+.ecg-cor .h3d-badge { display: none; }
+.ecg-cor.h3d-wait .h3d-badge { display: inline-block; position: absolute; top: 8px; left: 8px; z-index: 1; background: rgba(11, 37, 69, .78); color: #fff;
+  font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.ecg-cor.h3d-wait .ecg-h3d { position: absolute; top: 10px; left: 10px; right: 10px; opacity: 0; pointer-events: none; }
+@media (max-width: 700px) {   /* phones: the heart sits right under the territory chips, before the 12-lead paper */
+  .ecg12.ecg-3d .ecg-side { display: contents; }
+  .ecg12.ecg-3d .ecg-cor { order: -1; }
+  .ecg12.ecg-3d .ecg-h3d { max-width: 250px; }
+  .ecg12.ecg-3d .h3d-credit { font-size: .62rem; white-space: nowrap; }
+}
+/* complications: 3D heart + a small body map for the after-PCI sites */
+.cx-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(86px, 30%); gap: 10px; align-items: start; }
+.cx-3d .eyebrow { margin-bottom: 4px; }
+.cx-hwrap, .cx-bwrap { min-width: 0; }
+.cx-h3d { position: relative; }
+.cx-pre { position: relative; width: 100%; aspect-ratio: 1 / 1.08; border-radius: 12px;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, #eef2f8 58%, #dde5f0 100%); }
+.cx-bsvg { max-height: 360px; }
+.cx-ghost { position: absolute; inset: 6% 8%; width: 84%; height: 88%; opacity: .45; }
+.h3d-stage .cx-ghost { pointer-events: none; }
+.h3d-stage.ready .cx-ghost { display: none; }
+.cx-loading { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: var(--muted); font-weight: 700; font-size: .8rem; }
+.cx-h3d .h3d-load { place-items: end center; padding-bottom: 10px; }
+.cx-sel { display: none; }
+.cx-fig3d .h3d-credit { text-align: left; }
+.cx-bsvg .cx-pin.on circle { r: 17; }
+@media (max-width: 560px) {
+  .cx-3d { grid-template-columns: minmax(0, 1fr); }
+  .cx-bwrap { display: grid; justify-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+  .cx-bwrap .eyebrow { justify-self: start; }
+  .cx-bsvg { width: auto; max-height: 320px; }
+  /* phones: selected heart pin -> a bar under the heart (the page does not jump to the card) */
+  .cx-sel:not([hidden]) { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; border-radius: 10px;
+    border-left: 5px solid var(--sev); background: var(--card, #fff); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .cx-sel .cx-l { min-width: 0; }
+  .cx-sel .cx-go { flex: none; min-height: 40px; }
+}

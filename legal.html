@@ -37,6 +37,7 @@
         <li><a href="#trademarks">Trademarks</a></li>
         <li><a href="#sources">Sources &amp; attribution</a></li>
         <li><a href="#third-party">Third-party licenses</a></li>
+        <li><a href="#credits-3d">3D anatomy</a></li>
         <li><a href="#ai">AI assistance</a></li>
         <li><a href="#copyright">Copyright</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -80,10 +81,19 @@
       <h2 id="h-3p">Third-party software &amp; media</h2>
       <ul>
         <li><strong>three.js</strong> r187 (3D journeys) — MIT License, © 2010–2026 three.js authors. <a href="assets/vendor/three/LICENSE">License</a>.</li>
-        <li><strong>Icons</strong> — some small icon paths are adapted from <strong>Lucide</strong> (ISC License; portions © Cole Bemis as part of <strong>Feather</strong>, MIT License) and from <strong>Material Icons</strong> by Google (Apache License 2.0). <a href="assets/vendor/THIRD-PARTY-NOTICES.txt">Notices</a> · <a href="assets/vendor/LICENSE-APACHE-2.0.txt">Apache-2.0 text</a>. All other icons, figures, ECG strips and 3D scenes are original and drawn in code.</li>
+        <li><strong>Icons</strong> — some small icon paths are adapted from <strong>Lucide</strong> (ISC License; portions © Cole Bemis as part of <strong>Feather</strong>, MIT License) and from <strong>Material Icons</strong> by Google (Apache License 2.0). <a href="assets/vendor/THIRD-PARTY-NOTICES.txt">Notices</a> · <a href="assets/vendor/LICENSE-APACHE-2.0.txt">Apache-2.0 text</a>. All other icons, figures, ECG strips and 3D journey scenes are original and drawn in code (the 3D heart model is credited below).</li>
         <li><strong>Narration</strong> — a synthetic voice, generated offline with Piper text-to-speech (GPL-3.0; used as a tool and not distributed) and the en_US-joe-medium voice model. Its model card lists the training data and base model as CC0 1.0. <a href="assets/audio/CREDITS.txt">Voice credits</a>.</li>
         <li><strong>Fonts</strong> — none are distributed; the site uses your device's system fonts.</li>
         <li>No ads, analytics, cookies or third-party CDNs are used. The host (GitHub Pages) may keep standard server logs.</li>
+      </ul>
+    </section>
+
+    <section class="icu-card" id="credits-3d" aria-labelledby="h-3d">
+      <h2 id="h-3d">3D anatomy</h2>
+      <ul>
+        <li><strong>3D heart</strong> (acute coronary syndrome lesson) — from <strong>Z-Anatomy</strong> by Gauthier Kervyn (<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">github.com/Z-Anatomy<span class="icu-sr"> (opens in a new tab)</span></a>), derived from <strong>BodyParts3D</strong>, © The Database Center for Life Science (DBCLS), licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japan<span class="icu-sr"> (opens in a new tab)</span></a>. The Z-Anatomy model, and our modified version, are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)<span class="icu-sr"> (opens in a new tab)</span></a>.</li>
+        <li><strong>Changes made by ICU Training:</strong> selection of the heart structures (chambers, great vessels, coronary arteries, cardiac veins), simplified tube geometry, colors, per-vertex coronary territory and ECG wall-region weights, and anchor points for the clot and complication pins. Teaching model: territories are approximate and assume a right-dominant system.</li>
+        <li><strong>Our modified model is shared under the same license.</strong> The file <a href="assets/3d/heart.glb">assets/3d/heart.glb</a> (with <a href="assets/3d/heart-points.json">heart-points.json</a>) and any renders or screenshots of it are available under CC BY-SA 4.0. The scripts that build it are in the site's repository (tools/heart3d). This license applies only to the 3D model and its renders: the rest of the site stays all rights reserved (see Copyright). <a href="assets/3d/CREDITS.txt">3D credits</a>.</li>
       </ul>
     </section>
 
@@ -94,7 +104,7 @@
 
     <section class="icu-card" id="copyright" aria-labelledby="h-copy">
       <h2 id="h-copy">Copyright</h2>
-      <p>© 2026 ICU Training. All rights reserved. This covers the site's original text, questions, figures, code, narration scripts, audio and share images. It does not cover third-party material, which stays under its own license as listed above, or the trademarks of others. You are welcome to link to any page. For other reuse, please ask first.</p>
+      <p>© 2026 ICU Training. All rights reserved. This covers the site's original text, questions, figures, code, narration scripts, audio and share images. It does not cover third-party material, which stays under its own license as listed above (including the CC BY-SA 4.0 3D heart model and its renders), or the trademarks of others. You are welcome to link to any page. For other reuse, please ask first.</p>
       <p class="lg-small">The owner may later choose an open license (for example for code or lesson content). If that happens, this page will say so.</p>
     </section>
 

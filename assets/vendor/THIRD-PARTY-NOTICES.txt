@@ -7,7 +7,8 @@ reserved (see legal.html). Nothing here grants rights in the site's own content.
 
 1. three.js (r187) — MIT License
    Copyright © 2010-2026 three.js authors.
-   Vendored in assets/vendor/three/ (build + unmodified examples/jsm add-ons).
+   Vendored in assets/vendor/three/ (build + unmodified examples/jsm add-ons: post-processing passes and
+   shaders, GLTFLoader, OrbitControls, BufferGeometryUtils, SkeletonUtils).
    Full license text: assets/vendor/three/LICENSE
 
 2. Lucide icons — ISC License (and Feather icons — MIT License)
@@ -74,3 +75,12 @@ reserved (see legal.html). Nothing here grants rights in the site's own content.
    No font files are distributed. The site uses system font stacks. Share images (assets/og/*.png)
    may have been rendered with Inter (SIL Open Font License 1.1) when installed locally; rendered
    images carry no font-license obligations.
+
+6. 3D heart model (assets/3d/heart.glb, assets/3d/heart-points.json) — CC BY-SA 4.0
+   From Z-Anatomy by Gauthier Kervyn (https://github.com/Z-Anatomy/Models-of-human-anatomy), derived from
+   BodyParts3D, (c) The Database Center for Life Science, licensed under CC BY-SA 2.1 Japan
+   (https://creativecommons.org/licenses/by-sa/2.1/jp/). License of the Z-Anatomy model and of our modified
+   model: Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/
+   Modified by ICU Training (selection of heart structures, simplified geometry, territory / region weights,
+   anchor points; colors applied at run time). The modified model and its renders are shared under CC BY-SA 4.0.
+   Details: assets/3d/CREDITS.txt, legal.html#credits-3d. Build scripts: tools/heart3d/.

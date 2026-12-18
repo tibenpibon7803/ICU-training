@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>heart3d region check (dev)</title><meta name="robots" content="noindex">
+<!-- Dev page: renders regions from chosen views. Serve the repo root and open
+     tools/heart3d/check.html?v=[[["inf"],"below","inferior"],[["ant","sept"],"ant","anterior"]]
+     Each entry: [region ids, view (named view, region id or [x,y,z] glTF direction), label]. --><style>body{margin:0;display:flex;flex-wrap:wrap;gap:4px;background:#fff}.v{width:300px;height:300px;position:relative}.v .h3d-stage{width:300px;height:300px;position:relative}.v canvas{width:100%;height:100%;display:block}.lb{position:absolute;top:2px;left:4px;font:bold 14px sans-serif;z-index:3}.h3d-load,.h3d-hint,.h3d-credit{display:none}</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.min.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import { mount } from '../../assets/cardio/heart3d.js';
+const q = new URLSearchParams(location.search);
+const list = JSON.parse(q.get('v') || '[[[],"front","normal"],[["inf"],"inferior","inf"],[["rv","inf"],"rightbelow","rv"],[["ant","sept"],"lao","anterior"],[["sept"],"front","septal"],[["lat"],"lateral","lateral"],[["post"],"postlat","posterior"]]');
+window.done = 0;
+list.forEach(([reg, view, lbl]) => { const d = document.createElement('div'); d.className='v'; d.innerHTML='<div class="lb">'+lbl+'</div>'; document.body.appendChild(d);
+  const h = mount(d, { credit:false, reduced: () => true, onReady: () => { window.done++; } }); h.setRegions(reg); h.focus(view); });
+</script></body></html>

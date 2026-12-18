@@ -18,6 +18,7 @@ Absolute `https://icutraining.org/...` URLs are used only where they must be abs
 - `assets/style.css` — legacy minimal stylesheet (palette-matched) for plain pages.
 - `modules/module-template.html` — starting point for a new lesson (new look + back-nav convention, share-card `<head>` block, footer pattern).
 - `assets/og/` — share-card images (1200×630 PNG, < 300 KB) used by `og:image`; `default.png` is the site card. Made by `tools/og/` (not linked from the site).
+- `assets/3d/` — the 3D heart (`heart.glb` + `heart-points.json`) from Z-Anatomy / BodyParts3D, **CC BY-SA 4.0** (credits: `assets/3d/CREDITS.txt`, `legal.html#credits-3d`). Built by `tools/heart3d/` (Blender `bpy`; the atlas is not in the repo). Shown by `assets/cardio/heart3d.js` (ES module, lazy, falls back to the flat SVG) in the ACS lesson's `ecg12` and `complications` (data flag `heart3d: true`; the page needs the `three` import map).
 - `assets/icons/` — favicon (`favicon.svg`, `favicon-32.png`) and `apple-touch-icon.png` (180 px); `favicon.ico` in the root.
 - `modules/shock/` — Shock states lessons: `index.html` (overview), `hypovolemic.html`, `cardiogenic.html`, `obstructive.html`, `distributive.html` (each with data in `assets/shock/<type>-data.js`) and their 3D journeys `journey-<type>.html` (actors for the new types in `assets/shock/journey-actors-shock.js`). Shared code in `assets/shock/`; Three.js vendored in `assets/vendor/three/`.
 
