@@ -325,7 +325,7 @@
     'Educational review only — not medical advice; follow your institution\'s protocols.'
   ]);
   dflt('copyright', '© 2026 ICU Training · ');
-  dflt('creator', { name: 'Thierry J. Bien-Aime', url: 'https://www.linkedin.com/in/thierry-bien-aime' });   /* byline in every site footer */
+  dflt('creator', { name: 'Thierry J. Bien-Aime, BSN, RN, CCRN', url: 'https://www.linkedin.com/in/thierry-bien-aime' });   /* byline in every site footer */
   dflt('legalLabel', 'Legal & credits');
   dflt('legalHref', ICU.base + 'legal.html');   /* about, disclaimers, trademarks, sources, third-party licenses */
   /* the current page, as shared: canonical URL from <link rel="canonical"> (static in every page head), else the live URL */
