@@ -49,7 +49,7 @@
       { id: 'pacing', nav: 'Pacing', title: 'Pacing lab', sub: 'Turn the knobs, troubleshoot the strips, pace through the skin.', components: ['pacer'] },
       { id: 'meds', nav: 'Drugs', title: 'Antiarrhythmics and ACLS drugs', sub: 'Flip a card: Give on the front, Hold if on the back.', components: ['meds'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? Dysrhythmia simulator', sub: 'Three patients: AF that turns unstable, complete heart block, VF arrest.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions, many with a strip. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions, many with a strip. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

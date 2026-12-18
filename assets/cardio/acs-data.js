@@ -37,7 +37,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: time goals and meds', sub: 'Tap the timeline, step through care, flip the cards, play the lytic game.', components: ['timeline', 'steps', 'meds', 'contra'] },
       { id: 'complications', nav: 'Complications', title: 'Complications', sub: 'Tap a number or a card. Filter by time.', components: ['complications'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? STEMI simulator', sub: 'Two STEMI patients. Every choice changes the monitor.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer.', components: ['exam', 'quiz'] }
     ]
   };
 

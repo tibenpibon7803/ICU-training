@@ -53,7 +53,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: arrival in the CVICU', sub: 'Step through the first hours, then flip the drug cards: Give on the front, Hold if on the back.', components: ['steps', 'meds'] },
       { id: 'watch', nav: 'Watch for', title: 'Watch for', sub: 'Red flags in the first 24 hours and in the days after. Tap a card.', components: ['redflags'] },
       { id: 'case', nav: 'Mini case', title: 'Mini case: what\'s next?', sub: 'Five decisions in a bleeding CABG patient. A wrong choice is not applied: read why and try again.', components: ['case'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer.', components: ['exam', 'quiz'] }
     ]
   };
 

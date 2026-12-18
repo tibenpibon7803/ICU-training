@@ -30,6 +30,7 @@
   .wave { position: absolute; left: 0; right: 0; bottom: 74px; height: 90px; opacity: .9; }
   .foot { position: absolute; left: 72px; right: 72px; bottom: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; color: #9fc3ef; }
   .foot b { color: #fff; font-weight: 800; letter-spacing: .01em; }
+  .foot .ind { font-size: 18px; font-weight: 700; color: #9fc3ef; }
   .pill { padding: 8px 16px; border-radius: 999px; background: #d32f2f; color: #fff; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
   /* site card */
   .site .main { top: 168px; }
@@ -46,7 +47,7 @@
 <div class="card" id="card"></div>
 <script>
 (function () {
-  var C = window.CARD || { kind: 'site', title: 'ICU Training', tagline: 'Free interactive CCRN® review for ICU nurses', bullets: [] };
+  var C = window.CARD || { kind: 'site', title: 'ICU Training', tagline: 'Free interactive exam review for ICU nurses', bullets: [] };
   var card = document.getElementById('card');
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var logo = '<svg class="logo" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e88e5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#g)"/><path d="M16 8h8v8h8v8h-8v8h-8v-8H8v-8h8z" fill="#fff" opacity=".16"/><path d="M5 22h8l2.5-6 4 12 3.5-9 2 3H35" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="22" r="2.2" fill="#ff5c5c"/></svg>';
@@ -57,7 +58,7 @@
     '<linearGradient id="fd" x1="0" x2="1"><stop offset="0" stop-color="#ff5c5c" stop-opacity=".15"/><stop offset=".55" stop-color="#ff5c5c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5c5c"/></linearGradient></defs>' +
     '<path d="' + d + '" fill="none" stroke="url(#fd)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl)"/></svg>';
   var bullets = (C.bullets || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
-  var foot = '<div class="foot"><b>icutraining.org</b><span class="pill">Free CCRN® review</span></div>';
+  var foot = '<div class="foot"><b>icutraining.org</b><span class="pill">Free · independent study aid</span><span class="ind">Not affiliated with AACN</span></div>';
   if (C.kind === 'site') {
     card.className = 'card site';
     var mon = '<div class="mon"><div class="mon-in"><svg viewBox="0 0 300 222">' +

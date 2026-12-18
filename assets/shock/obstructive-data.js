@@ -46,7 +46,7 @@
       { id: 'compare', nav: 'Spot it', title: 'Spot the obstruction', sub: 'Read the clues, name the block. Then compare the numbers with the other shocks.', components: ['spot', 'profiles'] },
       { id: 'fix', nav: 'Fix it', title: 'Fix it: relieve the obstruction', sub: 'Step through care. Flip the drug cards: Give on the front, Hold if on the back.', components: ['steps', 'meds'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? Obstructive shock simulator', sub: 'Three patients: post-op tamponade, a ventilated tension pneumothorax, a massive PE.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

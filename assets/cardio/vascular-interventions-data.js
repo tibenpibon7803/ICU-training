@@ -32,7 +32,7 @@
       { id: 'glance', nav: 'At a glance', title: 'At a glance: 5 procedures', sub: 'Front: what it is. Flip: nursing care after it.', components: ['flashcards'] },
       { id: 'points', nav: 'Must-know', title: '5 must-know nursing points', sub: 'Tap a chip.', components: ['points'] },
       { id: 'flags', nav: 'Red flags', title: 'Red flags', sub: 'Call now. Tap for signs and the first action.', components: ['redflags'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions with rationale.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions with rationale.', components: ['exam', 'quiz'] }
     ]
   };
 

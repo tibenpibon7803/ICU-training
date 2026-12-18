@@ -41,7 +41,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it', sub: 'The nurse\'s priorities, in order.', components: ['steps', 'tiles', 'triad'] },
       { id: 'fluids', nav: 'IV solutions', title: 'Choose your IV solution', sub: 'Tap a fluid. Pick a scenario.', components: ['fluids'] },
       { id: 'sim', nav: 'Bolus simulator', title: 'Bolus simulator', sub: 'Treat, then reassess. Watch for overload.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer.', components: ['exam', 'quiz'] }
     ]
   };
 

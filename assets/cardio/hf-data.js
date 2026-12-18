@@ -38,7 +38,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: ADHF priorities and meds', sub: 'Step through care, build the 4 pillars, flip the drug cards.', components: ['steps', 'pillars', 'meds'] },
       { id: 'devices', nav: 'Devices & home', title: 'Devices and going home', sub: 'ICD, CRT and LVAD basics. Then teach: zones and the daily-weight rule.', components: ['devices', 'zones'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? ADHF simulator', sub: 'Two decompensated patients. Every choice changes the monitor.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

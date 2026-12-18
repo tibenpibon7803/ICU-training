@@ -48,7 +48,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: priorities and drugs', sub: 'Step through care. Flip the drug cards: Give on the front, Hold if on the back.', components: ['steps', 'meds'] },
       { id: 'mcs', nav: 'MCS', title: 'Mechanical circulatory support', sub: 'Tap a device. Time the balloon. Then troubleshoot the alarms.', components: ['devices', 'iabp', 'redflags'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? Cardiogenic shock simulator', sub: 'Two patients: LV and RV shock. Every choice changes the monitor.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

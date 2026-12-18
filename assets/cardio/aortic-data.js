@@ -36,7 +36,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: priorities and meds', sub: 'Step through the first hour, then flip the drug cards.', components: ['steps', 'meds'] },
       { id: 'watch', nav: 'Watch for', title: 'Watch for', sub: 'Red flags before and after repair. Tap a card for signs and what to do.', components: ['redflags'] },
       { id: 'case', nav: 'Mini case', title: 'Mini case: what\'s next?', sub: 'Five decisions. A wrong choice is not applied: read why and try again.', components: ['case'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

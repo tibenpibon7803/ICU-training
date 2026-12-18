@@ -47,7 +47,7 @@
       { id: 'match', nav: 'Match it', title: 'Match the shock', sub: 'Read SVR, CO, CVP, HR and the skin: name the shock. Then compare all the profiles.', components: ['spot', 'profiles'] },
       { id: 'fix', nav: 'Fix it', title: 'Fix it: fill, squeeze, treat the cause', sub: 'Step through care. Flip the drug cards: Give on the front, Hold if on the back.', components: ['steps', 'meds'] },
       { id: 'sim', nav: 'What\'s next?', title: 'What\'s next? Distributive shock simulator', sub: 'Three patients: septic shock from pneumonia, anaphylaxis to an IV antibiotic, neurogenic shock after a C5 injury.', components: ['sim'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer unless marked.', components: ['exam', 'quiz'] }
     ]
   };
 

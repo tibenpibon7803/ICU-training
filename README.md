@@ -90,6 +90,7 @@ keep “Enforce HTTPS” on).
 
 ## Content rules
 Use only fictional or fully de-identified patient cases. Never commit real patient data.
+Write all questions and text originally: never paste text or questions from question banks, review books, the CCRN exam or exam recall. Cite guidelines rather than quoting them.
 Not affiliated with AACN; test-plan wording is quoted for study alignment, with the source cited in the footer.
 
 ## Legal, credits and licenses

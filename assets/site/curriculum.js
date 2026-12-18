@@ -118,7 +118,7 @@
           T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'anion gap', 'insulin drip']),
           T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'stress hyperglycemia', 'glycemic control']),
           T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'hyperosmolar']),
-          T('g', 'Syndrome of inappropriate of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'hyponatremia', 'ADH', 'fluid restriction']),
+          T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'hyponatremia', 'ADH', 'fluid restriction']),
           T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'myxedema coma', 'hyperthyroid', 'hypothyroid'])
         ] },
         { num: '2', title: 'Hematology and Immunology', topics: [

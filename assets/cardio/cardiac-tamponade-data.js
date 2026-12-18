@@ -45,7 +45,7 @@
       { id: 'fix', nav: 'Fix it', title: 'Fix it: fill, bridge, drain', sub: 'Step through care, then flip the drug cards: Give on the front, Hold if on the back.', components: ['steps', 'meds'] },
       { id: 'watch', nav: 'Watch for', title: 'Watch for', sub: 'Red flags at any bedside and after surgery or procedures. Tap a card for signs and what to do.', components: ['redflags'] },
       { id: 'case', nav: 'Mini case', title: 'Mini case: what\'s next?', sub: 'Five decisions for a slow malignant effusion, from the cuff to the drain. A wrong choice is not applied: read why and try again.', components: ['case'] },
-      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} CCRN-style questions. Single best answer.', components: ['exam', 'quiz'] }
+      { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '{quizCount} exam-style practice questions. Single best answer.', components: ['exam', 'quiz'] }
     ]
   };
 
