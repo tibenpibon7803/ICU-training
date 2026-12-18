@@ -25,7 +25,8 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '10. Dysrhythmias' }],
     end: 'Done with dysrhythmias?',
-    next: { label: 'Heart failure', href: 'heart-failure.html' }
+    next: { label: 'Heart failure', href: 'heart-failure.html' },
+    endLinks: [{ label: 'Related: Conduction defects (long QT, WPW, BBB, Brugada)', href: 'conduction-defects.html', icon: 'ecg' }]
   };
 
   /* ---------- page shell ---------- */

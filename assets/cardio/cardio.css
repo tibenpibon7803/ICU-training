@@ -1557,3 +1557,113 @@ svg.rs.rs-on .rs-run { animation-play-state: running; }
   .ob-i small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ob-leaf, .ob-fill, .ob-bars rect { transition: none; } }
+
+/* ---------- part 10: wiring (conduction-system map + ECG per defect), qtlab (QT / QTc lab), lead snippets; conduction defects ---------- */
+.ld-lb { font: 800 3.6px system-ui, sans-serif; fill: #0b2545; }
+.ld-cal { stroke: #1971c2; stroke-width: .45; fill: none; }
+.ld-ct { font: 800 2.9px system-ui, sans-serif; fill: #1864ab; paint-order: stroke; stroke: #fff8f6; stroke-width: .9px; }
+.wr-intro, .ql-intro { margin: 0 0 10px; }
+.wr-tabs { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.wr-t { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; font: inherit; padding: 7px 9px; border-radius: 12px; border: 2px solid #d5dde8; border-top: 5px solid var(--sev); background: #fff; color: var(--ink); cursor: pointer; min-height: 50px; }
+.wr-t b { font-size: .96rem; line-height: 1.15; } .wr-t small { font-size: .74rem; color: var(--muted); line-height: 1.2; }
+.wr-t[aria-pressed="true"] { background: color-mix(in srgb, var(--sev) 12%, #fff); border-color: var(--sev); box-shadow: 0 2px 8px rgba(16,35,58,.12); }
+.wr-t:focus-visible, .ql-r:focus-visible, .ql-in:focus-visible { outline: 3px solid #1971c2; outline-offset: 2px; }
+.wr-card { border-top: 5px solid var(--sev, #0b2545); }
+.wr-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.wr-fig { margin: 0; }
+.wr-cap { text-align: center; margin: 4px 0 0; }
+.wr-svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; background: radial-gradient(circle at 50% 55%, #fff5f5, #f6f8fb 70%); border-radius: 14px; }
+.wr-v { fill: #ffd8d4; stroke: #c9605c; stroke-width: 3; transition: fill .3s; }
+.wr-a { fill: #ffe9e6; stroke: #c9605c; stroke-width: 2.5; }
+.wr-sep { stroke: #c9605c; stroke-width: 2; stroke-dasharray: 3 4; }
+.wr-lb { font: 800 13px system-ui, sans-serif; fill: #9c4a40; text-anchor: middle; pointer-events: none; }
+.wr-p { fill: none; stroke: #f0b429; stroke-width: 4.5; stroke-linecap: round; cursor: pointer; transition: stroke .25s, opacity .25s; }
+.wr-pk { stroke-width: 2.2; }
+.wr-kent { stroke: #7048e8; stroke-width: 5; stroke-dasharray: 2 5; opacity: .55; }
+.wr-n { fill: #f08c00; stroke: #fff; stroke-width: 2.5; cursor: pointer; }
+.wr-p.on { stroke: #e8590c; }
+.wr-kent.on { stroke: #7048e8; opacity: 1; stroke-dasharray: none; }
+.wr-n.on { fill: #e8590c; }
+.wr-p.flow { stroke-dasharray: 5 6; animation: wrFlow .8s linear infinite; stroke: #c92a2a; opacity: 1; }
+.wr-kent.flow { stroke: #7048e8; }
+.wr-p.rev { animation-direction: reverse; }
+.wr-p.off { stroke: #adb5bd; opacity: .55; animation: none; stroke-dasharray: 2 4; }
+.wr-p.gone, .wr-nt.gone { display: none; }
+@keyframes wrFlow { to { stroke-dashoffset: -22; } }
+.wr-x path { stroke: #c92a2a; stroke-width: 5; stroke-linecap: round; }
+.wr-zone { fill: none; stroke: none; pointer-events: none; }
+.wr-zone.on { fill: rgba(201, 42, 42, .22); stroke: #c92a2a; stroke-width: 2; stroke-dasharray: 4 3; }
+.wr-zone[data-zone="pre"].on { fill: rgba(112, 72, 232, .2); stroke: #7048e8; }
+.wr-fibw { display: none; }
+.wr-fibw path { fill: none; stroke: #c92a2a; stroke-width: 1.8; }
+.wr-af .wr-fibw { display: inline; animation: wrFib .25s steps(2) infinite; }
+@keyframes wrFib { 50% { transform: translate(1.5px, -1px); } }
+.wr-slow .wr-v { fill: #ffc078; animation: wrSlow 1.6s ease-in-out infinite; }
+@keyframes wrSlow { 50% { fill: #ffe8cc; } }
+.wr-nt { font: 800 11px system-ui, sans-serif; fill: #0b2545; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.wr-sm { font-size: 9.5px; }
+.wr-kt { fill: #5f3dc4; }
+.wr-tg { font: 800 11.5px system-ui, sans-serif; fill: #0b2545; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.wr-h { margin: 0 0 4px; font-size: 1.12rem; }
+.wr-badges { margin: 0 0 6px !important; }
+.wr-ecg { margin: 0 0 8px; }
+.wr-el { margin: 0 0 4px; }
+.wr-strip svg.rs, .wr-lead svg.rs { border: 1px solid #f1c6bf; }
+.wr-leads { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.wr-kv { margin: 0; }
+.wr-link { margin: 8px 0 0 !important; }
+.wr-note { margin-top: 8px; }
+svg.rs.ld-sm { display: inline-block; width: 30%; max-width: 110px; vertical-align: middle; float: left; margin: 0 10px 4px 0; border: 1px solid #f1c6bf; }
+.cls-tx:has(> svg.ld-sm), p:has(> svg.ld-sm) { display: flow-root; }
+.spt-fig { margin: 0 0 8px; }
+.spt-opts.spt-cols { grid-template-columns: repeat(var(--spt-c, 2), minmax(0, 1fr)); }
+.spt-cols .spt-o { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; }
+.spt-fig svg.rs { border: 1px solid #f1c6bf; }
+.ql-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; align-items: start; }
+.ql-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.ql-pre { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.ql-sl { display: block; margin: 6px 0; }
+.ql-sh { display: flex; justify-content: space-between; font-weight: 700; font-size: .92rem; }
+.ql-sv { font-variant-numeric: tabular-nums; }
+.ql-in { width: 100%; accent-color: #1971c2; min-height: 28px; }
+.ql-strip { margin: 6px 0; }
+.ql-strip svg.rs { border: 1px solid #f1c6bf; }
+.ql-res { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--sev) 10%, #fff); border-left: 6px solid var(--sev); }
+.ql-big { display: flex; align-items: baseline; gap: 6px; }
+.ql-big small { font-size: .74rem; font-weight: 800; text-transform: none; letter-spacing: .04em; color: var(--muted); }
+.ql-big b { font-size: 2.2rem; line-height: 1; color: var(--sev-t); font-variant-numeric: tabular-nums; }
+.ql-big em { font-style: normal; color: var(--muted); }
+.ql-math { margin: 8px 0 0; padding-left: 1.2em; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.ql-math li { margin: 2px 0; }
+.ql-pref { display: inline-block; font-size: .78rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #e7f5ff; color: #1864ab; }
+.ql-hot { color: #c92a2a; }
+.ql-bad { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: #fff4e6; border-left: 5px solid #f08c00; margin: 0; }
+.ql-how { margin-top: 8px; }
+.ql-how summary { cursor: pointer; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.ql-how ul { margin: 6px 0 0; padding-left: 1.2em; font-size: .93rem; }
+.ql-gl { margin: 8px 0 4px !important; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ql-rs { display: flex; flex-wrap: wrap; gap: 5px; }
+.ql-r[aria-pressed="true"] { background: #fff0f0; border-color: #c92a2a; color: #a61e1e; }
+.ql-meter { margin-top: 12px; padding: 8px 10px; border-radius: 12px; background: #f6f8fb; border-left: 6px solid var(--sev, #2f9e44); }
+.ql-mh { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .9rem; }
+.ql-ml { color: var(--sev-t); }
+.ql-mt { height: 12px; border-radius: 99px; background: #e2e8f0; margin: 6px 0; overflow: hidden; }
+.ql-mt i { display: block; height: 100%; border-radius: 99px; background: var(--sev); transition: width .3s; }
+.ql-mtx { margin: 0 !important; font-size: .9rem; }
+.ql-tip { min-height: 1.2em; margin: 8px 0 !important; font-size: .9rem; }
+.ql-note { margin-top: 8px; }
+@media (max-width: 760px) {
+  .wr-grid, .ql-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wr-tabs { grid-template-columns: repeat(var(--nm, 3), minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .wr-t { min-height: 42px; padding: 5px 7px; } .wr-t small { display: none; }
+  .wr-svg { width: 100%; max-width: 264px; }   /* phone: labels drawn larger in viewBox units so they render ≥ 11 px */
+  .wr-nt { font-size: 14px; } .wr-sm { font-size: 13.5px; } .wr-lb { font-size: 15px; } .wr-tg { font-size: 14px; }
+  .ql-big b { font-size: 1.9rem; }
+  .ql-math { font-size: .86rem; }
+  .ql-rs { gap: 4px; }
+  .ql .ql-rs .ql-r { font-size: .8rem; padding: 3px 9px; min-height: 30px; }
+  .ql .ql-pre .ql-p { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .wr-p.flow, .wr-af .wr-fibw, .wr-slow .wr-v { animation: none; } .ql-mt i { transition: none; } }

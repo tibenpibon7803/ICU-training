@@ -577,6 +577,8 @@
       easeVitals();                       // freeze the in-between values, then glide from there (rapid clicks never jump)
       from = Object.assign({}, cur); t0 = now();
       Object.keys(v).forEach(function (k) { if (v[k] != null && (typeof v[k] !== 'number' || isFinite(v[k]))) tgt[k] = v[k]; });
+      // an extra tile given explicitly as null = "not measured" for this patient: show "--" instead of the previous patient's value
+      allEx.forEach(function (d) { if (!d.calc && Object.prototype.hasOwnProperty.call(v, d.key) && v[d.key] === null) { tgt[d.key] = null; cur[d.key] = null; from[d.key] = null; } });
       if (o && o.instant) { cur = Object.assign({}, tgt); from = Object.assign({}, tgt); }
       if (reduced() || !visible || document.hidden) cur = Object.assign({}, tgt);
       if (reduced()) drawStatic();

@@ -116,6 +116,8 @@ section[data-nav] { padding: 34px 0 10px; scroll-margin-top: 72px; }
 .shock input[type=range]::-moz-range-track { height: 10px; border-radius: 10px; background: linear-gradient(90deg, var(--ok), var(--mild), var(--mod), var(--tr-sev), var(--crit)); }
 .shock input[type=range].rng-rev::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--crit), var(--tr-sev), var(--mod), var(--mild), var(--ok)); }
 .shock input[type=range].rng-rev::-moz-range-track { background: linear-gradient(90deg, var(--crit), var(--tr-sev), var(--mod), var(--mild), var(--ok)); }
+.shock input[type=range].rng-neu::-webkit-slider-runnable-track { background: #cfd8e3; }   /* neutral track: the value is not a risk scale */
+.shock input[type=range].rng-neu::-moz-range-track { background: #cfd8e3; }
 .shock input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .shock input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
 .shock input[type=range]:focus-visible { box-shadow: none; }

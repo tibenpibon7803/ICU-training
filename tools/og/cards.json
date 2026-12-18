@@ -49,6 +49,9 @@
       "bullets": ["Radial vs femoral access-site explorer", "RP bleed vs vasovagal vs stent thrombosis", "Sheath pull, band care, contrast + DAPT"] },
     { "name": "cardiomyopathy", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Cardiomyopathy",
-      "bullets": ["Four beating hearts: dilated, HOCM, restrictive, Takotsubo", "HOCM murmur & obstruction lab", "Opposite plans: Give / Hold-if cards + mini case"] }
+      "bullets": ["Four beating hearts: dilated, HOCM, restrictive, Takotsubo", "HOCM murmur & obstruction lab", "Opposite plans: Give / Hold-if cards + mini case"] },
+    { "name": "conduction-defects", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Conduction defects",
+      "bullets": ["Long QT, WPW, bundle branch blocks, Brugada", "QTc lab: Bazett math + torsades risk meter", "Pre-excited AF: block the AV node or not?"] }
   ]
 }

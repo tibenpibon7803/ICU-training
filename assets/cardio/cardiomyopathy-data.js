@@ -32,7 +32,8 @@
     endLinks: [
       { label: 'Related: Heart failure (GDMT, devices)', href: 'heart-failure.html', icon: 'heart' },
       { label: 'Related: Dysrhythmias (AF, VT, ICD)', href: 'dysrhythmias.html', icon: 'ecg' },
-      { label: 'Related: Cardiogenic shock', href: '../shock/cardiogenic.html', icon: 'heart' }
+      { label: 'Related: Cardiogenic shock', href: '../shock/cardiogenic.html', icon: 'heart' },
+      { label: 'Related: Conduction defects (long QT, LBBB)', href: 'conduction-defects.html', icon: 'ecg' }
     ]
   };
 

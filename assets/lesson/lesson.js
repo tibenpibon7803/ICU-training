@@ -51,7 +51,7 @@
  *   flashcards { labels?:{tap, flipAll, flipBack}, items:[{id, title, sub?, icon?, tag?, art? (html: small inline SVG),
  *               front (html), back:{title?, groups:[{label, icon?, sev?, items:[html]}]}}] }
  *   points    { items:[{icon, label, text (html), sev?}] }   icon chips; tap one for its 1–2 line detail
- *   redflags  { labels?:{signs, do, all}, filters?:[{id, label}], items:[{icon?, label, when?, sev, group? (filter id),
+ *   redflags  { labels?:{signs, do, all}, filters?:[{id, label}], start? (filter id shown first; default all), items:[{icon?, label, when?, sev, group? (filter id; '*' = shown under every filter),
  *               signs:[html], do:[html]}] }
  *
  * PUBLIC: window.LessonUI = { formats }  (format names + typical minutes, used by docs/tests)
@@ -271,9 +271,11 @@
       f.addEventListener('click', function () {
         var g = f.dataset.g;
         pressed($$('.rf-f .chip-b', host), function (x) { return x === f; });
-        $$('.rf-c', host).forEach(function (c) { c.hidden = g !== '*' && c.dataset.g !== g; });
+        $$('.rf-c', host).forEach(function (c) { c.hidden = g !== '*' && c.dataset.g !== g && c.dataset.g !== '*'; });
       });
     });
+    // optional R.start = filter id shown first (shorter page on phones); default = All
+    var st0 = R.start && $('.rf-f .chip-b[data-g="' + R.start + '"]', host); if (st0) st0.click();
   }
 
   S.register('titrate', Titrate, 'titrate');
