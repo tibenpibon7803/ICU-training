@@ -964,6 +964,7 @@ const STYLE = `
 @media (prefers-reduced-motion:reduce){.j3d-go{animation:none}}
 @media (prefers-reduced-motion:reduce){.j3d-cap p,.j3d-chip,.j3d-end,.j3d-label{transition:none}}
 `;
+/* Player icons adapted from Material Icons by Google (Apache License 2.0); see assets/vendor/THIRD-PARTY-NOTICES.txt */
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',

@@ -98,6 +98,7 @@
   if (!S || !S.register) { if (window.console) console.error('CardioUI: load assets/shock/shock.js first'); return; }
   var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, el = U.el, clamp = U.clamp, lerp = U.lerp, sevVars = U.sevVars, reduced = U.reduced, uid = U.uid;
   var icon = S.icon;
+  /* Some icons below (e.g. zap) are adapted from Lucide (ISC) / Feather (MIT); see assets/vendor/THIRD-PARTY-NOTICES.txt */
   U.addIcons({
     ecg: '<path d="M2 12h4l2-5 3 10 3-14 3 9h5"/>',
     pill: '<g transform="rotate(-35 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M6.5 8H12v8H6.5a4 4 0 0 1 0-8z" fill="currentColor"/></g>',

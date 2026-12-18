@@ -1,7 +1,7 @@
 # ICU Training
 
 Quick, detailed and interactive review for ICU nurses preparing for the **AACN Adult CCRN** exam.
-Organized exactly like the official Adult CCRN Test Plan (CCRN Exam Handbook — Direct Care, November 2026;
+Organized by the published Adult CCRN Test Plan (CCRN Exam Handbook — Direct Care, November 2026;
 exams on and after November 12, 2025).
 
 **Live site: https://icutraining.org** (GitHub Pages with a custom domain — the `CNAME` file in the repo root; do not delete or edit it).
@@ -57,8 +57,8 @@ To reuse the header + search on a lesson page, add `<div data-icu-header data-cu
 ## Footer and feedback (automatic)
 `assets/site/site.js` adds these to every page that loads it — nothing to copy per lesson:
 - **Site footer block**: “Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN
-  Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation.” · “Educational review only — not medical advice; follow your institution's protocols.” · a feedback button · “© 2026 ICU
-  Training · icutraining.org”. It is appended to the page's `<footer class="icu-ftr">` (keep the lesson's own disclaimer/sources there),
+  Certification Corporation. CCRN® is a registered service mark of AACN Certification Corporation.” · “Educational review only — not medical advice; follow your institution's protocols.” · a feedback button · “© 2026 ICU
+  Training · icutraining.org” · a “Legal & credits” link to `legal.html`. It is appended to the page's `<footer class="icu-ftr">` (keep the lesson's own disclaimer/sources there),
   or to `[data-icu-footer]`, or a new footer is added at the end of `<body>` (data-built lesson pages).
 - **“Report an error / suggest a fix”** card at the end of each lesson: inside an element marked `data-icu-feedback-slot` if the page
   has one, otherwise right after the end-of-page nav (`.bn-end`, else `.icu-pager`). It opens a pre-filled GitHub issue in a new tab (title `[Feedback] <page title>`, body with the
@@ -66,7 +66,8 @@ To reuse the header + search on a lesson page, add `<div data-icu-header data-cu
 - The feedback URL, footer text and origin live in **one place**: `window.ICU_SITE` near the top of the chrome code in `site.js`
   (`feedbackUrl(page)` gets `{ title, url }`). To move to a Google Form, change `feedbackUrl` and `feedbackNote` there.
 - Nothing is added when a page is embedded (`?embed=1` or inside an iframe) or has `<body data-icu-footer="off">`. The standalone 3D
-  journey pages use that and carry a compact static legal line + feedback link in their own footer (hidden when embedded).
+  journey pages use that and carry a compact static legal line + feedback link + “Legal & credits” link in their own footer
+  (hidden when embedded; on phones a short “Not affiliated with or endorsed by AACN” line stays visible outside Sources).
 
 ## Share cards (Open Graph) for a new lesson
 Link previews (WhatsApp, iMessage, Slack, Facebook, LinkedIn, X) read **static** tags in `<head>` — crawlers don't run JS.
@@ -90,3 +91,14 @@ keep “Enforce HTTPS” on).
 ## Content rules
 Use only fictional or fully de-identified patient cases. Never commit real patient data.
 Not affiliated with AACN; test-plan wording is quoted for study alignment, with the source cited in the footer.
+
+## Legal, credits and licenses
+- `legal.html` — site-wide “Legal & credits” page (disclaimers, trademarks, sources & attribution policy, third-party licenses,
+  AI-assistance note, copyright, contact). Linked from every footer (site.js) and every journey footer.
+- `assets/vendor/THIRD-PARTY-NOTICES.txt` — notices for three.js (MIT), icon paths adapted from Lucide (ISC) / Feather (MIT)
+  and Material Icons (Apache-2.0, full text in `assets/vendor/LICENSE-APACHE-2.0.txt`). Add an entry whenever you copy or
+  adapt third-party code, icons or media.
+- Narration voice credits: `assets/audio/CREDITS.txt` (rewritten by `generate_narration.sh`; the script refuses
+  non-commercial / share-alike voices).
+- The site's own content: © 2026 ICU Training, all rights reserved (no open license chosen yet).
+- CCRN® is a registered service mark of AACN Certification Corporation. Use “CCRN” only as plain text to name the exam.

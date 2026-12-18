@@ -1,0 +1,76 @@
+ICU Training — third-party notices
+==================================
+
+This file lists third-party software and artwork included in (or adapted for) this site, with the
+license notices those licenses require. The site's own content is © 2026 ICU Training, all rights
+reserved (see legal.html). Nothing here grants rights in the site's own content.
+
+1. three.js (r187) — MIT License
+   Copyright © 2010-2026 three.js authors.
+   Vendored in assets/vendor/three/ (build + unmodified examples/jsm add-ons).
+   Full license text: assets/vendor/three/LICENSE
+
+2. Lucide icons — ISC License (and Feather icons — MIT License)
+   Some small inline SVG icon paths in assets/shock/shock.js (IC map: e.g. droplets, flame, bed,
+   syringe, hand, gauge, phone, heart, warn, bolt) and assets/cardio/cardio.js (e.g. zap) are adapted
+   (copied or lightly rounded) from Lucide / Feather.
+
+   ---- Lucide license ----
+   ISC License
+
+   Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+   All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+   Permission to use, copy, modify, and/or distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+   ---- Feather license ----
+   The MIT License (MIT)
+
+   Copyright (c) 2013-2017 Cole Bemis
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+3. Material Icons by Google — Apache License, Version 2.0
+   Copyright Google LLC.
+   The 3D-journey player icons in assets/shock/journey3d.js (ICON map: play, previous, replay,
+   sound/volume) are adapted from Material Icons glyph paths (some simplified).
+   Licensed under the Apache License, Version 2.0. A copy of the license is bundled at
+   assets/vendor/LICENSE-APACHE-2.0.txt (also at https://www.apache.org/licenses/LICENSE-2.0).
+   Modification notice: paths were simplified / re-rounded for inline use.
+
+4. Narration audio (assets/audio/*.mp3)
+   Synthesised offline with Piper neural text-to-speech; voice model en_US-joe-medium
+   (rhasspy/piper-voices). The model card lists the training dataset and the base model (rdh) as CC0 1.0.
+   The Piper engine (GPL-3.0) was used offline as a tool and is not distributed with this site.
+   Details: assets/audio/CREDITS.txt
+
+5. Fonts
+   No font files are distributed. The site uses system font stacks. Share images (assets/og/*.png)
+   may have been rendered with Inter (SIL Open Font License 1.1) when installed locally; rendered
+   images carry no font-license obligations.

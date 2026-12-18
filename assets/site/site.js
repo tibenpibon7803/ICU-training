@@ -5,7 +5,8 @@
  *   <script src="../../assets/site/curriculum.js"></script>
  *   <script src="../../assets/site/site.js"></script>
  * The site root is derived from this script's own src, so links work under the GitHub Pages subpath.
- * Also adds (generic, every page that loads this script): the site footer block (legal lines, feedback button, ©),
+ * Also adds (generic, every page that loads this script): the site footer block (legal lines, feedback button, ©,
+ * "Legal & credits" link to legal.html),
  * an end-of-lesson "Report an error / suggest a fix" card, and fills any <a data-icu-feedback> with the feedback URL.
  * Config (feedback URL builder, origin, footer text): window.ICU_SITE, below. Nothing is added when embedded (?embed=1).
  * Keyboard: "/" focuses search (home) or opens the search dialog (other pages); ↑ ↓ Enter Esc in results.
@@ -320,10 +321,12 @@
     return SITE.repo + '/issues/new?title=' + encodeURIComponent('[Feedback] ' + page.title) + '&body=' + encodeURIComponent(body) + '&labels=feedback';
   });
   dflt('legal', [
-    'Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered trademark of the AACN Certification Corporation.',
+    'Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered service mark of AACN Certification Corporation.',
     'Educational review only — not medical advice; follow your institution\'s protocols.'
   ]);
   dflt('copyright', '© 2026 ICU Training · ');
+  dflt('legalLabel', 'Legal & credits');
+  dflt('legalHref', ICU.base + 'legal.html');   /* about, disclaimers, trademarks, sources, third-party licenses */
   /* the current page, as shared: canonical URL from <link rel="canonical"> (static in every page head), else the live URL */
   ICU.pageInfo = function () {
     var c = document.querySelector('link[rel="canonical"]');
@@ -371,7 +374,8 @@
     d.innerHTML = '<div class="icu-ftr-legal">' + SITE.legal.map(function (t) { return '<p>' + ICU.esc(t) + '</p>'; }).join('') + '</div>' +
       '<div class="icu-ftr-fb">' + fbLink('icu-fb-btn icu-fb-btn-dark') + '<small>' + ICU.esc(SITE.feedbackNote) + '</small></div>' +
       '<p class="icu-ftr-copy"><a class="icu-ftr-brand" href="' + ICU.esc(ICU.isHome ? '#top' : ICU.base + 'index.html') + '">' + ICU.logo + '<span>' + ICU.esc(SITE.name) + '</span></a>' +
-      '<span>' + ICU.esc(SITE.copyright) + '<a href="' + ICU.esc(SITE.origin + '/') + '">' + ICU.esc(SITE.origin.replace(/^https?:\/\//, '')) + '</a></span></p>';
+      '<span>' + ICU.esc(SITE.copyright) + '<a href="' + ICU.esc(SITE.origin + '/') + '">' + ICU.esc(SITE.origin.replace(/^https?:\/\//, '')) + '</a></span>' +
+      '<a class="icu-ftr-legal-link" href="' + ICU.esc(SITE.legalHref) + '">' + ICU.esc(SITE.legalLabel) + '</a></p>';
     return d;
   }
   function mountFooter() {

@@ -157,6 +157,7 @@
   };
 
   /* ------------------------------------------------------------ icons (24x24 stroke) */
+  /* Some icons below are adapted from Lucide (ISC) / Feather (MIT); see assets/vendor/THIRD-PARTY-NOTICES.txt */
   var IC = {
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
@@ -1865,7 +1866,7 @@
       host.innerHTML = '<div class="qz-end"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" stroke="#e9ecef" stroke-width="12" fill="none"/>' +
         '<circle cx="60" cy="60" r="' + r + '" stroke="' + SEV[sev] + '" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100) + ' ' + c + '" transform="rotate(-90 60 60)"/>' +
         '<text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#12202f">' + pct + '%</text></svg>' +
-        '<div><h3 tabindex="-1" class="qz-result">' + score + ' / ' + pool.length + ' correct (' + pct + '%)</h3><p>' + (pct >= 80 ? 'CCRN-ready on this topic.' : pct >= 60 ? 'Close — review the missed ones.' : 'Revisit the sections above, then retry.') + '</p>' +
+        '<div><h3 tabindex="-1" class="qz-result">' + score + ' / ' + pool.length + ' correct (' + pct + '%)</h3><p>' + (pct >= 80 ? 'Strong on this topic.' : pct >= 60 ? 'Close — review the missed ones.' : 'Revisit the sections above, then retry.') + '</p>' +
         '<div class="qz-end-b"><button type="button" class="btn qz-retry">' + icon('refresh') + 'Retry all</button>' +
         (missed.length ? '<button type="button" class="btn btn-ghost qz-retry-m">' + icon('target') + 'Retry missed (' + missed.length + ')</button>' : '') + '</div></div></div>' +
         (missed.length ? '<h4 class="qz-mh">Review</h4><ol class="qz-miss">' + missed.map(function (n) {

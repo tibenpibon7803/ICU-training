@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Pre-render the 3D journey narration with Piper neural TTS (offline, male US-English voice).
 # Run from the repo root:   bash assets/audio/generate_narration.sh [voice] [journey]
-#   voice   (default en_US-joe-medium, CC0). Alternatives: en_US-john-medium / en_US-bryce-medium /
-#           en_US-norman-medium (public domain), en_US-ryan-high (best quality, but CC BY-NC-SA 4.0: non-commercial only).
+#   voice   (default en_US-joe-medium, CC0). Other candidates: en_US-john-medium / en_US-bryce-medium /
+#           en_US-norman-medium (reportedly public domain — read each MODEL_CARD's license line before using one).
+#           DO NOT USE for this site: en_US-ryan-high (CC BY-NC-SA 4.0: non-commercial + share-alike). The script refuses
+#           voices whose model card names a non-commercial or share-alike license unless ALLOW_NC=1 is set.
 #   journey (default hypovolemic) = the key in window.JOURNEY_DATA, e.g. hypovolemic | acs.
 #           Data file: assets/*/journey-<journey>-data.js (override with DATA=...). Output: assets/audio/<journey>/
 #   e.g.    bash assets/audio/generate_narration.sh en_US-joe-medium acs
@@ -28,6 +30,10 @@ for f in "$VOICE.onnx" "$VOICE.onnx.json" MODEL_CARD; do
 done
 echo "Journey: $JOURNEY ($DATA -> $OUT)"
 echo "Voice license: $(grep -i license "$WORK/$VOICE.MODEL_CARD" || echo 'see model card')"
+# license guard: NC / share-alike audio would conflict with the site's terms and any future monetization
+if grep -i license "$WORK/$VOICE.MODEL_CARD" | grep -qiE 'non-?commercial|share-?alike|by-nc|by-sa|nc-sa|nc-nd' && [ -z "${ALLOW_NC:-}" ]; then
+  echo "Refusing: $VOICE license is non-commercial and/or share-alike (see $WORK/$VOICE.MODEL_CARD). Pick a CC0/public-domain voice."; exit 1
+fi
 # scene lines -> TSV: file<TAB>text (same naming as the player: <scene id>-<n>)
 node -e '
   global.window = {}; require(require("path").resolve(process.argv[1]));
@@ -56,8 +62,9 @@ LIC=$(grep -i license "$WORK/$VOICE.MODEL_CARD" | sed 's/^[* ]*//')
   done
   echo
   echo "Synthesised offline with Piper neural text-to-speech (https://github.com/OHF-Voice/piper1-gpl)."
-  echo "Voice: $VOICE (https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/$SPK/$Q)"
-  echo "Voice $LIC"
+  echo "Voice model: $VOICE (https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/$SPK/$Q)"
+  echo "Voice model license, per its MODEL_CARD retrieved $(date +%F): $LIC"
+  echo "Engine: Piper (GPL-3.0), used offline as a tool; not distributed with this site. The narration is a synthetic voice."
   echo "Narration scripts: ICU Training. Regenerate with: bash assets/audio/generate_narration.sh <voice> <journey>"
 } > assets/audio/CREDITS.txt
 echo "Done. narrator.audio.enabled set to true in $DATA"

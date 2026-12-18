@@ -107,8 +107,8 @@
    * trend arrows + base deficit; both are shown (infoRows + infoNote). */
   D.bedside = {
     stageTitle: 'Hemorrhage class',
-    infoTitle: 'classic ATLS table',
-    infoNote: '<b>ATLS 10th ed.</b> teaches trends instead of numbers: HR ↔ / ↔↑ / ↑ / ↑↑ · SBP ↔ / ↔ / ↔↓ / ↓ · UO ↔ / ↔ / ↓ / ↓↓ · GCS ↔ / ↔ / ↓ / ↓, plus base deficit. Numbers above are the classic teaching values (9th ed. and earlier).',
+    infoTitle: 'adapted from ATLS',
+    infoNote: '<b>ATLS 10th ed.</b> teaches trends instead of numbers: HR ↔ / ↔↑ / ↑ / ↑↑ · SBP ↔ / ↔ / ↔↓ / ↓ · UO ↔ / ↔ / ↓ / ↓↓ · GCS ↔ / ↔ / ↓ / ↓, plus base deficit. Numbers above are the classic teaching values (9th ed. and earlier). <i>Table adapted from the ATLS hemorrhage classification (ATLS 9th ed. Table 3.1; 10th ed. Table 3-1), American College of Surgeons; not reviewed or endorsed by the ACS.</i>',
     monitorTitle: 'ICU · Bed 7',
     bagLabel: 'LR',
     mapTarget: 65,
@@ -723,6 +723,7 @@
       'Infusion Nurses Society. Infusion Therapy Standards of Practice. 9th ed. Infusion Nurses Society; 2024.',
       'McQuillan KA, Makic MBF. Trauma Nursing: From Resuscitation through Rehabilitation. 5th ed. St. Louis, MO: Saunders/Elsevier; 2019.',
       'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 10th ed. Chicago, IL: American College of Surgeons; 2018.',
+      'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 9th ed. Chicago, IL: American College of Surgeons; 2012.',
       'CRASH-2 trial collaborators. Effects of tranexamic acid on death, vascular occlusive events, and blood transfusion in trauma patients with significant haemorrhage (CRASH-2). Lancet. 2010;376(9734):23-32.',
       'HALT-IT Trial Collaborators. Effects of a high-dose 24-h infusion of tranexamic acid on death and thromboembolic events in patients with acute gastrointestinal bleeding (HALT-IT). Lancet. 2020;395(10241):1927-1936.',
       'U.S. Food and Drug Administration. Labeling changes on mortality, kidney injury, and excess bleeding with hydroxyethyl starch products. FDA Safety Communication; July 2021.'
