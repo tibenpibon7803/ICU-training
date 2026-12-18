@@ -173,3 +173,9 @@ body.icu-page { margin: 0; font-family: var(--icu-font); color: var(--icu-ink); 
   .icu-badge-live::before { animation: none; }
   .icu-btn, .icu-sfield { transition: none; }
 }
+
+/* creator byline (site footer) */
+.icu-ftr-creator { margin: 0 0 10px; color: #cfe0f5; font-size: .9rem; }
+.icu-ftr-creator a { color: #fff; font-weight: 700; }
+.icu-ftr-creator .icu-ftr-li { color: #9fd0ff; font-weight: 600; }
+@media (min-width: 900px) { .icu-ftr-creator { grid-column: 1 / -1; } }

@@ -30,6 +30,8 @@
   .wave { position: absolute; left: 0; right: 0; bottom: 74px; height: 90px; opacity: .9; }
   .foot { position: absolute; left: 72px; right: 72px; bottom: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; color: #9fc3ef; }
   .foot b { color: #fff; font-weight: 800; letter-spacing: .01em; }
+  .foot .who { display: flex; flex-direction: column; line-height: 1.15; }
+  .foot .who small { font-size: 17px; font-weight: 700; color: #9fc3ef; margin-top: 3px; }
   .foot .ind { font-size: 18px; font-weight: 700; color: #9fc3ef; }
   .pill { padding: 8px 16px; border-radius: 999px; background: #d32f2f; color: #fff; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
   /* site card */
@@ -58,7 +60,7 @@
     '<linearGradient id="fd" x1="0" x2="1"><stop offset="0" stop-color="#ff5c5c" stop-opacity=".15"/><stop offset=".55" stop-color="#ff5c5c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5c5c"/></linearGradient></defs>' +
     '<path d="' + d + '" fill="none" stroke="url(#fd)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl)"/></svg>';
   var bullets = (C.bullets || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
-  var foot = '<div class="foot"><b>icutraining.org</b><span class="pill">Free · independent study aid</span><span class="ind">Not affiliated with AACN</span></div>';
+  var foot = '<div class="foot"><span class="who"><b>icutraining.org</b><small>by Thierry J. Bien-Aime</small></span><span class="pill">Free · independent study aid</span><span class="ind">Not affiliated with AACN</span></div>';
   if (C.kind === 'site') {
     card.className = 'card site';
     var mon = '<div class="mon"><div class="mon-in"><svg viewBox="0 0 300 222">' +

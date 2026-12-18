@@ -325,6 +325,7 @@
     'Educational review only — not medical advice; follow your institution\'s protocols.'
   ]);
   dflt('copyright', '© 2026 ICU Training · ');
+  dflt('creator', { name: 'Thierry J. Bien-Aime', url: 'https://www.linkedin.com/in/thierry-bien-aime' });   /* byline in every site footer */
   dflt('legalLabel', 'Legal & credits');
   dflt('legalHref', ICU.base + 'legal.html');   /* about, disclaimers, trademarks, sources, third-party licenses */
   /* the current page, as shared: canonical URL from <link rel="canonical"> (static in every page head), else the live URL */
@@ -373,6 +374,7 @@
     d.className = 'icu-ftr-site';
     d.innerHTML = '<div class="icu-ftr-legal">' + SITE.legal.map(function (t) { return '<p>' + ICU.esc(t) + '</p>'; }).join('') + '</div>' +
       '<div class="icu-ftr-fb">' + fbLink('icu-fb-btn icu-fb-btn-dark') + '<small>' + ICU.esc(SITE.feedbackNote) + '</small></div>' +
+      (SITE.creator ? '<p class="icu-ftr-creator">Created by <a href="' + ICU.esc(SITE.creator.url) + '" target="_blank" rel="noopener author">' + ICU.esc(SITE.creator.name) + '</a> · <a class="icu-ftr-li" href="' + ICU.esc(SITE.creator.url) + '" target="_blank" rel="noopener">Connect on LinkedIn<span class="icu-sr"> (opens in a new tab)</span></a></p>' : '') +
       '<p class="icu-ftr-copy"><a class="icu-ftr-brand" href="' + ICU.esc(ICU.isHome ? '#top' : ICU.base + 'index.html') + '">' + ICU.logo + '<span>' + ICU.esc(SITE.name) + '</span></a>' +
       '<span>' + ICU.esc(SITE.copyright) + '<a href="' + ICU.esc(SITE.origin + '/') + '">' + ICU.esc(SITE.origin.replace(/^https?:\/\//, '')) + '</a></span>' +
       '<a class="icu-ftr-legal-link" href="' + ICU.esc(SITE.legalHref) + '">' + ICU.esc(SITE.legalLabel) + '</a></p>';
