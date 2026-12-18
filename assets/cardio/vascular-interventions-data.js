@@ -17,7 +17,8 @@
     back: { label: 'Cardiovascular', href: '../../index.html#cardiovascular' },
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '16. Vascular interventions' }],
-    end: 'Done with vascular interventions?'
+    end: 'Done with vascular interventions?',
+    endLinks: [{ label: 'Related: Cardiac catheterization (sheath, access site)', href: 'cardiac-catheterization.html', icon: 'vessel' }]
   };
 
   /* ---------- page shell (QUICK format: at a glance → must-know → red flags → test) ---------- */

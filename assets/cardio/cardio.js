@@ -38,6 +38,7 @@
  *               signs:[html], do:[html], link?:{label, href}}] }
  *   --- added for heart failure (generic) ---
  *   classify  { label?, title? + icon? (optional heading), note? (html), sets:[{id, label, sub?, icon?, compareLabel?, compare? (default true when rows),
+ *                 startCompare? (true = the set opens on its "Compare all" table, e.g. a 2-way side-by-side),
  *                 cols?, colsSm? (optional: item buttons as a grid of N columns, colsSm on phones (default min(cols, 4)); for many items; with > 3 items the
  *                 "Compare all" table stays a sideways-scrolling table with a sticky label column on phones),
  *                 rows:[{key, label}], items:[{id, label, short, sub?, sev, text? (html), rows:{<key>: html},
@@ -817,6 +818,7 @@
   /* ---------- classify: tap-to-compare sets (one card per item, "Compare all" table, optional ladder pairing) */
   function Classify(host, C) {
     var si = 0, cur = {}, cmp = {};
+    C.sets.forEach(function (s, i) { if (s.startCompare) cmp[i] = true; });   // optional: a set opens on its "Compare all" table
     host.classList.add('cls');
     var multi = C.sets.length > 1;
     host.innerHTML = (C.title ? '<h3 class="cls-title">' + icon(C.icon || 'grid') + esc(C.title) + '</h3>' : '') + (multi ? '<div class="seg seg-sm cls-sets" role="group" aria-label="' + esc(C.label || 'Compare') + '">' + C.sets.map(function (s, i) {
@@ -848,7 +850,7 @@
       }).join('') + '</div>' + (canCmp ? '<button type="button" class="chip-b cls-cmp" aria-pressed="' + !!cmp[si] + '">' + icon('grid') + esc(set.compareLabel || 'Compare all') + '</button>' : '') + '</div>';
       if (cmp[si]) {
         // > 3 items: on phones keep a real table that scrolls sideways with a sticky label column (cls-cmpt-many)
-        body.innerHTML = top + '<div class="card spec-cmpt cls-cmpt' + (set.items.length > 3 ? ' cls-cmpt-many" style="--n:' + set.items.length + '"><p class="cls-cmpt-hint">Swipe the table sideways →</p>' : '">') + '<div class="tbl-wrap"><table><thead><tr><th scope="col"><span class="sr-only">Feature</span></th>' + set.items.map(function (it) {
+        body.innerHTML = top + '<div class="card spec-cmpt cls-cmpt' + (set.items.length > 3 ? ' cls-cmpt-many" style="--n:' + set.items.length + '"><p class="cls-cmpt-hint">Swipe the table sideways →</p>' : '" style="--cn:' + set.items.length + '">') + '<div class="tbl-wrap"><table><thead><tr><th scope="col"><span class="sr-only">Feature</span></th>' + set.items.map(function (it) {
           return '<th scope="col" style="' + sevVars(it.sev) + '"><span class="spec-th">' + esc(it.short) + '</span></th>';
         }).join('') + '</tr></thead><tbody>' +
           (set.items.some(function (it) { return it.vis; }) ? '<tr><th scope="row">Picture</th>' + set.items.map(function (it) { return '<td><div class="cls-mini">' + visHTML(it.vis) + '</div></td>'; }).join('') + '</tr>' : '') +
@@ -3207,7 +3209,10 @@
  *                 out? (phase index from which the device is usually out: drawn faded, chip struck through), outText? (html)}],
  *               phases:[{id, label (e.g. '0 h'), sub?, sev?, title, course:[html] (expected course), problems:[{label, sev}]
  *                 (typical problems in that window)}],
- *               start?:{item (id), phase (index)}, labels?:{time, course, problems, check, normal, flag, out, opt, tap} }
+ *               start?:{item (id), phase (index)}, labels?:{time, course, problems, check, normal, flag, out, opt, tap},
+ *               figLabel? (accessible name of the figure; default: the cardiac-surgery wording),
+ *               outMark? ('fade' = chips of items that are out fade without the line-through, e.g. an artery that stays),
+ *               extra? (svg markup drawn on the figure under every device, e.g. the heart the catheters lead to) }
  *             Tap a pin on the figure or a chip beside it → check / expected / red-flag card. Drag the time slider (or tap a
  *             phase) → devices that are usually out by then fade, and the expected course + typical problems update.
  * ========================================================================================================== */
@@ -3237,13 +3242,15 @@
     var Lb = Object.assign({ time: 'Time after surgery', course: 'Expected course', problems: 'Typical problems now', check: 'Check', normal: 'Expected', flag: 'Red flag', out: 'usually out by now', opt: 'if used', tap: 'Tap a numbered pin or a chip.' }, L.labels || {});
     var st = L.start || {}, cur = st.item || null, ph = st.phase || 0;
     host.classList.add('ln');
+    if (L.outMark === 'fade') host.classList.add('ln-fadeout');
     host.innerHTML = (L.intro ? '<p class="ln-intro">' + L.intro + '</p>' : '') +
       '<div class="card ln-card"><div class="ln-time"><div class="ln-tl"><span>' + icon('clock') + '<b>' + esc(Lb.time) + '</b></span><output class="ln-o"></output></div>' +
       '<input type="range" class="ln-r rng-rev" min="0" max="' + (P.length - 1) + '" step="1" value="' + ph + '" aria-label="' + esc(Lb.time) + '">' +
       '<ol class="ln-ph" style="--n:' + P.length + '">' + P.map(function (p, i) {
         return '<li><button type="button" class="ln-p" data-i="' + i + '" style="' + sevVars(p.sev || 'info') + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button></li>';
       }).join('') + '</ol></div>' +
-      '<div class="ln-grid"><figure class="ln-fig"><svg class="ln-svg" viewBox="0 0 300 520" role="img" aria-label="Patient after cardiac surgery with numbered lines, tubes and devices">' + bodySVG() +
+      '<div class="ln-grid"><figure class="ln-fig"><svg class="ln-svg" viewBox="0 0 300 520" role="img" aria-label="' + esc(L.figLabel || 'Patient after cardiac surgery with numbered lines, tubes and devices') + '">' + bodySVG() +
+      (L.extra ? '<g class="ln-extra" aria-hidden="true">' + L.extra + '</g>' : '') +
       items.map(function (it) { return '<g class="ln-dev' + (it.opt ? ' ln-optd' : '') + '" data-id="' + esc(it.id) + '">' + it.draw + '</g>'; }).join('') +
       items.map(function (it, n) {
         return '<g class="ln-pin" data-id="' + esc(it.id) + '" transform="translate(' + it.pin[0] + ' ' + it.pin[1] + ')"><circle r="12"/><text y="0" dy=".35em" text-anchor="middle">' + (n + 1) + '</text></g>';

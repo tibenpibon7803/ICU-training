@@ -43,6 +43,9 @@
       "bullets": ["Urgency vs emergency: it's the organ damage", "How fast to lower: autoregulation & the 25% rule", "Dissection, preeclampsia, stroke targets + IV drips"] },
     { "name": "cardiac-surgery", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Cardiac surgery",
-      "bullets": ["Every post-op line & tube in the first 24 h", "Bleeding vs low output vs vasoplegia", "Arrest after cardiac surgery (CALS) + mini case"] }
+      "bullets": ["Every post-op line & tube in the first 24 h", "Bleeding vs low output vs vasoplegia", "Arrest after cardiac surgery (CALS) + mini case"] },
+    { "name": "cardiac-catheterization", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Cardiac catheterization",
+      "bullets": ["Radial vs femoral access-site explorer", "RP bleed vs vasovagal vs stent thrombosis", "Sheath pull, band care, contrast + DAPT"] }
   ]
 }

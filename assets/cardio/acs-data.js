@@ -17,7 +17,8 @@
     back: { label: 'Cardiovascular', href: '../../index.html#cardiovascular' },
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '1. Acute coronary syndrome' }],
-    end: 'Done with acute coronary syndrome?'
+    end: 'Done with acute coronary syndrome?',
+    endLinks: [{ label: 'Related: Cardiac catheterization (after PCI)', href: 'cardiac-catheterization.html', icon: 'vessel' }]
   };
 
   /* ---------- page shell ---------- */

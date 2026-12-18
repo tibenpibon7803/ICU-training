@@ -296,7 +296,7 @@
 @media (max-width: 560px) {
   /* phone: each row label spans the full width above its 3 cells, so the 3 columns get the whole card */
   .spec-cmpt table, .spec-cmpt thead, .spec-cmpt tbody { display: block; font-size: .8rem; }
-  .spec-cmpt tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spec-cmpt tr { display: grid; grid-template-columns: repeat(var(--cn, 3), minmax(0, 1fr)); }   /* --cn: item count (classify, ≤ 3 items) */
   .spec-cmpt th, .spec-cmpt td { padding: 6px 5px; }
   .spec-cmpt thead th:first-child { display: none; }
   .spec-cmpt th[scope=row] { grid-column: 1 / -1; width: auto; border-bottom: 0; padding: 10px 5px 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -1398,6 +1398,7 @@ svg.rs.rs-on .rs-run { animation-play-state: running; }
 .ln-c[aria-pressed="true"] .ln-n { background: #1971c2; }
 .ln-c.out .ln-cl { text-decoration: line-through; color: var(--muted); }
 .ln-c.out .ln-n { background: #8a99ad; }
+.ln-fadeout .ln-c.out .ln-cl { text-decoration: none; opacity: .65; }
 .ln-d { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #f6f8fb; min-height: 3em; }
 .ln-hint { display: flex; gap: 6px; align-items: center; margin: 0 !important; color: var(--muted); }
 .ln-h { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 1.02rem; }
