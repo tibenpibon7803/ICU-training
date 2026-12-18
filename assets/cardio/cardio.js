@@ -89,6 +89,8 @@
  *       (autoregulation curve + "how fast to lower" slider and timeline): formats in the "part 7" block at the END of this file.
  *   --- added for cardiac surgery (generic): lines (lines / tubes / devices map on a body figure + time slider of the expected
  *       course): format in the "part 8" block at the END of this file.
+ *   --- added for cardiomyopathy (generic): hearts (morphing, beating schematic heart: dilated / hypertrophic / restrictive /
+ *       Takotsubo ...), obstruct (dynamic LV outflow obstruction lab: maneuvers → gradient + murmur): formats in the "part 9" block.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -3297,4 +3299,256 @@
     paint();
   }
   S.register('lines', Lines, 'lines');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 9 (added for cardiomyopathy; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   hearts    "Four hearts": one schematic long-axis heart (RA, RV, LA, LV, aortic root, mitral leaflets) that MORPHS between
+ *             types and beats (diastole ↔ systole). Tap a type → the figure morphs, the card shows its rows + "the one thing
+ *             to avoid". A dashed outline of the normal LV can stay on for comparison.
+ *             { intro? (html), figLabel?, start? (item id), rows:[{key, label}], note? (html), viewBox? (crop of the 340x300
+ *               drawing space, e.g. '78 0 262 300' to enlarge the heart on phones; default '0 0 340 300'),
+ *               normal?: {d:{geo}, s:{geo}} (reference heart; default built in), labels?:{beat, dia, sys, ghost, avoid, ef, efNote},
+ *               items:[{id, label, short, sub?, sev, tag? (chip, e.g. 'Systolic problem'), avoid (html),
+ *                 d:{geo}, s:{geo} (diastole / systole geometry; missing keys = the normal heart's),
+ *                 marks?:{sam?, lvoto?, mr?, speckle?, balloon?} (systolic anterior motion, LV outflow jet, mitral leak jet,
+ *                   sparkling wall, apical balloon highlight), tags?:[{x, y, text ('\n' = new line), anchor?, ax?, ay?, from?:[x, y]}] (figure labels,
+ *                 viewBox 340x300; ax/ay = leader-line target, from = its start),
+ *                 rows:{<key>: html}}] }
+ *             geo (viewBox 340x300; AV plane y = 118, LV axis x = 214): wb (LV half-width at the base), wa (mid / apical
+ *               half-width), L (LV length), t (LV wall), sep (basal septal bulge), rv (RV width), lar, rar (LA / RA radius),
+ *               amh?, amx, amy (anterior mitral leaflet hinge x and tip x as fractions of wb from the axis, tip y below the
+ *               AV plane), 
+ *               pmx, pmy (posterior leaflet tip, same units).
+ *             The "schematic EF" badge = 1 − Vs / Vd with V ∝ L · ((wb + wa) / 2)² (so the picture and the number agree).
+ *   obstruct  Dynamic outflow-obstruction lab (e.g. HOCM): toggle maneuvers / drugs / states → LVOT gradient, murmur grade,
+ *             phonocardiogram, preload / afterload / contractility arrows, optional comparison murmur (e.g. aortic stenosis).
+ *             { intro? (html), base (resting gradient), min?, max (gauge end), unit?, cuts:[{at, label, sev}],
+ *               grades:[{min (gradient), label}] (murmur grade from the gradient), labels?:{...},
+ *               items:[{id, label, sub?, icon?, d (gradient change), pre?, aft?, con? (+1 / −1 / 0), ex? (exclusive group id:
+ *                 only one item of a group on at a time, e.g. posture), cmp? (+1 louder / −1 softer / 0 same, comparison
+ *                 murmur; omit = not a classic bedside sign for it), why (html)}],
+ *               compare?:{label, text (html)} , rule? (html) }
+ *             gradient = clamp(base + Σ d of the items that are on, min, max).
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, sevVars = U.sevVars, clamp = U.clamp, lerp = U.lerp, reduced = U.reduced;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+
+  /* ---------- hearts ---------- */
+  var AV = 118, CX = 214;
+  var NORMAL = {
+    d: { wb: 40, wa: 37, L: 120, t: 10, sep: 0, rv: 44, lar: 28, rar: 26, amh: -0.12, amx: -0.05, amy: 36, pmx: 0.92, pmy: 26 },
+    s: { wb: 27, wa: 24, L: 100, t: 14, sep: 0, rv: 36, lar: 24, rar: 22, amh: -0.12, amx: 0.4, amy: 9, pmx: 0.46, pmy: 9 }
+  };
+  function fill(g, base) { var o = {}; for (var k in base) o[k] = g && g[k] != null ? g[k] : base[k]; return o; }
+  function mix(a, b, t) { var o = {}; for (var k in a) o[k] = lerp(a[k], b[k], t); return o; }
+  function vol(g) { var w = (g.wb + g.wa) / 2; return g.L * w * w; }
+  function efOf(d, s) { return Math.round((1 - vol(s) / vol(d)) * 100); }
+  function lvD(g, closed) {
+    var x1 = CX - g.wb, x2 = CX + g.wb, L = g.L, a = g.wa, y = AV, f = function (v) { return r1(v); };
+    return 'M' + f(x1) + ' ' + y + ' C' + f(x1) + ' ' + f(y + L * 0.3) + ' ' + f(CX - a) + ' ' + f(y + L * 0.4) + ' ' + f(CX - a) + ' ' + f(y + L * 0.62) +
+      ' C' + f(CX - a) + ' ' + f(y + L * 0.88) + ' ' + f(CX - a * 0.45) + ' ' + f(y + L) + ' ' + CX + ' ' + f(y + L) +
+      ' C' + f(CX + a * 0.45) + ' ' + f(y + L) + ' ' + f(CX + a) + ' ' + f(y + L * 0.88) + ' ' + f(CX + a) + ' ' + f(y + L * 0.62) +
+      ' C' + f(CX + a) + ' ' + f(y + L * 0.4) + ' ' + f(x2) + ' ' + f(y + L * 0.3) + ' ' + f(x2) + ' ' + y + (closed ? ' Z' : '');
+  }
+  function rvD(g) {
+    var xr = CX - Math.max(g.wb, g.wa) - g.t, xl = xr - g.rv, Lr = g.L * 0.8, y = AV, f = r1;
+    return 'M' + f(xr) + ' ' + y + ' L' + f(xl) + ' ' + y + ' C' + f(xl - 6) + ' ' + f(y + Lr * 0.55) + ' ' + f(xr - g.rv * 0.3) + ' ' + f(y + Lr) + ' ' + f(xr) + ' ' + f(y + Lr) + ' Z';
+  }
+  function Hearts(host, data) {
+    var H = data.hearts, items = H.items, nb = H.normal || NORMAL;
+    var Lb = Object.assign({ beat: 'Beating', dia: 'Diastole', sys: 'Systole', ghost: 'Normal outline', avoid: 'The one thing to avoid', ef: 'schematic EF', pick: 'Pick a heart' }, H.labels || {});
+    var N = { d: fill(nb.d, NORMAL.d), s: fill(nb.s, NORMAL.s) };
+    var G = {}; items.forEach(function (it) { G[it.id] = { d: fill(it.d, N.d), s: fill(it.s, N.s) }; });
+    var cur = H.start || items[0].id, from = null, k0 = 0, mode = reduced() ? 'dia' : 'beat', ghost = true, ph = 0, raf = 0, vis = true, t0 = 0;
+    host.classList.add('hz');
+    host.innerHTML = (H.intro ? '<p class="hz-intro">' + H.intro + '</p>' : '') +
+      '<div class="hz-tabs" role="group" aria-label="' + esc(Lb.pick) + '">' + items.map(function (it) {
+        return '<button type="button" class="hz-t" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '" aria-pressed="false"><b>' + esc(it.short) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card hz-card"><div class="hz-grid"><figure class="hz-fig"><svg class="hz-svg" viewBox="' + esc(H.viewBox || '0 0 340 300') + '" role="img" aria-label="">' +
+      '<defs><linearGradient id="hzBlood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#e45656"/></linearGradient>' +
+      '<pattern id="hzSpk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#c9605c"/><circle cx="2" cy="2" r="1.1" fill="#fff4d6"/><circle cx="5.5" cy="5" r=".8" fill="#fff4d6"/></pattern></defs>' +
+      '<ellipse class="hz-atr hz-ra"/><ellipse class="hz-atr hz-la"/><text class="hz-k hz-rak" text-anchor="middle">RA</text><text class="hz-k hz-lak" text-anchor="middle">LA</text>' +
+      '<path class="hz-ao" d=""/><text class="hz-k hz-aok" text-anchor="middle">Ao</text>' +   // aortic root drawn over the atria: the ejection arrow clearly enters it
+      '<path class="hz-rvw"/><path class="hz-rvc"/><text class="hz-k hz-rvk" text-anchor="middle">RV</text>' +
+      '<path class="hz-lvw"/><path class="hz-lvc"/><ellipse class="hz-sep"/>' +
+      '<path class="hz-ghost"/>' +
+      '<path class="hz-jet hz-flow" marker-end="url(#hzArw)"/><path class="hz-mr"/>' +
+      '<defs><marker id="hzArw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hz-arwh"/></marker></defs>' +
+      '<path class="hz-mv hz-amv"/><path class="hz-mv hz-pmv"/><text class="hz-k hz-lvk" text-anchor="middle">LV</text>' +
+      '<g class="hz-tags"></g></svg>' +
+      '<div class="hz-ctl"><div class="hz-mode" role="group" aria-label="Heart motion">' +
+      [['beat', Lb.beat], ['dia', Lb.dia], ['sys', Lb.sys]].map(function (m) { return '<button type="button" class="chip-b chip-sm hz-m" data-m="' + m[0] + '" aria-pressed="false">' + (m[0] === 'beat' ? icon('play') : '') + esc(m[1]) + '</button>'; }).join('') +
+      '</div><button type="button" class="chip-b chip-sm hz-gh" aria-pressed="true">' + esc(Lb.ghost) + '</button></div></figure>' +
+      '<div class="hz-info" aria-live="polite"></div></div></div>' + (H.note ? '<p class="fine hz-note">' + H.note + '</p>' : '');
+    var svg = $('.hz-svg', host), q = function (s) { return $(s, svg); };
+    function geo() {
+      var tg = G[cur], d = tg.d, s = tg.s;
+      if (from && k0 < 1) { var e = k0 * k0 * (3 - 2 * k0); d = mix(from.d, d, e); s = mix(from.s, s, e); }
+      return { d: d, s: s };
+    }
+    function draw() {
+      var gg = geo(), g = mix(gg.d, gg.s, ph), it = find(items, cur), m = it.marks || {};
+      var xr = CX - Math.max(g.wb, g.wa) - g.t, rvc = xr - g.rv / 2, x0 = CX - g.wb - g.t + 2;
+      q('.hz-ao').setAttribute('d', 'M' + r1(x0) + ' ' + (AV - 2) + ' V22 a10 10 0 0 1 20 0 V' + (AV - 2) + ' Z');
+      q('.hz-aok').setAttribute('x', r1(x0 + 10)); q('.hz-aok').setAttribute('y', 40);
+      var la = q('.hz-la'), ra = q('.hz-ra'), lax = CX + g.wb * 0.45 + 6, lay = AV - g.lar * 0.8;
+      la.setAttribute('cx', r1(lax)); la.setAttribute('cy', r1(lay)); la.setAttribute('rx', r1(g.lar * 1.1)); la.setAttribute('ry', r1(g.lar * 0.85));
+      ra.setAttribute('cx', r1(rvc - 4)); ra.setAttribute('cy', r1(AV - g.rar * 0.8)); ra.setAttribute('rx', r1(g.rar * 1.05)); ra.setAttribute('ry', r1(g.rar * 0.85));
+      q('.hz-lak').setAttribute('x', r1(lax + 4)); q('.hz-lak').setAttribute('y', r1(lay + 4));
+      q('.hz-rak').setAttribute('x', r1(rvc - 4)); q('.hz-rak').setAttribute('y', r1(AV - g.rar * 0.8 + 4));
+      var rv = rvD(g); q('.hz-rvw').setAttribute('d', rv); q('.hz-rvc').setAttribute('d', rv);
+      q('.hz-rvk').setAttribute('x', r1(rvc)); q('.hz-rvk').setAttribute('y', r1(AV + g.L * 0.4));
+      q('.hz-lvw').setAttribute('d', lvD(g)); q('.hz-lvw').style.strokeWidth = r1(g.t * 2) + 'px';
+      q('.hz-lvw').classList.toggle('hz-spark', !!m.speckle);
+      q('.hz-lvc').setAttribute('d', lvD(g, true));
+      q('.hz-lvc').classList.toggle('hz-bal', !!m.balloon && ph > 0.3);
+      q('.hz-lvk').setAttribute('x', CX + (m.balloon ? 0 : 4)); q('.hz-lvk').setAttribute('y', r1(AV + g.L * 0.66));
+      var se = q('.hz-sep');
+      se.setAttribute('cx', r1(CX - g.wb)); se.setAttribute('cy', AV + 26); se.setAttribute('rx', r1(Math.max(0, g.sep))); se.setAttribute('ry', r1(g.sep > 0.5 ? 24 + g.sep * 0.4 : 0));
+      var n = mix(N.d, N.s, ph); q('.hz-ghost').setAttribute('d', ghost ? lvD(n, true) : '');
+      var ah = [CX + g.wb * (g.amh != null ? g.amh : -0.12), AV], at = [CX + g.amx * g.wb, AV + g.amy], pt = [CX + g.pmx * g.wb, AV + g.pmy];
+      q('.hz-amv').setAttribute('d', 'M' + r1(ah[0]) + ' ' + AV + ' Q' + r1((ah[0] + at[0]) / 2 + 4) + ' ' + r1(AV + g.amy * 0.6) + ' ' + r1(at[0]) + ' ' + r1(at[1]));
+      q('.hz-pmv').setAttribute('d', 'M' + r1(CX + g.wb) + ' ' + AV + ' Q' + r1((CX + g.wb + pt[0]) / 2) + ' ' + r1(AV + g.pmy * 0.7) + ' ' + r1(pt[0]) + ' ' + r1(pt[1]));
+      var sysOn = clamp((ph - 0.25) / 0.6, 0, 1);
+      var fl = q('.hz-flow');
+      fl.setAttribute('d', 'M' + r1(CX - g.wb * 0.2 + g.sep * 0.5) + ' ' + r1(AV + g.L * 0.5) + ' Q' + r1(x0 + 16) + ' ' + r1(AV + 10) + ' ' + r1(x0 + 10) + ' ' + (AV - 34));
+      fl.style.opacity = sysOn.toFixed(2); fl.classList.toggle('hz-obs', !!m.lvoto);
+      q('.hz-mr').setAttribute('d', m.mr ? 'M' + r1(CX + g.wb * 0.45) + ' ' + (AV + 4) + ' q 8 -22 26 -34 M' + r1(CX + g.wb * 0.45) + ' ' + (AV + 4) + ' q 16 -14 34 -18' : '');
+      q('.hz-mr').style.opacity = sysOn.toFixed(2);
+    }
+    function tags() {
+      var it = find(items, cur);
+      $('.hz-tags', svg).innerHTML = (it.tags || []).map(function (t) {
+        return (t.ax != null ? '<path class="hz-tl" d="M' + (t.from ? t.from[0] : t.x) + ' ' + (t.from ? t.from[1] : t.y + 3) + ' L' + t.ax + ' ' + t.ay + '"/><circle class="hz-td" cx="' + t.ax + '" cy="' + t.ay + '" r="3"/>' : '') +
+          '<text class="hz-tg" x="' + t.x + '" y="' + t.y + '" text-anchor="' + (t.anchor || 'middle') + '">' + String(t.text).split('\n').map(function (l, i) { return '<tspan x="' + t.x + '" dy="' + (i ? '1.15em' : '0') + '">' + esc(l) + '</tspan>'; }).join('') + '</text>';
+      }).join('');
+    }
+    function info() {
+      var it = find(items, cur), tg = G[cur];
+      pressed($$('.hz-t', host), function (b) { return b.dataset.id === cur; });
+      $('.hz-card', host).setAttribute('style', sevVars(it.sev));
+      svg.setAttribute('aria-label', 'Schematic heart, ' + it.label + ': ' + (it.figText || it.sub || ''));
+      $('.hz-info', host).innerHTML = '<h3 class="hz-h">' + esc(it.label) + '</h3><p class="hz-badges">' + (it.tag ? '<span class="hz-chip">' + esc(it.tag) + '</span>' : '') +
+        '<span class="hz-ef" title="' + esc(Lb.efNote || '') + '">' + esc(Lb.ef) + ' ≈ <b>' + efOf(tg.d, tg.s) + '%</b></span></p>' +
+        '<dl class="spec-kv hz-kv">' + H.rows.map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + (it.rows[r.key] || '—') + '</dd></div>'; }).join('') + '</dl>' +
+        '<p class="hz-avoid">' + icon('block') + '<span><b>' + esc(Lb.avoid) + ':</b> ' + it.avoid + '</span></p>';
+      tags();
+    }
+    function frame(ts) {
+      raf = 0;
+      if (from && k0 < 1) { k0 = clamp(k0 + 0.06, 0, 1); }
+      if (mode === 'beat') {
+        if (!t0) t0 = ts; var c = ((ts - t0) / 900) % 1;
+        ph = c < 0.3 ? Math.sin(c / 0.3 * Math.PI / 2) : c < 0.55 ? Math.cos((c - 0.3) / 0.25 * Math.PI / 2) : 0;
+      }
+      draw();
+      if (vis && (mode === 'beat' || (from && k0 < 1))) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && vis) raf = requestAnimationFrame(frame); }
+    function setMode(m) {
+      mode = m; if (m === 'dia') ph = 0; if (m === 'sys') ph = 1;
+      pressed($$('.hz-m', host), function (b) { return b.dataset.m === mode; });
+      if (m !== 'beat') draw(); kick();
+    }
+    function pick(id) {
+      if (id === cur) return;
+      var g = geo(); from = { d: g.d, s: g.s }; k0 = reduced() ? 1 : 0; cur = id; info();
+      if (reduced()) { from = null; draw(); } else kick();
+    }
+    $$('.hz-t', host).forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.id); }); });
+    $$('.hz-m', host).forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.m); }); });
+    $('.hz-gh', host).addEventListener('click', function () { ghost = !ghost; this.setAttribute('aria-pressed', ghost ? 'true' : 'false'); draw(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; if (vis) kick(); }).observe(host);
+    }
+    info(); setMode(mode); draw();
+    host.hzState = function () { return { cur: cur, mode: mode, ph: ph, ef: efOf(G[cur].d, G[cur].s) }; };   // for tests / debugging
+  }
+
+  /* ---------- obstruct: dynamic LV outflow obstruction lab ---------- */
+  function Obstruct(host, data) {
+    var O = data.obstruct, items = O.items, on = {}, last = null;
+    var Lb = Object.assign({ grad: 'LVOT gradient', murmur: 'Murmur', rest: 'at rest', tap: 'Tap a maneuver, drug or state (more than one can be on).', reset: 'Back to rest', louder: 'louder', softer: 'softer', same: 'no change', pre: 'Preload', aft: 'Afterload', con: 'Contractility', items: 'Maneuvers, drugs and states', phono: 'Phonocardiogram: S1 – murmur – S2' }, O.labels || {});
+    var min = O.min != null ? O.min : 5, max = O.max, unit = O.unit || 'mmHg';
+    host.classList.add('ob');
+    host.innerHTML = (O.intro ? '<p class="ob-intro">' + O.intro + '</p>' : '') +
+      '<div class="card ob-card"><div class="ob-grid"><div class="ob-left">' +
+      '<svg class="ob-svg" viewBox="0 0 200 150" role="img" aria-label="Left ventricular outflow tract: thick septum on the left, mitral leaflet on the right">' +
+      '<path class="ob-ao" d="M58 0 H128 V46 H58 Z"/><path class="ob-aow" d="M58 0 V46 M128 0 V46"/><text class="hz-k" x="164" y="24" text-anchor="middle">Aorta</text>' +
+      '<path class="ob-lv" d="M30 50 H190 V150 H30 Z"/><path class="ob-septum" d="M0 40 H62 C92 56 96 92 70 120 C56 136 30 150 0 150 Z"/><text class="ob-sl" x="26" y="100">septum</text>' +
+      '<path class="ob-leaf" d=""/><g class="ob-jet"></g><text class="ob-gt" x="150" y="140" text-anchor="middle">LV</text></svg>' +
+      '<div class="ob-read"><div class="ob-num"><small>' + esc(Lb.grad) + '</small><b class="ob-g">--</b><em>' + esc(unit) + '</em></div>' +
+      '<div class="ob-bar" aria-hidden="true"><i class="ob-fill"></i>' + O.cuts.map(function (c) { return '<span class="ob-cut" style="left:' + (c.at / max * 100) + '%"><em>' + esc(c.label) + '</em></span>'; }).join('') + '</div>' +
+      '<p class="ob-st"></p></div></div>' +
+      '<div class="ob-right"><p class="eyebrow ob-ph">' + icon('steth') + esc(Lb.phono) + '</p><svg class="ob-pcg" viewBox="0 0 260 84" role="img" aria-label=""></svg>' +
+      '<div class="ob-mur"></div><div class="ob-arw"></div>' + (O.compare ? '<p class="ob-cmp"></p>' : '') + '</div></div>' +
+      '<p class="eyebrow ob-ih">' + esc(Lb.items) + '</p><div class="ob-items" role="group" aria-label="' + esc(Lb.items) + '">' + items.map(function (it) {
+        return '<button type="button" class="ob-i" data-id="' + esc(it.id) + '" aria-pressed="false">' + icon(it.icon || 'pulse') + '<span><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><em class="ob-dir" aria-hidden="true"></em></button>';
+      }).join('') + '</div><div class="ob-why" aria-live="polite"></div>' +
+      '<div class="ob-foot"><button type="button" class="btn btn-ghost btn-sm ob-reset">' + icon('refresh') + esc(Lb.reset) + '</button></div></div>' +
+      (O.rule ? '<p class="ob-rule">' + O.rule + '</p>' : '');
+    function grad() { var g = O.base; items.forEach(function (it) { if (on[it.id]) g += it.d; }); return clamp(g, min, max); }
+    function grade(g) { var r = O.grades[0]; O.grades.forEach(function (x, i) { if (g >= x.min) r = x; }); return r; }
+    function sum(k) { var s = 0; items.forEach(function (it) { if (on[it.id]) s += it[k] || 0; }); return s; }
+    function arw(v) { return v > 0 ? '<span class="ob-up">↑</span>' : v < 0 ? '<span class="ob-dn">↓</span>' : '<span class="ob-nl">↔</span>'; }
+    function sevOf(g) { var s = 'normal'; O.cuts.forEach(function (c) { if (g >= c.at) s = c.sev; }); return s; }
+    function paint() {
+      var g = grad(), gr = grade(g), gi = O.grades.indexOf(gr), base = grade(O.base), bi = O.grades.indexOf(base), sv = sevOf(g);
+      $('.ob-card', host).setAttribute('style', sevVars(sv));
+      $('.ob-g', host).textContent = Math.round(g);
+      $('.ob-fill', host).style.width = (g / max * 100) + '%';
+      var any = items.some(function (it) { return on[it.id]; });
+      $('.ob-st', host).innerHTML = any ? (g > O.base ? '▲ ' : g < O.base ? '▼ ' : '') + esc(Lb.rest) + ': ' + O.base + ' ' + esc(unit) : esc(Lb.rest);
+      // phonocardiogram: S1, crescendo–decrescendo bars, S2
+      var amp = 5 + gi * 7, bars = '';
+      for (var i = 0; i < 30; i++) { var x = 52 + i * 4.6, e = 1 - Math.abs((i - 14.5) / 15), h = Math.max(1.5, amp * e * (0.82 + 0.18 * Math.sin(i * 2.3))); bars += '<rect x="' + r1(x) + '" y="' + r1(42 - h) + '" width="2.4" height="' + r1(h * 2) + '" rx="1"/>'; }
+      var pcg = $('.ob-pcg', host);
+      pcg.innerHTML = '<path class="ob-base" d="M6 42H254"/><rect class="ob-s" x="30" y="16" width="6" height="52" rx="2"/><text class="ob-sk" x="33" y="82" text-anchor="middle">S1</text><g class="ob-bars">' + bars + '</g><rect class="ob-s" x="200" y="22" width="5" height="40" rx="2"/><text class="ob-sk" x="202" y="82" text-anchor="middle">S2</text>';
+      pcg.setAttribute('aria-label', 'Systolic crescendo-decrescendo murmur, grade ' + gr.label);
+      var dir = gi !== bi ? gi - bi : g - O.base;   // same grade band: louder / softer still follows the gradient
+      $('.ob-mur', host).innerHTML = '<span class="ob-ml">' + esc(Lb.murmur) + '</span><b class="ob-gr">' + esc(gr.label) + '</b>' + (any ? '<span class="ob-cm ' + (dir > 0 ? 'ob-up' : dir < 0 ? 'ob-dn' : 'ob-nl') + '">' + (dir > 0 ? esc(Lb.louder) : dir < 0 ? esc(Lb.softer) : esc(Lb.same)) + '</span>' : '');
+      $('.ob-arw', host).innerHTML = [['pre', Lb.pre], ['aft', Lb.aft], ['con', Lb.con]].map(function (k) { return '<span class="ob-a"><small>' + esc(k[1]) + '</small>' + arw(sum(k[0])) + '</span>'; }).join('');
+      if (O.compare) {
+        var used = items.filter(function (it) { return on[it.id] && it.cmp != null; }), c = 0; used.forEach(function (it) { c += it.cmp; });
+        $('.ob-cmp', host).innerHTML = icon('info') + '<span><b>' + esc(O.compare.label) + ':</b> ' + (used.length ? (c > 0 ? '<b class="ob-up">' + esc(Lb.louder) + '</b> ' : c < 0 ? '<b class="ob-dn">' + esc(Lb.softer) + '</b> ' : '<b>' + esc(Lb.same) + '</b> ') + '(' + used.map(function (it) { return esc(it.label); }).join(', ') + '). ' : '') + O.compare.text + '</span>';
+      }
+      // LVOT picture: the leaflet swings toward the septum as the gradient rises
+      var k = clamp((g - min) / (max * 0.75), 0, 1), tipX = lerp(150, 80, k), tipY = lerp(116, 64, k);
+      $('.ob-leaf', host).setAttribute('d', 'M190 54 Q' + r1(lerp(176, 130, k)) + ' ' + r1(lerp(96, 60, k)) + ' ' + r1(tipX) + ' ' + r1(tipY));
+      var jets = Math.round(1 + k * 4), jh = '';
+      for (var j = 0; j < jets; j++) jh += '<path d="M' + (78 + j * 9) + ' 46 q' + (j % 2 ? 6 : -6) + ' -12 0 -24 q' + (j % 2 ? -6 : 6) + ' -10 0 -20"/>';
+      $('.ob-jet', host).innerHTML = jh; $('.ob-jet', host).setAttribute('class', 'ob-jet' + (g >= O.cuts[0].at ? ' hot' : ''));
+      $$('.ob-i', host).forEach(function (b) {
+        var it = find(items, b.dataset.id), o = !!on[it.id];
+        b.setAttribute('aria-pressed', o ? 'true' : 'false');
+        $('.ob-dir', b).textContent = o ? (it.d > 0 ? '▲' : it.d < 0 ? '▼' : '') : '';
+        b.classList.toggle('up', o && it.d > 0); b.classList.toggle('dn', o && it.d < 0);
+      });
+      var w = last ? find(items, last) : null;
+      $('.ob-why', host).innerHTML = w ? '<p class="' + (w.d > 0 ? 'ob-wu' : 'ob-wd') + '">' + (w.d > 0 ? '▲ ' : '▼ ') + '<b>' + esc(w.label) + (on[w.id] ? '' : ' (off)') + ':</b> ' + w.why + '</p>' : '<p class="ob-hint">' + icon('hand') + esc(Lb.tap) + '</p>';
+    }
+    $$('.ob-i', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var it = find(items, b.dataset.id), v = !on[it.id];
+        if (v && it.ex) items.forEach(function (x) { if (x.ex === it.ex) on[x.id] = false; });
+        on[it.id] = v; last = it.id; paint();
+      });
+    });
+    $('.ob-reset', host).addEventListener('click', function () { on = {}; last = null; paint(); });
+    paint();
+    host.obState = function () { var g = grad(); return { grad: g, grade: grade(g).label }; };
+  }
+
+  S.register('hearts', Hearts, 'hearts');
+  S.register('obstruct', Obstruct, 'obstruct');
 })();

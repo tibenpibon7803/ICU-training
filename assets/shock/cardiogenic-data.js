@@ -24,7 +24,8 @@
     links: [{ label: 'Multisystem', href: '../../index.html#multisystem', icon: 'grid' }, { label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Cardiogenic' }],
     end: 'Done with cardiogenic shock?',
-    next: { label: 'Obstructive shock', href: 'obstructive.html' }
+    next: { label: 'Obstructive shock', href: 'obstructive.html' },
+    endLinks: [{ label: 'Related: Cardiomyopathy (HOCM, Takotsubo)', href: '../cardiovascular/cardiomyopathy.html', icon: 'heart' }]
   };
 
   /* ---------- page shell ---------- */

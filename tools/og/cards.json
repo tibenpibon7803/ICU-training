@@ -46,6 +46,9 @@
       "bullets": ["Every post-op line & tube in the first 24 h", "Bleeding vs low output vs vasoplegia", "Arrest after cardiac surgery (CALS) + mini case"] },
     { "name": "cardiac-catheterization", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Cardiac catheterization",
-      "bullets": ["Radial vs femoral access-site explorer", "RP bleed vs vasovagal vs stent thrombosis", "Sheath pull, band care, contrast + DAPT"] }
+      "bullets": ["Radial vs femoral access-site explorer", "RP bleed vs vasovagal vs stent thrombosis", "Sheath pull, band care, contrast + DAPT"] },
+    { "name": "cardiomyopathy", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Cardiomyopathy",
+      "bullets": ["Four beating hearts: dilated, HOCM, restrictive, Takotsubo", "HOCM murmur & obstruction lab", "Opposite plans: Give / Hold-if cards + mini case"] }
   ]
 }

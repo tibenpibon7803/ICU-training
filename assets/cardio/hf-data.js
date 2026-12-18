@@ -18,7 +18,8 @@
     back: { label: 'Cardiovascular', href: '../../index.html#cardiovascular' },
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '11. Heart failure' }],
-    end: 'Done with heart failure?'
+    end: 'Done with heart failure?',
+    endLinks: [{ label: 'Related: Cardiomyopathy (dilated, HOCM, Takotsubo)', href: 'cardiomyopathy.html', icon: 'heart' }]
   };
 
   /* ---------- page shell ---------- */
