@@ -26,6 +26,15 @@
   <link rel="stylesheet" href="../../assets/shock/shock.css">
   <link rel="stylesheet" href="../../assets/cardio/cardio.css">
   <link rel="stylesheet" href="../../assets/lesson/lesson.css">
+  <!-- import map for the optional 3D lungs (assets/cardio/lungs3d.js, loaded on demand by cardio.js) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../assets/vendor/three/build/three.module.min.js",
+        "three/addons/": "../../assets/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="shock cardio">
   <!-- Built from data: ShockUI components (assets/shock/shock.js) + CardioUI add-ons (assets/cardio/cardio.js)

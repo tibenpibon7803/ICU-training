@@ -50,7 +50,11 @@
  *                 vis?:{type:'ef', ef (0–1), from? (0–1, improved EF), wall:'thin'|'normal'|'thick', note?}
  *                     | {type:'side', side:'left'|'right'|'both'} | {type:'course', mode:'acute'|'chronic'}
  *                     | {type:'device', dev:'icd'|'crt'|'lvad'} }],
- *                 ladder?:{title, pairs:[{id, label, text}], map:{<itemId>:[pairIds]}, note? (html)} (staircase + pairing) }] }
+ *                 ladder?:{title, pairs:[{id, label, text}], map:{<itemId>:[pairIds]}, note? (html)} (staircase + pairing) }],
+ *               lungs3d? (true = one interactive 3D lungs view (assets/cardio/lungs3d.js) in the card's picture slot, beside the
+ *                 text on wide screens, when WebGL works; items then take l3d?:{lobes, collapse:{side, amount}, shift:{toward, amount},
+ *                 clot, heart, pins, focus} (lungs3d.js setCase). The item's flat picture shows while the model loads and stays if
+ *                 it fails; the "Compare all" table keeps the flat pictures), lungs3dLabel? (canvas description) }
  *   devices   same format as classify (a 2nd instance on the same page)
  *   quadrant  { x:{label, lo, hi, cut}, y:{label, hi, lo, cut}, start? (item id), gameTitle?,
  *               items:[{id, pos:'wd'|'ww'|'cd'|'cw' (warm-dry, warm-wet, cold-dry, cold-wet), label, letter?, share?, sev,
@@ -131,6 +135,7 @@
    * the real WebGL probe runs in h3dLater(), only when a view comes near the screen. Save-Data users get the drawings. */
   var H3D_URL = (function () { try { var s = document.currentScript; return s && s.src ? new URL('heart3d.js', s.src).href : null; } catch (e) { return null; } })();
   var A3D_URL = H3D_URL ? H3D_URL.replace(/heart3d\.js$/, 'aorta3d.js') : null;   // 3D aorta (same viewer core: view3d.js)
+  var L3D_URL = H3D_URL ? H3D_URL.replace(/heart3d\.js$/, 'lungs3d.js') : null;   // 3D lungs (same viewer core)
   var h3dYes = null, h3dMods = {};
   function h3dOk() {
     if (h3dYes !== null) return h3dYes;
@@ -968,6 +973,42 @@
       return '<button type="button" class="seg-b" data-i="' + i + '">' + (s.icon ? icon(s.icon) : '') + '<b>' + esc(s.label) + '</b>' + (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</button>';
     }).join('') + '</div>' : '') + '<div class="cls-body"></div>' + (C.note ? '<p class="fine cls-note">' + C.note + '</p>' : '');
     var body = $('.cls-body', host);
+    // optional 3D lungs (data flag lungs3d:true): ONE persistent view, moved into the picture slot of whichever card is shown
+    var l3 = null, l3host = null, l3state = 'wait', park = null;
+    if (C.lungs3d && L3D_URL && h3dOk()) {
+      host.classList.add('cls-has3d');
+      l3host = el('<div class="cls-l3d"></div>'); park = el('<div class="cls-park" hidden></div>'); host.appendChild(park); park.appendChild(l3host);
+      var l3off = function () {
+        l3state = 'off'; host.classList.remove('cls-has3d');
+        if (l3) { l3.destroy(); l3 = null; } if (l3host && l3host.parentNode) l3host.parentNode.removeChild(l3host); l3host = null;
+        $$('.cls-fig', host).forEach(function (f) { f.classList.remove('h3d-on', 'h3d-wait'); });
+      };
+      var l3start = function () {
+        h3dLater(l3host, function (M) {
+          if (!l3host) return;
+          l3 = M.mount(l3host, { reduced: reduced, onError: l3off,
+            label: C.lungs3dLabel || 'Rotatable 3D lungs, heart and chest wall showing the selected obstruction',
+            onReady: function () { l3state = 'on'; $$('.cls-fig', host).forEach(function (f) { f.classList.remove('h3d-wait'); f.classList.add('h3d-on'); }); } });
+          sync3d();
+        }, l3off, L3D_URL);
+      };
+    }
+    function sync3d() {
+      if (!l3 || cmp[si]) return;
+      var set = C.sets[si], it = find(set.items, cur[si]);
+      l3.setCase(it && it.l3d || {});
+    }
+    function place3d() {                 // after a render: the 3D view goes into the shown card's picture (or is parked)
+      if (!l3host) return;
+      var fig = !cmp[si] && $('.cls-fig', body);
+      if (fig) {
+        fig.classList.add('cls-fig3d', l3state === 'on' ? 'h3d-on' : 'h3d-wait');
+        fig.insertBefore(el('<span class="h3d-badge" aria-hidden="true">Loading 3D lungs…</span>'), fig.firstChild);
+        fig.insertBefore(l3host, $('figcaption', fig));
+        if (l3start) { var go = l3start; l3start = null; go(); }
+      } else park.appendChild(l3host);
+      sync3d();
+    }
     function rowsKV(set, it) { return (set.rows || []).map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + (it.rows && it.rows[r.key] || '—') + '</dd></div>'; }).join(''); }
     function ladder(set) {
       var L = set.ladder, it = find(set.items, cur[si]), on = (L.map && L.map[it.id]) || [];
@@ -984,7 +1025,7 @@
       var set = C.sets[si];
       if (cur[si] == null) cur[si] = set.items[0].id;
       if (multi) pressed($$('.cls-sets .seg-b', host), function (b) { return +b.dataset.i === si; });
-      if (set.ladder) { body.innerHTML = ladder(set); wire(); return; }
+      if (set.ladder) { body.innerHTML = ladder(set); wire(); place3d(); return; }
       var canCmp = set.compare !== false && (set.rows || []).length > 0;
       // optional set.cols / set.colsSm: lay many items out as a grid (e.g. 8 → 8 columns on desktop, 4 on phones) instead of one row
       var colsAttr = set.cols ? ' cls-cols" style="--cols:' + (+set.cols) + ';--cols-sm:' + (+(set.colsSm || Math.min(set.cols, 4))) : '';
@@ -1005,6 +1046,7 @@
           '<div><h3 class="cls-h">' + esc(it.label) + '</h3>' + (it.text ? '<p class="cls-tx">' + it.text + '</p>' : '') + '<dl class="spec-kv">' + rowsKV(set, it) + '</dl></div></div></div>';
       }
       wire();
+      place3d();
     }
     function wire() {
       $$('.cls-items .seg-b, .lad-b', body).forEach(function (b) { b.addEventListener('click', function () { cur[si] = b.dataset.id; cmp[si] = false; render(); }); });
@@ -1012,6 +1054,7 @@
     }
     $$('.cls-sets .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { si = +b.dataset.i; render(); }); });
     render();
+    if (C.lungs3d) host.clsTest = { lungs3d: function () { return l3; }, item: function () { return cur[si]; } };
   }
 
   /* ---------- quadrant: 2 × 2 hemodynamic profiles (warm/cold × dry/wet) + "sort the patient" cases */

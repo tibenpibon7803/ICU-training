@@ -70,9 +70,10 @@ Optional `--blend out.blend` also saves the prepared scene for inspection.
    normalized int8 (`KHR_mesh_quantization`, which three.js's GLTFLoader reads without a decoder), and the
    nine weights → three normalized-byte VEC4 attributes `_wa _wb _wc` (`heart3d.js` maps region ids to
    them in `WMAP`).
-   `pack(path, weights=[...], packed=[...])` takes another table; `tools/aorta3d/` uses it for the 3D aorta.
+   `pack(path, weights=[...], packed=[...])` takes another table; `tools/aorta3d/` uses it for the 3D aorta and
+   `tools/lungs3d/` for the 3D lungs (no weights there).
    The viewer core (lazy start, WebGL context, zoom / touch, loop) is `assets/cardio/view3d.js`, shared by
-   `heart3d.js` and `aorta3d.js`.
+   `heart3d.js`, `aorta3d.js` and `lungs3d.js`.
 
 ## Check the regions
 

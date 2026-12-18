@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>lungs3d check (dev)</title><meta name="robots" content="noindex">
+<!-- Dev page (not linked from the site): renders lungs3d.js cases side by side. Serve the repo root and open
+     tools/lungs3d/check.html  or  tools/lungs3d/check.html?c=[[{"clot":"rpa"},"right PA"],[{"lobes":["rml"],"focus":"rao"},"RML"]]
+     Each entry: [setCase object (see the header of assets/cardio/lungs3d.js), label]. -->
+<link rel="stylesheet" href="../../assets/site/site.css"><link rel="stylesheet" href="../../assets/shock/shock.css"><link rel="stylesheet" href="../../assets/cardio/cardio.css">
+<style>body{margin:0;display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:6px}.v{width:380px;position:relative}.lb{position:absolute;top:2px;left:6px;font:bold 14px sans-serif;z-index:5}</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.min.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import { mount } from '../../assets/cardio/lungs3d.js';
+const q = new URLSearchParams(location.search);
+const list = JSON.parse(q.get('c') || JSON.stringify([
+  [{}, 'normal'],
+  [{ collapse: { side: 'r' }, shift: { toward: 'l' }, pins: ['ics2_r', 'ics4_r', 'ics5_r'], focus: 'rao' }, 'tension PTX (R)'],
+  [{ clot: 'saddle', heart: 'rv' }, 'saddle PE + RV'],
+  [{ heart: 'effusion', focus: 'heart' }, 'tamponade'], [{ clot: 'saddle', heart: 'rv', focus: 'hilum' }, 'saddle zoom'],
+  [{ clot: 'rll', lobes: [] , focus: 'rao'}, 'RLL clot'],
+  [{ lobes: ['rml', 'lul'], focus: 'front' }, 'RML + LUL lit'],
+  [{}, 'left side'], [{}, 'back']]));
+window.done = 0;
+list.forEach(([c, lbl], i) => { const d = document.createElement('div'); d.className = 'v l3d'; d.innerHTML = '<div class="lb">' + lbl + '</div>'; document.body.appendChild(d);
+  const L = mount(d, { credit: false, reduced: () => true, onReady: () => { window.done++; } });
+  L.setCase(Object.assign({ focus: lbl === 'left side' ? 'left' : lbl === 'back' ? 'back' : undefined }, c)); });
+</script></body></html>

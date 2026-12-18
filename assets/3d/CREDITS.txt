@@ -19,6 +19,8 @@ Changes made by ICU Training (2026):
   - geometry stored compactly (quantized positions / normals, KHR_mesh_quantization; no texture coordinates)
   - colors and lighting are applied at run time by assets/cardio/heart3d.js (the GLB has no materials)
   Build scripts: tools/heart3d/ (see its README).
+  Attribution line shown under the 3D view: "3D heart: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
+  Teaching model: coronary territories and wall regions are approximate and assume a right-dominant system.
 
 aorta.glb, aorta-points.json
   Source: the same Z-Anatomy atlas (Startup.blend), derived from BodyParts3D (DBCLS, CC BY-SA 2.1 JP), as above.
@@ -38,9 +40,27 @@ Changes made by ICU Training (2026):
   Attribution line shown under the 3D view: "3D aorta: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
   Teaching model: segment borders, bulge, false lumen and bleed shapes are schematic.
 
-The modified models (heart.glb + heart-points.json, aorta.glb + aorta-points.json) and any renders or screenshots of it are shared under
-CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
-(text, questions, figures, code, audio) stays (c) ICU Training, all rights reserved (see legal.html).
+lungs.glb, lungs-points.json
+  Source: the same Z-Anatomy atlas (Startup.blend), derived from BodyParts3D (DBCLS, CC BY-SA 2.1 JP), as above.
+  License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 
-Attribution line shown under each 3D view: "3D heart: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
-Teaching model: coronary territories and wall regions are approximate and assume a right-dominant system.
+Changes made by ICU Training (2026):
+  - selection of the five lung lobes (right upper, middle, lower; left upper with the lingula, lower), the trachea,
+    main, lobar and segmental bronchi, the pulmonary trunk and the right / left, lobar and segmental pulmonary
+    arteries; plus, for orientation, a decimated heart, aorta, superior vena cava, main pulmonary veins, ribs 1-10,
+    costal cartilages 1-7, sternum, clavicles and diaphragm; other atlas objects removed
+  - lobes simplified (decimated); vessel and airway tubes re-meshed (same per-point radius); one simplified pleural
+    shell per side made from the lobes (voxel remesh, offset 2.5 mm)
+  - anchor points (lungs-points.json): hila, lobe centres, trachea, heart box, clot centre lines, and chest-wall
+    landmarks computed from the ribs (2nd intercostal space in the midclavicular line, 4th / 5th intercostal spaces
+    just anterior to the midaxillary line, MCL / MAL guide lines)
+  - geometry stored compactly (quantized positions / normals, KHR_mesh_quantization)
+  - colors, lung collapse, mediastinal shift, clots, perfusion tint, pericardial fluid and the needle / chest tube
+    markers are drawn at run time by assets/cardio/lungs3d.js
+  Build script: tools/lungs3d/ (see its README).
+  Attribution line shown under the 3D view: "3D lungs: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
+  Teaching model: collapse, shift, clot, fluid shapes and the landmark positions are schematic.
+
+The modified models (heart.glb + heart-points.json, aorta.glb + aorta-points.json, lungs.glb +
+lungs-points.json) and any renders or screenshots of them are shared under CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
+(text, questions, figures, code, audio) stays (c) ICU Training, all rights reserved (see legal.html).

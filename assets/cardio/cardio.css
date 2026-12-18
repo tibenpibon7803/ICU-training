@@ -1756,3 +1756,31 @@ button.h3d-pin { position: absolute; transform: translate(-50%, -50%); width: 30
   .cx-sel .cx-l { min-width: 0; }
   .cx-sel .cx-go { flex: none; min-height: 40px; }
 }
+/* 3D lungs (assets/cardio/lungs3d.js): labels and chest-wall pins (needle / chest tube) */
+.l3d-lbl.air { color: #1971c2; }
+.l3d-lbl.trach { color: #5f3dc4; }
+.l3d-lbl.clot { color: #7a1020; transform: translate(10px, -50%); }
+.l3d-lbl.poor { color: #495a80; }
+.l3d-lbl.rv { color: #d9480f; }
+.l3d-lbl.fluid { color: #b35c00; }
+.l3d-pin { position: absolute; display: none; align-items: center; gap: 4px; transform: translate(-6px, -50%); pointer-events: none; white-space: nowrap;
+  font-size: .68rem; font-weight: 800; line-height: 1.2; color: #c2410c; transition: opacity .25s; }
+.h3d-pins.live .l3d-pin { display: flex; }
+.l3d-pin i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: currentColor; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.l3d-pin b { padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .92); border: 1.5px solid currentColor; }
+.l3d-pin.tube { color: #0b7285; }
+.l3d-pin.flip { flex-direction: row-reverse; transform: translate(calc(-100% + 6px), -50%); }
+.l3d-pin.back { opacity: .35; }
+/* classify with data lungs3d:true: one 3D lungs view in the shown card's picture slot, beside the text on wide screens.
+   The item's flat picture shows (with a small badge) until the model is ready, and stays if WebGL / the model fails. */
+.cls-fig3d { position: relative; }
+.cls-fig3d.h3d-on > .cl-svg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+.cls-fig3d .h3d-badge { display: none; }
+.cls-fig3d.h3d-wait .h3d-badge { display: inline-block; position: absolute; top: 8px; left: 8px; z-index: 1; background: rgba(11, 37, 69, .78); color: #fff;
+  font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.cls-fig3d.h3d-wait .cls-l3d { position: absolute; top: 8px; left: 8px; right: 8px; opacity: 0; pointer-events: none; }
+.cls-l3d .h3d-stage { aspect-ratio: auto; height: min(460px, 62vh); min-height: min(340px, calc(100svh - 120px)); }
+.cls-fig3d.h3d-on { padding: 4px; }
+.cls-fig3d.h3d-on figcaption { margin-top: 4px; }
+@media (min-width: 761px) { .cls-has3d .cls-grid { grid-template-columns: minmax(300px, 46%) minmax(0, 1fr); } }
+@media (max-width: 760px) { .cls-l3d .h3d-stage { height: min(400px, 58vh); } }
