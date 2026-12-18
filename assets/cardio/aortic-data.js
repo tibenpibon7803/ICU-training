@@ -71,10 +71,11 @@
 
   /* ---------- 1) key picture: interactive aorta ---------- */
   D.aorta = {
+    aorta3d: true,   // interactive 3D aorta (assets/cardio/aorta3d.js) when WebGL works; the flat drawing otherwise
     rows: [{ key: 'where', label: 'Where' }, { key: 'signs', label: 'Looks like' }, { key: 'mgmt', label: 'Management' }, { key: 'pearl', label: 'Exam pearl' }],
     key: 'mgmt',
     modes: [
-      { id: 'aneurysm', label: 'Aneurysm', sub: 'bulge', icon: 'target', sev: 'moderate', hint: 'Aneurysm = all 3 wall layers dilate. Tap the chest or the belly.',
+      { id: 'aneurysm', label: 'Aneurysm', sub: 'bulge', icon: 'target', sev: 'moderate', hint: 'Aneurysm = all 3 wall layers dilate. Tap the aorta in the chest or the belly.',
         items: [
           { id: 'taa-asc', label: 'Thoracic aneurysm: ascending', short: 'TAA: ascending', sub: 'chest', sev: 'moderate', segs: ['root', 'asc'], bulge: ['asc'], hit: ['root', 'asc', 'arch'],
             text: 'Often silent; found on imaging. Risk: <b>bicuspid valve, Marfan</b> / genetic disease, HTN.',
@@ -89,23 +90,23 @@
       { id: 'dissection', label: 'Dissection', sub: 'tear', icon: 'bolt', sev: 'critical', hint: 'Dissection = an intimal tear; blood splits the wall into a false lumen (purple). Tap a segment.',
         groups: [{ label: 'Stanford (decides treatment)', items: ['a', 'b'] }, { label: 'DeBakey (where it starts / spreads)', items: ['d1', 'd2', 'd3'] }],
         items: [
-          { id: 'a', label: 'Stanford type A', short: 'Type A', sub: 'ascending involved', sev: 'critical', segs: ['asc', 'arch', 'desc', 'supra', 'infra'], look: 'flap', tear: 'asc', hit: ['root', 'asc', 'arch'],
+          { id: 'a', label: 'Stanford type A', short: 'Type A', sub: 'ascending involved', sev: 'critical', segs: ['root', 'asc', 'arch', 'desc', 'supra', 'infra'], look: 'flap', tear: 'asc', hit: ['root', 'asc', 'arch'],
             text: '<b>Any</b> involvement of the ascending aorta, wherever the tear starts. Mortality rises every hour untreated.',
             rows: { where: 'Ascending ± arch ± descending (= DeBakey I or II)', signs: 'Tearing chest pain, <b>AR murmur</b>, pulse / BP differential, stroke, syncope, <b>tamponade</b>, inferior STEMI (RCA)', mgmt: '<b>Emergency open surgery</b>. Anti-impulse therapy and pain control while the OR gets ready', pearl: 'Type A → OR. Hypotension = tamponade, rupture or severe AR' } },
           { id: 'b', label: 'Stanford type B', short: 'Type B', sub: 'descending only', sev: 'severe', segs: ['desc', 'supra', 'infra'], look: 'flap', tear: 'desc', hit: ['desc', 'supra', 'infra', 'iliac'],
             text: 'Starts after the left subclavian; the ascending aorta is spared. Most are hypertensive.',
             rows: { where: 'Distal to the left subclavian (= DeBakey III)', signs: 'Tearing <b>back</b> pain, HTN, malperfusion: gut, kidneys, legs, spinal cord', mgmt: '<b>Uncomplicated: medical</b> (IV β-blocker + vasodilator, pain control, ICU, serial imaging). <b>Complicated</b> (malperfusion, rupture, refractory pain / HTN, rapid growth): <b>TEVAR</b>', pearl: 'Type B → BP and HR control. "Complicated" = repair' } },
-          { id: 'd1', label: 'DeBakey I', short: 'I', sub: 'asc → beyond', sev: 'critical', segs: ['asc', 'arch', 'desc', 'supra', 'infra'], look: 'flap', tear: 'asc',
+          { id: 'd1', label: 'DeBakey I', short: 'I', sub: 'asc → beyond', sev: 'critical', segs: ['root', 'asc', 'arch', 'desc', 'supra', 'infra'], look: 'flap', tear: 'asc',
             text: 'Starts in the ascending aorta and extends to the arch and beyond.',
             rows: { where: 'Ascending + arch + descending (± abdominal)', signs: 'As type A, plus malperfusion anywhere', mgmt: '= <b>Stanford A</b>: emergency surgery', pearl: 'DeBakey I and II = Stanford A' } },
-          { id: 'd2', label: 'DeBakey II', short: 'II', sub: 'ascending only', sev: 'critical', segs: ['asc'], look: 'flap', tear: 'asc',
+          { id: 'd2', label: 'DeBakey II', short: 'II', sub: 'ascending only', sev: 'critical', segs: ['root', 'asc'], look: 'flap', tear: 'asc',
             text: 'Confined to the ascending aorta.',
             rows: { where: 'Ascending aorta only', signs: 'Chest pain, AR murmur, tamponade', mgmt: '= <b>Stanford A</b>: emergency surgery', pearl: 'Small extent, same emergency' } },
           { id: 'd3', label: 'DeBakey III', short: 'III', sub: 'descending', sev: 'severe', segs: ['desc', 'supra'], look: 'flap', tear: 'desc',
             text: 'Starts in the descending aorta: IIIa stays above the diaphragm, IIIb extends below it.',
             rows: { where: 'Descending thoracic (IIIa) ± abdominal (IIIb)', signs: 'Back pain, HTN, malperfusion', mgmt: '= <b>Stanford B</b>: medical ± TEVAR', pearl: 'DeBakey III = Stanford B' } }
         ] },
-      { id: 'rupture', label: 'Rupture', sub: 'burst', icon: 'blood', sev: 'critical', hint: 'Rupture = blood leaves the aorta. Tap the belly, the heart or the chest.',
+      { id: 'rupture', label: 'Rupture', sub: 'burst', icon: 'blood', sev: 'critical', hint: 'Rupture = blood leaves the aorta. Tap the aorta: in the belly, next to the heart or in the chest.',
         items: [
           { id: 'raaa', label: 'Ruptured AAA', short: 'AAA rupture', sub: 'retroperitoneum', sev: 'critical', segs: ['infra'], bulge: ['infra'], bleed: 'abd', hit: ['supra', 'infra', 'iliac'],
             text: 'Classic triad: <b>hypotension + back / flank / abdominal pain + pulsatile mass</b>. A contained retroperitoneal bleed may buy time.',

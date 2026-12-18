@@ -75,7 +75,9 @@
  *                         segs:[segment ids] (highlighted), look?:'flap' (dissected = false lumen + flap), bulge?:[segment ids],
  *                         tear?: segment id (entry tear; asc|arch|desc|infra), bleed?:'abd'|'peri'|'chest',
  *                         hit?:[segment ids] (tapping that segment selects this item)}]}],
- *               rows:[{key, label}], key? (row key highlighted, default 'mgmt'), note? (html) }
+ *               rows:[{key, label}], key? (row key highlighted, default 'mgmt'), note? (html),
+ *               aorta3d? (true = interactive 3D aorta from assets/cardio/aorta3d.js in place of the flat drawing, when WebGL
+ *                 works; same rules and fallback as heart3d: the drawing shows until the 3D view is ready and stays if it fails) }
  *               segment ids: root, asc, arch, desc, supra, infra, iliac (front view, patient's right = viewer's left)
  *   armbp     { title?, cut? (mmHg, default 20), tip? (html),
  *               presets:[{id, label, sub?, sev?, r:[sbp, dbp], l:[sbp, dbp], pulses?:{rr, lr, rf, lf: 1 | 0.5 | 0}, text (html)}] }
@@ -128,7 +130,8 @@
    * the component's SVG drawing (the original code path). h3dOk() is a cheap check at render time (no WebGL context);
    * the real WebGL probe runs in h3dLater(), only when a view comes near the screen. Save-Data users get the drawings. */
   var H3D_URL = (function () { try { var s = document.currentScript; return s && s.src ? new URL('heart3d.js', s.src).href : null; } catch (e) { return null; } })();
-  var h3dYes = null, h3dMod = null;
+  var A3D_URL = H3D_URL ? H3D_URL.replace(/heart3d\.js$/, 'aorta3d.js') : null;   // 3D aorta (same viewer core: view3d.js)
+  var h3dYes = null, h3dMods = {};
   function h3dOk() {
     if (h3dYes !== null) return h3dYes;
     h3dYes = false;
@@ -150,11 +153,12 @@
     } catch (e) { h3dGL = false; }
     return h3dGL;
   }
-  function h3dLater(node, ok, bad) {      // import heart3d.js once `node` is about to scroll into view
+  function h3dLater(node, ok, bad, url) {  // import heart3d.js (or `url`, e.g. aorta3d.js) once `node` is about to scroll into view
+    url = url || H3D_URL;
     var go = function () {
       if (!h3dProbe()) { bad(new Error('WebGL not available')); return; }
-      if (!h3dMod) { try { h3dMod = (new Function('u', 'return import(u)'))(H3D_URL); } catch (e) { h3dMod = Promise.reject(e); } }
-      h3dMod.then(ok).catch(function (e) { if (window.console) console.warn('heart3d: 3D view unavailable', e); bad(e); });
+      if (!h3dMods[url]) { try { h3dMods[url] = (new Function('u', 'return import(u)'))(url); } catch (e) { h3dMods[url] = Promise.reject(e); } }
+      h3dMods[url].then(ok).catch(function (e) { if (window.console) console.warn((url === H3D_URL ? 'heart3d' : '3D') + ': 3D view unavailable', e); bad(e); });
     };
     if (!('IntersectionObserver' in window)) { go(); return; }
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '400px 0px' });
@@ -1302,6 +1306,30 @@
       (A.note ? '<p class="fine">' + A.note + '</p>' : '');
     var svg = $('.ao-svg', host);
     function item(m, id) { return find(m.items, id) || m.items[0]; }
+    // optional 3D aorta in place of the flat drawing (data flag aorta3d:true). The drawing stays visible (with a small
+    // "Loading 3D aorta" badge) until the 3D view is ready, and comes back if WebGL / the model fails.
+    var a3 = null, fig = $('.ao-fig', host);
+    if (A.aorta3d && A3D_URL && h3dOk()) {
+      var a3host = el('<div class="ao-3d"></div>');
+      host.classList.add('ao-has3d'); fig.classList.add('h3d-wait');
+      fig.insertBefore(a3host, $('.ao-cap', host));
+      fig.insertBefore(el('<span class="h3d-badge" aria-hidden="true">Loading 3D aorta…</span>'), fig.firstChild);
+      var a3off = function () {
+        fig.classList.remove('h3d-on', 'h3d-wait'); host.classList.remove('ao-has3d');
+        if (a3) { a3.destroy(); a3 = null; } if (a3host.parentNode) a3host.parentNode.removeChild(a3host);
+      };
+      h3dLater(a3host, function (M) {
+        a3 = M.mount(a3host, { names: AO_NAME, reduced: reduced, onPick: hit, onError: a3off,
+          label: 'Rotatable 3D aorta: the involved segments are highlighted; an aneurysm bulges, a dissection shows a purple false lumen from the entry tear, a rupture shows blood outside the aorta. Tap a segment to pick the matching type.',
+          onReady: function () { fig.classList.remove('h3d-wait'); fig.classList.add('h3d-on'); } });
+        sync3d();
+      }, a3off, A3D_URL);
+    }
+    function sync3d() {
+      if (!a3) return;
+      var it = item(A.modes[mi], cur[mi]);
+      a3.setCase({ segs: it.segs || [], bulge: it.bulge || [], look: it.look || null, tear: it.tear || null, bleed: it.bleed || null });
+    }
     function render() {
       var m = A.modes[mi], it = item(m, cur[mi]);
       cur[mi] = it.id;
@@ -1330,6 +1358,7 @@
       $$('.ao-tear', svg).forEach(function (e) { e.classList.toggle('on', it.tear === e.getAttribute('data-seg')); });
       $$('.ao-bleed', svg).forEach(function (e) { e.classList.toggle('on', it.bleed === e.getAttribute('data-b')); });
       $('.ao-cap', host).textContent = m.hint || 'Tap a segment of the aorta.';
+      sync3d();
     }
     function hit(k) {
       var m = A.modes[mi], best = null;
@@ -1340,9 +1369,11 @@
     $$('.ao-seg', svg).forEach(function (g) {
       g.addEventListener('click', function () { hit(g.getAttribute('data-seg')); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(g.getAttribute('data-seg')); } });
+      g.addEventListener('focus', function () { if (a3) a3.flash(g.getAttribute('data-seg')); });   // 3D on: the (visually hidden) segment buttons still work from the keyboard
     });
     $$('.ao-modes .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { mi = +b.dataset.i; render(); }); });
     render();
+    host.aoTest = { aorta3d: function () { return a3; }, item: function () { return cur[mi]; }, mode: function () { return A.modes[mi].id; } };
   }
 
   /* ---------- armbp: two-arm blood pressure + pulse check */

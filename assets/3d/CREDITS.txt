@@ -20,7 +20,25 @@ Changes made by ICU Training (2026):
   - colors and lighting are applied at run time by assets/cardio/heart3d.js (the GLB has no materials)
   Build scripts: tools/heart3d/ (see its README).
 
-The modified model (heart.glb + heart-points.json) and any renders or screenshots of it are shared under
+aorta.glb, aorta-points.json
+  Source: the same Z-Anatomy atlas (Startup.blend), derived from BodyParts3D (DBCLS, CC BY-SA 2.1 JP), as above.
+  License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Changes made by ICU Training (2026):
+  - selection of the aorta (ascending, arch, thoracic, abdominal), the arch branches (brachiocephalic trunk, left
+    common carotid and left subclavian arteries, distal parts trimmed), coeliac trunk, superior mesenteric artery
+    (main trunk), renal arteries, inferior mesenteric artery, common iliac arteries and the start of the external
+    iliacs; plus a decimated heart, diaphragm and kidneys for orientation; other atlas objects removed
+  - vessel tubes re-meshed (same per-point radius); per-vertex lesson segment ids (root, ascending, arch, descending,
+    renal-level and infrarenal abdominal aorta, iliacs) and an aneurysm bulge profile
+  - centre line, outer-wall direction, entry-tear and bleed anchor points (aorta-points.json)
+  - geometry stored compactly (quantized positions / normals, KHR_mesh_quantization)
+  - colors, bulge, false lumen and bleed shapes are drawn at run time by assets/cardio/aorta3d.js
+  Build script: tools/aorta3d/ (see its README).
+  Attribution line shown under the 3D view: "3D aorta: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
+  Teaching model: segment borders, bulge, false lumen and bleed shapes are schematic.
+
+The modified models (heart.glb + heart-points.json, aorta.glb + aorta-points.json) and any renders or screenshots of it are shared under
 CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
 (text, questions, figures, code, audio) stays (c) ICU Training, all rights reserved (see legal.html).
 

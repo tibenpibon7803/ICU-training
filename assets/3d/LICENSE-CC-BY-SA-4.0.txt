@@ -1,6 +1,6 @@
 Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 
-The 3D model files in this folder (heart.glb, heart-points.json) and renders of them are licensed under
+The 3D model files in this folder (heart.glb, heart-points.json, aorta.glb, aorta-points.json) and renders of them are licensed under
 CC BY-SA 4.0. The full legal code is published by Creative Commons at:
 
   https://creativecommons.org/licenses/by-sa/4.0/legalcode

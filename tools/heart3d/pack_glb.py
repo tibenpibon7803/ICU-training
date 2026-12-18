@@ -6,7 +6,7 @@
                       child node whose translation / scale undo the quantization (KHR_mesh_quantization)
   - NORMAL            float32 VEC3  ->  normalized BYTE VEC3 (padded to 4 bytes; KHR_mesh_quantization)
   - weights _lad ...  float32 SCALAR -> three normalized UNSIGNED_BYTE VEC4 attributes _WA _WB _WC
-                      (order in WEIGHTS below; heart3d.js reads them through the same table)
+                      (order in WEIGHTS_HEART below, or the table passed to pack(); heart3d.js reads them through the same table)
   - TEXCOORD_*        dropped (the page uses no textures)
   - indices           uint32 -> uint16 when every index fits
 GLTFLoader de-normalizes the byte attributes (BufferAttribute.getX), so
@@ -15,8 +15,8 @@ heart3d.js needs no decoder.
 import sys, json, struct
 import numpy as np
 
-WEIGHTS = ['_lad', '_lcx', '_rca', '_inf', '_rv', '_ant', '_sept', '_lat', '_post']   # packed 4 per attribute
-PACKED = ['_WA', '_WB', '_WC']   # GLTFLoader lower-cases custom attribute names
+WEIGHTS_HEART = ['_lad', '_lcx', '_rca', '_inf', '_rv', '_ant', '_sept', '_lat', '_post']   # packed 4 per attribute
+PACKED_HEART = ['_WA', '_WB', '_WC']   # GLTFLoader lower-cases custom attribute names
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
@@ -45,7 +45,9 @@ def acc_array(js, binc, i):
     return out if n > 1 else out[:, 0]
 
 
-def pack(path):
+def pack(path, weights=None, packed=None):
+    """weights / packed: per-vertex float attributes to pack 4 per normalized-byte VEC4 (default: the heart's table)"""
+    WEIGHTS = weights or WEIGHTS_HEART; PACKED = packed or PACKED_HEART
     js, binc = read(path)
     old_acc = js['accessors']
     cache = {}
