@@ -64,6 +64,9 @@
       "bullets": ["Long QT, WPW, bundle branch blocks, Brugada", "QTc lab: Bazett math + torsades risk meter", "Pre-excited AF: block the AV node or not?"] },
     { "name": "structural-heart-defects", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Structural heart defects",
-      "bullets": ["Beating four-valve heart + murmur timing", "Stenosis vs leak: opposite drug plans", "TAVR, MitraClip, mechanical valve warfarin"] }
+      "bullets": ["Beating four-valve heart + murmur timing", "Stenosis vs leak: opposite drug plans", "TAVR, MitraClip, mechanical valve warfarin"] },
+    { "name": "ards", "area": "Respiratory", "accent": "#1565c0",
+      "title": "ARDS",
+      "bullets": ["P/F ratio: Berlin & 2024 global definition", "6 mL/kg PBW, plateau & driving pressure, proning", "Guided ventilator simulator + 3D journey"] }
   ]
 }

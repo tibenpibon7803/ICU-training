@@ -42,7 +42,8 @@
  *                          icon, title, short?, look:[..], now:[text per stage], demo?:'caprefill'}] }
  *   Patient params (all 0–1 unless noted): pallor, mottle, sweat, cyan, mental (0–4), neck (-1 flat .. 1 JVD),
  *               urine (bag level), conc, dry, edema, crackles, rr (breaths/min),
- *               flush (warm/red skin), hives, lipEdema, trachea (-1..1 deviation)
+ *               flush (warm/red skin), hives, lipEdema, trachea (-1..1 deviation), airway ('nc' | 'hfnc' | 'ett': cannula /
+ *               high-flow cannula / endotracheal tube with ventilator circuit; default none)
  *   body      { gauge?: {label, color} | false, baseline?:{hr,sv,svr,map},
  *               steps:[{title, text (html, ONE short line), parts:[ids], labels?:[{part, text}] (tags drawn on the map),
  *                       heart?:{hr, sv, svr, map} (CO = HR × SV gauge; CO computed),
@@ -687,6 +688,11 @@
       '<g class="pt-sweat" opacity="0" fill="#d6eeff" stroke="#6fa8d6" stroke-width=".8">' +
       '<path d="M-13 -24 q-2.2 3.5 0 4.6 q2.2 -1.1 0 -4.6z"/><path d="M6 -27 q-2.2 3.5 0 4.6 q2.2 -1.1 0 -4.6z"/><path d="M18 -16 q-2.2 3.5 0 4.6 q2.2 -1.1 0 -4.6z"/><path d="M-21 -11 q-2.2 3.5 0 4.6 q2.2 -1.1 0 -4.6z"/><path d="M-4 -20 q-1.8 3 0 3.8 q1.8 -.8 0 -3.8z"/>' +
       '</g>' +
+      // optional airway (param airway: 'nc' | 'hfnc' | 'ett'): nasal cannula / high-flow cannula / endotracheal tube + tape
+      '<g class="pt-nc" opacity="0" fill="none" stroke="#7cc4e8" stroke-linecap="round"><path class="pt-nct" d="M-27 4 C-18 12 -8 12 -3 10 M27 4 C18 12 8 12 3 10" stroke-width="2"/><rect x="-5" y="8" width="10" height="3.4" rx="1.7" fill="#bfe6f8" stroke-width="1"/></g>' +
+      '<g class="pt-ett" opacity="0"><path d="M-25 12 L25 12" stroke="#f1f3f5" stroke-width="5" stroke-linecap="round" opacity=".95"/><path d="M-25 12 L25 12" stroke="#ced4da" stroke-width="5" stroke-dasharray="1 3" opacity=".6"/>' +
+      '<path d="M1 14 C1 26 2 36 4 48" fill="none" stroke="#e9f2f8" stroke-width="5.5" stroke-linecap="round"/><path d="M1 14 C1 26 2 36 4 48" fill="none" stroke="#8fb3cc" stroke-width="1.2"/>' +
+      '<rect x="-4.5" y="13" width="11" height="5" rx="1.5" fill="#495057"/><rect x="-3" y="44" width="13" height="8" rx="2" fill="#4dabf7"/></g>' +
       '</g>' +
       // neck
       '<path class="skin" d="M66 -4 L70 -32 Q86 -38 100 -30 L106 -4 Z"/>' +
@@ -700,6 +706,8 @@
       '<path d="M130 -63 C150 -62 166 -55 188 -46" fill="none" stroke="#e8f2fb" stroke-width="5" stroke-linecap="round"/>' +
       '</g>' +
       '</g>' +
+      // ventilator circuit (shown with airway 'ett')
+      '<path class="pt-circ" opacity="0" d="M205 192 C188 214 150 214 128 186 C118 172 116 150 118 132" fill="none" stroke="#a5d8ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="2.5 2"/>' +
       // legs blanket (global)
       '<path d="M294 194 C340 207 420 207 462 202 C486 199 506 203 530 208 C548 207 558 186 574 188 C588 190 594 214 597 240 L600 280 Q598 288 588 288 L276 288 L258 268 L240 250 Z" fill="url(#' + p + 'bl)"/>' +
       '<path d="M300 222 C360 230 420 228 470 222 M480 250 C520 256 560 254 590 246 M330 262 C380 270 430 268 470 262" fill="none" stroke="#5f8fbd" stroke-width="1.4" opacity=".55"/>' +
@@ -811,6 +819,11 @@
       $('.pt-hand', svg).setAttribute('transform', 'translate(386 213) scale(' + (1 + ed * 0.14) + ') translate(-386 -213)');
       $('.pt-crackles', svg).style.opacity = clamp(s.crackles || 0, 0, 1);
       $('.pt-edema', svg).style.opacity = ed > 0.3 ? 1 : 0;
+      var aw = s.airway || '';
+      $('.pt-nc', svg).style.opacity = aw === 'nc' || aw === 'hfnc' ? 1 : 0;
+      $('.pt-nct', svg).style.strokeWidth = aw === 'hfnc' ? 4 : 2;
+      $('.pt-ett', svg).style.opacity = aw === 'ett' ? 1 : 0;
+      $('.pt-circ', svg).style.opacity = aw === 'ett' ? 1 : 0;
       if (opts.bagLabel) $('.pt-baglabel', svg).textContent = opts.bagLabel;
     }
     return { set: set, svg: svg, setBag: function (t) { $('.pt-baglabel', svg).textContent = t; } };

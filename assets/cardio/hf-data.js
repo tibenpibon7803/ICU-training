@@ -192,7 +192,7 @@
       { id: 'cong', label: 'Creeping congestion', short: 'Congested', col: 'Cong.', sub: 'getting wet', sev: 'moderate',
         vitals: { hr: 92, sbp: 132, dbp: 82, spo2: 92, rr: 22, temp: 36.9, pleth: 0.8, rhythm: 'sinus', uo: 35, wt: 2.4, lact: 1.3, cvp: 12, pawp: 22, ci: 2.3, svr: 1450 },
         patient: { pallor: 0.25, sweat: 0.2, mental: 0, neck: 0.6, urine: 0.4, conc: 0.4, edema: 0.6, crackles: 0.4, rr: 22 },
-        info: { profile: 'Warm & wet (B)', bnp: '4,800 pg/mL (↑↑)', cxr: 'Cephalization, Kerley B lines, effusions', heart: 'S3 gallop', priority: 'IV loop diuretic, strict I&amp;O, daily weight' } },
+        info: { profile: 'Warm & wet (B)', bnp: '4,800 pg/mL (↑↑)', cxr: 'Cephalization, Kerley B lines, effusions', heart: 'S3 gallop', priority: 'IV loop diuretic, strict I&O, daily weight' } },
       { id: 'flash', label: 'Acute pulmonary edema', short: 'Pulm. edema', col: 'Edema', sub: 'warm & wet', sev: 'severe',
         vitals: { hr: 118, sbp: 186, dbp: 104, spo2: 84, rr: 34, temp: 37.0, pleth: 0.7, rhythm: 'sinus', uo: 25, wt: 3.0, lact: 1.8, cvp: 14, pawp: 30, ci: 2.6, svr: 1900 },
         patient: { pallor: 0.35, sweat: 0.9, cyan: 0.25, mental: 1, neck: 0.7, urine: 0.35, conc: 0.45, edema: 0.6, crackles: 1, rr: 34 },
@@ -289,7 +289,7 @@
       { text: 'BP 84/70, HR 118. Cool mottled knees, new confusion, UO 10 mL/h. JVD, crackles, 3+ edema. Lactate 3.8.', answer: 'cw', why: 'Narrow pulse pressure (14), cool, confused, oliguric = cold; JVD, crackles, edema = wet. Inotrope, shock team.' },
       { text: 'Day 4 of diuresis: BP 92/60 (dizzy when standing), HR 104, flat neck veins, clear lungs, no edema. BUN 48, Cr 2.0 (baseline 1.1). Weight 2 kg below dry weight.', answer: 'cd', why: 'Over-diuresed: dry and under-perfused. Hold the diuretic, cautious fluid per orders, recheck.' },
       { text: 'Clinic follow-up: BP 112/70, HR 68, walks 2 blocks without symptoms, at dry weight, warm, no JVD or edema.', answer: 'wd', why: 'Compensated. Keep titrating GDMT and keep teaching.' },
-      { text: 'BP 138/86, HR 96, warm hands. Slept in a chair for 3 nights, +2.5 kg, JVD, 2+ edema, bibasilar crackles.', answer: 'ww', why: 'Wet (orthopnea, weight, JVD, edema) with good perfusion. IV loop diuretic ≥ home dose; strict I&amp;O.' },
+      { text: 'BP 138/86, HR 96, warm hands. Slept in a chair for 3 nights, +2.5 kg, JVD, 2+ edema, bibasilar crackles.', answer: 'ww', why: 'Wet (orthopnea, weight, JVD, edema) with good perfusion. IV loop diuretic ≥ home dose; strict I&O.' },
       { text: 'PA catheter: CI 1.8, PAWP 26, SVR 1900, CVP 16. SBP 96, cool feet.', answer: 'cw', why: 'CI &lt; 2.2 (cold) with PAWP &gt; 18 (wet) and high SVR. Inotrope ± afterload reduction if BP allows.' }
     ]
   };
@@ -387,7 +387,7 @@
   D.fix = { steps: [
     { icon: 'bed', title: 'Position + airway', bullets: ['<b>High Fowler\'s, legs dependent</b>: ↓ venous return, easier breathing', 'O₂ only if SpO₂ &lt; 90%; avoid hyperoxia', 'Distress / pulmonary edema → <b>NIPPV</b> (CPAP / BiPAP); intubate if failing or can\'t protect the airway'] },
     { icon: 'target', title: 'Profile it', bullets: ['<b>Wet?</b> Orthopnea, JVD, edema, crackles, weight', '<b>Cold?</b> Cool skin, narrow PP, confusion, ↓ UO, lactate', 'Cold → think cardiogenic shock: escalate now'] },
-    { icon: 'drop', title: 'Decongest', bullets: ['<b>IV loop diuretic ≥ the total daily oral dose</b> (e.g., home furosemide 40 mg PO → 40–100 mg IV)', 'Check response in ~2–6 h: UO ≥ 100–150 mL/h; poor → double the dose, add a thiazide (metolazone) per orders', 'Strict I&amp;O, <b>daily weight</b> (same scale, same time)'] },
+    { icon: 'drop', title: 'Decongest', bullets: ['<b>IV loop diuretic ≥ the total daily oral dose</b> (e.g., home furosemide 40 mg PO → 40–100 mg IV)', 'Check response in ~2–6 h: UO ≥ 100–150 mL/h; poor → double the dose, add a thiazide (metolazone) per orders', 'Strict I&O, <b>daily weight</b> (same scale, same time)'] },
     { icon: 'flask', title: 'Labs + rhythm', bullets: ['BMP daily or more: <b>K⁺ and Mg²⁺ fall</b> with diuresis (keep K⁺ ≥ 4.0, Mg²⁺ ≥ 2.0 per protocol)', 'Na⁺ (hyponatremia), BUN/Cr, NT-proBNP, troponin, lactate if cold', 'Telemetry: AF, VT, digoxin toxicity'] },
     { icon: 'syringe', title: 'Vasodilate (if BP allows)', bullets: ['Hypertensive / pulmonary edema: <b>IV nitroglycerin</b>, titrate fast', 'Nitroprusside for severe HTN or acute MR (arterial line)', 'Hold if SBP &lt; 90–100, PDE-5 inhibitor, preload-dependent (RV infarct, severe AS)'] },
     { icon: 'heart', title: 'Support the pump (cold)', bullets: ['<b>Inotrope:</b> dobutamine or milrinone; norepinephrine if MAP &lt; 65', '<b>Hold β-blocker</b> and ARNI / ACEi in low-output states', 'Shock team: PA catheter, MCS (IABP, Impella, ECMO), advanced HF'] },
@@ -423,7 +423,7 @@
     groups: [{ id: 'iv', label: 'ADHF (IV)' }, { id: 'gdmt', label: 'GDMT pillars' }, { id: 'add', label: 'Add-ons' }],
     items: [
       { id: 'loop', group: 'iv', name: 'Loop diuretics', icon: 'drop', tag: 'wet', dose: 'Furosemide IV ≥ home oral dose (e.g., 40–100 mg); bumetanide 1 mg ≈ furosemide 40 mg IV',
-        give: ['Congestion (wet): fast symptom relief', 'Venodilation within minutes, diuresis in ~30 min', 'Strict I&amp;O, daily weight, BMP + Mg²⁺'],
+        give: ['Congestion (wet): fast symptom relief', 'Venodilation within minutes, diuresis in ~30 min', 'Strict I&O, daily weight, BMP + Mg²⁺'],
         hold: ['SBP &lt; 90 / hypoperfusion (cold): perfuse first', 'Anuria; severe ↓ K⁺ or ↓ Na⁺ (notify)', 'Rapid high IV dose → <b>ototoxicity</b> (push slowly)', 'Sulfa allergy: ask (ethacrynic acid is the non-sulfa option)'] },
       { id: 'ntg', group: 'iv', name: 'Nitroglycerin IV', icon: 'syringe', tag: 'warm & wet', dose: '10–20 mcg/min, titrate every 3–5 min (high doses in pulmonary edema)',
         give: ['Hypertensive ADHF, acute pulmonary edema', '↓ preload (venodilation) ± ↓ afterload at high dose', 'BP every 5 min while titrating'],
@@ -565,7 +565,7 @@
     { id: 'mon', label: 'I&O + labs', all: ['io', 'labs'],
       cue: function (st) { return 'Diuresing: ' + now(st) + ', UO ' + Math.round(st.uo) + ' mL/h.'; },
       ask: 'How do you track the response?',
-      why: { io: 'Strict I&amp;O (Foley only if needed) and a daily weight on the same scale. Target: net negative, early UO ≥ 100–150 mL/h.', labs: 'BMP + Mg²⁺ now and after diuresis (K⁺ and Mg²⁺ fall → arrhythmias), NT-proBNP, troponin.' } },
+      why: { io: 'Strict I&O (Foley only if needed) and a daily weight on the same scale. Target: net negative, early UO ≥ 100–150 mL/h.', labs: 'BMP + Mg²⁺ now and after diuresis (K⁺ and Mg²⁺ fall → arrhythmias), NT-proBNP, troponin.' } },
     { id: 'k', label: 'Replace K⁺', accept: ['k'],
       cue: function (st) { return '2 h later: 1.2 L out. Labs: K⁺ ' + st.k.toFixed(1) + ', Mg²⁺ 1.6. Monitor: occasional PVCs.'; },
       why: 'Replace K⁺ and Mg²⁺ per protocol (goal K⁺ ≥ 4.0, Mg²⁺ ≥ 2.0): loop diuretics waste both, raising the risk of VT and digoxin toxicity.' },
@@ -578,7 +578,7 @@
     { id: 'o2', label: 'O₂', accept: ['o2'], ok: ['position', 'labs', 'io', 'ecg'],
       cue: function (st) { return 'Ischemic cardiomyopathy, EF 20%. Confused, cool mottled knees, JVD, crackles, 3+ edema. ' + now(st) + ' on room air, UO 12 mL/h, lactate 3.6.'; },
       why: 'O₂ by nasal cannula / high-flow to SpO₂ ≥ 90% (avoid hyperoxia).',
-      okWhy: { position: 'OK: semi-Fowler\'s. Now the oxygen.', labs: 'OK: labs sent (lactate, BMP, troponin). Oxygen first, though.', io: 'OK: strict I&amp;O started.', ecg: 'OK: 12-lead shows sinus tachycardia, old Q waves, no new ST elevation.' } },
+      okWhy: { position: 'OK: semi-Fowler\'s. Now the oxygen.', labs: 'OK: labs sent (lactate, BMP, troponin). Oxygen first, though.', io: 'OK: strict I&O started.', ecg: 'OK: 12-lead shows sinus tachycardia, old Q waves, no new ST elevation.' } },
     { id: 'ino', label: 'Inotrope', accept: ['dobutamine'],
       cue: function (st) { return 'Cold and wet: ' + now(st) + ' (pulse pressure ' + (v(st).sbp - v(st).dbp) + '), cool mottled skin, confused, UO ' + Math.round(st.uo) + ' mL/h.'; },
       ask: 'What does his pump need first?',
@@ -593,7 +593,7 @@
       why: 'Hold the β-blocker and ARNI; notify. A β-blocker lowers contractility in a low-output state; the ARNI drops BP and kidney perfusion. Restart when warm and stable.' },
     { id: 'diur', label: 'Diurese', accept: ['furosemide'],
       cue: function (st) { return 'Warmer: ' + now(st) + ', UO ' + Math.round(st.uo) + ' mL/h. Still wet: crackles, JVD, PAWP ' + Math.round(st.pawp) + '.'; },
-      why: 'Now that the kidneys are perfused, IV furosemide ≥ home dose works. Strict I&amp;O, K⁺, Mg²⁺, Cr.' },
+      why: 'Now that the kidneys are perfused, IV furosemide ≥ home dose works. Strict I&O, K⁺, Mg²⁺, Cr.' },
     { id: 'trend', label: 'Trend perfusion', accept: ['labs'],
       cue: function (st) { return 'Hour 2: ' + now(st) + ', UO ' + Math.round(st.uo) + ' mL/h.'; },
       ask: 'How do you know it is working?',
@@ -687,7 +687,7 @@
       } else if (id === 'bb') {
         st.bb = true; add(st, { hr: -8, sbp: -10, dbp: -6, ci: -0.3, uo: -4 });
         msg = 'Carvedilol 12.5 mg: HR ' + v(st).hr + ', BP ' + v(st).sbp + '/' + v(st).dbp + ', CI ' + st.ci.toFixed(1) + '.'; sev = a ? 'moderate' : 'critical';
-      } else if (id === 'io') { st.io = true; msg = 'Strict I&amp;O started; daily weight ordered (same scale, every morning).'; sev = 'normal'; }
+      } else if (id === 'io') { st.io = true; msg = 'Strict I&O started; daily weight ordered (same scale, every morning).'; sev = 'normal'; }
       else if (id === 'labs') {
         st.labs += 1;
         if (st.kd && st.scn === 'a') { st.k = Math.min(st.k, 3.2); st.mg = Math.min(st.mg, 1.6); }
@@ -722,7 +722,7 @@
       if (st.inn >= 500) alerts.push({ sev: 'severe', text: 'Fluid given to a wet patient: stop; reassess lungs.' });
       if (st.bb && st.scn === 'b') alerts.push({ sev: 'critical', text: 'β-blocker in a cold patient: notify; contractility ↓.' });
       if (!st.cold && !a && st.ino && st.lact <= 2.4) alerts.push({ sev: 'normal', text: 'Perfusion improving: keep trending lactate, UO, Cr.' });
-      if (a && st.spo2 >= 92 && st.sbp < 150 && st.furo) alerts.push({ sev: 'normal', text: 'Decongesting: SpO₂ ≥ 92%, BP controlled. Keep I&amp;O, weights, K⁺.' });
+      if (a && st.spo2 >= 92 && st.sbp < 150 && st.furo) alerts.push({ sev: 'normal', text: 'Decongesting: SpO₂ ≥ 92%, BP controlled. Keep I&O, weights, K⁺.' });
       var drawn = st.labs > 0;
       return {
         vitals: vt, patient: p, alerts: alerts,

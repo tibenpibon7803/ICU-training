@@ -21,7 +21,8 @@
     links: [{ label: 'Multisystem', href: '../../index.html#multisystem', icon: 'grid' }, { label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Distributive' }],
     end: 'Done with distributive shock? That completes all four shock types.',
-    next: { pre: 'Finish', label: 'compare all four on the overview', href: 'index.html' }
+    next: { pre: 'Finish', label: 'compare all four on the overview', href: 'index.html' },
+    endLinks: [{ label: 'Related: ARDS (sepsis is its #1 cause: lung-protective ventilation, proning)', href: '../pulmonary/ards.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */

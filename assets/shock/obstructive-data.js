@@ -21,7 +21,7 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Obstructive' }],
     end: 'Done with obstructive shock?',
     next: { label: 'Distributive shock', href: 'distributive.html' },
-    endLinks: [{ label: 'Related: Cardiac trauma (stab wounds, the cardiac box)', href: '../cardiovascular/cardiac-trauma.html', icon: 'heart' }, { label: 'Related: Vascular disorders (DVT, the source of most PEs)', href: '../cardiovascular/vascular-disorders.html', icon: 'vessel' }]
+    endLinks: [{ label: 'Related: Cardiac trauma (stab wounds, the cardiac box)', href: '../cardiovascular/cardiac-trauma.html', icon: 'heart' }, { label: 'Related: Vascular disorders (DVT, the source of most PEs)', href: '../cardiovascular/vascular-disorders.html', icon: 'vessel' }, { label: 'Related: ARDS (high-pressure alarms, lung-protective ventilation)', href: '../pulmonary/ards.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */

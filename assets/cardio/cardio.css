@@ -1763,6 +1763,9 @@ button.h3d-pin { position: absolute; transform: translate(-50%, -50%); width: 30
 .l3d-lbl.poor { color: #495a80; }
 .l3d-lbl.rv { color: #d9480f; }
 .l3d-lbl.fluid { color: #b35c00; }
+.l3d-lbl.dep { color: #8a1c1c; }
+.l3d-lbl.baby { color: #2b8a3e; }
+.l3d-lbl.grav { color: #1864ab; }
 .l3d-pin { position: absolute; display: none; align-items: center; gap: 4px; transform: translate(-6px, -50%); pointer-events: none; white-space: nowrap;
   font-size: .68rem; font-weight: 800; line-height: 1.2; color: #c2410c; transition: opacity .25s; }
 .h3d-pins.live .l3d-pin { display: flex; }

@@ -19,8 +19,14 @@
  *   L.setPins([{ id: 'ics2_r' | 'ics4_r' | 'ics5_r' | ..._l, kind?: 'needle' | 'tube', label? }])   chest-wall sites
  *                                             (2nd ICS midclavicular line; 4th / 5th ICS just anterior to the midaxillary
  *                                             line) with a needle or chest tube and the MCL / MAL guide lines on that side
- *   L.focus('front' | 'right' | 'left' | 'back' | 'top' | 'rao' | 'lao' | 'heart' | 'hilum')
- *   L.setCase({ lobes?, collapse?: {side, amount}, shift?: {toward, amount}, clot?, heart?, pins?, focus? })  all at once
+ *   L.setFluid(null | { pattern: 'dependent' | 'hilar' | 'diffuse', amount?: 0..1, prone?: bool, labels?: bool })
+ *                                             fluid-filled / collapsed lung tint (schematic). 'dependent' = ARDS: the lowest
+ *                                             (gravity-dependent) lung is airless, the top is the open "baby lung"; supine =
+ *                                             the back, prone = the front (less, more even); a gravity arrow shows the side.
+ *                                             'hilar' = cardiogenic edema around the hila (bat wing); 'diffuse' = patchy, both lungs
+ *   L.focus('front' | 'right' | 'left' | 'back' | 'top' | 'rao' | 'lao' | 'heart' | 'hilum' | 'side' (straight from the
+ *                                             patient's right: front of the chest on screen right, back on screen left))
+ *   L.setCase({ lobes?, collapse?: {side, amount}, shift?: {toward, amount}, clot?, heart?, pins?, fluid?, focus? })  all at once
  *                                             (anything left out goes back to normal); the same case again keeps the view
  *   L.state(); L.project(pinId | 'clot'); L.pickAt(x, y); L.destroy()
  * Tap / click a part (without turning the model) names it and calls onPick(partId) (lobe_rul, pa_trunk, heart_rv ...,
@@ -37,7 +43,7 @@ const S = 10;                                       // metres -> scene units
 const LOBES = ['rul', 'rml', 'rll', 'lul', 'lll'];
 const SIDE = { rul: 'r', rml: 'r', rll: 'r', lul: 'l', lll: 'l' };
 const COL = { lobe: '#ec948b', lit: '#ffc21a', poor: '#8f9bbb', atel: '#b8524c', pa: '#3b5bdb', paDim: '#9aa3b8', air: '#ece3cf',
-  hov: '#1565c0', clot: '#6b0f1a', rv: '#e8590c', fluid: '#f59f00', pleura: '#a5d8ff' };
+  hov: '#1565c0', clot: '#6b0f1a', rv: '#e8590c', fluid: '#f59f00', pleura: '#a5d8ff', wet: '#7a1f1f' };
 const NAMES = {
   lobe_rul: 'Right upper lobe', lobe_rml: 'Right middle lobe', lobe_rll: 'Right lower lobe', lobe_lul: 'Left upper lobe (with lingula)', lobe_lll: 'Left lower lobe',
   air_trachea: 'Trachea', air_rmb: 'Right main bronchus', air_lmb: 'Left main bronchus', air_rul: 'Right upper lobe bronchi', air_rml: 'Right middle lobe bronchi',
@@ -47,7 +53,8 @@ const NAMES = {
   heart_rv: 'Right ventricle', heart_lv: 'Left ventricle', heart_ra: 'Right atrium', heart_la: 'Left atrium', gv_aorta: 'Aorta', gv_svc: 'Superior vena cava',
   gv_pv: 'Pulmonary veins', fluid: 'Pericardial fluid', pleura_r: 'Right pleural space', pleura_l: 'Left pleural space', diaphragm: 'Diaphragm'
 };
-const LBL = { air: 'air in the pleural space', trachea: 'trachea deviates', clot: { saddle: 'saddle clot', trunk: 'clot: pulmonary trunk', rpa: 'clot: right PA', lpa: 'clot: left PA', lobe: 'lobar clot' },
+const LBL = { dep: 'airless, fluid-filled (dependent)', baby: 'open "baby lung"', reopen: 'back reopens', front: 'front: now dependent (less)',
+  gravity: 'gravity', hilar: 'fluid around the hila', patchy: 'patchy fluid, both lungs', air: 'air in the pleural space', trachea: 'trachea deviates', clot: { saddle: 'saddle clot', trunk: 'clot: pulmonary trunk', rpa: 'clot: right PA', lpa: 'clot: left PA', lobe: 'lobar clot' },
   poor: 'poorly perfused', rv: 'RV dilates', fluid: 'pericardial fluid',
   ics2: 'Needle: 2nd ICS, MCL', ics4: 'Needle: 4th–5th ICS, just anterior to MAL', ics5: 'Chest tube: 5th ICS, anterior to MAL' };
 // what a tap on the clot names (by clot location)
@@ -56,7 +63,7 @@ const CLOTNAME = { saddle: 'Saddle pulmonary embolus', trunk: 'Clot in the pulmo
 // camera directions (glTF / scene frame: +x patient-left, +y cranial, +z anterior). Front views keep the patient's
 // right on screen left, as in the flat drawings.
 const VIEW = { front: [0, 0.08, 1], right: [-1, 0.12, 0.5], left: [1, 0.12, 0.5], back: [0, 0.1, -1], top: [0, 1, 0.3],
-  rao: [-0.4, 0.1, 1], lao: [0.4, 0.1, 1], heart: [0.2, 0.1, 1], hilum: [0, 0.05, 1] };
+  rao: [-0.4, 0.1, 1], lao: [0.4, 0.1, 1], heart: [0.2, 0.1, 1], hilum: [0, 0.05, 1], side: [-1, 0.06, 0.02] };
 const SHIFT = 0.22, TWEEN = 900;                    // full mediastinal shift: 22 mm; state changes ease over 0.9 s
 
 let shared = null;
@@ -86,8 +93,9 @@ const ease = k => 1 - Math.pow(1 - clamp01(k), 3);
 export function mount(el, opts = {}) {
   const names = Object.assign({}, NAMES, opts.names || {}), L = Object.assign({}, LBL, opts.labels || {});
   // wanted state (what the page asked for) and the eased current values
-  const want = { lobes: [], col: { r: 0, l: 0 }, sh: 0, clot: null, heart: null, pins: [], focus: null, hover: null };
-  const cur = { cr: 0, cl: 0, sh: 0, rv: 0, eff: 0, fade: 0 }, from = Object.assign({}, cur), goal = Object.assign({}, cur);
+  const want = { lobes: [], col: { r: 0, l: 0 }, sh: 0, clot: null, heart: null, pins: [], focus: null, hover: null, fluid: null };
+  const cur = { cr: 0, cl: 0, sh: 0, rv: 0, eff: 0, fade: 0, fk: 1 }, from = Object.assign({}, cur), goal = Object.assign({}, cur);
+  let bounds = null, arrow = null, fluidKey = 'null';
   let tw0 = -1e9, pts = null, parts = {}, deform = [], hil = {}, latX = {}, labels = [], tip = null, tipT = 0, lastKey = '';
   let clotMesh = null, clotT0 = 0, fluid = null, pinObjs = [], guide = [], H = 3, W = 3, caseKey = null;
   const ray = new THREE.Raycaster(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -97,7 +105,7 @@ export function mount(el, opts = {}) {
     hint: COARSE ? 'Drag sideways to turn · tap a part' : 'Drag to turn · click a part',
     autoRotate: false, reduced: opts.reduced, timeout: opts.timeout, onError: opts.onError, onReady: opts.onReady,
     camPos: [0, 0.3, 10], keepZoom: true, baseDist, load, build, ready, frame, after: placeLabels, tap, hover,
-    state: () => ({ lobes: want.lobes.slice(), collapse: Object.assign({}, want.col), shift: +want.sh.toFixed(2), clot: want.clot, heart: want.heart,
+    state: () => ({ fluid: want.fluid ? Object.assign({}, want.fluid) : null, lobes: want.lobes.slice(), collapse: Object.assign({}, want.col), shift: +want.sh.toFixed(2), clot: want.clot, heart: want.heart,
       pins: want.pins.map(p => p.id), labels: labels.map(l => l.el.textContent), hover: want.hover, tween: +cur.cr.toFixed(2) + ',' + cur.cl.toFixed(2) + ',' + cur.sh.toFixed(2),
       aim: v.ctl ? v.ctl.target.toArray().map(x => +x.toFixed(2)) : null })
   });
@@ -162,6 +170,60 @@ export function mount(el, opts = {}) {
       ln.computeLineDistances(); ln.visible = false; ln.renderOrder = 8; ln.userData = { side: s, k }; v.scene.add(ln); guide.push(ln);
     }));
     tip = document.createElement('span'); tip.className = 'a3d-tip'; tip.hidden = true; pinLayer.appendChild(tip);
+    // lung extents (scene units) for the fluid gradients, and a gravity arrow (shown with a dependent pattern)
+    bounds = { y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9 };
+    LOBES.forEach(k => { const p = parts['lobe_' + k].userData.pos0; for (let i = 0; i < p.length; i += 3) {
+      bounds.y0 = Math.min(bounds.y0, p[i + 1]); bounds.y1 = Math.max(bounds.y1, p[i + 1]); bounds.z0 = Math.min(bounds.z0, p[i + 2]); bounds.z1 = Math.max(bounds.z1, p[i + 2]); } });
+    const len = (bounds.z1 - bounds.z0) * 0.5;   // short and centred: keeps the arrowhead clear of the zoom buttons on phones
+    arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-latX.r * 1.15, bounds.y1 - 0.1, 0), len, 0x1864ab, len * 0.3, len * 0.18);
+    arrow.visible = false; arrow.renderOrder = 11;
+    arrow.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } });
+    v.scene.add(arrow);
+  }
+  /* ---------- fluid / consolidation: per-vertex weight 0 (aerated) .. 1 (airless) on each lobe */
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  function fluidW(f, x, y, z, s) {
+    if (!f) return 0;
+    const a = f.amount == null ? 1 : clamp01(f.amount);
+    const dz = (bounds.z1 - z) / Math.max(1e-6, bounds.z1 - bounds.z0);          // 0 front .. 1 back
+    const dy = (y - bounds.y0) / Math.max(1e-6, bounds.y1 - bounds.y0);           // 0 base .. 1 apex
+    if (f.pattern === 'dependent') {
+      const d = f.prone ? 1 - dz : dz;                                            // how "low" this point is (gravity)
+      return a * smooth(0.38, 0.78, d) * (0.85 + 0.15 * (1 - dy));
+    }
+    if (f.pattern === 'hilar') {
+      const h = hil[s], r = Math.hypot(x - h.x, (y - h.y) * 0.8, (z - h.z) * 0.9);
+      return a * (1 - smooth(0.25, 0.75, r / Math.max(0.3, latX[s] * 0.95))) * 0.95;
+    }
+    // diffuse: patchy, both lungs, a little worse low and back
+    const n = 0.5 + 0.5 * Math.sin(x * 9.1 + 1.3) * Math.sin(y * 7.3 + 0.4) * Math.sin(z * 8.7 + 2.1);
+    return a * clamp01(0.25 + 0.55 * n + 0.25 * dz);
+  }
+  function fluidPrep() {                             // new pattern: blend from what shows now to the new weights
+    LOBES.forEach(k => {
+      const m = parts['lobe_' + k], u = m.userData, p0 = u.pos0, n = p0.length / 3;
+      if (!u.fw1) { u.fw0 = new Float32Array(n); u.fw1 = new Float32Array(n); m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); }
+      for (let i = 0; i < n; i++) {
+        u.fw0[i] = u.fw0[i] + (u.fw1[i] - u.fw0[i]) * cur.fk;
+        u.fw1[i] = fluidW(want.fluid, p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2], u.side);
+      }
+    });
+  }
+  const WET = new THREE.Color(COL.wet), LOBEC = new THREE.Color(COL.lobe);
+  function fluidPaint() {                            // vertex colour = a multiplier on the lobe colour (white = unchanged)
+    const r = WET.r / LOBEC.r, g = WET.g / LOBEC.g, b = WET.b / LOBEC.b;
+    LOBES.forEach(k => {
+      const m = parts['lobe_' + k], u = m.userData, mat = m.material;
+      const on = !!(want.fluid || (u.fw0 && cur.fk < 1));
+      if (mat.vertexColors !== on) { mat.vertexColors = on; mat.needsUpdate = true; }
+      if (!on || !u.fw1) return;
+      const c = m.geometry.attributes.color, a = c.array, n = u.fw1.length, kk = cur.fk;
+      for (let i = 0; i < n; i++) {
+        const w = u.fw0[i] + (u.fw1[i] - u.fw0[i]) * kk, j = i * 4;
+        a[j] = 1 + (r - 1) * w; a[j + 1] = 1 + (g - 1) * w; a[j + 2] = 1 + (b - 1) * w; a[j + 3] = 0.55 + 0.45 * w;
+      }
+      c.needsUpdate = true;
+    });
   }
   function kindOf(id) {
     if (/^lobe_|^air_(r|l)(ul|ml|ll)$|^pa_(r|l)(ul|ml|ll)$/.test(id)) return 'lung';
@@ -237,7 +299,7 @@ export function mount(el, opts = {}) {
   }
   function paint(t) {
     const anim = v.isAnim(t), pulse = anim ? 0.5 + 0.5 * Math.sin(t / 260) : 0.35, poor = poorLobes();
-    const key = want.lobes.join() + '|' + poor.join() + '|' + want.hover + '|' + cur.cr.toFixed(2) + cur.cl.toFixed(2) + cur.rv.toFixed(2) + cur.eff.toFixed(2) + '|' + (anim ? pulse.toFixed(2) : 's');
+    const key = want.lobes.join() + '|' + poor.join() + '|' + want.hover + '|' + cur.cr.toFixed(2) + cur.cl.toFixed(2) + cur.rv.toFixed(2) + cur.eff.toFixed(2) + '|' + fluidKey + cur.fk.toFixed(3) + '|' + (anim ? pulse.toFixed(2) : 's');
     if (key === lastKey) return false;
     lastKey = key;
     Object.keys(parts).forEach(id => {
@@ -250,6 +312,7 @@ export function mount(el, opts = {}) {
         if (col > 0) mat.color.lerp(tmpC.set(COL.atel), col * 0.85);
         const lit = want.lobes.indexOf(k) >= 0, dim = want.lobes.length && !lit;   // a highlight: the lit lobe stands out, the rest dim
         mat.opacity = (lit ? 0.85 : dim ? 0.3 : 0.62 + 0.25 * col) * (1 - 0.62 * cur.fade);
+        if (mat.vertexColors) mat.opacity = Math.min(0.95, mat.opacity * 1.4);       // fluid view: vertex alpha 0.55 (open) .. 1 (airless)
         if (lit) mat.emissive.set('#5c3d00');
         else mat.emissive.set(id === want.hover ? '#0b3a75' : '#000000');
       } else if (/^pa_/.test(id)) {
@@ -269,6 +332,8 @@ export function mount(el, opts = {}) {
       if (id === want.hover && !/^lobe_/.test(id) && mat.emissive) mat.emissive.set('#0b3a75');
       else if (!/^lobe_|^pleura_/.test(id) && mat.emissive) mat.emissive.set('#000000');
     });
+    if (bounds) fluidPaint();
+    if (arrow) arrow.visible = !!(want.fluid && want.fluid.pattern === 'dependent');
     if (fluid) { fluid.visible = cur.eff > 0.01; fluid.material.opacity = cur.eff * (0.4 + (anim ? 0.08 * pulse : 0)); }
     return true;
   }
@@ -330,6 +395,15 @@ export function mount(el, opts = {}) {
       const poor = poorLobes(), k = poor.indexOf('rll') >= 0 ? 'rll' : poor[0];
       if (k) { const c = toScene(pts.lobe[k]), sg = SIDE[k] === 'l' ? 1 : -1; lbl(L.poor, new THREE.Vector3(sg * latX[SIDE[k]] * 0.6, c.y - 0.15, c.z + 0.3), 'poor'); }
     }
+    const f = want.fluid;
+    if (f && bounds && f.labels !== false) {
+      const x = -latX.r * 0.55, ym = bounds.y0 + (bounds.y1 - bounds.y0) * 0.42, zb = bounds.z0 + (bounds.z1 - bounds.z0) * 0.12, zf = bounds.z1 - (bounds.z1 - bounds.z0) * 0.12;
+      if (f.pattern === 'dependent') {
+        lbl(f.prone ? L.reopen : L.dep, new THREE.Vector3(x, ym, zb), f.prone ? 'baby' : 'dep');
+        lbl(f.prone ? L.front : L.baby, new THREE.Vector3(x, ym + 0.12, zf), f.prone ? 'dep' : 'baby');
+        lbl(L.gravity + (f.prone ? ' (prone) →' : ' (supine) ←'), new THREE.Vector3(-latX.r * 1.15, bounds.y1 + 0.03, (bounds.z0 + bounds.z1) / 2), 'grav');
+      } else lbl(f.pattern === 'hilar' ? L.hilar : L.patchy, f.pattern === 'hilar' ? toScene(pts.hilum.r).add(tmp.set(-0.15, -0.25, 0.3)) : new THREE.Vector3(x, ym, zf), 'dep');
+    }
     if (want.heart === 'rv') { const c = toScene(pts.rv_c); lbl(L.rv, c.add(tmp.set(0, -0.05, 0.35)), 'rv', 'med'); }
     if (want.heart === 'effusion') { const c = toScene(pts.heart_c), hs = pts.heart_size; lbl(L.fluid, c.add(tmp.set(hs[0] * S * 0.25, -hs[2] * S * 0.55, hs[1] * S * 0.3)), 'fluid', 'med'); }
   }
@@ -373,6 +447,10 @@ export function mount(el, opts = {}) {
     Object.assign(from, cur);
     goal.cr = want.col.r; goal.cl = want.col.l; goal.sh = want.sh * SHIFT;
     goal.rv = want.heart === 'rv' ? 1 : 0; goal.eff = want.heart === 'effusion' ? 1 : 0; goal.fade = want.heart === 'effusion' ? 1 : want.heart === 'rv' ? 0.5 : 0;   // tamponade / RV strain: the lungs fade so the heart shows
+    const fk = JSON.stringify(want.fluid);
+    if (fk !== fluidKey && bounds) { fluidPrep(); fluidKey = fk; from.fk = 0; cur.fk = 0; }
+    if (arrow && want.fluid) { arrow.setDirection(new THREE.Vector3(0, 0, want.fluid.prone ? 1 : -1)); arrow.position.z = (bounds.z0 + bounds.z1) / 2 + (want.fluid.prone ? -1 : 1) * (bounds.z1 - bounds.z0) * 0.25; }
+    goal.fk = 1;
     tw0 = instant || reduced() ? -1e9 : now;
     makeClot(); makePins(); makeLabels();
     lastKey = '';
@@ -447,6 +525,7 @@ export function mount(el, opts = {}) {
     shiftMediastinum(toward, amount = 1) { want.sh = (side(toward) === 'l' ? 1 : -1) * clamp01(+amount || 0); caseKey = null; apply(false); return api; },
     setClot(loc) { want.clot = loc || null; caseKey = null; apply(false); return api; },     // saddle | rpa | lpa | trunk | lobe id
     setHeart(mode) { want.heart = mode === 'rv' || mode === 'effusion' ? mode : null; caseKey = null; apply(false); return api; },
+    setFluid(f) { want.fluid = f ? Object.assign({}, f) : null; caseKey = null; apply(false); return api; },
     setPins(list) { want.pins = (list || []).map(p => typeof p === 'string' ? { id: p } : p); caseKey = null; apply(false); return api; },
     setCase(c) {
       c = c || {};
@@ -456,7 +535,7 @@ export function mount(el, opts = {}) {
       want.lobes = (c.lobes || []).slice();
       want.col = { r: 0, l: 0 }; if (c.collapse) want.col[side(c.collapse.side)] = clamp01(c.collapse.amount == null ? 1 : c.collapse.amount);
       want.sh = c.shift ? (side(c.shift.toward) === 'l' ? 1 : -1) * clamp01(c.shift.amount == null ? 1 : c.shift.amount) : 0;
-      want.clot = c.clot || null; want.heart = c.heart || null;
+      want.clot = c.clot || null; want.heart = c.heart || null; want.fluid = c.fluid ? Object.assign({}, c.fluid) : null;
       want.pins = (c.pins || []).map(p => typeof p === 'string' ? { id: p } : p);
       want.focus = c.focus || 'front';
       if (st.ready) { apply(false); focusView(want.focus, false); }
