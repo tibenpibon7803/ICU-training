@@ -42,8 +42,8 @@
  *                          icon, title, short?, look:[..], now:[text per stage], demo?:'caprefill'}] }
  *   Patient params (all 0–1 unless noted): pallor, mottle, sweat, cyan, mental (0–4), neck (-1 flat .. 1 JVD),
  *               urine (bag level), conc, dry, edema, crackles, rr (breaths/min),
- *               flush (warm/red skin), hives, lipEdema, trachea (-1..1 deviation), airway ('nc' | 'hfnc' | 'ett': cannula /
- *               high-flow cannula / endotracheal tube with ventilator circuit; default none)
+ *               flush (warm/red skin), hives, lipEdema, trachea (-1..1 deviation), airway ('nc' | 'hfnc' | 'ett' | 'niv': cannula /
+ *               high-flow cannula / endotracheal tube with ventilator circuit / NIV full-face mask with circuit; default none)
  *   body      { gauge?: {label, color} | false, baseline?:{hr,sv,svr,map},
  *               steps:[{title, text (html, ONE short line), parts:[ids], labels?:[{part, text}] (tags drawn on the map),
  *                       heart?:{hr, sv, svr, map} (CO = HR × SV gauge; CO computed),
@@ -693,6 +693,10 @@
       '<g class="pt-ett" opacity="0"><path d="M-25 12 L25 12" stroke="#f1f3f5" stroke-width="5" stroke-linecap="round" opacity=".95"/><path d="M-25 12 L25 12" stroke="#ced4da" stroke-width="5" stroke-dasharray="1 3" opacity=".6"/>' +
       '<path d="M1 14 C1 26 2 36 4 48" fill="none" stroke="#e9f2f8" stroke-width="5.5" stroke-linecap="round"/><path d="M1 14 C1 26 2 36 4 48" fill="none" stroke="#8fb3cc" stroke-width="1.2"/>' +
       '<rect x="-4.5" y="13" width="11" height="5" rx="1.5" fill="#495057"/><rect x="-3" y="44" width="13" height="8" rx="2" fill="#4dabf7"/></g>' +
+      // NIV (param airway 'niv'): full-face (oronasal) mask with head straps + circuit hose
+      '<g class="pt-niv" opacity="0"><path d="M-15 9 L-27 1 M15 9 L27 1 M-14 20 L-26 16 M14 20 L26 16" stroke="#495057" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M0 -5 C-8 -5 -17 13 -16 22 C-15 29 15 29 16 22 C17 13 8 -5 0 -5Z" fill="#e7f5ff" fill-opacity=".55" stroke="#4dabf7" stroke-width="2"/>' +
+      '<path d="M1 28 C1 36 2 42 4 48" fill="none" stroke="#e9f2f8" stroke-width="6" stroke-linecap="round"/><path d="M1 28 C1 36 2 42 4 48" fill="none" stroke="#8fb3cc" stroke-width="1.2"/></g>' +
       '</g>' +
       // neck
       '<path class="skin" d="M66 -4 L70 -32 Q86 -38 100 -30 L106 -4 Z"/>' +
@@ -823,7 +827,8 @@
       $('.pt-nc', svg).style.opacity = aw === 'nc' || aw === 'hfnc' ? 1 : 0;
       $('.pt-nct', svg).style.strokeWidth = aw === 'hfnc' ? 4 : 2;
       $('.pt-ett', svg).style.opacity = aw === 'ett' ? 1 : 0;
-      $('.pt-circ', svg).style.opacity = aw === 'ett' ? 1 : 0;
+      $('.pt-niv', svg).style.opacity = aw === 'niv' ? 1 : 0;
+      $('.pt-circ', svg).style.opacity = aw === 'ett' || aw === 'niv' ? 1 : 0;
       if (opts.bagLabel) $('.pt-baglabel', svg).textContent = opts.bagLabel;
     }
     return { set: set, svg: svg, setBag: function (t) { $('.pt-baglabel', svg).textContent = t; } };

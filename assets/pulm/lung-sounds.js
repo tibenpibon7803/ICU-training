@@ -54,7 +54,8 @@
  *   lsmatrix  { intro? (html), rows:[{key, label}], items:[{id, label, sub?, fig:'consol'|'effusion'|'ptx'|'atel'|'copd'|
  *                 'edema'|'ards', cells:{<row key>: [{t (text), clip?, dir?:'up'|'down'|'left'|'right'}]}, note? (html)}] }
  *               "Put it together": tap a condition → its exam findings (chips play the matching sound) + a mini chest.
- *   lscredits { title?, intro? (html), items:[{clip, name}], norec? (html), note? (html) }   "Sound credits" table built
+ *   lscredits { title?, intro? (html), items:[{clip, name}], norec? (html), note? (html), onlyUsed? (true: list only the
+ *               sources of these items, e.g. a lesson page with one clip) }   "Sound credits" table built
  *               from clips.json; the block moves itself into the page footer, after the references (#sound-credits).
  *   Quiz: put a play button in a question's fig: '<button type="button" class="ls-qplay" data-clip="wheeze">' +
  *         '</button>' (filled in automatically: label, icon, progress bar).
@@ -752,7 +753,9 @@
     function render() {
       var M = LS.meta || { clips: {}, sources: {} }, S = M.sources || {};
       host.innerHTML = '<h2>' + icon('phones') + esc(C.title || 'Sound credits') + '</h2>' + (C.intro ? '<p>' + C.intro + '</p>' : '') +
-        '<ul class="ls-crs">' + Object.keys(S).map(function (k) {
+        '<ul class="ls-crs">' + Object.keys(S).filter(function (k) {   // onlyUsed: list only the sources of this page's items
+          return !C.onlyUsed || C.items.some(function (it) { var m = M.clips[it.clip]; return m && m.credit && m.credit.src === k; });
+        }).map(function (k) {
           var s = S[k];
           return '<li><b>' + ext(s.url, s.name) + '</b>. ' + esc(s.owner || '') + '. ' +
             (s.lic ? 'License: ' + ext(s.licUrl, s.lic) + '. ' + (s.cite ? esc(s.cite) + ' ' : '') : '') +

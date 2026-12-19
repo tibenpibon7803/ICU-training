@@ -24,7 +24,7 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '12. Hypertensive crisis' }],
     end: 'Done with hypertensive crisis?',
     next: { pre: 'Next', label: 'Cardiovascular list', href: '../../index.html#cardiovascular' },
-    endLinks: [{ label: 'Related: Aortic dissection', href: 'aortic.html', icon: 'vessel' }, { label: 'Related: Acute coronary syndrome', href: 'acs.html', icon: 'heart' }]
+    endLinks: [{ label: 'Related: Aortic dissection', href: 'aortic.html', icon: 'vessel' }, { label: 'Related: Acute coronary syndrome', href: 'acs.html', icon: 'heart' }, { label: 'Related: Acute pulmonary edema (SCAPE)', href: '../pulmonary/acute-pulmonary-edema.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell (STANDARD format: key picture → bedside → speed → exceptions → fix → watch for → mini case → test) ---------- */

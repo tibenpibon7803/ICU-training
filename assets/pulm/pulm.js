@@ -32,6 +32,8 @@
  *               Prone patient map: tap a numbered pin for the care at that spot; a tick-off "before the turn" checklist.
  *   classify picture type vis:{type:'ct', pattern:'none'|'dependent'|'prone'|'hilar'|'lobar', note?} — a schematic axial CT
  *               slice (flat fallback for the 3D lungs; anterior up, patient's right on screen left).
+ *   --- added for acute pulmonary edema (generic): edema (Starling forces lab + schematic chest X-ray + lung ultrasound),
+ *       classify picture type vis:{type:'cxr'}: formats in the "part 2" block near the END of this file.
  */
 (function () {
   'use strict';
@@ -372,10 +374,189 @@
   }
   if (window.CardioUI && window.CardioUI.addVis) window.CardioUI.addVis('ct', ctSVG);
 
+  /* ==========================================================================================================
+   * PulmUI part 2 (added for acute pulmonary edema; generic). Same loading rules as above.
+   * DATA FORMAT  (? = optional)
+   *   edema     { intro? (html), pawp:{min, max, start, cut (cardiogenic cut-off, e.g. 18)}, leak?:{start (0–1)},
+   *               presets:[{id, label, sub?, sev?, pawp, leak (0–1)}],
+   *               stages:[{id, label, sev, cardio (html), leak (html), mixed? (html; shown in the mixed state, else cardio)}]
+   *               (exactly 4: dry, early, interstitial, alveolar),
+   *               cxr:{cardio:[[min stage, text, pureOnly?]], leak:[[min stage, text, pureOnly?]]} (clue chips under the X-ray;
+   *               pureOnly = true hides the clue in the mixed picture, e.g. "normal heart size"), us?:[html × 4]
+   *               (lung ultrasound line per stage), labels?:{pawp, leak, push, pull, lymph, cxr, us, cause:{cardio, leak, mixed}},
+   *               note? (html) }
+   *               Starling forces at the alveolar–capillary membrane: drag the hydrostatic push (PAWP) and/or damage the
+   *               membrane (permeability) → fluid fills the interstitium, then the alveoli; a matching schematic chest X-ray
+   *               (cephalization, Kerley B lines, effusions, bat wing vs patchy peripheral) and a lung-ultrasound B-line sketch.
+   *               Teaching model, not physiology: hydro = max(0, PAWP − 12) / 6 (1 at 18, ~2.2 at 25: the classic X-ray
+   *               bands), leak part = leak × (2.6 + max(0, PAWP − 8) / 10); wet = hydro + leak part; stages: dry < 0.15 ≤
+   *               early ≤ 1 < interstitial ≤ 2.17 < alveolar (PAWP 13–18 / 19–25 / > 25 with an intact membrane).
+   *               Cause: leak share > 0.6 = permeability, < 0.3 = pressure, else mixed.
+   *   classify picture type vis:{type:'cxr', kind:'cardio'|'leak', stage (0–3), note?} — the same schematic chest X-ray.
+   * PUBLIC: PulmUI.edemaModel(pawp, leak) -> {wet, stage, cause}, PulmUI.cxrSVG(kind, stage, opts?), PulmUI.usSVG(stage)
+   * ========================================================================================================== */
+  U.addIcons({
+    mask: '<path d="M12 3c-3 0-6 6-6 11 0 3 2.5 5 6 5s6-2 6-5c0-5-3-11-6-11z"/><path d="M6 13H2M18 13h4M12 19v3"/>',
+    xray: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 6v12M9 9c-2 0-3 2-3 5s1 3 3 3M15 9c2 0 3 2 3 5s-1 3-3 3M8 12h8"/>'
+  });
+  function edemaModel(pawp, leak) {
+    leak = clamp(leak || 0, 0, 1);
+    var hydro = Math.max(0, pawp - 12) / 6, lp = leak * (2.6 + Math.max(0, pawp - 8) / 10), wet = hydro + lp;
+    var stage = wet < 0.15 ? 0 : wet <= 1 ? 1 : wet <= 2.17 ? 2 : 3, share = wet > 0 ? lp / wet : 0;
+    return { wet: wet, hydro: hydro, leakPart: lp, stage: stage, cause: wet < 0.15 ? 'none' : share > 0.6 ? 'leak' : share < 0.3 ? 'cardio' : 'mixed' };
+  }
+  // schematic PA chest X-ray (viewBox 200x170). kind 'cardio' | 'leak' | 'mixed'; stage 0–3
+  function cxrSVG(kind, stage, o) {
+    o = o || {};
+    var id = uid('cx'), c = kind !== 'leak', l = kind !== 'cardio', s = stage || 0, k = [], lb = [];
+    var lungR = 'M96 30 C70 26 40 40 32 80 C26 110 28 140 34 150 C50 146 70 144 92 146 C94 110 96 60 96 30Z';
+    var lungL = 'M104 30 C130 26 160 40 168 80 C174 110 172 140 166 150 C150 146 130 144 108 146 C106 110 104 60 104 30Z';
+    var big = c && s >= 2 && !o.smallHeart;
+    k.push('<rect width="200" height="170" rx="10" class="cx-bg"/>');
+    k.push('<path d="M20 160 C18 100 30 40 60 22 C80 12 120 12 140 22 C170 40 182 100 180 160" class="cx-wall"/>');
+    k.push('<defs><clipPath id="' + id + '"><path d="' + lungR + lungL + '"/></clipPath><radialGradient id="' + id + 'g"><stop offset="0" stop-color="#f1f3f5" stop-opacity=".95"/><stop offset="1" stop-color="#f1f3f5" stop-opacity="0"/></radialGradient></defs>');
+    k.push('<path d="' + lungR + '" class="cx-lung"/><path d="' + lungL + '" class="cx-lung"/>');
+    k.push('<g clip-path="url(#' + id + ')">');
+    // vessels: lower-zone heavier normally; cephalization = upper-zone vessels as big as lower
+    var up = c && s >= 1 ? 2.6 : 1.1, lo = 2.2;
+    [[-1], [1]].forEach(function (d) {
+      var sg = d[0], hx = 100 + sg * 22;
+      k.push('<path class="cx-ves" style="stroke-width:' + up + '" d="M' + hx + ' 74 L' + (hx + sg * 16) + ' 46 M' + hx + ' 74 L' + (hx + sg * 30) + ' 54"/>');
+      k.push('<path class="cx-ves" style="stroke-width:' + lo + '" d="M' + hx + ' 84 L' + (hx + sg * 22) + ' 120 M' + hx + ' 84 L' + (hx + sg * 38) + ' 108"/>');
+    });
+    if (c && s >= 2) {   // Kerley B lines at the lateral bases + peribronchial haze
+      [[36, 1], [164, -1]].forEach(function (q) { for (var i = 0; i < 4; i++) k.push('<path class="cx-kb" d="M' + q[0] + ' ' + (112 + i * 7) + ' h' + (q[1] * 11) + '"/>'); });
+      k.push('<ellipse cx="74" cy="84" rx="20" ry="26" fill="url(#' + id + 'g)" opacity=".35"/><ellipse cx="126" cy="84" rx="20" ry="26" fill="url(#' + id + 'g)" opacity=".35"/>');
+    }
+    if (c && s >= 3) k.push('<ellipse cx="72" cy="86" rx="28" ry="36" fill="url(#' + id + 'g)"/><ellipse cx="128" cy="86" rx="28" ry="36" fill="url(#' + id + 'g)"/>');   // bat wing
+    if (c && s >= 2) k.push('<path class="cx-eff" d="M28 150 C40 136 52 134 64 150Z"/><path class="cx-eff" d="M172 150 C160 136 148 134 136 150Z"/>');   // effusions: blunted angles
+    if (l && s >= 1) {   // patchy, peripheral, both sides; air bronchograms when dense
+      var pts = [[44, 70], [52, 110], [40, 132], [62, 132], [156, 70], [148, 110], [160, 132], [138, 132], [70, 50], [130, 50]];
+      var n = s === 1 ? 4 : s === 2 ? 8 : 10, r = s === 1 ? 9 : s === 2 ? 14 : 22;
+      for (var i = 0; i < n; i++) k.push('<circle cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="' + r + '" fill="url(#' + id + 'g)" opacity="' + (s === 3 ? 0.95 : 0.7) + '"/>');
+      if (s >= 3) k.push('<path class="cx-ab" d="M80 76 L60 104 M68 92 L54 96 M120 76 L140 104 M132 92 L146 96"/>');
+    }
+    k.push('</g>');
+    // mediastinum + heart (cardiothoracic ratio: normal < 0.5)
+    k.push('<path class="cx-med" d="M92 18 L108 18 L110 60 L90 60Z"/>');
+    k.push(big ? '<path class="cx-heart" d="M88 70 C64 74 50 102 56 140 L150 142 C156 112 146 84 116 70Z"/>' : '<path class="cx-heart" d="M90 72 C74 78 66 104 70 138 L136 140 C142 112 134 86 112 72Z"/>');
+    k.push('<path class="cx-dia" d="M26 152 C50 138 76 140 96 148 M104 148 C124 140 150 138 174 152"/>');
+    // callouts
+    function tag(x, y, t, a) { lb.push('<text x="' + x + '" y="' + y + '" class="cx-t"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>'); }
+    if (s === 0) tag(100, 12, 'Clear lungs', 'middle');
+    if (c && s >= 1) tag(6, 38, 'Cephalization');
+    if (c && s >= 2) { tag(194, 104, 'Kerley B', 'end'); tag(6, 166, 'Effusions'); }
+    if (big) tag(100, 166, 'Big heart', 'middle');
+    if (c && s >= 3) tag(194, 38, 'Bat wing', 'end');
+    if (l && s >= 1) tag(194, kind === 'leak' ? 40 : 26, kind === 'leak' ? 'Patchy, peripheral' : '+ patchy leak', 'end');
+    if (kind === 'leak' && s >= 1) tag(100, 166, 'Normal heart size, no effusions', 'middle');
+    if (kind === 'leak' && s >= 3) tag(6, 26, 'Air bronchograms');
+    var aria = 'Schematic chest X-ray: ' + (s === 0 ? 'clear lungs' : (c ? (s >= 1 ? 'upper-lobe vessels enlarged (cephalization)' : '') + (s >= 2 ? ', Kerley B lines, small effusions' + (big ? ', large heart' : '') : '') + (s >= 3 ? ', bat-wing perihilar opacities' : '') : '') + (l ? (c ? '; ' : '') + 'patchy peripheral opacities on both sides' + (kind === 'leak' ? ', normal heart size, no effusions' : '') : ''));
+    return '<svg class="cx-svg" viewBox="0 0 200 170" role="img" aria-label="' + esc(aria) + '">' + k.join('') + lb.join('') + '</svg>';
+  }
+  // lung ultrasound sketch: pleural line + A-lines (dry) or B-lines (wet)
+  function usSVG(stage) {
+    var id = uid('us'), k = [], n = [0, 2, 4, 9][stage || 0];
+    k.push('<defs><clipPath id="' + id + '"><path d="M60 8 L112 104 A110 110 0 0 1 8 104Z"/></clipPath></defs>');
+    k.push('<path d="M60 8 L112 104 A110 110 0 0 1 8 104Z" class="us-fan"/>');
+    k.push('<g clip-path="url(#' + id + ')"><path class="us-rib" d="M18 30 a10 10 0 0 1 20 0 M82 30 a10 10 0 0 1 20 0"/><path class="us-pl" d="M10 34 H110"/>');
+    if (!n) for (var a = 0; a < 3; a++) k.push('<path class="us-a" d="M10 ' + (56 + a * 22) + ' H110"/>');
+    for (var i = 0; i < n; i++) { var x = n >= 9 ? 22 + i * 9.5 : 30 + i * (60 / Math.max(1, n - 1 || 1)); if (n === 2) x = 40 + i * 40; k.push('<path class="us-b" d="M' + x.toFixed(1) + ' 34 L' + (x + (x - 60) * 0.35).toFixed(1) + ' 112"/>'); }
+    k.push('</g><text x="60" y="128" class="us-t" text-anchor="middle">' + (n ? (n >= 9 ? 'Confluent B-lines' : n + ' B-lines') : 'A-lines (dry)') + '</text>');
+    return '<svg class="us-svg" viewBox="0 0 120 132" role="img" aria-label="Lung ultrasound sketch: ' + (n ? (n >= 9 ? 'confluent B-lines (white lung)' : n + ' B-lines') : 'A-lines only, dry lung') + '">' + k.join('') + '</svg>';
+  }
+  // alveolar–capillary unit (viewBox 360x236)
+  function unitSVG(st, P) {
+    var m = st.m, wet = m.wet, leak = st.leak, pawp = st.pawp;
+    var wi = clamp((wet - 0.15) / 1.6, 0, 1), wa = m.stage >= 3 ? clamp(0.4 + (wet - 2.17) / 2, 0.4, 0.9) : 0;
+    var protein = leak > 0.15, k = [], i;
+    k.push('<defs><clipPath id="' + P + 'a"><rect x="14" y="10" width="332" height="84" rx="34"/></clipPath></defs>');
+    // alveolus
+    k.push('<rect x="14" y="10" width="332" height="84" rx="34" class="eu-air"/>');
+    if (wa > 0) {
+      var top = 94 - wa * 84;
+      k.push('<rect clip-path="url(#' + P + 'a)" x="0" y="' + top.toFixed(1) + '" width="360" height="100" class="eu-fl' + (protein ? ' eu-prot' : '') + '"/>');
+      if (!protein || m.cause === 'mixed') for (i = 0; i < 9; i++) k.push('<circle clip-path="url(#' + P + 'a)" class="eu-foam" cx="' + (40 + i * 34) + '" cy="' + (top + 1).toFixed(1) + '" r="' + (4 + seeded(i) * 4).toFixed(1) + '"/>');
+      if (protein) for (i = 0; i < 6; i++) k.push('<circle clip-path="url(#' + P + 'a)" class="eu-pd" cx="' + (50 + i * 50) + '" cy="' + (Math.max(top + 10, 70) + seeded(i + 4) * 14).toFixed(1) + '" r="3"/>');
+    }
+    k.push('<rect x="14" y="10" width="332" height="84" rx="34" class="eu-wall"/>');
+    k.push('<text x="30" y="30" class="eu-lb">' + (m.stage >= 3 ? 'Alveolus (flooded)' : 'Alveolus (air)') + '</text>');
+    // interstitium
+    k.push('<rect x="14" y="100" width="332" height="44" rx="10" class="eu-int"/><rect x="14" y="100" width="332" height="44" rx="10" class="eu-intw" style="opacity:' + wi.toFixed(2) + '"/>');
+    k.push('<text x="22" y="116" class="eu-lb">Interstitium</text>');
+    // lymphatic (right)
+    var lym = clamp(0.25 + wet * 0.35, 0.25, 1);
+    k.push('<path class="eu-lym" d="M304 106 C320 110 324 130 340 138"/><path class="eu-lyma" style="opacity:' + lym.toFixed(2) + '" d="M308 108 C320 112 324 128 336 136"/><text x="300" y="138" class="eu-lb eu-lg" text-anchor="end">lymph</text>');
+    // capillary
+    k.push('<rect x="14" y="152" width="332" height="40" rx="20" class="eu-cap"/>');
+    for (i = 0; i < 7; i++) k.push('<ellipse class="eu-rbc" cx="' + (40 + i * 46) + '" cy="172" rx="11" ry="5.5"/>');
+    k.push('<text x="22" y="206" class="eu-lb eu-cl">Pulmonary capillary</text>');
+    // membrane gaps (permeability)
+    var gaps = Math.round(leak * 6);
+    for (i = 0; i < gaps; i++) { var gx = 60 + i * 44; k.push('<path class="eu-gap" d="M' + gx + ' 152 h14"/><path class="eu-gap" d="M' + (gx + 6) + ' 97 h14"/>'); }
+    // push / pull arrows
+    var push = clamp((pawp - 4) / 32, 0.08, 1), pull = clamp(1 - leak * 0.85, 0.15, 1);
+    k.push('<g class="eu-push"><path d="M120 150 V' + (150 - push * 44).toFixed(1) + '" style="stroke-width:' + (3 + push * 5).toFixed(1) + '"/><path d="M' + (113 - push * 2) + ' ' + (156 - push * 44).toFixed(1) + ' l' + (7 + push * 2) + ' -10 ' + (7 + push * 2) + ' 10"/></g>');
+    k.push('<text x="' + (130 + push * 3).toFixed(1) + '" y="' + (146 - push * 26).toFixed(1) + '" class="eu-lb eu-pt">push ' + Math.round(pawp) + '</text>');
+    k.push('<g class="eu-pull" style="opacity:' + (0.35 + pull * 0.65).toFixed(2) + '"><path d="M196 106 V150"/><path d="M189 142 l7 10 7 -10"/></g><text x="204" y="122" class="eu-lb eu-pl">pull: albumin</text>');
+    // moving droplets: capillary → interstitium (→ alveolus when flooding)
+    var nd = Math.round(clamp(wet, 0, 3.2) * 2.5);
+    for (i = 0; i < nd; i++) k.push('<circle class="eu-drop' + (protein ? ' eu-dp' : '') + (m.stage >= 3 ? ' eu-far' : '') + '" cx="' + (36 + i * 31 + seeded(i + 9) * 10).toFixed(1) + '" cy="150" r="3.4" style="animation-delay:' + (-seeded(i + 2) * 2).toFixed(2) + 's"/>');
+    if (protein) k.push('<text x="338" y="210" class="eu-lb eu-pk" text-anchor="end">protein leaks out</text>');
+    var aria = 'Alveolar–capillary unit: hydrostatic push ' + Math.round(pawp) + ' mmHg' + (gaps ? ', leaky membrane' : ', intact membrane') + '. ' + (m.stage === 0 ? 'Lymphatics keep up; interstitium and alveolus dry.' : m.stage < 3 ? 'Fluid collects in the interstitium; alveolus still has air.' : 'Fluid floods the alveolus' + (protein ? ' (protein-rich)' : ' (frothy, protein-poor)') + '.');
+    return '<svg class="eu-svg" viewBox="0 0 360 214" role="img" aria-label="' + esc(aria) + '">' + k.join('') + '</svg>';
+  }
+  function Edema(host, data) {
+    var E = data.edema, P = uid('ed'), Lb = Object.assign({ pawp: 'Hydrostatic push (PAWP)', leak: 'Membrane damage (leak)', cxr: 'Chest X-ray', us: 'Lung ultrasound', cause: { none: 'No edema', cardio: 'Cardiogenic (pressure)', leak: 'Non-cardiogenic (leak)', mixed: 'Mixed: pressure + leak' } }, E.labels || {});
+    var st = { pawp: E.pawp.start, leak: E.leak ? E.leak.start || 0 : 0 };
+    host.classList.add('ed');
+    host.innerHTML = (E.intro ? '<p class="ed-intro">' + E.intro + '</p>' : '') +
+      '<div class="card ed-card"><div class="seg seg-sm ed-pre" role="group" aria-label="Presets">' + E.presets.map(function (p) {
+        return '<button type="button" class="seg-b" data-id="' + esc(p.id) + '" style="' + sevVars(p.sev || 'info') + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="ed-sl"><div class="hc-row"><label for="' + P + 'p"><b>' + esc(Lb.pawp) + '</b> <small>mmHg</small></label><output class="ed-pv" for="' + P + 'p"></output>' +
+      '<input type="range" id="' + P + 'p" class="ed-p" min="' + E.pawp.min + '" max="' + E.pawp.max + '" step="1" value="' + st.pawp + '"></div>' +
+      '<div class="hc-row"><label for="' + P + 'l"><b>' + esc(Lb.leak) + '</b></label><output class="ed-lv" for="' + P + 'l"></output>' +
+      '<input type="range" id="' + P + 'l" class="ed-l" min="0" max="100" step="5" value="' + Math.round(st.leak * 100) + '"></div></div>' +
+      '<div class="ed-grid"><figure class="ed-unit"></figure><div class="ed-side"><div class="ed-tx" aria-live="polite"></div>' +
+      '<div class="ed-imgs"><figure class="ed-x"><figcaption class="eyebrow">' + icon('xray') + esc(Lb.cxr) + '</figcaption><div class="ed-xf"></div><ul class="ed-clues"></ul></figure>' +
+      '<figure class="ed-u"><figcaption class="eyebrow">' + icon('waves') + esc(Lb.us) + '</figcaption><div class="ed-uf"></div><p class="ed-ut fine"></p></figure></div></div></div>' +
+      (E.note ? '<p class="fine ed-note">' + E.note + '</p>' : '') + '</div>';
+    var unit = $('.ed-unit', host), tx = $('.ed-tx', host), pr = $('.ed-p', host), lr = $('.ed-l', host);
+    function render() {
+      var m = edemaModel(st.pawp, st.leak), sg = E.stages[m.stage], kind = m.cause === 'none' ? 'cardio' : m.cause;
+      st.m = m;
+      pr.value = st.pawp; lr.value = Math.round(st.leak * 100);
+      var lw = st.leak < 0.1 ? 'intact' : st.leak < 0.4 ? 'mild' : st.leak < 0.7 ? 'leaky' : 'very leaky';
+      $('.ed-pv', host).innerHTML = '<b>' + st.pawp + '</b>' + (st.pawp > E.pawp.cut ? ' <span class="ed-hi">&gt; ' + E.pawp.cut + '</span>' : '');
+      $('.ed-lv', host).textContent = lw;
+      pr.setAttribute('aria-valuetext', st.pawp + ' mmHg'); lr.setAttribute('aria-valuetext', lw);
+      pressed($$('.ed-pre .seg-b', host), function (b) { var p = find(E.presets, b.dataset.id); return p.pawp === st.pawp && Math.abs(p.leak - st.leak) < 0.01; });
+      unit.innerHTML = unitSVG(st, P);
+      tx.setAttribute('style', sevVars(sg.sev));
+      var cause = Lb.cause[m.cause] || '';
+      tx.innerHTML = '<p class="ed-st"><span class="ed-badge">' + esc(sg.label) + '</span><span class="ed-cause">' + esc(cause) + '</span></p>' +
+        '<p>' + (m.cause === 'leak' ? sg.leak : m.cause === 'mixed' ? (sg.mixed || sg.cardio) : sg.cardio) + '</p>';
+      $('.ed-xf', host).innerHTML = cxrSVG(kind, m.stage);
+      var cl = [];
+      ['cardio', 'leak'].forEach(function (kk) { if (kind === kk || kind === 'mixed') (E.cxr[kk] || []).forEach(function (c) { if (kind === 'mixed' && c[2]) return; if (m.stage === 0 ? c[0] === 0 && kk === 'cardio' : c[0] > 0 && m.stage >= c[0]) cl.push(c[1]); }); });
+      $('.ed-clues', host).innerHTML = cl.filter(function (c, i) { return cl.indexOf(c) === i; }).map(function (c) { return '<li>' + c + '</li>'; }).join('');
+      $('.ed-uf', host).innerHTML = usSVG(m.stage);
+      $('.ed-ut', host).innerHTML = E.us ? E.us[m.stage] : '';
+    }
+    $$('.ed-pre .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { var p = find(E.presets, b.dataset.id); st.pawp = p.pawp; st.leak = p.leak; render(); }); });
+    pr.addEventListener('input', function () { st.pawp = +pr.value; render(); });
+    lr.addEventListener('input', function () { st.leak = +lr.value / 100; render(); });
+    render();
+    host.edTest = { set: function (p, l) { st.pawp = p; st.leak = l; render(); }, model: edemaModel };
+  }
+  if (window.CardioUI && window.CardioUI.addVis) window.CardioUI.addVis('cxr', function (v) { return cxrSVG(v.kind || 'cardio', v.stage == null ? 3 : v.stage, v).replace('class="cx-svg"', 'class="cx-svg cl-svg"'); });
+
   S.register('alveolus', Alveolus, 'alveolus');
   S.register('lpv', Lpv, 'lpv');
   S.register('wave', Wave, 'wave');
   S.register('peeptab', PeepTab, 'peeptab');
   S.register('prone', Prone, 'prone');
-  window.PulmUI = { shuntPaO2: shuntPaO2, pbw: pbw, ctSVG: ctSVG };
+  S.register('edema', Edema, 'edema');
+  window.PulmUI = { shuntPaO2: shuntPaO2, pbw: pbw, ctSVG: ctSVG, edemaModel: edemaModel, cxrSVG: cxrSVG, usSVG: usSVG };
 })();

@@ -22,7 +22,8 @@
     endLinks: [{ label: 'Related: Cardiomyopathy (dilated, HOCM, Takotsubo)', href: 'cardiomyopathy.html', icon: 'heart' },
       { label: 'Related: Structural heart defects (valve disease, murmurs)', href: 'structural-heart-defects.html', icon: 'heart' },
       { label: 'Related: Lung assessment (crackles, wheeze, percussion)', href: '../pulmonary/lung-assessment.html', icon: 'steth' },
-      { label: 'Skill: Heart assessment (S3 gallop, murmurs)', href: 'heart-assessment.html', icon: 'steth' }]
+      { label: 'Skill: Heart assessment (S3 gallop, murmurs)', href: 'heart-assessment.html', icon: 'steth' },
+      { label: 'Related: Acute pulmonary edema (flash edema, SCAPE, CPAP / BiPAP)', href: '../pulmonary/acute-pulmonary-edema.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */

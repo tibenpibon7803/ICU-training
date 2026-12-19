@@ -27,6 +27,7 @@
     endLinks: [
       { label: 'Related: ARDS (crackles, P/F ratio, proning)', href: 'ards.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax: absent sounds, hyperresonance)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
+      { label: 'Related: Acute pulmonary edema (crackles to the apices, pink frothy sputum)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Heart failure (crackles at the bases, pulmonary edema)', href: '../cardiovascular/heart-failure.html', icon: 'heart' },
       { label: 'Skill: Heart assessment (heart sounds and murmurs)', href: '../cardiovascular/heart-assessment.html', icon: 'steth' }
     ]
