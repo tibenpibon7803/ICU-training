@@ -1,0 +1,101 @@
+/* brain3d preview: the site's look (tokens from assets/site/site.css) + the 3D viewer rules from assets/cardio/cardio.css */
+:root {
+  --icu-navy: #0b2545; --icu-navy-2: #13315c; --icu-blue: #1565c0; --icu-sky: #e8f1fc; --icu-sky-2: #d4e5fa;
+  --icu-teal: #0097a7; --icu-red: #d32f2f; --icu-red-l: #fdecea; --icu-ink: #0f1f33; --icu-muted: #4a5b70; --icu-bg: #f4f7fb;
+  --icu-card: #fff; --icu-line: #dbe3ee; --icu-r: 16px; --icu-r-s: 10px; --muted: #4a5b70;
+  --icu-sh: 0 1px 2px rgba(11,37,69,.06), 0 8px 24px rgba(11,37,69,.08);
+  --icu-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--icu-font); color: var(--icu-ink); background: var(--icu-bg); line-height: 1.45; }
+.hdr { background: var(--icu-navy); color: #fff; }
+.hdr-in { max-width: 1160px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hdr b { font-size: 1.05rem; letter-spacing: .01em; }
+.hdr .tag { font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ffd166; color: var(--icu-navy); }
+main { max-width: 1160px; margin: 0 auto; padding: 14px 16px 28px; }
+h1 { font-size: 1.35rem; margin: 4px 0 2px; color: var(--icu-navy); }
+.lede { margin: 0 0 12px; color: var(--icu-muted); font-size: .92rem; }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.grid > .card { min-width: 0; }
+/* phone: choose (tabs + picks), then the 3D view, then the details; desktop: 3D view left, choose + details right */
+@media (min-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: "viewer chooser" "viewer info"; grid-template-rows: auto 1fr; align-items: start; }
+  .chooser { grid-area: chooser; } .info { grid-area: info; } .viewer { grid-area: viewer; position: sticky; top: 10px; }
+}
+.chooser .picks { margin-bottom: 0; }
+.chooser .opt { margin: 10px 0 0; }
+.card { background: var(--icu-card); border: 1px solid var(--icu-line); border-radius: var(--icu-r); box-shadow: var(--icu-sh); padding: 12px; }
+.views { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.views .lbl { font-size: .75rem; font-weight: 800; color: var(--icu-muted); margin-right: 2px; }
+button.chip { font: inherit; font-size: .8rem; font-weight: 700; min-height: 34px; padding: 4px 11px; border-radius: 999px; border: 1.5px solid var(--icu-line);
+  background: #fff; color: var(--icu-navy); cursor: pointer; }
+button.chip:hover { border-color: var(--icu-blue); }
+button.chip[aria-pressed="true"] { background: var(--icu-navy); border-color: var(--icu-navy); color: #fff; }
+button:focus-visible { outline: 3px solid #1e88e5; outline-offset: 2px; }
+.tabs { display: flex; gap: 4px; white-space: nowrap; border-bottom: 2px solid var(--icu-line); margin: -2px 0 10px; }
+.tabs button { font: inherit; font-weight: 800; font-size: .88rem; padding: 9px 12px; border: 0; background: none; color: var(--icu-muted); cursor: pointer;
+  border-bottom: 3px solid transparent; margin-bottom: -2px; min-height: 42px; }
+.tabs button[aria-selected="true"] { color: var(--icu-navy); border-bottom-color: var(--icu-blue); }
+.picks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.picks button { font: inherit; font-weight: 800; font-size: .85rem; min-height: 40px; padding: 6px 12px; border-radius: var(--icu-r-s); border: 1.5px solid var(--icu-line);
+  background: var(--icu-sky); color: var(--icu-navy); cursor: pointer; }
+.picks button[aria-pressed="true"] { background: var(--icu-blue); border-color: var(--icu-blue); color: #fff; }
+.opt { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 700; margin: -2px 0 10px; }
+.opt input { width: 18px; height: 18px; }
+.info h2 { font-size: 1.05rem; margin: 0 0 4px; color: var(--icu-navy); }
+.info .sub { margin: 0 0 6px; font-size: .82rem; color: var(--icu-muted); font-weight: 700; }
+.info ul { margin: 0 0 8px; padding-left: 18px; }
+.info li { margin: 3px 0; font-size: .9rem; }
+.key { background: var(--icu-sky); border-radius: var(--icu-r-s); padding: 8px 10px; margin-top: 8px; }
+.key h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 4px; color: var(--icu-navy); }
+.key ul { margin: 0; }
+.key li { font-size: .84rem; }
+.src { font-size: .74rem; color: var(--icu-muted); margin: 6px 0 0; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: .74rem; font-weight: 700; color: var(--icu-muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+footer { max-width: 1160px; margin: 0 auto; padding: 0 16px 24px; font-size: .74rem; color: var(--icu-muted); }
+footer a { color: var(--icu-muted); }
+.icu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 3D viewer (from assets/cardio/cardio.css) */
+.h3d-stage { position: relative; width: 100%; aspect-ratio: 1 / 1.02; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, #eef2f8 58%, #dde5f0 100%); }
+@media (min-width: 900px) { .h3d-stage { aspect-ratio: auto; height: clamp(420px, calc(100vh - 330px), 600px); } }
+@media (max-width: 480px) { .tabs .lg { display: none; } .tabs button { flex: 1; } }
+.h3d-cv { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: pan-y; }
+.h3d-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: .85rem; }
+.h3d-hint { position: absolute; left: 8px; bottom: 8px; background: rgba(11, 37, 69, .78); color: #fff; font-size: .72rem; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px; pointer-events: none; transition: opacity .5s; opacity: 0; }
+.h3d-stage.ready .h3d-hint { opacity: 1; }
+.h3d-stage.ready .h3d-hint.off { opacity: 0; }
+.h3d-zoom { position: absolute; right: 6px; top: 6px; display: none; flex-direction: column; gap: 4px; z-index: 3; }
+.h3d-stage.ready .h3d-zoom { display: flex; }
+.h3d-zoom button { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; border: 1px solid rgba(11, 37, 69, .18); background: rgba(255, 255, 255, .88);
+  color: #0b2545; font-size: 1.15rem; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.h3d-zoom button:hover { background: #fff; }
+.h3d-credit { margin: 6px 0 0 !important; font-size: .7rem; color: var(--muted); text-align: center; }
+.h3d-credit a { color: var(--muted); }
+.h3d-pins { position: absolute; inset: 0; pointer-events: none; }
+.a3d-lbl { position: absolute; transform: translate(-50%, -130%); white-space: nowrap; font-size: .7rem; font-weight: 800; line-height: 1.2;
+  padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .9); border: 1.5px solid currentColor; pointer-events: none; display: none; }
+.h3d-pins.live .a3d-lbl { display: block; }
+.a3d-tip { position: absolute; white-space: nowrap; font-size: .72rem; font-weight: 800; color: #fff;
+  background: rgba(11, 37, 69, .88); padding: 3px 8px; border-radius: 6px; pointer-events: none; z-index: 4; }
+.b3d-lbl.clot { color: #5c0b16; transform: translate(10px, -50%); }
+.b3d-lbl.an { color: #c2410c; transform: translate(10px, -50%); }
+.b3d-lbl.sah, .b3d-lbl.bleed { color: #c92a2a; }
+.b3d-lbl.strip { color: #1864ab; font-size: .66rem; padding: 1px 6px; }
+/* orientation markers (patient's R / L) */
+.b3d-ori { position: absolute; z-index: 2; pointer-events: none; font-size: .72rem; font-weight: 900; color: #0b2545; background: rgba(255, 255, 255, .82);
+  border: 1.5px solid rgba(11, 37, 69, .35); border-radius: 999px; }
+.b3d-ori.lr { top: 50%; width: 22px; height: 22px; margin-top: -11px; display: grid; place-items: center; }
+.b3d-ori.sd { left: 8px; top: 8px; padding: 2px 8px; font-size: .68rem; }
+.b3d-ori[hidden] { display: none; }
+@media (pointer: coarse) {
+  .a3d-lbl { font-size: .75rem; }
+  .b3d-lbl.strip { font-size: .72rem; }
+  .h3d-zoom button { width: 42px; height: 42px; min-height: 42px; }
+}
+.fallback { padding: 18px; text-align: center; color: var(--icu-muted); font-weight: 700; }

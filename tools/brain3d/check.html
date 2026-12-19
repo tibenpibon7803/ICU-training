@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>brain3d check (dev)</title><meta name="robots" content="noindex">
+<!-- Dev page (not linked from the site): renders brain3d.js cases side by side. Serve the repo root and open
+     tools/brain3d/check.html  or  tools/brain3d/check.html?c=[[{"clot":{"artery":"mca","side":"l"},"territory":{"ids":["mca_l"]}},"L MCA"]]
+     Each entry: [setCase object (see the header of assets/cardio/brain3d.js), label]. -->
+<link rel="stylesheet" href="../../assets/site/site.css"><link rel="stylesheet" href="../../assets/cardio/cardio.css">
+<style>body{margin:0;display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:6px}.v{width:380px;position:relative}.lb{position:absolute;top:2px;left:6px;font:bold 14px sans-serif;z-index:5}
+.b3d-lbl.clot{color:#3a0a10}.b3d-lbl.an{color:#d9480f}.b3d-lbl.sah,.b3d-lbl.bleed{color:#c92a2a}.b3d-lbl.strip{color:#1864ab}.a3d-lbl.back{opacity:.45}
+.b3d-ori{position:absolute;z-index:2;font:900 11px sans-serif;color:#0b2545;background:rgba(255,255,255,.82);border:1.5px solid rgba(11,37,69,.35);border-radius:999px}.b3d-ori.lr{top:50%;width:22px;height:22px;margin-top:-11px;display:grid;place-items:center}.b3d-ori.sd{left:8px;top:8px;padding:2px 8px}.b3d-ori[hidden]{display:none}</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/build/three.module.min.js","three/addons/":"../../assets/vendor/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import { mount } from '../../assets/cardio/brain3d.js';
+const q = new URLSearchParams(location.search);
+const list = JSON.parse(q.get('c') || JSON.stringify([
+  [{}, 'front'], [{ focus: 'left' }, 'left'], [{ focus: 'bottom' }, 'base'], [{ focus: 'top' }, 'top'],
+  [{ clot: { artery: 'mca', side: 'l' }, territory: { ids: ['mca_l'] }, focus: 'left' }, 'L MCA'],
+  [{ clot: { artery: 'aca', side: 'r' }, territory: { ids: ['aca_r'] }, focus: 'top' }, 'R ACA'],
+  [{ clot: { artery: 'pca', side: 'l' }, territory: { ids: ['pca_l'] }, focus: 'back' }, 'L PCA'],
+  [{ clot: { artery: 'basilar' }, territory: { ids: ['basilar'] }, focus: 'bottom' }, 'basilar'],
+  [{ aneurysm: { loc: 'acomm', sah: true }, focus: 'willis' }, 'Acomm + SAH'],
+  [{ bleed: { loc: 'putamen', side: 'l' }, arteries: ['lsa_l'], focus: 'front' }, 'putamen'],
+  [{ lobes: true, strip: true, focus: 'left' }, 'lobes + strip'],
+  [{ arteries: ['willis'], focus: 'willis' }, 'willis lit']]));
+window.done = 0;
+list.forEach(([c, lbl]) => { const d = document.createElement('div'); d.className = 'v'; d.innerHTML = '<div class="lb">' + lbl + '</div>'; document.body.appendChild(d);
+  const B = mount(d, { credit: false, reduced: () => true, onReady: () => { window.done++; } });
+  B.setCase(c); });
+</script></body></html>

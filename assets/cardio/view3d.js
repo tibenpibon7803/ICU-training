@@ -1,5 +1,5 @@
 /*!
- * view3d.js: the shared core of the lesson 3D viewers (heart3d.js, aorta3d.js, lungs3d.js). ES module, three.js r187 vendored
+ * view3d.js: the shared core of the lesson 3D viewers (heart3d.js, aorta3d.js, lungs3d.js, brain3d.js). ES module, three.js r187 vendored
  * in assets/vendor/three (the page needs an import map for "three" and "three/addons/").
  *
  *   import { createView } from './view3d.js';

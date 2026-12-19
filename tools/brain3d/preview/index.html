@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>3D brain arteries: preview · ICU Training</title>
+<link rel="stylesheet" href="preview.css">
+<!-- Private preview of assets/cardio/brain3d.js (not linked from the site). Self-contained: refresh brain.json, the
+     module copies and three/ with  python3 tools/brain3d/make_preview.py  -->
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in"><b>ICU Training</b><span class="tag">Preview</span><span style="font-size:.8rem;opacity:.85">3D brain + cerebral arteries for the neurology lessons</span></div></header>
+<main>
+  <h1>Brain arteries in 3D</h1>
+  <p class="lede">Pick an artery to see its territory and the classic deficits. Drag to turn the brain; use the view buttons for the base view (circle of Willis). R / L on the 3D view mark the patient's sides.</p>
+  <div class="grid">
+    <section class="card chooser" aria-label="Choose a case">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-stroke" aria-selected="true" aria-controls="panel">Stroke<span class="lg"> territories</span></button>
+        <button type="button" role="tab" id="tab-sah" aria-selected="false" aria-controls="panel"><span class="lg">Aneurysm / </span>SAH</button>
+        <button type="button" role="tab" id="tab-ich" aria-selected="false" aria-controls="panel">ICH</button>
+      </div>
+      <div class="picks" id="picks" role="group" aria-label="Choose"></div>
+      <label class="opt" id="sah-opt" hidden><input type="checkbox" id="sah" checked> Show subarachnoid blood (ruptured)</label>
+    </section>
+    <section class="card viewer" aria-label="3D view">
+      <div id="b3d"></div>
+      <div class="views" role="group" aria-label="View">
+        <span class="lbl">View</span>
+        <button type="button" class="chip" data-view="front">Front</button>
+        <button type="button" class="chip" data-view="left">Left</button>
+        <button type="button" class="chip" data-view="right">Right</button>
+        <button type="button" class="chip" data-view="top">Top</button>
+        <button type="button" class="chip" data-view="bottom">Base</button>
+        <button type="button" class="chip" data-view="back">Back</button>
+      </div>
+      <div class="views" role="group" aria-label="Show">
+        <span class="lbl">Show</span>
+        <button type="button" class="chip" id="t-lobes" aria-pressed="false">Lobes</button>
+        <button type="button" class="chip" id="t-strip" aria-pressed="false">Motor / sensory strip</button>
+      </div>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+    </section>
+    <section class="card info" aria-label="Explorer">
+      <div id="panel" role="tabpanel">
+        <div id="card" aria-live="polite"></div>
+        <div class="key" id="key"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>3D model: <a href="https://icutraining.org/legal.html#credits-3d">Z-Anatomy</a> by Gauthier Kervyn, derived from BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); modified by ICU Training (vessel selection, simplified brain shells, territory and lobe weights, schematic clot, aneurysm, blood and haematoma shapes). Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Teaching model: territory borders vary between people. Education only, not medical advice.</p>
+</footer>
+<script type="module">
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mount, supported } from './brain3d.js';
+
+/* ---------- model: brain.json = glTF JSON with the buffer inlined as base64 (this host refuses .glb and blocks
+   fetching data: URIs), decoded here and handed to GLTFLoader.parse as an in-memory GLB */
+let shared = null;
+function loadModel() {
+  if (shared) return shared;
+  shared = fetch('brain.json').then(r => { if (!r.ok) throw new Error('brain.json HTTP ' + r.status); return r.json(); }).then(js => {
+    const pts = js.extras.brainPoints; delete js.extras;
+    const uri = js.buffers[0].uri, b64 = uri.slice(uri.indexOf(',') + 1); delete js.buffers[0].uri;
+    const s = atob(b64), bin = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bin[i] = s.charCodeAt(i);
+    let jb = new TextEncoder().encode(JSON.stringify(js));
+    const jl = (jb.length + 3) & ~3, bl = (bin.length + 3) & ~3, total = 12 + 8 + jl + 8 + bl;
+    const glb = new Uint8Array(total), dv = new DataView(glb.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+    dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); glb.set(jb, 20); glb.fill(0x20, 20 + jb.length, 20 + jl);
+    dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
+    return new Promise((res, rej) => new GLTFLoader().parse(glb.buffer, '', g => res({ scene: g.scene, pts }), rej));
+  });
+  shared.catch(() => { shared = null; });
+  return shared;
+}
+
+/* ---------- content (short, exam-oriented) */
+const STROKE_SRC = 'Source: AHA/ASA 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke (Prabhakaran et al., Stroke 2026; replaces the 2018 guideline and its 2019 update).';
+const SAH_SRC = 'Source: AHA/ASA 2023 Guideline for the Management of Patients With Aneurysmal Subarachnoid Hemorrhage (Hoh et al., Stroke 2023).';
+const ICH_SRC = 'Source: AHA/ASA 2022 Guideline for the Management of Patients With Spontaneous Intracerebral Hemorrhage (Greenberg et al., Stroke 2022). Factor Xa reversal updated for the FDA safety communication of Dec 2025 and the end of US sales of andexanet alfa (Andexxa).';
+const TABS = {
+  stroke: {
+    key: ['Non-contrast CT first: rule out bleeding.', 'IV thrombolysis within 4.5 h of last known well: tenecteplase 0.25 mg/kg single IV bolus (max 25 mg) or alteplase 0.9 mg/kg (max 90 mg; 10% bolus, rest over 60 min).',
+      'BP &lt; 185/110 before lytics, &lt; 180/105 for 24 h after.', 'Large-vessel occlusion (ICA, M1, basilar): thrombectomy, up to 24 h in selected patients; do not delay it to see if lytics work.',
+      'Neuro checks q15 min for 2 h after thrombolysis; new headache, nausea or worse neuro exam: stop alteplase if still running, stat CT.'],
+    src: STROKE_SRC,
+    items: [
+      { id: 'lmca', label: 'Left MCA', title: 'Left MCA (dominant hemisphere)', sub: 'Clot in the left M1: lateral convexity + deep nuclei',
+        pts: ['Right face and arm &gt; leg weakness and sensory loss', 'Aphasia: superior division = expressive (Broca), inferior = receptive (Wernicke), M1 = global',
+          'Eyes deviate <b>toward the lesion</b> (left gaze preference)', 'Right homonymous hemianopia'],
+        c: { clot: { artery: 'mca', side: 'l' }, territory: { ids: ['mca_l'] }, strip: 'labels', stripSide: 'l', focus: 'left' } },
+      { id: 'rmca', label: 'Right MCA', title: 'Right MCA (non-dominant)', sub: 'Clot in the right M1',
+        pts: ['Left face and arm &gt; leg weakness and sensory loss', 'Left neglect, denies the deficit (anosognosia)',
+          'Eyes deviate toward the lesion (right)', 'Left homonymous hemianopia; dysarthria but no aphasia'],
+        c: { clot: { artery: 'mca', side: 'r' }, territory: { ids: ['mca_r'] }, strip: 'labels', stripSide: 'r', focus: 'right' } },
+      { id: 'aca', label: 'ACA', title: 'Left ACA', sub: 'Medial frontal + parietal lobes (leg area of the motor strip)',
+        pts: ['Contralateral (right) <b>leg &gt; arm</b> weakness and sensory loss; face spared', 'Urinary incontinence', 'Abulia, apathy, personality change',
+          'Dominant side: reduced speech output (transcortical motor aphasia)', '<i>Model: the caudate head (Heubner’s artery) is not shown.</i>'],
+        c: { clot: { artery: 'aca', side: 'l' }, territory: { ids: ['aca_l'] }, strip: 'labels', stripSide: 'l', focus: 'top' } },
+      { id: 'pca', label: 'PCA', title: 'Left PCA', sub: 'Occipital lobe, inferior temporal lobe, thalamus',
+        pts: ['Contralateral (right) <b>homonymous hemianopia</b>, often macular sparing', 'Dominant side: alexia without agraphia; memory loss',
+          'Thalamus: contralateral sensory loss', 'Little or no weakness'],
+        c: { clot: { artery: 'pca', side: 'l' }, territory: { ids: ['pca_l'] }, focus: 'back' } },
+      { id: 'post', label: 'Basilar / posterior', title: 'Basilar artery / posterior circulation', sub: 'Brainstem, cerebellum, thalami, occipital lobes',
+        pts: ['Vertigo, nystagmus, ataxia, nausea and vomiting', 'Diplopia, dysarthria, dysphagia', '<b>Crossed signs</b>: cranial nerve deficit on one side, body weakness or numbness on the other',
+          'Decreased LOC, coma; quadriplegia', 'Basilar (pons): <b>locked-in syndrome</b>, awake, only vertical eye movements and blinking', 'FAST can miss it: use BE-FAST (balance, eyes)', 'Top-of-basilar clot: both PCAs lose flow (grey); a fetal Pcomm (PCA fed from the ICA) can spare one occipital lobe'],
+        c: { clot: { artery: 'basilar' }, territory: { ids: ['basilar'] }, focus: 'bottom' } }
+    ]
+  },
+  sah: {
+    key: ['Sudden “worst headache of my life” (thunderclap), stiff neck, photophobia, vomiting, ↓LOC.', 'Non-contrast CT first; if negative and suspicion is high, LP (xanthochromia); CTA for the aneurysm.',
+      'Secure the aneurysm early (coil or clip) to prevent rebleeding; control BP until it is secured.', 'Nimodipine 60 mg PO q4h for 21 days (watch for hypotension).',
+      'Vasospasm / delayed cerebral ischemia, days 3–14: new deficit or ↓LOC = report. Keep euvolemia (no prophylactic “triple H”).',
+      'Watch for hydrocephalus (EVD), hyponatremia (cerebral salt wasting: do not fluid-restrict), seizures.'],
+    src: SAH_SRC,
+    items: [
+      { id: 'acomm', label: 'Acomm', title: 'Anterior communicating artery', sub: 'Most common site (about 1 in 3; midline)',
+        pts: ['Rupture: SAH in the basal and interhemispheric cisterns; can bleed into the frontal lobes', 'Most aneurysms sit at branch points of the circle of Willis (anterior circulation ~85%)'],
+        c: { aneurysm: { loc: 'acomm' }, focus: 'willis' } },
+      { id: 'pcomm', label: 'Pcomm', title: 'Right ICA–posterior communicating junction', sub: 'Second most common (about 1 in 4)',
+        pts: ['Can press on cranial nerve III: <b>ptosis, eye “down and out”, dilated pupil</b> on the same side', 'A new pupil-involving third-nerve palsy can be a warning sign before rupture'],
+        c: { aneurysm: { loc: 'pcomm', side: 'r' }, focus: 'willis' } },
+      { id: 'mcab', label: 'MCA bifurcation', title: 'Left MCA bifurcation', sub: 'Third most common (about 1 in 5)',
+        pts: ['Rupture can cause a temporal lobe haematoma: hemiparesis, aphasia (dominant side), seizures', 'Blood fills the Sylvian fissure'],
+        c: { aneurysm: { loc: 'mca', side: 'l' }, focus: 'willis' } },
+      { id: 'basil', label: 'Basilar tip', title: 'Basilar tip', sub: 'Most common posterior circulation site',
+        pts: ['Rupture: SAH around the brainstem; often ↓LOC', 'Often treated by endovascular coiling'],
+        c: { aneurysm: { loc: 'basilar' }, focus: 'willis' } }
+    ]
+  },
+  ich: {
+    key: ['Non-contrast CT. Hypertensive bleeds come from small penetrating arteries (deep sites).', 'SBP 150–220: lower to a target of 140 (keep 130–150), early, smooth and sustained; avoid &lt; 130.',
+      'Reverse anticoagulation now: warfarin = 4-factor PCC + IV vitamin K; dabigatran = idarucizumab; factor Xa inhibitors (apixaban, rivaroxaban) = 4F-PCC (andexanet alfa: US sales ended Dec 2025 after an FDA safety warning on thrombosis).',
+      'No platelet transfusion for aspirin users unless going to surgery. No prophylactic antiseizure drugs.', 'Watch for haematoma growth (first 24 h), IVH and hydrocephalus (EVD); HOB 30°, normothermia, normal glucose.'],
+    src: ICH_SRC,
+    items: [
+      { id: 'put', label: 'Putamen', title: 'Left putamen / basal ganglia', sub: 'Most common hypertensive site (lenticulostriate arteries)',
+        pts: ['Contralateral hemiparesis and sensory loss (internal capsule)', 'Eyes deviate toward the bleed', 'Aphasia if dominant side; can extend into the ventricles'],
+        c: { bleed: { loc: 'putamen', side: 'l' }, arteries: ['lsa_l'], focus: 'front' } },
+      { id: 'thal', label: 'Thalamus', title: 'Left thalamus', sub: 'Thalamoperforating arteries (from the PCA)',
+        pts: ['Contralateral sensory loss ± weakness', 'Eyes deviated down and in', 'Often ruptures into the ventricles: hydrocephalus'],
+        c: { bleed: { loc: 'thalamus', side: 'l' }, arteries: ['pca_l'], focus: 'front' } },
+      { id: 'pons', label: 'Pons', title: 'Pons', sub: 'Pontine perforators of the basilar artery',
+        pts: ['Rapid coma, <b>pinpoint pupils</b>, quadriplegia', 'Hyperthermia, abnormal breathing; may be locked-in', 'Poor prognosis'],
+        c: { bleed: { loc: 'pons' }, arteries: ['basilar'], focus: 'left' } },
+      { id: 'cbl', label: 'Cerebellum', title: 'Cerebellum', sub: 'Usually branches of the SCA (dentate nucleus region); also PICA / AICA',
+        pts: ['Sudden vertigo, vomiting, headache, cannot walk (ataxia)', 'Can compress the brainstem and 4th ventricle: hydrocephalus', '<b>Neurosurgical emergency</b> if worsening, brainstem compression or hydrocephalus: evacuation'],
+        c: { bleed: { loc: 'cerebellar', side: 'l' }, arteries: ['sca_l'], focus: 'back' } },
+      { id: 'lob', label: 'Lobar', title: 'Lobar', sub: 'Older adults: cerebral amyloid angiopathy; also AVM, tumor, anticoagulants',
+        pts: ['Deficit depends on the lobe (here: left parietal: sensory loss, aphasia)', 'Seizures more common than with deep bleeds'],
+        c: { bleed: { loc: 'lobar', side: 'l' }, focus: 'left' } }
+    ]
+  }
+};
+const LEGEND = {
+  stroke: [['#6741d9', 'ischemic territory'], ['#3a0a10', 'clot'], ['#a7adb8', 'no flow']],
+  sah: [['#e8590c', 'aneurysm'], ['#7a1426', 'subarachnoid blood']],
+  ich: [['#8f1018', 'haematoma'], ['#ffe066', 'edema'], ['#ffc21a', 'feeding arteries']]
+};
+
+/* ---------- UI */
+const el = document.getElementById('b3d');
+let tab = 'stroke', cur = TABS.stroke.items[0], lobes = false, strip = false, B = null;
+const $ = id => document.getElementById(id);
+if (!supported()) el.innerHTML = '<p class="fallback">3D view needs WebGL, which this browser does not offer.</p>';
+else B = mount(el, { load: loadModel, creditHref: 'https://icutraining.org/legal.html#credits-3d', onError: () => { el.innerHTML = '<p class="fallback">The 3D view could not start on this device.</p>'; } });
+window.B = B;
+
+function caseFor() {
+  const c = JSON.parse(JSON.stringify(cur.c));
+  if (c.aneurysm) c.aneurysm.sah = $('sah').checked;
+  if (lobes) c.lobes = true;
+  if (strip) { c.strip = true; delete c.stripSide; }
+  return c;
+}
+// phones: the picks sit just above the 3D view; if the view is mostly off screen after a pick, bring it in
+function seeStage() {
+  const r = el.getBoundingClientRect();
+  if (innerWidth < 900 && (r.top < 0 || r.bottom > innerHeight + r.height * 0.25)) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function show() {
+  const T = TABS[tab];
+  $('picks').innerHTML = '';
+  T.items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.setAttribute('aria-pressed', String(it === cur));
+    b.addEventListener('click', () => { cur = it; show(); seeStage(); }); $('picks').appendChild(b);
+  });
+  $('sah-opt').hidden = tab !== 'sah';
+  $('card').innerHTML = '<h2>' + cur.title + '</h2><p class="sub">' + cur.sub + '</p><ul>' + cur.pts.map(p => '<li>' + p + '</li>').join('') + '</ul>';
+  $('key').innerHTML = '<h3>Key points</h3><ul>' + T.key.map(p => '<li>' + p + '</li>').join('') + '</ul><p class="src">' + T.src + '</p>';
+  $('legend').innerHTML = LEGEND[tab].map(([c, t]) => '<span><i style="background:' + c + '"></i>' + t + '</span>').join('');
+  if (B) B.setCase(caseFor());
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === (cur.c.focus === 'willis' ? 'bottom' : cur.c.focus))));
+}
+['stroke', 'sah', 'ich'].forEach(k => $('tab-' + k).addEventListener('click', () => {
+  tab = k; cur = TABS[k].items[0];
+  document.querySelectorAll('[role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.id === 'tab-' + k)));
+  show();
+}));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  if (B) B.focus(b.dataset.view);
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+// the toggles keep the user's view (setCase would turn the camera back to the case's view)
+$('t-lobes').addEventListener('click', e => { lobes = !lobes; e.currentTarget.setAttribute('aria-pressed', String(lobes)); if (B) B.showLobes(lobes); });
+$('t-strip').addEventListener('click', e => { strip = !strip; e.currentTarget.setAttribute('aria-pressed', String(strip)); if (B) B.showStrip(strip || cur.c.strip || false, strip ? null : cur.c.stripSide); });
+$('sah').addEventListener('change', () => { if (B) B.setCase(caseFor()); });
+show();
+</script>
+</body>
+</html>
