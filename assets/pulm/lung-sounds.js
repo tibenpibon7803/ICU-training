@@ -59,7 +59,21 @@
  *   Quiz: put a play button in a question's fig: '<button type="button" class="ls-qplay" data-clip="wheeze">' +
  *         '</button>' (filled in automatically: label, icon, progress bar).
  *
- * PUBLIC: window.LungSounds = { load, play, stop, audio(), setLoop, clips() }
+ * PUBLIC: window.LungSounds = { load, play, stop, audio(), setLoop, clips(), Player, Wave, makeOwner, playBtnHTML, fillCredit,
+ *   creditHTML, groupCredit }  (add-on packs such as assets/cardio/heart-sounds.js build on these).
+ *
+ * OTHER PAGES (options added for the heart assessment page; the lung page uses none of them and is unchanged):
+ *   clips.json  phases may also be 's' | 'd' (systole S1→S2 / diastole S2→S1: drawn as bands without a text label);
+ *               ticks?:[[t, label]] (e.g. 'S1', 'S2', 'S3': a short white tick + label at the top of the waveform);
+ *               sources[k].pop? (who was recorded, for the shared credit line; default 'children').
+ *   lsbar.legend  true = the lung key; a string (html) = your own key.
+ *   lsmap.views[].svg? (svg markup drawn instead of the chest), views[].vb? (its viewBox, default '0 0 220 240'),
+ *               lsmap.dotR? (dot radius, default 9), spot.more? (html shown under the spot name: best heard, what is normal
+ *               there), lsmap.hitFit? (true: tap circles never overlap), lsmap.buttons? (true: a row of spot buttons under
+ *               the picture, label spot.short || spot.sound), lsmap.ariaFull? (true: dot labels name the area + recording).
+ *   ticks: S1 / S2 white on label row 1; any other label (S3, S4, Click, OS) yellow on row 2 with a yellow outline over the burst.
+ *   lstable without any clip: no shared credit line.
+ *   lscards item.fig? (html, e.g. an svg) shown in place of the breath diagram.   lscompare.hint? (html) when no preset matches.
  */
 (function () {
   'use strict';
@@ -154,13 +168,13 @@
     LS.loopBtns = LS.loopBtns.filter(function (b) { return b.isConnected; });
     pressed(LS.loopBtns, function () { return LS.loop; });
   }
-  window.LungSounds = { load: load, play: play, stop: stop, audio: audio, setLoop: setLoop, clips: function () { return LS.meta; } };
 
   function base(data) { var b = (data.lsAudio && data.lsAudio.base) || '../../assets/audio/lung-sounds/'; load(b); return LS.ready; }
 
   /* ============================================================ waveform (canvas) + playhead */
   // n = no phases marked for this clip (real recording without a reliable in / out split): one neutral colour
-  var COL = { i: [116, 192, 252], e: [255, 192, 120], t: [190, 220, 255], x: [173, 181, 189], n: [150, 205, 235] };
+  var COL = { i: [116, 192, 252], e: [255, 192, 120], t: [190, 220, 255], x: [173, 181, 189], n: [150, 205, 235], s: [255, 150, 140], d: [126, 196, 250] };
+  var PHL = { i: 'Insp', e: 'Exp' };   // phases with a text label (s / d bands are explained by the S1 / S2 ticks)
   function phaseAt(ph, t) { if (!ph || !ph.length) return 'n'; for (var k = 0; k < ph.length; k++) if (t >= ph[k][0] && t < ph[k][1]) return ph[k][2]; return 'x'; }
   var EVN = { 'Fine Crackle': 'Fine crackle', 'Coarse Crackle': 'Coarse crackle', 'Rhonchi': 'Rhonchi', 'Wheeze': 'Wheeze', 'Stridor': 'Stridor',
     'Wheeze+Crackle': 'Wheeze + crackle', 'Normal': 'Normal' };
@@ -194,7 +208,7 @@
         g.fillStyle = 'rgba(' + c.join(',') + ',' + (p[2] === 't' ? 0.08 : 0.15) + ')';
         g.fillRect(x0, 0, x1 - x0, H);
         g.fillStyle = 'rgba(' + c.join(',') + ',0.95)'; g.fillRect(x0, 0, x1 - x0, 3);
-        if (x1 - x0 > 30 && p[2] !== 't') { g.font = '700 10px system-ui, sans-serif'; g.fillText(p[2] === 'i' ? 'Insp' : 'Exp', x0 + 4, 14); }
+        if (x1 - x0 > 30 && PHL[p[2]]) { g.font = '700 10px system-ui, sans-serif'; g.fillText(PHL[p[2]], x0 + 4, 14); }
       });
       // mirrored envelope, coloured by phase
       var env = m.env, n = env.length, mid = H / 2 + 5, amp = H / 2 - 9, bw = Math.max(1, w / n);
@@ -221,6 +235,22 @@
           for (var q = x, up = true; q < x1; q += st, up = !up) g.lineTo(Math.min(q + st, x1), yy + (up ? -3 : 3));
           g.stroke();
         }
+      });
+      // ticks (heart clips; lung clips have none): S1 / S2 = short white mark at the top + label on row 1. Any other
+      // label (S3, S4, Click, OS) = an extra sound: yellow mark, its own label row (row 2, so S1 / S2 never give way to it)
+      // and a yellow outline over the burst (about 20 ms before to 50 ms after the mark). A label is skipped only when it
+      // would overlap the one before it on the same row (only on very narrow players).
+      var last = [-99, -99];
+      g.font = '800 10.5px system-ui, sans-serif';
+      (m.ticks || []).forEach(function (tk) {
+        var x = X(tk[0]), xtra = tk[1] !== 'S1' && tk[1] !== 'S2', row = xtra ? 1 : 0, tw = g.measureText(tk[1]).width;
+        if (xtra) {
+          var bx0 = X(tk[0] - 0.02), bx1 = X(tk[0] + 0.05);
+          g.strokeStyle = 'rgba(255,214,102,.95)'; g.lineWidth = 1.3; g.strokeRect(bx0, 31, Math.max(3, bx1 - bx0), H - 34);
+          g.fillStyle = 'rgba(255,214,102,1)'; g.fillRect(x - 0.8, 0, 1.8, 8);
+        } else { g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(x - 0.6, 0, 1.4, 8); }
+        var lx = Math.min(x + 2, w - tw - 1);
+        if (lx - last[row] > 3) { g.fillStyle = xtra ? '#ffd666' : '#fff'; g.fillText(tk[1], lx, xtra ? 28 : 16); last[row] = lx + tw; }
       });
       // pitch map
       if (HP && m.spec) {
@@ -278,7 +308,7 @@
     var m = clipMeta(id), c = m && m.credit, src = c && LS.meta.sources && LS.meta.sources[c.src], q = short === 'q';
     if (!c || !src) return '';
     var s = 'Recording: ' + ext(src.url, src.short);
-    if (c.src === 'sprsound') s += (q ? '' : ' (' + esc(String(c.desc || 'child').split(',').slice(0, 2).join(',')) + ')') + ', ' + ext(src.licUrl, src.lic) + ', trimmed';
+    if (src.lic) s += (q ? '' : ' (' + esc(String(c.desc || 'child').split(',').slice(0, 2).join(',')) + ')') + ', ' + ext(src.licUrl, src.lic) + ', trimmed';
     else if (c.who && !q) s += ', contributed by ' + esc(c.who);
     if (c.demo) s += ' · <b>' + esc(c.demo) + '</b>';
     return s + (short ? '' : ' · <a href="#sound-credits">Sound credits</a>');
@@ -293,7 +323,7 @@
     var S = (LS.meta && LS.meta.sources) || {};
     var k = Object.keys(S);
     if (!k.length) return '';
-    return 'Recordings: ' + k.map(function (x) { var s = S[x]; return ext(s.url, s.short) + (s.lic ? ' (children), ' + ext(s.licUrl, s.lic) : ''); }).join('; ') +
+    return 'Recordings: ' + k.map(function (x) { var s = S[x]; return ext(s.url, s.short) + (s.lic ? ' (' + esc(s.pop || 'children') + '), ' + ext(s.licUrl, s.lic) : ''); }).join('; ') +
       ' · <a href="#sound-credits">Sound credits</a>';
   }
   function groupCredit(el, id, name) {
@@ -360,7 +390,7 @@
     host.classList.add('ls-bar');
     host.innerHTML = '<p class="ls-note">' + icon('phones') + '<span>' + B.text + '</span></p>' +
       '<button type="button" class="chip-b chip-sm ls-loop" aria-pressed="' + (LS.loop ? 'true' : 'false') + '">' + icon('loop') + esc(B.loop || 'Loop') + '</button>' +
-      (B.legend ? '<p class="ls-key"><b>Reading the picture:</b> height = loudness · bottom strip = pitch (↑ high) · white line = now playing · ' +
+      (typeof B.legend === 'string' ? '<p class="ls-key">' + B.legend + '</p>' : B.legend ? '<p class="ls-key"><b>Reading the picture:</b> height = loudness · bottom strip = pitch (↑ high) · white line = now playing · ' +
         '<span class="ls-k ls-k-i">Insp</span> <span class="ls-k ls-k-e">Exp</span> = breathing phase (only where it is clear in the recording) · ' +
         '<span class="ls-k ls-k-v">yellow bar</span> = a breath that SPRSound experts labelled with this sound</p>' : '');
     var b = $('.ls-loop', host); LS.loopBtns.push(b);
@@ -376,7 +406,8 @@
   }
 
   /* ============================================================ lsmap: where to listen */
-  function torso(view) {
+  function torso(view, v) {
+    if (v && v.svg) return v.svg;
     if (view === 'side') {
       return '<path class="ls-body" d="M96 8 Q118 6 120 26 L124 44 Q160 52 168 92 Q176 150 166 236 H66 Q54 160 58 110 Q60 60 92 44 Z"/>' +
         '<path class="ls-lung" d="M98 50 Q130 44 150 80 Q162 120 160 190 Q130 200 80 186 Q72 140 78 96 Q82 62 98 50 Z"/>' +
@@ -410,9 +441,9 @@
     var view = M.views[0].id, sel = null;
     host.classList.add('ls-map');
     host.innerHTML = (M.intro ? '<p class="hz-intro">' + M.intro + '</p>' : '') +
-      '<div class="card ls-map-c"><div class="seg seg-sm ls-views" role="group" aria-label="Chest view">' + M.views.map(function (v) {
+      '<div class="card ls-map-c">' + (M.views.length > 1 ? '<div class="seg seg-sm ls-views" role="group" aria-label="Chest view">' + M.views.map(function (v) {
         return '<button type="button" class="seg-b" data-v="' + esc(v.id) + '" aria-pressed="false"><b>' + esc(v.label) + '</b></button>';
-      }).join('') + '</div><div class="ls-map-g"><figure class="ls-map-f"><svg class="ls-chest" viewBox="0 0 220 240" role="group" aria-label="Chest map"></svg><figcaption class="fine ls-map-vn"></figcaption></figure>' +
+      }).join('') + '</div>' : '') + '<div class="ls-map-g"><figure class="ls-map-f"><svg class="ls-chest" viewBox="0 0 220 240" role="group" aria-label="Chest map"></svg><figcaption class="fine ls-map-vn"></figcaption></figure>' +
       '<div class="ls-map-s"><div class="ls-map-i" aria-live="polite"></div><div class="ls-map-p"></div>' +
       (M.ladder ? '<p class="ls-ladder">' + M.ladder + '</p>' : '') +
       (M.legend ? '<ul class="ls-mleg" aria-label="Dot key">' + M.legend.map(function (l) {
@@ -423,14 +454,35 @@
     pw.insertAdjacentHTML('afterend', '<p class="ls-norec ls-map-nr" hidden></p>');
     var btn = $('.ls-play', pw), wv = Wave($('.ls-wvh', pw), { clip: null, h: 54, pitch: false });
     var own = makeOwner(btn, wv, 'the sound at this spot', info), nr = $('.ls-map-nr', host), cr = $('.ls-cr', pw);
+    info.insertAdjacentHTML('afterend', '<div class="ls-map-m" hidden></div>');
+    var mo = $('.ls-map-m', host), sb = null;
+    if (M.buttons) { $('.ls-map-f', host).insertAdjacentHTML('beforeend', '<div class="ls-sbs" role="group" aria-label="Listening spots"></div>'); sb = $('.ls-sbs', host); }
     function cur() { return M.views.filter(function (v) { return v.id === view; })[0]; }
+    // hit circle: R + 8; with hitFit, never more than half the distance to the nearest other spot (no overlapping targets)
+    function hitR(v, p, R) {
+      var r = R + 8;
+      if (M.hitFit) v.spots.forEach(function (q) { if (q !== p) r = Math.min(r, Math.hypot(q.x - p.x, q.y - p.y) / 2 - 0.5); });
+      return Math.max(R, r);
+    }
+    function aria(p) {
+      return M.ariaFull ? esc(p.n) + ', ' + esc(p.sound) + ', ' + esc(p.where) + (p.clip ? ', plays a recording' : ', no recording')
+        : 'Spot ' + esc(p.n) + ': ' + esc(p.where);
+    }
     function render() {
       var v = cur();
-      svg.innerHTML = torso(view) + v.spots.map(function (p, i) {
-        return '<g class="ls-dot" data-i="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="Spot ' + esc(p.n) + ': ' + esc(p.where) + '">' +
-          '<circle class="ls-dot-h" cx="' + p.x + '" cy="' + p.y + '" r="17"/><circle class="ls-dot-c ls-dot-' + esc(p.type || p.clip) + '" cx="' + p.x + '" cy="' + p.y + '" r="9"/>' +
+      var R = M.dotR || 9;
+      svg.setAttribute('viewBox', v.vb || '0 0 220 240');
+      svg.innerHTML = torso(view, v) + v.spots.map(function (p, i) {
+        return '<g class="ls-dot" data-i="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + aria(p) + '">' +
+          '<circle class="ls-dot-h" cx="' + p.x + '" cy="' + p.y + '" r="' + hitR(v, p, R) + '"/><circle class="ls-dot-c ls-dot-' + esc(p.type || p.clip) + '" cx="' + p.x + '" cy="' + p.y + '" r="' + R + '"/>' +
           '<text x="' + p.x + '" y="' + (p.y + 3.6) + '" text-anchor="middle">' + esc(p.n) + '</text></g>';
       }).join('');
+      if (sb) {   // row of big spot buttons under the picture (same action as the dots; easy to hit on a phone)
+        sb.innerHTML = v.spots.map(function (p, i) {
+          return '<button type="button" class="ls-sb" data-i="' + i + '" aria-pressed="false" aria-label="' + aria(p) + '"><b>' + esc(p.n) + '</b>' + esc(p.short || p.sound) + '</button>';
+        }).join('');
+        $$('.ls-sb', sb).forEach(function (b) { b.addEventListener('click', function () { pick(+b.dataset.i, true); }); });
+      }
       $('.ls-map-vn', host).innerHTML = v.note || '';
       pressed($$('.ls-views .seg-b', host), function (b) { return b.dataset.v === view; });
       $$('.ls-dot', svg).forEach(function (g) {
@@ -444,7 +496,9 @@
       var v = cur(), p = v.spots[i], same = sel === view + i;
       sel = view + i;
       $$('.ls-dot', svg).forEach(function (g) { var on = +g.dataset.i === i; g.classList.toggle('on', on); g.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      if (sb) pressed($$('.ls-sb', sb), function (b) { return +b.dataset.i === i; });
       info.innerHTML = '<span class="ls-map-n">' + esc(p.n) + '</span><span><b>' + esc(p.sound) + '</b><small>' + esc(p.where) + (p.lobe ? ' · ' + esc(p.lobe) : '') + '</small></span>';
+      mo.innerHTML = p.more || ''; mo.hidden = !p.more;
       own.label = p.sound + ', ' + p.where;
       if (!same) { if (LS.cur && LS.cur.owner === own) stop(); if (p.clip) wv.set(p.clip); own.state('stop'); }
       own.clip = p.clip || null;
@@ -475,8 +529,8 @@
         (it.variants ? '<div class="seg seg-sm ls-var" role="group" aria-label="Version of ' + esc(it.name) + '">' + it.variants.map(function (v, k) {
           return '<button type="button" class="seg-b" data-k="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '"><b>' + esc(v.label) + '</b></button>';
         }).join('') + '</div><p class="ls-vn fine" aria-live="polite">' + (it.variants[0].note || '') + '</p>' : '') +
-        ((it.chips || it.diag) ? '<div class="ls-meta">' + (it.chips ? '<ul class="ls-chips">' + it.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-          (it.diag ? diagSVG(it.diag, it.name + ' diagram: inspiration ' + it.diag.i + ', expiration ' + it.diag.e + (it.diag.gap ? ', with a pause between' : '')) : '') + '</div>' : '') +
+        ((it.chips || it.diag || it.fig) ? '<div class="ls-meta">' + (it.chips ? '<ul class="ls-chips">' + it.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+          (it.fig ? it.fig : it.diag ? diagSVG(it.diag, it.name + ' diagram: inspiration ' + it.diag.i + ', expiration ' + it.diag.e + (it.diag.gap ? ', with a pause between' : '')) : '') + '</div>' : '') +
         (it.rows && it.rows.length ? dl(it.rows) : '') +
         (it.flag ? '<p class="ls-flag">' + icon('warn') + '<span>' + it.flag + '</span></p>' : '') +
         (it.more && it.more.length ? '<details class="ls-more"' + (narrow ? '' : ' open') + '><summary>More: ' + esc(it.more.map(function (r) { return r[0].toLowerCase(); }).join(', ')) + '</summary>' + dl(it.more) + '</details>' : '') +
@@ -535,7 +589,7 @@
     });
     function diffText() {
       var p = C.presets.filter(function (x) { return (x.a === a && x.b === b) || (x.a === b && x.b === a); })[0];
-      $('.ls-ab-d', host).innerHTML = p ? p.diff : 'Listen for: <b>continuous or popping?</b> · <b>high or low pitch?</b> · <b>inspiration or expiration?</b> Then look at the pitch maps.';
+      $('.ls-ab-d', host).innerHTML = p ? p.diff : C.hint ? C.hint : 'Listen for: <b>continuous or popping?</b> · <b>high or low pitch?</b> · <b>inspiration or expiration?</b> Then look at the pitch maps.';
       pressed($$('.ls-pre .chip-b', host), function (x) { var q = C.presets[+x.dataset.i]; return q === p; });
     }
     function apply() {
@@ -597,7 +651,7 @@
         r.cells.map(function (c, k) { return '<td' + (k ? (c === '—' ? ' class="ls-te"' : '') : ' class="ls-tm"') + ' data-l="' + esc(T.cols[k + 1] || '') + '">' + c + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table></div>' + (T.note ? '<p class="fine">' + T.note + '</p>' : '') + '<p class="ls-cr ls-tbl-cr" aria-live="polite" hidden></p>';
     var cr = $('.ls-tbl-cr', host);
-    groupCredit(cr);
+    if (T.rows.some(function (r) { return r.clip; })) groupCredit(cr); else cr.parentNode.removeChild(cr);   // no sounds: no credit line
     $$('.ls-play', host).forEach(function (b) {
       var r = T.rows[+b.dataset.i], o = makeOwner(b, null, r.name);
       b.addEventListener('click', function () { groupCredit(cr, r.clip, r.name); play(o, r.clip); });
@@ -710,7 +764,7 @@
           if (!c || !s) return '';
           return '<tr><th scope="row">' + esc(it.name) + '</th><td>' + ext(c.file, '“' + c.title + '”') + ', ' + esc(s.short) +
             (c.who ? '; contributor: ' + esc(c.who) : '') + (c.desc ? ' (' + esc(c.desc) + ')' : '') +
-            (c.ann ? '; ' + ext(c.ann, 'expert annotation') : '') + '</td><td>' +
+            (c.ann ? '; ' + ext(c.ann, c.annLabel || 'expert annotation') : '') + '</td><td>' +
             (s.lic ? ext(s.licUrl, s.lic) : 'theSimTech permission (non-commercial use)') + '</td><td>' + esc(c.changes) + '</td></tr>';
         }).join('') + '</tbody></table></div>' + (C.norec ? '<p>' + C.norec + '</p>' : '') + (C.note ? '<p class="refs-note">' + C.note + '</p>' : '');
     }
@@ -740,6 +794,10 @@
     play(fillQ(b), b.getAttribute('data-clip'));
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && LS.el && !LS.el.paused) LS.el.pause(); });
+
+  window.LungSounds = { load: load, play: play, stop: stop, audio: audio, setLoop: setLoop, clips: function () { return LS.meta; },
+    Player: Player, Wave: Wave, makeOwner: makeOwner, playBtnHTML: playBtnHTML, fillCredit: fillCredit, creditHTML: creditHTML, groupCredit: groupCredit,
+    base: base, current: function () { return LS.cur; } };
 
   S.register('lsbar', Bar, 'lsbar');
   S.register('lsindex', Index, 'lsindex');

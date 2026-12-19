@@ -1,0 +1,77 @@
+/* HeartSoundsUI styles (assets/cardio/heart-sounds.js). Loaded after assets/pulm/lung-sounds.css. Phone first. */
+
+/* ---------- timing glyph (cards) */
+.hs-glyph { width: 150px; height: 58px; flex: none; }
+.hs-gb { stroke: #c3cfdc; stroke-width: 1; }
+.hs-b { fill: #7c8ea3; }
+.hs-hc { fill: #c92a2a; }
+.hs-m.hs-hc { fill: rgba(201,42,42,.55); stroke: #c92a2a; stroke-width: 1; stroke-linejoin: round; }
+.hs-gt { font-size: 10.5px; font-weight: 800; fill: var(--muted); }
+.hs-gl { font-size: 10px; font-weight: 800; fill: var(--muted); letter-spacing: .04em; }
+.hs-gsys { fill: rgba(255,150,140,.13); }
+
+/* ---------- chest map (heart) */
+.hs-rib { fill: none; stroke: #e3c6a8; stroke-width: 1.3; }
+.hs-mcl { stroke: #c9a47f; stroke-width: 1; stroke-dasharray: 3 3; }
+.hs-heart { fill: rgba(232,89,89,.2); stroke: #d9534f; stroke-width: 1.6; }
+.hs-sep { fill: none; stroke: rgba(217,83,79,.55); stroke-width: 1.1; stroke-dasharray: 3 2; }
+.hs-ves { fill: none; stroke: rgba(217,83,79,.6); stroke-width: 5; stroke-linecap: round; }
+.hs-ics { font-size: 9.5px; font-weight: 800; fill: #7a5c3e; }
+.ls-dot-c.ls-dot-hs { stroke: #0b2545; stroke-width: 2.2; }
+.ls-dot.on .ls-dot-c.ls-dot-hs { fill: #c92a2a; stroke: #7a1414; }
+.ls-dot.on .ls-dot-h { fill: rgba(201,42,42,.16); }
+.ls-map-m b { color: var(--ink); }
+
+/* ---------- heartbeat timeline */
+.hs-tl-c { padding: 12px; display: grid; gap: 10px; }
+.hs-tl-svg { width: 100%; height: auto; display: block; max-width: 720px; margin: 0 auto; }
+.hs-sys { fill: rgba(255,150,140,.12); }
+.hs-span { fill: rgba(201,42,42,.14); stroke: rgba(201,42,42,.5); stroke-width: 1; }
+.hs-guide { stroke: #9fb3c8; stroke-width: 1; stroke-dasharray: 3 3; }
+.hs-ph { font-size: 12px; font-weight: 900; fill: #8a1c1c; letter-spacing: .03em; }
+.hs-rl { font-size: 11px; font-weight: 800; fill: var(--muted); }
+.hs-wl { font-size: 11px; font-weight: 800; fill: #237032; }
+.hs-sl { font-size: 12px; font-weight: 900; fill: var(--ink); }
+.hs-tl-ph { stroke: #0b2545; stroke-width: 2; }
+.hs-ecg { fill: none; stroke: #2b8a3e; stroke-width: 1.8; stroke-linejoin: round; }
+.hs-pulse { fill: none; stroke: #1565c0; stroke-width: 1.8; }
+.hs-tl-chips { display: grid; gap: 6px; }
+.hs-tl-g { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hs-tl-gl { flex: 0 0 100%; font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+@media (min-width: 720px) { .hs-tl-gl { flex: 0 0 auto; min-width: 96px; } }
+.hs-tl-b { min-height: 44px; }
+.hs-tl-b[aria-pressed="true"] { background: #c92a2a; border-color: #c92a2a; color: #fff; }
+/* phones: one horizontally scrolling row per group (a chip cut off at the edge = scroll hint), so the diagram, the chips and
+   the MEANS box fit on one screen */
+@media (max-width: 719px) {
+  .hs-tl-c { gap: 8px; }
+  .hs-tl-g { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .hs-tl-g > * { flex: none; }
+  .hs-tl-gl { flex: none; min-width: 0; font-size: .66rem; }
+  .hs-tl-chips { gap: 4px; }
+}
+.hs-tl-d { display: grid; gap: 8px; border-top: 1px solid #edf1f6; padding-top: 10px; }
+.hs-tl-h { font-size: 1.1rem; margin: 0; }
+.hs-tl-w { margin: 0 !important; font-size: .95rem; }
+.hs-tl-d .btn { justify-self: start; }
+
+/* ---------- split S2 */
+.hs-split-c { display: grid; gap: 6px; }
+.hs-split-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hs-split-svg { width: 100%; max-width: 420px; height: auto; display: block; }
+.hs-a2 { fill: #c92a2a; }
+.hs-p2 rect { fill: #1565c0; }
+.hs-p2 { transition: transform .35s ease; }
+.hs-split-b[aria-pressed="true"] { background: #1565c0; color: #fff; }
+.hs-split-t { margin: 0 !important; font-size: .94rem; }
+@media (prefers-reduced-motion: reduce) { .hs-p2 { transition: none; } }
+.hs-k-s { background: rgb(255,150,140); } .hs-k-d { background: rgb(126,196,250); }
+@media (max-width: 600px) { .ls-tbl td.ls-tm { white-space: normal; } }
+/* map player: the credit line goes under the waveform (full width for the waveform, as in the card players) */
+.ls-map .ls-map-p { flex-wrap: wrap; }
+.ls-map .ls-map-p > .ls-wvh { flex: 1 1 0; }
+.ls-map .ls-map-p .ls-cr { flex: 1 1 100%; }   /* longer "Means" text (grade table) wraps on phones */
+.ls-tbl tbody th.ls-t0 { white-space: normal; overflow-wrap: break-word; }
+.hs-k-x { background: #ffd666; }
+/* wide screens: the timeline svg is drawn up to 720 px wide, so its labels need less than on a phone */
+@media (min-width: 720px) { .hs-ph { font-size: 10px; } .hs-rl, .hs-wl { font-size: 9px; } .hs-sl { font-size: 10px; } }

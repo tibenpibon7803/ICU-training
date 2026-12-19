@@ -21,7 +21,8 @@
     endLinks: [{ label: 'Related: Cardiac catheterization (after PCI)', href: 'cardiac-catheterization.html', icon: 'vessel' },
       { label: 'Related: Conduction defects (LBBB, bundle branch blocks)', href: 'conduction-defects.html', icon: 'ecg' },
       { label: 'Related: Structural heart defects (papillary muscle rupture, VSR, murmurs)', href: 'structural-heart-defects.html', icon: 'heart' },
-      { label: 'Related: Cardiac infection and inflammation (pericarditis vs STEMI)', href: 'cardiac-infection-inflammation.html', icon: 'heart' }]
+      { label: 'Related: Cardiac infection and inflammation (pericarditis vs STEMI)', href: 'cardiac-infection-inflammation.html', icon: 'heart' },
+      { label: 'Skill: Heart assessment (new murmur, S4, pericardial rub)', href: 'heart-assessment.html', icon: 'steth' }]
   };
 
   /* ---------- page shell ---------- */

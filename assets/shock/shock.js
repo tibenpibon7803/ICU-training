@@ -92,7 +92,7 @@
  *   journey   { src (iframe URL, e.g. 'journey-x.html?embed=1'), title, href? (full-screen page; default = src
  *               without ?embed), caption? (html), aspect?:{narrow:'9:16', wide:'16:9'}, maxVh? (default 85),
  *               openLabel? }   Lazy-loaded <iframe>; src is set only after the host page has loaded.
- *   exam      { title?, source? (text), groups:[{label, icon?, items:[text]}] }  (test-plan chips)
+ *   exam      { title?, source? (text), groups:[{label, icon?, items:[text | {text, href} (chip is a link)]}] }  (test-plan chips)
  *   refs      { list:[text], note? (text), disclaimer }
  *   Overview types items: {name, icon, line, href?, badge? (link badge text, default 'Open')}
  *   Overview page: scale (data.scale: normal/shock/formula html), types, circuit, profiles, guess (data.profiles)
@@ -1936,7 +1936,9 @@
     host.innerHTML = '<h3 class="exam-h">' + icon('target') + esc(E.title || 'On the exam') + '</h3>' +
       '<div class="exam-g">' + E.groups.map(function (g) {
         return '<div class="exam-row"><span class="exam-l">' + icon(g.icon || 'list') + esc(g.label) + '</span><ul class="exam-c">' +
-          g.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+          g.items.map(function (x) {
+            return typeof x === 'string' ? '<li>' + esc(x) + '</li>' : '<li class="exam-a"><a href="' + esc(x.href) + '">' + esc(x.text) + '<span aria-hidden="true"> →</span></a></li>';
+          }).join('') + '</ul></div>';
       }).join('') + '</div>' + (E.source ? '<p class="exam-src">' + esc(E.source) + '</p>' : '');
   }
 

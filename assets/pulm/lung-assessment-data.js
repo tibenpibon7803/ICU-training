@@ -5,7 +5,7 @@
  * Sound first: recordings (tools/lungsounds/prepare_real.py → assets/audio/lung-sounds/) from theSimTech Clinical Audio
  * Database (non-commercial permission; the source does not state how each clip was made; the cystic fibrosis clip is a
  * patient recording contributed by Alda Marques) and SPRSound (children's patient recordings, CC BY 4.0), each credited
- * under its player (cards, map, compare, guide, table, matrix, quiz) and in lscredits. No synthesized audio.
+ * under its player (cards, map, compare, guide, table, matrix, quiz) and in lscredits. This site generates no audio of its own.
  * No free real recording exists here for bronchial / bronchovesicular sounds or percussion: those are shown, not played.
  * Clinical source of truth: Bohadana, NEJM 2014 (mechanisms of crackles / wheezes); Pasterkamp, ERJ 2016
  * (ERS nomenclature: fine / coarse crackle, wheeze, rhonchus = low-pitched wheeze, stridor, pleural friction rub);
@@ -27,7 +27,8 @@
     endLinks: [
       { label: 'Related: ARDS (crackles, P/F ratio, proning)', href: 'ards.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax: absent sounds, hyperresonance)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
-      { label: 'Related: Heart failure (crackles at the bases, pulmonary edema)', href: '../cardiovascular/heart-failure.html', icon: 'heart' }
+      { label: 'Related: Heart failure (crackles at the bases, pulmonary edema)', href: '../cardiovascular/heart-failure.html', icon: 'heart' },
+      { label: 'Skill: Heart assessment (heart sounds and murmurs)', href: '../cardiovascular/heart-assessment.html', icon: 'steth' }
     ]
   };
 
@@ -51,7 +52,7 @@
     ]
   };
 
-  D.lsbar = { text: '<b>Recordings: theSimTech Clinical Audio Database and SPRSound (children’s patient recordings). No synthesized sounds. Use headphones; recordings vary.</b> One sound plays at a time; tap again to pause. Credits under each player and <a href="#sound-credits">below</a>.', loop: 'Loop',
+  D.lsbar = { text: '<b>Recordings: theSimTech Clinical Audio Database and SPRSound (children’s patient recordings). Use headphones; recordings vary.</b> One sound plays at a time; tap again to pause. Credits under each player and <a href="#sound-credits">below</a>.', loop: 'Loop',
     legend: true };   // "how to read the picture" key: Insp / Exp bands, height = loudness, pitch strip, playhead, tick marks
 
   /* quick index: "I hear ..." → the card that says what it means */

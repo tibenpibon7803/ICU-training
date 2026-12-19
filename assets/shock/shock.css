@@ -735,6 +735,10 @@ footer.wrap { padding-bottom: 40px; }
 .exam-l .ico { width: 18px; height: 18px; color: #5f3dc4; flex: none; }
 .exam-c { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .exam-c li { padding: 4px 10px; border-radius: 999px; background: #f3f0ff; border: 1px solid #d0bfff; color: #3b2a80; font-size: .82rem; font-weight: 650; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
+.exam-c li.exam-a { padding: 0; }
+.exam-c li.exam-a a { display: flex; align-items: center; min-height: 44px; padding: 4px 12px; border-radius: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.exam-c li.exam-a a:hover { background: #e5dbff; }
+.exam-c li.exam-a a span { flex: none; margin-left: 4px; text-decoration: none; }
 .exam-src { margin: 0 !important; font-size: .78rem; color: var(--muted); }
 @media (max-width: 720px) { .exam-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .exam-l { padding-top: 0; } }
 

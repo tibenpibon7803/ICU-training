@@ -70,6 +70,9 @@
       "bullets": ["P/F ratio: Berlin & 2024 global definition", "6 mL/kg PBW, plateau & driving pressure, proning", "Guided ventilator simulator + 3D journey"] },
     { "name": "lung-assessment", "area": "Respiratory · Skill", "accent": "#1565c0",
       "title": "Lung sounds & percussion",
-      "bullets": ["Normal first, then crackles, wheeze, rhonchi, stridor & rub", "Hear it + see it: waveforms, A/B compare, decision guide", "Percussion notes, findings by condition + listening quiz"] }
+      "bullets": ["Normal first, then crackles, wheeze, rhonchi, stridor & rub", "Hear it + see it: waveforms, A/B compare, decision guide", "Percussion notes, findings by condition + listening quiz"] },
+    { "name": "heart-assessment", "area": "Cardiovascular · Skill", "accent": "#d32f2f",
+      "title": "Heart sounds & murmurs",
+      "bullets": ["Where to listen: 5 spots, bell or diaphragm", "Heartbeat timeline: ECG + pulse + every sound", "S3, S4, clicks, snaps & murmurs + listening quiz"] }
   ]
 }

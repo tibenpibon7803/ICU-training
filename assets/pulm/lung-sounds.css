@@ -50,7 +50,8 @@
 .ls-ch { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
 .ls-ch h3 { font-size: 1.18rem; }
 .ls-tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--sev-t); }
-.ls-sev-normal .ls-tag, .ls-sev-normal .ls-means { color: #237032; }   /* SEV_T.normal is 4.37:1 at this size: darker here (>= 5:1) */
+.ls-sev-normal .ls-tag, .ls-sev-normal .ls-means { color: #237032; }
+.ls-sev-moderate .ls-means { color: #9a4f00; }   /* --mod-t (#b35c00) is about 4.4:1 on the tinted box: darker here (>= 5:1) */   /* SEV_T.normal is 4.37:1 at this size: darker here (>= 5:1) */
 .ls-emg { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; background: #c92a2a; color: #fff; font-size: .7rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
 .ls-emg .ico { width: 13px; height: 13px; }
 .hz-t .ls-emg { margin-top: 4px; align-self: flex-start; }
@@ -123,6 +124,13 @@
 .ls-mleg svg { width: 18px; height: 18px; }
 .ls-lmd summary { cursor: pointer; font-weight: 800; font-size: .88rem; color: var(--brand); min-height: 44px; display: flex; align-items: center; }
 .ls-map-vn { margin-top: 4px; }
+/* lsmap.buttons: a row of spot buttons under the picture (44 px targets) */
+.ls-sbs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.ls-sb { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 5px; border-radius: 999px; border: 1.5px solid #c3cfdc; background: #fff; color: var(--ink); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.ls-sb b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #eef3f8; font-weight: 900; }
+.ls-sb[aria-pressed="true"] { border-color: #c92a2a; background: #fff5f5; }
+.ls-sb[aria-pressed="true"] b { background: #c92a2a; color: #fff; }
+.ls-sb:focus-visible { outline: 3px solid #1565c0; outline-offset: 2px; }
 
 /* ---------- tell them apart: three separate blocks, each with a heading */
 .ls-ab, .ls-guide, .ls-tbl { margin-top: 18px; }
@@ -135,7 +143,7 @@
 .ls-ab-row { display: grid; gap: 6px; margin-top: 10px; }
 .ls-ab-s { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ls-ab-k { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 900; flex: none; }
-.ls-ab-row[data-k="B"] .ls-ab-k { background: #e8590c; }
+.ls-ab-row[data-k="B"] .ls-ab-k { background: #c2410c; }   /* white text >= 5:1 */
 .ls-ab-s select { flex: 1 1 0; min-width: 0; width: 100%; text-overflow: ellipsis; min-height: 44px; font: inherit; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); max-width: 100%; }
 .ls-ab-ctl { margin-top: 12px; }
 .ls-ab-go[aria-pressed="true"] { background: #c92a2a; }
@@ -287,3 +295,8 @@
 }
 .ls-crt th, .ls-crt td { white-space: normal; }
 @media (max-width: 600px) { .ls-crt, .ls-crt tbody, .ls-crt tr { width: 100%; } .ls-crw { overflow-x: visible; } }
+
+/* ---------- options used by other pages (heart assessment): spot detail under the map */
+.ls-map-m { font-size: .9rem; line-height: 1.45; display: grid; gap: 4px; }
+.ls-map-m p { margin: 0 !important; }
+.ls-norec[hidden], .ls-map-m[hidden], .ls-map-p[hidden] { display: none; }

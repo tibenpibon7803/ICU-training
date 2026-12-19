@@ -52,7 +52,8 @@
       { label: 'Related: Cardiomyopathy (HOCM murmur vs AS)', href: 'cardiomyopathy.html#hocm', icon: 'heart' },
       { label: 'Related: Heart failure', href: 'heart-failure.html', icon: 'heart' },
       { label: 'Related: Cardiogenic shock (IABP, MCS)', href: '../shock/cardiogenic.html#mcs', icon: 'pump' },
-      { label: 'Related: Cardiac infection and inflammation (endocarditis)', href: 'cardiac-infection-inflammation.html', icon: 'heart' }
+      { label: 'Related: Cardiac infection and inflammation (endocarditis)', href: 'cardiac-infection-inflammation.html', icon: 'heart' },
+      { label: 'Skill: Heart assessment (hear the murmurs, S3, S4, clicks, snaps)', href: 'heart-assessment.html', icon: 'steth' }
     ]
   };
 

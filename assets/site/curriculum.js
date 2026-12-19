@@ -86,7 +86,10 @@
         T('15', 'Vascular disorders (e.g., arterial/venous stenosis)', 'quick', 'vascular-disorders', ['PAD', 'DVT', 'peripheral arterial disease', 'peripheral artery disease', 'carotid stenosis', 'arterial stenosis', 'venous stenosis', 'arterial vs venous', 'arterial ulcer', 'venous ulcer', 'venous insufficiency', 'chronic venous disease', 'claudication', 'intermittent claudication', 'rest pain', 'ABI', 'ankle-brachial index', 'acute limb ischemia', 'ALI', '6 Ps', 'deep vein thrombosis', 'Virchow triad', 'Wells score', 'phlegmasia', 'phlegmasia cerulea dolens', 'TIA', 'amaurosis fugax', 'carotid bruit', 'renal artery stenosis', 'RAS', 'renovascular hypertension'],
           live('modules/cardiovascular/vascular-disorders.html')),
         T('16', 'Vascular interventions (e.g., stents, fem-pop bypass, carotid endarterectomy)', 'quick', 'vascular-interventions', ['stent', 'fem-pop', 'fem-pop bypass', 'CEA', 'carotid endarterectomy', 'CAS', 'carotid stent', 'PTA', 'angioplasty', 'EVAR', 'bypass graft', 'compartment syndrome'],
-          live('modules/cardiovascular/vascular-interventions.html'))
+          live('modules/cardiovascular/vascular-interventions.html')),
+        // supplementary skill (not a numbered test-plan item): supports the Cardiovascular topics above
+        T(null, 'Heart assessment: heart sounds and murmurs', 'standard', 'heart-assessment', ['heart sounds', 'S1', 'S2', 'S3', 'S4', 'gallop', 'ventricular gallop', 'atrial gallop', 'murmur', 'heart murmur', 'holosystolic', 'pansystolic', 'systolic murmur', 'diastolic murmur', 'diastolic rumble', 'opening snap', 'ejection click', 'split S2', 'split S1', 'auscultation', "Erb's point", 'Erbs point', 'apex', 'PMI', 'point of maximal impulse', 'aortic area', 'pulmonic area', 'tricuspid area', 'mitral area', 'pericardial friction rub', 'murmur grade', 'bell', 'diaphragm', 'stethoscope', 'cardiac exam', 'Kentucky', 'Tennessee'],
+          { skill: true, href: 'modules/cardiovascular/heart-assessment.html', status: 'live' })
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',

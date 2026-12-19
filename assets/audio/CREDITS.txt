@@ -17,7 +17,7 @@ Narration scripts: ICU Training. Regenerate with: bash assets/audio/generate_nar
 Lung sound recordings (lung assessment skill page)
 - assets/audio/lung-sounds/*.mp3 + clips.json  (page: modules/pulmonary/lung-assessment.html; credits shown under every
   player and in the page's "Sound credits" block; see also legal.html#credits-lung)
-Recordings from two third-party sources (no synthesized audio), used for free, non-commercial education. ICU Training is
+Sounds from two third-party sources (this site generates none of its own), used for free, non-commercial education. ICU Training is
 free, has no ads and is non-commercial. theSimTech does not state how each lung clip was made (the cystic fibrosis clip is a
 patient recording contributed by Alda Marques); SPRSound clips are patient recordings of children. Changes made by ICU
 Training (every clip): trimmed to a few breaths, high-pass filtered, faded in/out, loudness-normalized, converted to mono MP3
@@ -58,3 +58,51 @@ Training (every clip): trimmed to a few breaths, high-pass filtered, faded in/ou
                              left posterior chest; annotated "Fine Crackle")
    - rhonchi.mp3          <- Detection/valid_detection_wav/64726697_4.1_0_p3_831.wav (0.50-9.20 s; child 4.1 years,
                              right posterior chest; annotated "Rhonchi")
+
+Heart sound recordings (heart assessment skill page)
+- assets/audio/heart-sounds/*.mp3 + clips.json  (page: modules/cardiovascular/heart-assessment.html; credits shown under every
+  player and in the page's "Sound credits" block; see also legal.html#credits-heart)
+Sounds from two third-party sources, used for free, non-commercial education. ICU Training is free, has no ads and is
+non-commercial. ICU Training did not synthesize any sound or change it beyond the steps below. theSimTech does not state how
+its heart clips were made (each repeats one identical beat); CirCor clips are patient recordings of children and young people. Changes made by ICU Training (every clip): trimmed to whole heartbeats (so the page's
+Loop plays on without a jump), high-pass filtered, faded in/out, loudness-normalized, converted to mono MP3 (22.05 kHz,
+64 kbps); CirCor clips also resampled from 4 kHz; gently peak-limited where marked [limited]. S1 / S2 marks on the waveforms:
+measured from the regular timing of the theSimTech clips; from the dataset's own S1 / S2 segmentation for CirCor (a mark
+more than 40 ms ahead of its sound's peak is moved to 40 ms before it). High-pass filter: 20 Hz (theSimTech), 25 Hz (CirCor).
+Reproduce with: python3 tools/heartsounds/prepare_real.py (downloads the originals, checks their SHA-256, trims by the listed times).
+No recording is used for aortic regurgitation or a pericardial friction rub (shown as diagrams and text).
+
+1) theSimTech Clinical Audio Database — https://www.thesimtech.org/av-stimuli/audio/
+   Healthcare Simulation Institute / Healthcare Simulation Middle East (non-profit organizations).
+   Permission (from that page): "No attribution is required for non-commercial use by individuals and higher education
+   institutions. Attribution on a public page and declaration of non-commercial intent is required for non-commercial use
+   by commercial entities. For commercial use, drop us a note." We credit them anyway; our use is non-commercial.
+   Files: https://www.thesimtech.org/wp-content/uploads/2024/05/<file> (4 whole heartbeats each)
+   - split-s1.mp3          <- Heart-NormalSplitS1.mp3 (0.72-3.93 s)
+   - split-s2.mp3          <- Heart-NormalSplitSecondSound.mp3 (0.73-3.97 s)
+   - s3.mp3                <- Heart-S3.mp3 (0.72-3.96 s)
+   - s4.mp3                <- Heart-S4.mp3 (0.73-3.96 s)
+   - ejection-click.mp3    <- Heart-EjectionClick.mp3 (1.20-4.41 s)
+   - opening-snap.mp3      <- Heart-OpeningSnap.mp3 (0.74-3.96 s)
+   - early-systolic.mp3    <- Heart-EarlySystolicMurmur.mp3 (0.75-3.98 s)
+   - late-systolic.mp3     <- Heart-LateSystolicMurmur.mp3 (0.56-3.79 s)
+   - pansystolic.mp3       <- Heart-PansystolicMurmur.mp3 (0.72-3.94 s)
+   - diastolic-rumble.mp3  <- Heart-DiastolicRumble.mp3 (1.09-4.31 s)
+
+2) The CirCor DigiScope Phonocardiogram Dataset, version 1.0.3 — https://physionet.org/content/circor-heart-sound/1.0.3/
+   Oliveira J, Renna F, Costa P, Nogueira M, Oliveira AC, Elola A, Ferreira C, Jorge A, Bahrami Rad A, Reyna M, Sameni R,
+   Clifford G, Coimbra M. Published by PhysioNet. doi:10.13026/tshs-mw03.
+   License: Open Data Commons Attribution License v1.0 (ODC-By 1.0), https://opendatacommons.org/licenses/by/1-0/
+   This site contains information from the CirCor DigiScope Phonocardiogram Dataset, which is made available under the
+   ODC-By 1.0 license.
+   Cite: Oliveira J, et al. The CirCor DigiScope dataset: from murmur detection to murmur classification. IEEE J Biomed Health
+   Inform. 2022;26(6):2524-2535. PhysioNet: Goldberger AL, Amaral LAN, Glass L, et al. PhysioBank, PhysioToolkit, and
+   PhysioNet. Circulation. 2000;101(23):e215-e220.
+   Patient recordings of children and young people (0-21 years), Northeast Brazil screening campaigns, electronic stethoscope,
+   4 kHz. The dataset gives murmur annotations, not diagnoses. Downloaded as the unchanged official package
+   circor-heart-sound-1.0.3.zip from its Hugging Face mirror (https://huggingface.co/datasets/dronefreak/CirCor-DigiScope-PCG,
+   ODC-By); each file checked against the package's SHA256SUMS.txt.
+   - normal-apex.mp3       <- training_data/85033_MV.wav (9.10-11.48 s; adolescent, mitral area; murmur absent, outcome normal)
+   - normal-base.mp3       <- training_data/85033_AV.wav (12.84-15.22 s; same adolescent, aortic area)
+   - diamond-systolic.mp3  <- training_data/73497_AV.wav (0.93-4.27 s; child, aortic area; annotated mid-systolic,
+                              diamond-shaped, grade III/VI, harsh; diagnosis not given) [limited]

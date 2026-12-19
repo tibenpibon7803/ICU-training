@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heart Assessment: Heart Sounds and Murmurs · ICU Training</title>
+  <meta name="description" content="Interactive heart assessment skill for ICU nurses (CCRN review): where to place the stethoscope, a heartbeat timeline (ECG, carotid pulse, heart sounds), normal S1 and S2 and split sounds, S3, S4, ejection click, opening snap and murmurs, each with a recording (theSimTech, CirCor DigiScope) and waveform; A/B compare player, decision guide, murmur grading and a listening quiz.">
+  <meta name="theme-color" content="#0b2545">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <link rel="canonical" href="https://icutraining.org/modules/cardiovascular/heart-assessment.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="Heart sounds &amp; murmurs — CCRN review skill">
+  <meta property="og:description" content="Hear it, see when it happens, name it: recordings of S1, S2, S3, S4, clicks, snaps and murmurs on a heartbeat timeline, where to listen and a listening quiz. Free interactive review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/cardiovascular/heart-assessment.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/heart-assessment.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Heart assessment skill: heart sound recordings with waveforms, a heartbeat timeline, where to listen, A/B compare and a listening quiz. Cardiovascular.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
+  <link rel="stylesheet" href="../../assets/site/site.css">
+  <link rel="stylesheet" href="../../assets/shock/shock.css">
+  <link rel="stylesheet" href="../../assets/cardio/cardio.css">
+  <link rel="stylesheet" href="../../assets/pulm/lung-sounds.css">
+  <link rel="stylesheet" href="../../assets/cardio/heart-sounds.css">
+</head>
+<body class="shock cardio">
+  <!-- SKILL page (supports the Cardiovascular topics; curriculum.js `skill: true`). Built from data: ShockUI (assets/shock/shock.js:
+       page shell, tiles, exam, quiz, refs) + LungSoundsUI (assets/pulm/lung-sounds.js, the shared sound engine: lsmap, lsbar,
+       lscards, lscompare, lsguide, lstable, lsindex, lscredits) + HeartSoundsUI (assets/cardio/heart-sounds.js: hstimeline, hssplit,
+       timing glyphs, chest + heart map). Content: assets/cardio/heart-assessment-data.js. Sounds: recordings (theSimTech;
+       CirCor DigiScope, ODC-By 1.0; ICU Training synthesized none), prepared by tools/heartsounds/prepare_real.py; credits under each player,
+       in #sound-credits, assets/audio/CREDITS.txt and legal.html#credits-heart. -->
+  <a class="skip" href="#main">Skip to content</a>
+  <div data-shock="page"><noscript><p style="padding:20px">This interactive module needs JavaScript.</p></noscript></div>
+  <script src="../../assets/site/curriculum.js"></script>
+  <script src="../../assets/site/site.js"></script>
+  <script src="../../assets/shock/shock.js"></script>
+  <script src="../../assets/pulm/lung-sounds.js"></script>
+  <script src="../../assets/cardio/heart-sounds.js"></script>
+  <script src="../../assets/cardio/heart-assessment-data.js"></script>
+  <script>ShockUI.mount(window.SHOCK_DATA);</script>
+</body>
+</html>

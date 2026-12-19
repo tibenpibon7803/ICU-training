@@ -52,13 +52,29 @@ of a number, search shows "<area code> · Skill", and it is left out of every to
 (+ `assets/pulm/lung-assessment-data.js`), built with `assets/pulm/lung-sounds.js` + `.css` (`lsmap` where-to-listen chest,
 `lscards` playable sound cards with waveform + pitch map, `lscompare` A/B player, `lsguide` decision guide, `lstable`,
 `lsperc` percussion cards + "try it yourself" (visual only, no audio), `lsmatrix` findings by condition, `lscredits` sound
-credits after the references; quiz play buttons). Its sounds are recordings, none synthesized: theSimTech Clinical Audio
+credits after the references; quiz play buttons). Its sounds come from third-party sources (the site generates none): theSimTech Clinical Audio
 Database (non-commercial permission; the source does not state how each clip was made; the cystic fibrosis clip is a patient
 recording) and SPRSound (children's patient recordings, CC BY 4.0). `python3 tools/lungsounds/prepare_real.py` downloads the
 originals (SHA-256 checked), trims, notch-filters mains hum where present, filters, normalizes and writes `assets/audio/lung-sounds/*.mp3` + `clips.json`
 (envelope, pitch map, credit; phases and SPRSound expert annotations only where reliable). Every player shows a credit line (table and matrix: one shared line naming the clip just played; quiz: no patient details);
 credits also in `assets/audio/CREDITS.txt` and `legal.html#credits-lung`. Bronchial / bronchovesicular sounds and percussion
 have no recording: shown as diagrams and text.
+
+Second skill: `modules/cardiovascular/heart-assessment.html` (+ `assets/cardio/heart-assessment-data.js`). It reuses the
+lung-sounds components (the shared sound engine: one `<audio>`, players with waveform + playhead, credit lines, `lsmap`,
+`lscards`, `lscompare`, `lsguide`, `lstable`, `lsindex`, `lscredits`, quiz play buttons) through options that the lung page
+does not use (`lsmap.views[].svg` / `vb` / `dotR` / `hitFit` / `buttons` / `ariaFull` / `spot.more`, `lscards` `fig`, `lsbar.legend` as html, `lscompare.hint`, systole /
+diastole `phases` and `ticks` in clips.json), plus `assets/cardio/heart-sounds.js` + `.css` (`hstimeline` heartbeat timeline:
+ECG + carotid pulse + heart sounds, tap a sound to see where it falls; `hssplit` split S2 with breathing; `HeartSounds.glyph()`
+timing diagrams on the cards; `HeartSounds.chestSVG()` flat chest + heart for the 5 listening spots). Sounds: theSimTech
+heart clips (non-commercial permission; the source does not state how they were made, and each repeats one identical beat;
+ICU Training synthesized none) and the CirCor DigiScope
+Phonocardiogram Dataset (patient recordings of children and young people, ODC-By 1.0; murmur annotations, no diagnoses).
+`python3 tools/heartsounds/prepare_real.py` downloads the originals (SHA-256 checked; CirCor = the official PhysioNet zip via
+its Hugging Face mirror, every member checked against the package's SHA256SUMS.txt), trims to whole heartbeats (seamless Loop),
+filters, normalizes and writes `assets/audio/heart-sounds/*.mp3` + `clips.json` (envelope, pitch map, credit, S1 / S2 marks).
+Credits in `assets/audio/CREDITS.txt` and `legal.html#credits-heart`. Aortic regurgitation and the pericardial friction rub
+have no licensed recording: shown as timing diagrams and text.
 
 ## Add a topic lesson
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).
