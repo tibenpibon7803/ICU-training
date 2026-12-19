@@ -96,7 +96,7 @@
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'Delgado SA. AACN Essentials of Critical Care Nursing. 5th ed. New York, NY: McGraw-Hill; 2023.',
       'Johnson KL. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.',
-      'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 10th ed. Chicago, IL: American College of Surgeons; 2018.',
+      'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 11th ed. Chicago, IL: American College of Surgeons; 2025.',
       'Evans L, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med. 2021;49(11):e1063-e1143.'
     ],
     note: 'Clinical values reflect these references; verify against your current editions and local protocols. Hemodynamic normals shown are standard adult reference ranges (MAP 70–105, CVP 2–6, PAWP 8–12, CO 4–8, CI 2.5–4.0, SVR 800–1200, SvO₂ 60–75%, ScvO₂ 70–80%).',

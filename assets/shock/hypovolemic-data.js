@@ -3,8 +3,8 @@
  * TEMPLATE: to build another shock page, copy modules/shock/hypovolemic.html (a ~15-line shell),
  * copy this file, keep the same keys and change the content. Fields marked "html" in shock.js may
  * contain simple inline HTML (<b>, <i>); everything else is plain text.
- * Teaching values only. Sources: see D.refs (CCRN Exam Handbook bibliography titles, ATLS 10th ed. + classic class
- * table, CRASH-2, HALT-IT). Normal values are standard adult reference ranges. Test-plan item names in D.exam and
+ * Teaching values only. Sources: see D.refs (CCRN Exam Handbook bibliography titles, ATLS 11th ed. (2025), ATLS 10th
+ * ed. + classic class table, CRASH-2, HALT-IT). Normal values are standard adult reference ranges. Test-plan item names in D.exam and
  * quiz `plan` tags are quoted verbatim from the CCRN Exam Handbook (Direct Care), Nov 2026, Adult CCRN Test Plan.
  */
 (function () {
@@ -103,12 +103,14 @@
   ];
 
   /* ---------- b) bedside: hemorrhage classes ----------
-   * Numbers = the classic ATLS teaching table (9th ed. and earlier). ATLS 10th ed. replaced them with
-   * trend arrows + base deficit; both are shown (infoRows + infoNote). */
+   * HR/BP/PP/RR/UO/mental-status numbers = the classic ATLS teaching table (9th ed. and earlier); the base
+   * deficit and blood-product rows were added in the 10th ed. (which showed the vital signs as trend arrows).
+   * ATLS 11th ed. (2025) moves away from the four % classes toward a graded severity scale; infoNote says so
+   * in hedged, original wording (no 11th-ed numbers or details invented; verify against the ACS manual). */
   D.bedside = {
     stageTitle: 'Hemorrhage class',
-    infoTitle: 'adapted from ATLS',
-    infoNote: '<b>ATLS 10th ed.</b> teaches trends instead of numbers: HR ↔ / ↔↑ / ↑ / ↑↑ · SBP ↔ / ↔ / ↔↓ / ↓ · UO ↔ / ↔ / ↓ / ↓↓ · GCS ↔ / ↔ / ↓ / ↓, plus base deficit. Numbers above are the classic teaching values (9th ed. and earlier). <i>Table adapted from the ATLS hemorrhage classification (ATLS 9th ed. Table 3.1; 10th ed. Table 3-1), American College of Surgeons; not reviewed or endorsed by the ACS.</i>',
+    infoTitle: 'classic ATLS teaching table',
+    infoNote: 'The vital-sign, urine and mental-status numbers above are the <b>classic class I–IV teaching values</b> (ATLS 9th ed. and earlier); the base-deficit and blood-product rows were added in the 10th ed., which showed the vital signs as trend arrows. <b>ATLS 11th ed. (2025)</b> moves away from the four % classes toward a graded severity scale that includes the response to resuscitation. Either way, act on the trend: rising HR and shock index, narrowing pulse pressure, falling urine output and mentation. <i>Table adapted from the ATLS hemorrhage classification (ATLS 9th ed. Table 3.1; 10th ed. Table 3-1), American College of Surgeons; not reviewed or endorsed by the ACS.</i>',
     monitorTitle: 'ICU · Bed 7',
     bagLabel: 'LR',
     mapTarget: 65,
@@ -382,8 +384,8 @@
   function vmsg(st, pre) { return pre + '.' + (st.hem && st.bleeding ? ' Still bleeding.' : ''); }
 
   /* guided mode: one ordered list of expected steps per scenario (format: see "sim.guide" in shock.js).
-   * Sequences follow ATLS 10th ed. / AACN: hemorrhage = call for blood, stop the source, blood 1:1(:1) early with
-   * crystalloid ≤ 1 L, TXA < 3 h, warm products, replace iCa²⁺, resuscitate to perfusion endpoints.
+   * Sequences follow ATLS 11th ed. (bleeding control first, blood products early), ATLS 10th ed. (initial crystalloid bolus of 1 L, then blood)
+   * and AACN: hemorrhage = call for blood, stop the source, blood 1:1(:1) early with crystalloid ≤ 1 L, TXA < 3 h, warm products, replace iCa²⁺, resuscitate to perfusion endpoints.
    * Non-hemorrhagic volume loss = isotonic boluses, reassess after EACH one, stop when perfused / not responsive. */
   // "Perfused" = the bedside endpoints the learner sees (D.sim.checks that carry a `miss` text: HR, MAP, UO,
   // mental status, cap refill, lactate), not a hidden deficit. Lungs / overload are judged separately.
@@ -411,7 +413,7 @@
     { id: 'blood-call', label: 'Call for blood', all: ['labs', 'mtp'], ok: ['prbc'],
       cue: function (st) { var v = vit(st); return 'Pelvic fracture. HR ' + v.hr + ', BP ' + v.bp + ', still bleeding. Two 14 G IVs are in.'; },
       why: { labs: 'Type & crossmatch now so blood bank can match units; baseline Hgb, INR, fibrinogen, lactate, iCa²⁺.',
-        mtp: 'Class III shock with ongoing bleeding: activate MTP so PRBC, plasma and platelets arrive together (1:1:1).' },
+        mtp: 'Severe hemorrhagic shock (class III on the classic table) with ongoing bleeding: activate MTP so PRBC, plasma and platelets arrive together (1:1:1).' },
       okWhy: { prbc: 'OK: emergency-release O-neg PRBC can start now (ATLS). You still need the blood bank behind it.' },
       wrong: { ffp: 'Plasma comes from the blood bank: get the products coming first.' } },
     { id: 'source', label: 'Stop the source', accept: ['ctrl'], parallel: true, ok: ['prbc', 'ffp'],
@@ -455,8 +457,8 @@
         ca: function (st) { return 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal: not needed now.'; } } }
   ];
   var WRONG_HEM = {
-    lr: 'Hemorrhage needs blood, not crystalloid: it dilutes clotting factors and Hgb. With blood available, skip it (ATLS caps crystalloid at 1 L).',
-    ns: 'Hemorrhage needs blood, not NS: it dilutes clotting factors and adds chloride. With blood available, skip it (ATLS caps crystalloid at 1 L).',
+    lr: 'Hemorrhage needs blood, not crystalloid: it dilutes clotting factors and Hgb. With blood available, skip it (ATLS 10th ed.: an initial crystalloid bolus of 1 L at most, then blood; the 11th ed. names blood products, including whole blood, as the ideal fluid).',
+    ns: 'Hemorrhage needs blood, not NS: it dilutes clotting factors and adds chloride. With blood available, skip it (ATLS 10th ed.: an initial crystalloid bolus of 1 L at most, then blood; the 11th ed. names blood products, including whole blood, as the ideal fluid).',
     plr: 'Avoid PLR with a pelvic fracture / active bleeding: it can worsen the bleed.',
     ca: function (st) { return st.ica < 1.12 ? 'iCa²⁺ ' + st.ica.toFixed(2) + ' is low: replace it, but first finish this step.' : 'iCa²⁺ ' + st.ica.toFixed(2) + ' is normal: not needed yet. Recheck after blood.'; },
     assess: 'You already know the answer: still in shock. Act first, then reassess.',
@@ -611,7 +613,7 @@
       if (ol > 0.4) p.mental = Math.max(p.mental, 2);
       var alerts = [];
       if (st.hem && st.bleeding && (st.cryst + st.rbc + st.ffp) > 0) alerts.push({ sev: 'severe', text: f >= 0.06 ? 'Still bleeding: volume can\'t keep up. <b>Stop the source.</b>' : 'Still bleeding: <b>stop the source</b> (OR / IR) — volume alone is not the fix.' });
-      if (st.hem && st.bleeding && st.cryst >= 1000) alerts.push({ sev: 'moderate', text: '≥ 1 L crystalloid in hemorrhage (ATLS): <b>switch to blood products.</b>' });
+      if (st.hem && st.bleeding && st.cryst >= 1000) alerts.push({ sev: 'moderate', text: '≥ 1 L crystalloid in hemorrhage (beyond the ATLS 10th ed. initial bolus): <b>switch to blood products.</b>' });
       if (st.hem && st.bleeding && f >= 0.2 && st.rbc === 0) alerts.push({ sev: 'severe', text: 'Hemorrhage with shock: <b>give blood now</b> (MTP). Don\'t wait for the Hgb: it lags.' });
       if (st.hem && !st.bleeding && st.hgb < 7) alerts.push({ sev: 'severe', text: 'Hgb &lt; 7 g/dL: <b>transfuse PRBC</b> per protocol.' });
       if (st.hem && st.rbc >= 3 && st.ffp < st.rbc / 2) alerts.push({ sev: 'moderate', text: '<b>Massive transfusion:</b> give plasma (and platelets) ~1:1:1 with PRBC.' });
@@ -674,7 +676,7 @@
     { tag: 'Prioritize', plan: [TP.emerg, TP.shock],
       q: 'A patient arrives after a motorcycle crash, bleeding briskly from a thigh wound. BP 82/60, HR 138, RR 28, SpO₂ 95%. Which intervention should the nurse anticipate as the highest PRIORITY?',
       options: ['Start a norepinephrine infusion titrated to a MAP of 65 mm Hg', 'Control bleeding with direct pressure or a tourniquet', 'Insert an indwelling urinary catheter', 'Draw a CBC and wait for the hemoglobin result before giving blood'], answer: 1,
-      why: 'Stop the source first, then restore volume. Hemoglobin lags early in acute bleeding, and vasopressors are not first-line in hypovolemia.' },
+      why: 'Stop the source first, then restore volume: ATLS 11th ed. puts control of life-threatening external bleeding first in the primary survey (xABCDE). Hemoglobin lags early in acute bleeding, and vasopressors are not first-line in hypovolemia.' },
     { tag: 'Hemodynamics', plan: [TP.hemo, TP.shock],
       q: 'A patient with a pulmonary artery catheter has BP 96/75, CVP 1 mm Hg, PAWP 4 mm Hg, CI 1.8 L/min/m², SVR 1,800 dynes·s/cm⁵. These values are MOST consistent with which condition?',
       options: ['Hypovolemic shock', 'Cardiogenic shock', 'Early septic shock', 'Massive pulmonary embolism'], answer: 0,
@@ -722,13 +724,14 @@
       'Johnson KL. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'Infusion Nurses Society. Infusion Therapy Standards of Practice. 9th ed. Infusion Nurses Society; 2024.',
       'McQuillan KA, Makic MBF. Trauma Nursing: From Resuscitation through Rehabilitation. 5th ed. St. Louis, MO: Saunders/Elsevier; 2019.',
+      'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 11th ed. Chicago, IL: American College of Surgeons; 2025.',
       'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 10th ed. Chicago, IL: American College of Surgeons; 2018.',
       'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 9th ed. Chicago, IL: American College of Surgeons; 2012.',
       'CRASH-2 trial collaborators. Effects of tranexamic acid on death, vascular occlusive events, and blood transfusion in trauma patients with significant haemorrhage (CRASH-2). Lancet. 2010;376(9734):23-32.',
       'HALT-IT Trial Collaborators. Effects of a high-dose 24-h infusion of tranexamic acid on death and thromboembolic events in patients with acute gastrointestinal bleeding (HALT-IT). Lancet. 2020;395(10241):1927-1936.',
       'U.S. Food and Drug Administration. Labeling changes on mortality, kidney injury, and excess bleeding with hydroxyethyl starch products. FDA Safety Communication; July 2021.'
     ],
-    note: 'Clinical values reflect these references; verify against your current editions and local protocols. Normal values shown are standard adult reference ranges. ATLS 10th ed. describes hemorrhage classes with trend arrows and base deficit and limits crystalloid; the numeric class values shown are the classic teaching table from earlier editions (9th ed.). Hemodynamic numbers are fictional teaching values: SVR = (MAP − CVP) × 80 ÷ CO, with CO = CI × BSA and BSA 2.0 m².',
+    note: 'Clinical values reflect these references; verify against your current editions and local protocols. Normal values shown are standard adult reference ranges. Hemorrhage severity and the priority of bleeding control (xABCDE) follow ATLS 11th ed.; the vital-sign class values are the classic teaching table (9th ed.), with the base-deficit and blood-product rows from the 10th ed. (which showed vital signs as trend arrows); the 1 L figure is the 10th ed. initial crystalloid bolus (the 11th ed. favors blood products, including whole blood). Hemodynamic numbers are fictional teaching values: SVR = (MAP − CVP) × 80 ÷ CO, with CO = CI × BSA and BSA 2.0 m².',
     disclaimer: 'For education only. Values are typical teaching values for a 70 kg adult. Always follow provider orders, your institution\'s protocols and product labels.'
   };
 

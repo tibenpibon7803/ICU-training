@@ -4,7 +4,8 @@
  * A new journey (cardiogenic, septic...) = copy this file, keep the keys, change scenes/actors.
  * Teaching values only, illustrative. Sources: Hartjes TM, ed. Core Curriculum for High Acuity, Progressive,
  * and Critical Care Nursing. 8th ed. Elsevier; 2023. McQuillan KA, Makic MBF. Trauma Nursing: From Resuscitation
- * through Rehabilitation. 5th ed. 2019. ATLS 10th ed. (American College of Surgeons).
+ * through Rehabilitation. 5th ed. 2019. ATLS 11th ed. 2025 and 10th ed. 2018 (American College of Surgeons);
+ * the % loss classes are the classic ATLS teaching table (9th/10th ed.).
  */
 (function () {
   'use strict';
@@ -64,10 +65,10 @@
       init: { hr: 80, sbp: 120, dbp: 80, loss: 0, sv: 70, lac: 1.0, uo: 1.0 },
       fields: [
         { key: 'hr', label: 'HR', unit: 'bpm', color: '#41ff8a', hot: [null, 100], help: 'Heart rate. Tachycardia is one of the earliest signs of blood loss.' },
-        { key: 'bp', label: 'BP', unit: 'mmHg', calc: 'bp', color: '#ff5a6a', help: 'Arterial pressure, systolic/diastolic. Systolic BP often stays normal until about 30–40 % of blood volume is lost (ATLS).' },
+        { key: 'bp', label: 'BP', unit: 'mmHg', calc: 'bp', color: '#ff5a6a', help: 'Arterial pressure, systolic/diastolic. Systolic BP often stays normal until about 30–40 % of blood volume is lost (classic ATLS teaching table).' },
         { key: 'map', label: 'MAP', unit: 'mmHg', calc: 'map', color: '#ff8f9b', hot: [65, null], help: 'Mean arterial pressure ≈ DBP + ⅓ (SBP − DBP). Usual target ≥ 65 mmHg. A normal MAP does not rule out shock.' },
         { key: 'pp', label: 'PP', unit: 'mmHg', calc: 'pp', color: '#ffd166', hot: [26, null], help: 'Pulse pressure = SBP − DBP (normal ≈ 40). It narrows early because vasoconstriction raises the diastolic pressure.' },
-        { key: 'loss', label: 'Loss', unit: '%', color: '#ff9f43', hot: [null, 15], help: 'Estimated blood volume lost. ATLS classes: I < 15 %, II 15–30 %, III 31–40 %, IV > 40 %.' },
+        { key: 'loss', label: 'Loss', unit: '%', color: '#ff9f43', hot: [null, 15], help: 'Estimated blood volume lost. Classic ATLS teaching classes (9th–10th ed.): I < 15 %, II 15–30 %, III 31–40 %, IV > 40 %. ATLS 11th ed. (2025) moves away from these percent bands toward a graded severity scale that includes the response to resuscitation.' },
         { key: 'sv', label: 'SV', unit: 'mL', color: '#7cc8ff', hot: [50, null], help: 'Stroke volume: blood ejected per beat. Falls when preload (venous return) falls.' },
         { key: 'co', label: 'CO', unit: 'L/min', calc: 'co', color: '#a8ecff', help: 'Cardiac output = HR × SV. A faster heart keeps it up for a while.' },
         { key: 'lac', label: 'Lact', unit: 'mmol/L', digits: 1, color: '#d4ff3a', hot: [null, 2], help: 'Serum lactate. > 2 mmol/L suggests tissue hypoperfusion. Trend it.' },
@@ -197,7 +198,7 @@
         chips: [
           { text: 'BP 80/50 · MAP 60', tone: 'bad', at: 1.5 },
           { text: 'HR 140', tone: 'bad', at: 2 },
-          { text: 'Don’t wait for a low BP', tone: 'warn', at: 3.5, help: 'Systolic BP usually falls only after about 30–40 % blood volume loss (ATLS class III). Act on tachycardia, narrow pulse pressure, cool skin, low urine output, altered mentation and rising lactate.' }
+          { text: 'Don’t wait for a low BP', tone: 'warn', at: 3.5, help: 'Systolic BP usually falls only after about 30–40 % blood volume loss (class III in the classic ATLS table). Act on tachycardia, narrow pulse pressure, cool skin, low urine output, altered mentation and rising lactate.' }
         ],
         labels: [{ at: 'vessels.brain', text: 'Brain ↓ (confusion)', tone: 'bad', from: 3 }, { at: 'vessels.tear', text: 'Still bleeding', tone: 'bad', from: 1.5 }],
         hudShow: ['hr', 'bp', 'map', 'loss', 'lac', 'uo'],

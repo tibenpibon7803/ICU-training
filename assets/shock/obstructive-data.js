@@ -4,7 +4,7 @@
  * and assets/lesson/lesson.js (redflags)). Fields marked "html" there may contain simple inline HTML.
  * Clinical source of truth: 2015 ESC guidelines on pericardial diseases (Adler 2015), 2019 ESC acute PE guidelines
  * (Konstantinides 2019/2020), AHA scientific statement on interventional therapies for acute PE (Giri 2019), AHA scientific
- * statement on massive and submassive PE (Jaff 2011), ATLS 10th ed (2018), AACN Core Curriculum (Hartjes 2023) and AACN
+ * statement on massive and submassive PE (Jaff 2011), ATLS 11th ed (2025) and 10th ed (2018), AACN Core Curriculum (Hartjes 2023) and AACN
  * Procedure Manual (Johnson 2023). Test-plan wording in D.exam and quiz `plan` tags is quoted verbatim from the CCRN Exam
  * Handbook (Direct Care), Nov 2026, Adult CCRN Test Plan. Teaching values only; fictional patients.
  */
@@ -323,8 +323,8 @@
     side: 'right',
     need: 2,
     spots: [
-      { id: 'a', x: 32.8, y: 29, label: '2nd ICS, midclavicular line', ok: true, why: 'Classic site: above the 3rd rib, in the midclavicular line. In adults the chest wall here is often too thick for a standard needle, so ATLS 10th prefers the lateral site.' },
-      { id: 'b', x: 18, y: 54, label: '4th–5th ICS, just anterior to the midaxillary line', ok: true, why: '<b>ATLS 10th ed. preferred site in adults</b>: thinner chest wall, higher success. The same "safe triangle" is used for the chest tube.' },
+      { id: 'a', x: 32.8, y: 29, label: '2nd ICS, midclavicular line', ok: true, why: 'Classic site: above the 3rd rib, in the midclavicular line. In adults the chest wall here is often too thick for a standard needle, so ATLS (10th and 11th ed.) prefers the lateral site. This classic site is still accepted and is the pediatric site in ATLS.' },
+      { id: 'b', x: 18, y: 54, label: '4th–5th ICS, just anterior to the midaxillary line', ok: true, why: '<b>Preferred site in adults (ATLS 10th ed.; further supported in the 11th ed.)</b>: thinner chest wall, higher success. The same "safe triangle" is used for the chest tube.' },
       { id: 'c', x: 44.5, y: 25, label: '2nd ICS next to the sternum', ok: false, why: 'Too medial: risk of the <b>internal mammary artery</b> and the heart and great vessels. Stay in the midclavicular line.' },
       { id: 'd', x: 32.8, y: 76, label: '7th ICS below the nipple', ok: false, why: 'Too low: below the diaphragm on expiration → <b>liver</b> (right) or spleen (left) injury.' },
       { id: 'e', x: 67.2, y: 29, label: '2nd ICS MCL, LEFT side', ok: false, why: 'Wrong side: decompress the side with absent breath sounds (the trachea deviates <b>away</b> from it).' }
@@ -512,7 +512,7 @@
   /* ---------- 9) guided simulator ----------
    * Deterministic teaching model. A) post-CABG tamponade (Hartjes 2023; AACN Procedure Manual; 2015 ESC pericardial):
    * check the tube + assess → call the surgeon → bridge (fluid + norepinephrine) → echo + set up → re-exploration → reassess.
-   * B) ventilated tension PTX (ATLS 10th; DOPE): disconnect + bag → assess + suction → needle (provider) → chest tube →
+   * B) ventilated tension PTX (ATLS 10th ed. sequence, adult site as in the 11th ed.; DOPE): disconnect + bag → assess + suction → needle (provider) → chest tube →
    * check the system + CXR → ABG. C) massive PE (ESC 2019, AHA Giri 2019): O₂ → ECG + echo → heparin → norepinephrine →
    * PERT → lysis screen → alteplase → neuro/bleeding checks. Wrong choices: patient unchanged in guided mode (engine rule). */
   function MAPst(st) { return kit().map({ sbp: Math.round(st.sbp), dbp: Math.round(st.dbp) }); }
@@ -622,7 +622,7 @@
     { id: 'needle', label: 'Decompress', accept: ['needle'],
       cue: function (st) { return 'Right chest silent, trachea shifting left. ' + now(st) + ', SpO₂ ' + Math.round(st.spo2) + '%.'; },
       ask: 'What now?',
-      why: 'Needle decompression by the provider, right now: 4th/5th ICS just anterior to the midaxillary line (ATLS 10th, adults) or 2nd ICS midclavicular line. A <b>rush of air</b>; venous return restored.' },
+      why: 'Needle decompression by the provider, right now: 4th/5th ICS just anterior to the midaxillary line (preferred in adults, ATLS 10th and 11th ed.) or 2nd ICS midclavicular line (classic site, still accepted). A <b>rush of air</b>; venous return restored.' },
     { id: 'tube', label: 'Chest tube', accept: ['ctube'],
       cue: function (st) { return 'Decompressed: ' + now(st) + ', SpO₂ ' + Math.round(st.spo2) + '%. The needle is a temporary fix.'; },
       why: 'Chest tube (4th/5th ICS, mid-axillary "safe triangle") to a drainage system at −20 cmH₂O suction: the <b>definitive</b> treatment. On a ventilator, a pneumothorax always needs a tube.' },
@@ -884,9 +884,9 @@
       options: ['Immediate needle decompression of the right chest', 'Portable chest x-ray to confirm the pneumothorax first', 'Chest CT with contrast to look for other injuries', 'A 1 L fluid bolus and recheck in 30 minutes'], answer: 0,
       why: 'Tension pneumothorax is a clinical diagnosis: decompress immediately, then place a chest tube. Waiting for imaging risks PEA arrest.' },
     { tag: 'Needle site', plan: [TP.pleural, TP.ttrauma],
-      q: 'According to ATLS (10th edition), which site is preferred for needle decompression of a tension pneumothorax in an adult?',
+      q: 'According to ATLS, which site is preferred for needle decompression of a tension pneumothorax in an adult?',
       options: ['4th or 5th intercostal space, just anterior to the midaxillary line', '2nd intercostal space immediately lateral to the sternum', '7th intercostal space in the midclavicular line', 'Suprasternal notch'], answer: 0,
-      why: 'ATLS 10th recommends the 4th/5th ICS just anterior to the midaxillary line in adults (thinner chest wall, higher success); the 2nd ICS midclavicular line remains an alternative. Next to the sternum risks the internal mammary artery; too low risks the liver or spleen.' },
+      why: 'ATLS prefers the 4th/5th ICS just anterior to the midaxillary line in adults (10th ed.; further supported in the 11th ed.): thinner chest wall, higher success. The 2nd ICS midclavicular line is the classic site, still accepted, and the pediatric site in ATLS. Next to the sternum risks the internal mammary artery; too low risks the liver or spleen.' },
     { tag: 'Chest tube', plan: [TP.mCt, TP.emerg],
       q: 'A patient\'s chest tube becomes disconnected from the drainage unit while repositioning. What should the nurse do FIRST?',
       options: ['Submerge the end of the chest tube 2–3 cm in sterile water (or reconnect a new sterile unit)', 'Clamp the chest tube near the insertion site and leave it clamped until the provider arrives', 'Remove the chest tube and apply a dry gauze dressing', 'Elevate the drainage unit above the level of the chest'], answer: 0,
@@ -921,13 +921,14 @@
       'Giri J, Sista AK, Weinberg I, et al. Interventional therapies for acute pulmonary embolism: current status and principles for the development of novel evidence: a scientific statement from the American Heart Association. Circulation. 2019;140(20):e774-e801.',
       'Jaff MR, McMurtry MS, Archer SL, et al. Management of massive and submassive pulmonary embolism, iliofemoral deep vein thrombosis, and chronic thromboembolic pulmonary hypertension: a scientific statement from the American Heart Association. Circulation. 2011;123(16):1788-1830.',
       'Meyer G, Vicaut E, Danays T, et al; PEITHO Investigators. Fibrinolysis for patients with intermediate-risk pulmonary embolism. N Engl J Med. 2014;370(15):1402-1411.',
+      'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 11th ed. Chicago, IL: American College of Surgeons; 2025.',
       'American College of Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 10th ed. Chicago, IL: American College of Surgeons; 2018.',
       'Spodick DH. Acute cardiac tamponade. N Engl J Med. 2003;349(7):684-690.',
       'AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on or after November 12, 2025.',
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'Johnson KL, ed. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.'
     ],
-    note: 'Pericardial management follows the 2015 ESC guideline; PE risk classes, thrombolysis and contraindications follow the 2019 ESC guideline and the AHA scientific statements; needle decompression follows ATLS 10th; chest tube and pericardiocentesis nursing follow the AACN Procedure Manual. Doses are typical adult teaching values. Verify against current editions, product labels and local protocols.',
+    note: 'Pericardial management follows the 2015 ESC guideline; PE risk classes, thrombolysis and contraindications follow the 2019 ESC guideline and the AHA scientific statements; the preferred adult needle-decompression site follows ATLS 11th ed. (unchanged from the 10th); the 2nd ICS midclavicular line is described as the classic, still-accepted site (pediatric site in ATLS 10th ed.); the ventilated-patient sequence follows ATLS 10th ed.; chest tube and pericardiocentesis nursing follow the AACN Procedure Manual. Doses are typical adult teaching values. Verify against current editions, product labels and local protocols.',
     disclaimer: 'For education only. Patients are fictional; doses and settings are typical adult teaching values. Always follow provider orders, your institution\'s protocols and product labels.'
   };
 

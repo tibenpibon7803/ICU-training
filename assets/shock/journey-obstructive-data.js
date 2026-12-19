@@ -6,7 +6,8 @@
  * Teaching values only, illustrative, not to scale.
  * Sources: Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. Elsevier; 2023.
  * Johnson KL, ed. AACN Procedure Manual for Progressive and Critical Care. 8th ed. Elsevier; 2023. American College of
- * Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 10th ed. ACS; 2018.
+ * Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 11th ed. ACS; 2025 (and
+ * 10th ed. ACS; 2018: preferred adult site, 2nd ICS MCL as the pediatric site).
  * Adler Y, Charron P, Imazio M, et al. 2015 ESC guidelines for the diagnosis and management of pericardial diseases.
  * Eur Heart J. 2015;36(42):2921-2964. Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the
  * diagnosis and management of acute pulmonary embolism. Eur Heart J. 2020;41(4):543-603. Jaff MR, McMurtry MS, Archer SL,
@@ -248,11 +249,11 @@
           { at: 8.6, text: '*Chest tube* → lung *re-expands*' }
         ],
         chips: [
-          { text: '4th–5th ICS just ant. to MAL, or 2nd ICS MCL', tone: 'info', at: 2.0, help: 'Needle decompression on the affected side. ATLS 10th ed. (adults): 4th–5th intercostal space just anterior to the midaxillary line; alternative: 2nd intercostal space, midclavicular line. Go over the top of the rib. A rush of air confirms; it converts the tension pneumothorax to a simple pneumothorax.' },
+          { text: '4th–5th ICS just ant. to MAL, or 2nd ICS MCL', tone: 'info', at: 2.0, help: 'Needle decompression on the affected side. Preferred site in adults (ATLS 10th ed., further supported in the 11th ed.): 4th–5th intercostal space just anterior to the midaxillary line. The 2nd intercostal space, midclavicular line, is the classic site, still accepted (and the pediatric site in ATLS); it is the site shown in this animation. Go over the top of the rib. A rush of air confirms; it converts the tension pneumothorax to a simple pneumothorax.' },
           { text: 'Chest tube: water seal, tidaling', tone: 'good', at: 10, help: 'Definitive treatment: chest tube (usually 4th–5th ICS, mid-axillary line) to a drainage system. Nursing: keep the system below chest level; expect tidaling in the water-seal chamber; continuous bubbling = air leak; do not clamp (a clamped tube with an ongoing leak can recreate tension); confirm with chest x-ray after placement.' }
         ],
         labels: [
-          { at: 'chest.needle', text: 'Needle: 2nd ICS', tone: 'info', from: 1.4, to: 8.4 },
+          { at: 'chest.needle', text: 'Needle: 2nd ICS (alt. site)', tone: 'info', from: 1.4, to: 8.4 },
           { at: 'chest.heart', text: 'Heart back to midline', tone: 'good', from: 5.4, to: 9.6 },
           { at: 'chest.tube', text: 'Chest tube', tone: 'info', from: 9.4 },
           { at: 'chest.rlung', text: 'Lung re-expands', tone: 'good', from: 11.2 }

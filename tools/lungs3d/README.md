@@ -57,7 +57,7 @@ Blender Z-up metres (x = patient left, −y = anterior, +z = cranial; glTF = (x,
   - `ics2`: 2nd intercostal space in the midclavicular line (MCL = the middle of the clavicle), between the lower edge
     of rib 2 and the upper edge of rib 3 at the MCL, on the anterior surface;
   - `ics4`, `ics5`: 4th and 5th intercostal spaces 12 mm anterior to the midaxillary line (MAL = the most lateral point
-    of ribs 4–6), on the lateral surface (ATLS 10th ed. needle site; chest tube in the same "safe triangle");
+    of ribs 4–6), on the lateral surface (ATLS 10th/11th ed. preferred adult needle site; chest tube in the same "safe triangle");
   - `mcl`, `mal`: guide lines hugging the chest wall from the clavicle down to the 6th rib.
 
 Teaching model: the collapse, mediastinal shift, clots, perfusion tint and fluid are drawn by `lungs3d.js` and are
