@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lung Assessment: Breath Sounds and Percussion · ICU Training</title>
-  <meta name="description" content="Interactive lung assessment skill for ICU nurses (CCRN review): where to listen, normal breath sounds first, then fine and coarse crackles, wheeze, rhonchi, stridor, pleural friction rub and diminished sounds, each with a playable simulated sound and waveform; A/B compare player, decision guide, percussion notes, findings by condition and a listening quiz.">
+  <meta name="description" content="Interactive lung assessment skill for ICU nurses (CCRN review): where to listen, normal breath sounds first, then fine and coarse crackles, wheeze, rhonchi, stridor, pleural friction rub and diminished sounds, each with a recording (theSimTech, SPRSound) and waveform; A/B compare player, decision guide, a percussion guide to try on yourself, findings by condition and a listening quiz.">
   <meta name="theme-color" content="#0b2545">
   <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
   <link rel="canonical" href="https://icutraining.org/modules/pulmonary/lung-assessment.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ICU Training">
   <meta property="og:title" content="Lung sounds &amp; percussion — CCRN review skill">
-  <meta property="og:description" content="Hear it, see it, name it: normal breath sounds, crackles, wheeze, rhonchi, stridor, friction rub, percussion notes and how to tell them apart. Free interactive review for ICU nurses.">
+  <meta property="og:description" content="Hear it, see it, name it: recordings of normal breath sounds, crackles, wheeze, rhonchi, stridor and friction rub, a percussion guide to try on yourself and a listening quiz. Free interactive review for ICU nurses.">
   <meta property="og:url" content="https://icutraining.org/modules/pulmonary/lung-assessment.html">
   <meta property="og:image" content="https://icutraining.org/assets/og/lung-assessment.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Lung assessment skill: playable lung sounds with waveforms, A/B compare, decision guide, percussion notes and a listening quiz. Respiratory.">
+  <meta property="og:image:alt" content="Lung assessment skill: lung sound recordings with waveforms, A/B compare, decision guide, percussion guide and a listening quiz. Respiratory.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -30,7 +30,9 @@
 <body class="shock cardio pulm">
   <!-- SKILL page (supports the Respiratory topics; curriculum.js `skill: true`). Built from data: ShockUI (assets/shock/shock.js:
        page shell, tiles, exam, quiz, refs) + LungSoundsUI (assets/pulm/lung-sounds.js: lsmap, lsbar, lscards, lscompare, lsguide,
-       lstable, lsmatrix). Content: assets/pulm/lung-assessment-data.js. Sounds: original synthesis, tools/lungsounds/gen.py. -->
+       lstable, lsperc, lsmatrix, lscredits). Content: assets/pulm/lung-assessment-data.js. Sounds: recordings (theSimTech;
+       SPRSound, CC BY 4.0; none synthesized), prepared by tools/lungsounds/prepare_real.py; credits under each player, in #sound-credits,
+       assets/audio/CREDITS.txt and legal.html#credits-lung. -->
   <a class="skip" href="#main">Skip to content</a>
   <div data-shock="page"><noscript><p style="padding:20px">This interactive module needs JavaScript.</p></noscript></div>
   <script src="../../assets/site/curriculum.js"></script>

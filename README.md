@@ -51,8 +51,14 @@ of a number, search shows "<area code> · Skill", and it is left out of every to
 `page.format = { type: 'skill', label: 'Skill', min }`. First one: `modules/pulmonary/lung-assessment.html`
 (+ `assets/pulm/lung-assessment-data.js`), built with `assets/pulm/lung-sounds.js` + `.css` (`lsmap` where-to-listen chest,
 `lscards` playable sound cards with waveform + pitch map, `lscompare` A/B player, `lsguide` decision guide, `lstable`,
-`lsmatrix` findings by condition; quiz play buttons). Its sounds are original synthesis: `python3 tools/lungsounds/gen.py`
-writes `assets/audio/lung-sounds/*.mp3` + `clips.json` (envelope, phases, pitch map).
+`lsperc` percussion cards + "try it yourself" (visual only, no audio), `lsmatrix` findings by condition, `lscredits` sound
+credits after the references; quiz play buttons). Its sounds are recordings, none synthesized: theSimTech Clinical Audio
+Database (non-commercial permission; the source does not state how each clip was made; the cystic fibrosis clip is a patient
+recording) and SPRSound (children's patient recordings, CC BY 4.0). `python3 tools/lungsounds/prepare_real.py` downloads the
+originals (SHA-256 checked), trims, notch-filters mains hum where present, filters, normalizes and writes `assets/audio/lung-sounds/*.mp3` + `clips.json`
+(envelope, pitch map, credit; phases and SPRSound expert annotations only where reliable). Every player shows a credit line (table and matrix: one shared line naming the clip just played; quiz: no patient details);
+credits also in `assets/audio/CREDITS.txt` and `legal.html#credits-lung`. Bronchial / bronchovesicular sounds and percussion
+have no recording: shown as diagrams and text.
 
 ## Add a topic lesson
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).

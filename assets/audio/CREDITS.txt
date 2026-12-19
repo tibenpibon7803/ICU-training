@@ -14,7 +14,47 @@ Voice model license, per its MODEL_CARD: dataset License: CC0 (the base model "r
 Engine: Piper (GPL-3.0), used offline as a tool; not distributed with this site. The narration is a synthetic voice.
 Narration scripts: ICU Training. Regenerate with: bash assets/audio/generate_narration.sh <voice> <journey>
 
-Lung sounds and percussion notes (lung assessment skill page)
-- assets/audio/lung-sounds/*.mp3 + clips.json  (page: modules/pulmonary/lung-assessment.html)
-Original synthesized teaching sounds made for ICU Training: built from filtered noise, damped sinusoids and tones
-with numpy (no recordings of patients and no third-party audio). Regenerate with: python3 tools/lungsounds/gen.py
+Lung sound recordings (lung assessment skill page)
+- assets/audio/lung-sounds/*.mp3 + clips.json  (page: modules/pulmonary/lung-assessment.html; credits shown under every
+  player and in the page's "Sound credits" block; see also legal.html#credits-lung)
+Recordings from two third-party sources (no synthesized audio), used for free, non-commercial education. ICU Training is
+free, has no ads and is non-commercial. theSimTech does not state how each lung clip was made (the cystic fibrosis clip is a
+patient recording contributed by Alda Marques); SPRSound clips are patient recordings of children. Changes made by ICU
+Training (every clip): trimmed to a few breaths, high-pass filtered, faded in/out, loudness-normalized, converted to mono MP3
+(22.05 kHz, 64 kbps). Also: notch-filtered (mains hum) where marked [notch], gently peak-limited where marked
+[limited]. Reproduce with: python3 tools/lungsounds/prepare_real.py
+(downloads the originals from the URLs below, checks their SHA-256, trims by the listed times). No percussion audio is used.
+
+1) theSimTech Clinical Audio Database — https://www.thesimtech.org/av-stimuli/audio/
+   Healthcare Simulation Institute / Healthcare Simulation Middle East (non-profit organizations).
+   Permission (from that page): "No attribution is required for non-commercial use by individuals and higher education
+   institutions. Attribution on a public page and declaration of non-commercial intent is required for non-commercial use
+   by commercial entities. For commercial use, drop us a note." We credit them anyway; our use is non-commercial.
+   - vesicular.mp3        <- Lung-NormalVesicular.mp3 (0.50-12.00 s) [notch 60, 120, 180, 296 Hz]
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/Lung-NormalVesicular.mp3
+   - diminished.mp3       <- the same Lung-NormalVesicular.mp3 segment [notch], played 12 dB quieter (demo of "diminished")
+   - wheeze.mp3           <- Lung-Wheezing.mp3 (0.70-10.15 s)
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/Lung-Wheezing.mp3
+   - wheeze-asthma.mp3    <- AsthmaWheezing.mp3 (0.85-8.40 s)
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/AsthmaWheezing.mp3
+   - stridor.mp3          <- Lung-InspiratoryStridor.mp3 (0.50-10.90 s) [notch 60, 121, 183 Hz]
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/Lung-InspiratoryStridor.mp3
+   - coarse-crackles.mp3  <- Lung-CoarseCrackles.mp3 (0.60-12.10 s) [notch 59, 120 Hz]
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/Lung-CoarseCrackles.mp3
+   - friction-rub.mp3     <- Lung-PleuralFriction.mp3 (0.20-12.00 s) [notch 60, 121, 213, 237 Hz]
+                             https://www.thesimtech.org/wp-content/uploads/2024/05/Lung-PleuralFriction.mp3
+   - crackles-wheeze.mp3  <- "Crackles and Wheezes: Bronchiectasis in Cystic Fibrosis" (3.80-15.80 s) [limited], contributed by
+                             Alda Marques (adult, 21 years, cystic fibrosis, right lateral chest)
+                             https://www.thesimtech.org/wp-content/uploads/2024/08/Compressed_Audacity_Crackles-and-Wheezes_Bronchiectasis-in-Cystic-Fibrosis_the-SimTech.mp3
+
+2) SPRSound: Open-Source SJTU Paediatric Respiratory Sound Database — https://github.com/SJTU-YONGFU-RESEARCH-GRP/SPRSound
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+   Cite: Zhang Q, et al. SPRSound: Open-Source SJTU Paediatric Respiratory Sound Database. IEEE Transactions on Biomedical
+   Circuits and Systems (TBioCAS). 2022;16(5):867-881.
+   Patient recordings of children (1 month to 18 years), Shanghai Children's Medical Center. Files from commit
+   bca1e51422a42a042441010081519610ef3845d0. Changes: trimmed, filtered, loudness-normalized, converted to MP3; the
+   expert event annotations (JSON) are shifted to the trimmed clip and drawn as bars on the waveform.
+   - fine-crackles.mp3    <- Detection/valid_detection_wav/41187871_3.8_1_p1_3259.wav (4.30-12.45 s; child 3.8 years,
+                             left posterior chest; annotated "Fine Crackle")
+   - rhonchi.mp3          <- Detection/valid_detection_wav/64726697_4.1_0_p3_831.wav (0.50-9.20 s; child 4.1 years,
+                             right posterior chest; annotated "Rhonchi")

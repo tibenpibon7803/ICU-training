@@ -5,8 +5,12 @@
  * HOW A PAGE USES IT
  *   Load site.css + shock.css + cardio.css + lung-sounds.css (pulm.css is not needed), then site/curriculum.js, site/site.js,
  *   shock/shock.js, THIS file, the page data file (window.SHOCK_DATA), then ShockUI.mount(window.SHOCK_DATA).
- *   Audio: original synthesized clips made by tools/lungsounds/gen.py → assets/audio/lung-sounds/<clip>.mp3, plus
- *   clips.json (per clip: duration, breathing phases, amplitude envelope, pitch map) so a waveform draws at once.
+ *   Audio: recordings (theSimTech Clinical Audio Database; SPRSound children's patient recordings, CC BY 4.0) prepared by tools/lungsounds/prepare_real.py →
+ *   assets/audio/lung-sounds/<clip>.mp3, plus clips.json (per clip: duration, amplitude envelope, pitch map, credit;
+ *   breathing phases and expert-annotated events only where reliable) so a waveform draws at once.
+ *   CREDITS: every player shows a credit line built from clips.json (clip.credit + sources): cards, map, compare and guide
+ *   under the player; lstable and lsmatrix one shared line that names the clip last played; quiz without patient details
+ *   (they could give the answer away). lscredits lists them all.
  *
  * AUDIO RULES: one shared <audio class="ls-audio" preload="none"> element (works on iPhone Safari: playback only ever
  *   starts from a tap); one sound at a time; a play button toggles play / pause (fixed "Play: X" label + aria-pressed);
@@ -17,24 +21,29 @@
  *
  * DATA FORMAT  (? = optional)
  *   lsAudio   { base (folder URL of the clips, relative to the page, ending in '/') }   (required by every component)
- *   lsbar     { text (html: the "simulated sounds" note), loop? (label), legend? (true: "how to read the waveform" key) }
+ *   lsbar     { text (html: the recordings note), loop? (label), legend? (true: "how to read the waveform" key) }
  *   lsindex   { label? (text), items:[{label, href ('#ls-<card id>')}] }   "I hear…" row of chips that jump to a card.
  *   lsmap     { intro? (html), views:[{id, label, start? (spot index selected first), note? (html), spots:[{n (dot label),
- *                 x, y (viewBox 220x240), clip, sound (name of the normal sound), where (text), lobe? (text)}]}],
- *                 ladder? (html, always shown), notes?:[html] (landmarks, in a disclosure), notesLabel?, legend?:[[clip, text]] }
+ *                 x, y (viewBox 220x240), type ('vesicular'|'bronchovesicular'|'bronchial': dot style), clip? (no clip =
+ *                 no recording: shows norec instead), sound (name of the normal sound), where (text), lobe? (text)}]}],
+ *                 ladder? (html, always shown), notes?:[html] (landmarks, in a disclosure), notesLabel?, legend?:[[type, text]],
+ *                 norec? (html: shown for a dot without a clip) }
  *               Flat chest (front / back / right side) with numbered dots in the side-to-side order; tap a dot →
  *               it lights up and plays the normal sound expected there (nothing plays until a tap).
- *   lscards   { kind?:'breath'|'perc', plot?:{<clip>:{hz, ms, n}} (perc: pitch / length dot plot), items:[{id, name, clip,
+ *   lscards   { items:[{id, name, clip? (no clip: norec box instead of a player), norec? (html),
  *                 sub? (text), tag? (text), sev?, means? (html: the one-line answer, shown big), chips?:[text], wvnote? (text),
  *                 diag?:{i, e (relative sound lengths), gap? (0/1), w (intensity 0–3), p (pitch 1–3),
  *                 adv?:'fine'|'coarse'|'wheeze'|'rhonchi'|'stridor'|'rub'|'dim' (added-sound glyph)},
  *                 variants?:[{label, clip, note? (html)}], rows:[[label, html]], more?:[[label, html]] (in a "More"
  *                 disclosure, closed on phones), flag? (html: red flag)}] }
- *               One card per sound: big play button + waveform with Insp / Exp bands, a moving playhead, crackle / rub
- *               tick marks (clips.json marks) and a pitch map (not on percussion); the classic breath-sound diagram
- *               (length = duration, thickness = loudness, slope = pitch) with the added-sound glyph; rows.
+ *               One card per sound: big play button + waveform (Insp / Exp bands only where clips.json has phases;
+ *               expert-annotated events as bars; a moving playhead) and a pitch map, the credit line, the classic
+ *               breath-sound diagram (length = duration, thickness = loudness, slope = pitch) with the added-sound glyph; rows.
  *               sev 'critical' adds an "Emergency" badge (not colour alone).
- *               Use instances: 'lscards@lsnormal', 'lscards@lsabn', 'lscards@lsperc'. Card anchor: #ls-<id>.
+ *               Use instances: 'lscards@lsnormal', 'lscards@lsabn'. Card anchor: #ls-<id>.
+ *   lsperc    { items:[{id, name, tag?, sev?, means (html), found (html: where you find it normally), abn (html: meaning
+ *                 when abnormal), m:{pitch:[text, 1-4|null], length:[...], loud:[...]}}], tryit?:{title, intro? (html),
+ *                 steps:[{name, where (html), hear (text)}], foot? (html)} }   Percussion: visual only (no audio).
  *   lscompare { title?, options:[{clip, label}], presets:[{a, b (clips), label, diff (html)}], start? (preset index) }
  *               A/B player: pick any two sounds, play them back to back, waveforms stacked.
  *   lsguide   { title?, start (node id), nodes:{id:{q, hint? (html), opts:[{label, sub?, to (node or leaf id)}]}},
@@ -45,6 +54,8 @@
  *   lsmatrix  { intro? (html), rows:[{key, label}], items:[{id, label, sub?, fig:'consol'|'effusion'|'ptx'|'atel'|'copd'|
  *                 'edema'|'ards', cells:{<row key>: [{t (text), clip?, dir?:'up'|'down'|'left'|'right'}]}, note? (html)}] }
  *               "Put it together": tap a condition → its exam findings (chips play the matching sound) + a mini chest.
+ *   lscredits { title?, intro? (html), items:[{clip, name}], norec? (html), note? (html) }   "Sound credits" table built
+ *               from clips.json; the block moves itself into the page footer, after the references (#sound-credits).
  *   Quiz: put a play button in a question's fig: '<button type="button" class="ls-qplay" data-clip="wheeze">' +
  *         '</button>' (filled in automatically: label, icon, progress bar).
  *
@@ -148,8 +159,11 @@
   function base(data) { var b = (data.lsAudio && data.lsAudio.base) || '../../assets/audio/lung-sounds/'; load(b); return LS.ready; }
 
   /* ============================================================ waveform (canvas) + playhead */
-  var COL = { i: [116, 192, 252], e: [255, 192, 120], t: [190, 220, 255], x: [173, 181, 189] };
-  function phaseAt(ph, t) { for (var k = 0; k < ph.length; k++) if (t >= ph[k][0] && t < ph[k][1]) return ph[k][2]; return 'x'; }
+  // n = no phases marked for this clip (real recording without a reliable in / out split): one neutral colour
+  var COL = { i: [116, 192, 252], e: [255, 192, 120], t: [190, 220, 255], x: [173, 181, 189], n: [150, 205, 235] };
+  function phaseAt(ph, t) { if (!ph || !ph.length) return 'n'; for (var k = 0; k < ph.length; k++) if (t >= ph[k][0] && t < ph[k][1]) return ph[k][2]; return 'x'; }
+  var EVN = { 'Fine Crackle': 'Fine crackle', 'Coarse Crackle': 'Coarse crackle', 'Rhonchi': 'Rhonchi', 'Wheeze': 'Wheeze', 'Stridor': 'Stridor',
+    'Wheeze+Crackle': 'Wheeze + crackle', 'Normal': 'Normal' };
   function heat(v) {   // pitch-map colour: navy → teal → yellow
     var s = [[14, 26, 43], [12, 110, 130], [80, 200, 170], [255, 224, 102]];
     var x = clamp(v, 0, 1) * 3, i = Math.min(2, Math.floor(x)), f = x - i, a = s[i], b = s[i + 1];
@@ -175,7 +189,7 @@
       if (!m) { g.fillStyle = '#9fb3c8'; g.font = '600 12px system-ui, sans-serif'; g.fillText(LS.meta ? 'No data' : 'Loading…', 10, H / 2 + 4); return; }
       var D = m.dur, X = function (t) { return t / D * w; };
       // phase bands + labels
-      m.phases.forEach(function (p) {
+      (m.phases || []).forEach(function (p) {
         var x0 = X(p[0]), x1 = X(p[1]), c = COL[p[2]];
         g.fillStyle = 'rgba(' + c.join(',') + ',' + (p[2] === 't' ? 0.08 : 0.15) + ')';
         g.fillRect(x0, 0, x1 - x0, H);
@@ -190,6 +204,12 @@
         g.fillStyle = 'rgb(' + c.join(',') + ')';
         g.fillRect(X(k / (LS.meta.envRate || 80)), mid - hh, bw + 0.4, hh * 2);
       }
+      // expert-annotated events (SPRSound): a yellow bar along the bottom over each annotated breath, labelled
+      (m.events || []).forEach(function (ev) {
+        var x0 = X(ev[0]), x1 = X(ev[1]);
+        g.fillStyle = 'rgba(255,214,102,.95)'; g.fillRect(x0, H - 5, Math.max(2, x1 - x0), 4);
+        if (x1 - x0 > 64) { g.fillStyle = 'rgba(255,224,140,.95)'; g.font = '700 9.5px system-ui, sans-serif'; g.fillText(EVN[ev[2]] || ev[2], x0 + 2, H - 8); }
+      });
       // event marks: fine crackle = thin tall tick; coarse = wider, shorter tick; rub burst = zigzag bar over its span
       (m.marks || []).forEach(function (mk, j) {
         var x = X(mk[0]);
@@ -203,10 +223,7 @@
         }
       });
       // pitch map
-      if (HP && /^perc-/.test(clip)) {   // taps are too short for the pitch map to be fair: say so instead
-        g.fillStyle = '#0e1a2b'; g.fillRect(0, H + 4, w, HP);
-        g.fillStyle = '#c3d3e6'; g.font = '600 11px system-ui, sans-serif'; g.fillText('Percussion: listen for pitch and length', 18, H + 4 + HP / 2 + 4);
-      } else if (HP && m.spec) {
+      if (HP && m.spec) {
         var B = LS.meta.specBands || 12, cols = m.spec.length / B, cw = w / cols, bh = HP / B, y0 = H + 4;
         g.fillStyle = '#0e1a2b'; g.fillRect(0, y0, w, HP);
         for (var ci = 0; ci < cols; ci++) for (var b = 0; b < B; b++) {
@@ -253,17 +270,49 @@
     };
     return o;
   }
+  /* credit line for a clip (from clips.json: clip.credit + sources). Links open in a new tab; "credits" jumps to the list. */
+  var NEWTAB = ' target="_blank" rel="noopener"';
+  function ext(href, text) { return '<a href="' + esc(href) + '"' + NEWTAB + '>' + esc(text) + '<span class="sr-only"> (opens in a new tab)</span></a>'; }
+  // short: no "Sound credits" link. short === 'q' (quiz): also no patient details or contributor (they could give the answer away).
+  function creditHTML(id, short) {
+    var m = clipMeta(id), c = m && m.credit, src = c && LS.meta.sources && LS.meta.sources[c.src], q = short === 'q';
+    if (!c || !src) return '';
+    var s = 'Recording: ' + ext(src.url, src.short);
+    if (c.src === 'sprsound') s += (q ? '' : ' (' + esc(String(c.desc || 'child').split(',').slice(0, 2).join(',')) + ')') + ', ' + ext(src.licUrl, src.lic) + ', trimmed';
+    else if (c.who && !q) s += ', contributed by ' + esc(c.who);
+    if (c.demo) s += ' · <b>' + esc(c.demo) + '</b>';
+    return s + (short ? '' : ' · <a href="#sound-credits">Sound credits</a>');
+  }
+  function fillCredit(el, id, short) {
+    if (!el) return;
+    var go = function () { el.innerHTML = creditHTML(id, short); el.hidden = !el.innerHTML; };
+    if (LS.meta) go(); else (LS.ready || Promise.resolve()).then(go, function () {});
+  }
+  // one shared credit line under a group of small ▶ buttons (table, matrix): all sources until a clip plays, then that clip
+  function allCredit() {
+    var S = (LS.meta && LS.meta.sources) || {};
+    var k = Object.keys(S);
+    if (!k.length) return '';
+    return 'Recordings: ' + k.map(function (x) { var s = S[x]; return ext(s.url, s.short) + (s.lic ? ' (children), ' + ext(s.licUrl, s.lic) : ''); }).join('; ') +
+      ' · <a href="#sound-credits">Sound credits</a>';
+  }
+  function groupCredit(el, id, name) {
+    if (!el) return;
+    var go = function () { var h = id ? creditHTML(id) : allCredit(); el.innerHTML = h && id && name ? '<b>' + esc(name) + ':</b> ' + h : h; el.hidden = !el.innerHTML; };
+    if (LS.meta) go(); else (LS.ready || Promise.resolve()).then(go, function () {});
+  }
   function Player(host, clip, label, opts) {
     opts = opts || {};
     host.classList.add('ls-player');
-    host.innerHTML = playBtnHTML(label) + '<div class="ls-wvh"></div>';
+    host.innerHTML = playBtnHTML(label) + '<div class="ls-wvh"></div><p class="ls-cr" hidden></p>';
     var btn = $('.ls-play', host), wv = Wave($('.ls-wvh', host), { clip: clip, h: opts.h, pitch: opts.pitch, hp: opts.hp });
-    var o = makeOwner(btn, wv, label);
+    var o = makeOwner(btn, wv, label), cr = $('.ls-cr', host);
     o.clip = clip;
+    fillCredit(cr, clip);
     function go() { play(o, o.clip, opts.playOpts ? opts.playOpts() : null); }
     btn.addEventListener('click', go);
     wv.host.addEventListener('click', go);
-    o.setClip = function (c, l) { if (LS.cur && LS.cur.owner === o) stop(); o.clip = c; if (l) o.label = l; o.state('stop'); wv.set(c); };
+    o.setClip = function (c, l) { if (LS.cur && LS.cur.owner === o) stop(); o.clip = c; if (l) o.label = l; o.state('stop'); wv.set(c); fillCredit(cr, c); };
     o.btn = btn; o.wave = wv;
     return o;
   }
@@ -303,22 +352,6 @@
       '<text x="' + ((xe0 + xe) / 2 + 5).toFixed(1) + '" y="' + (y0 - rise / 2 - 6) + '" class="ls-dg-t">E</text></svg>';
   }
 
-  /* percussion: the 5 notes on one small chart (pitch up, length right); this card's note is highlighted */
-  function percPlot(plot, cur) {
-    var W = 150, H = 92, l = 18, b = 76, r = 144, t = 8;
-    function X(ms) { return l + (Math.log(ms) - Math.log(6)) / (Math.log(260) - Math.log(6)) * (r - l); }
-    function Y(hz) { return b - (Math.log(hz) - Math.log(60)) / (Math.log(520) - Math.log(60)) * (b - t); }
-    var me = plot[cur];
-    var s = '<svg class="ls-pplot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc((me ? me.n + ': ' : '') + 'pitch and length compared with the other percussion notes') + '">' +
-      '<path class="ls-pp-ax" d="M' + l + ' ' + t + ' V' + b + ' H' + r + '"/>' +
-      '<text class="ls-pp-t" x="' + l + '" y="' + (H - 3) + '">pitch ↑ · length →</text>';
-    Object.keys(plot).forEach(function (k) {
-      var p = plot[k], on = k === cur, x = X(p.ms), y = Y(p.hz);
-      s += '<circle class="ls-pp-d' + (on ? ' on' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 6 : 3.5) + '"/>';
-      if (on) s += '<text class="ls-pp-n" x="' + (x > 100 ? x - 8 : x + 9).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '"' + (x > 100 ? ' text-anchor="end"' : '') + '>' + esc(p.n) + '</text>';
-    });
-    return s + '</svg>';
-  }
   function emgBadge(sev) { return sev === 'critical' ? '<span class="ls-emg">' + icon('warn') + 'Emergency</span>' : ''; }
 
   /* ============================================================ lsbar: note + Loop switch */
@@ -327,8 +360,9 @@
     host.classList.add('ls-bar');
     host.innerHTML = '<p class="ls-note">' + icon('phones') + '<span>' + B.text + '</span></p>' +
       '<button type="button" class="chip-b chip-sm ls-loop" aria-pressed="' + (LS.loop ? 'true' : 'false') + '">' + icon('loop') + esc(B.loop || 'Loop') + '</button>' +
-      (B.legend ? '<p class="ls-key"><b>Reading the picture:</b> <span class="ls-k ls-k-i">Insp</span> <span class="ls-k ls-k-e">Exp</span> = breathing phase · ' +
-        'height = loudness · bottom strip = pitch (↑ high) · white line = now playing · white ticks = crackles</p>' : '');
+      (B.legend ? '<p class="ls-key"><b>Reading the picture:</b> height = loudness · bottom strip = pitch (↑ high) · white line = now playing · ' +
+        '<span class="ls-k ls-k-i">Insp</span> <span class="ls-k ls-k-e">Exp</span> = breathing phase (only where it is clear in the recording) · ' +
+        '<span class="ls-k ls-k-v">yellow bar</span> = a breath that SPRSound experts labelled with this sound</p>' : '');
     var b = $('.ls-loop', host); LS.loopBtns.push(b);
     b.addEventListener('click', function () { setLoop(!LS.loop); });
   }
@@ -385,15 +419,16 @@
         return '<li><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ls-dot-c ls-dot-' + esc(l[0]) + '" cx="10" cy="10" r="7"/></svg>' + esc(l[1]) + '</li>'; }).join('') + '</ul>' : '') +
       (M.notes ? '<details class="ls-lmd"><summary>' + esc(M.notesLabel || 'Landmarks') + '</summary><ul class="ls-lm">' + M.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></details>' : '') + '</div></div></div>';
     var svg = $('.ls-chest', host), info = $('.ls-map-i', host), pw = $('.ls-map-p', host);
-    pw.innerHTML = playBtnHTML('the sound at this spot', 'ls-play-sm') + '<div class="ls-wvh"></div>';
+    pw.innerHTML = playBtnHTML('the sound at this spot', 'ls-play-sm') + '<div class="ls-wvh"></div><p class="ls-cr" hidden></p>';
+    pw.insertAdjacentHTML('afterend', '<p class="ls-norec ls-map-nr" hidden></p>');
     var btn = $('.ls-play', pw), wv = Wave($('.ls-wvh', pw), { clip: null, h: 54, pitch: false });
-    var own = makeOwner(btn, wv, 'the sound at this spot', info);
+    var own = makeOwner(btn, wv, 'the sound at this spot', info), nr = $('.ls-map-nr', host), cr = $('.ls-cr', pw);
     function cur() { return M.views.filter(function (v) { return v.id === view; })[0]; }
     function render() {
       var v = cur();
       svg.innerHTML = torso(view) + v.spots.map(function (p, i) {
         return '<g class="ls-dot" data-i="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="Spot ' + esc(p.n) + ': ' + esc(p.where) + '">' +
-          '<circle class="ls-dot-h" cx="' + p.x + '" cy="' + p.y + '" r="17"/><circle class="ls-dot-c ls-dot-' + esc(p.clip) + '" cx="' + p.x + '" cy="' + p.y + '" r="9"/>' +
+          '<circle class="ls-dot-h" cx="' + p.x + '" cy="' + p.y + '" r="17"/><circle class="ls-dot-c ls-dot-' + esc(p.type || p.clip) + '" cx="' + p.x + '" cy="' + p.y + '" r="9"/>' +
           '<text x="' + p.x + '" y="' + (p.y + 3.6) + '" text-anchor="middle">' + esc(p.n) + '</text></g>';
       }).join('');
       $('.ls-map-vn', host).innerHTML = v.note || '';
@@ -411,9 +446,12 @@
       $$('.ls-dot', svg).forEach(function (g) { var on = +g.dataset.i === i; g.classList.toggle('on', on); g.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       info.innerHTML = '<span class="ls-map-n">' + esc(p.n) + '</span><span><b>' + esc(p.sound) + '</b><small>' + esc(p.where) + (p.lobe ? ' · ' + esc(p.lobe) : '') + '</small></span>';
       own.label = p.sound + ', ' + p.where;
-      if (!same) { if (LS.cur && LS.cur.owner === own) stop(); wv.set(p.clip); own.state('stop'); }
-      own.clip = p.clip;
-      if (doPlay) play(own, p.clip);
+      if (!same) { if (LS.cur && LS.cur.owner === own) stop(); if (p.clip) wv.set(p.clip); own.state('stop'); }
+      own.clip = p.clip || null;
+      pw.hidden = !p.clip; nr.hidden = !!p.clip;
+      if (p.clip) fillCredit(cr, p.clip);
+      else nr.innerHTML = icon('steth') + '<span>' + (p.note || M.norec || 'No recording for this spot.') + '</span>';
+      if (doPlay && p.clip) play(own, p.clip);
     }
     btn.addEventListener('click', function () { if (own.clip) play(own, own.clip); });
     $$('.ls-views .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === view) return; if (LS.cur && LS.cur.owner === own) stop(); view = b.dataset.v; sel = null; render(); }); });
@@ -432,13 +470,13 @@
         '<header class="ls-ch"><h3>' + esc(it.name) + '</h3>' + (it.tag || sv === 'critical' ? '<span class="ls-tag">' + emgBadge(sv) + esc(it.tag || '') + '</span>' : '') + '</header>' +
         (it.sub ? '<p class="ls-sub">' + esc(it.sub) + '</p>' : '') +
         (it.means ? '<p class="ls-means"><span class="ls-means-k">Means</span><span>' + it.means + '</span></p>' : '') +
-        '<div class="ls-pw"></div>' + (it.wvnote ? '<p class="fine ls-wvn">' + esc(it.wvnote) + '</p>' : '') +
+        (it.clip ? '<div class="ls-pw"></div>' : '<p class="ls-norec">' + icon('steth') + '<span>' + (it.norec || 'No recording.') + '</span></p>') +
+        (it.wvnote ? '<p class="fine ls-wvn">' + esc(it.wvnote) + '</p>' : '') +
         (it.variants ? '<div class="seg seg-sm ls-var" role="group" aria-label="Version of ' + esc(it.name) + '">' + it.variants.map(function (v, k) {
           return '<button type="button" class="seg-b" data-k="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '"><b>' + esc(v.label) + '</b></button>';
         }).join('') + '</div><p class="ls-vn fine" aria-live="polite">' + (it.variants[0].note || '') + '</p>' : '') +
-        ((it.chips || it.diag || C.plot) ? '<div class="ls-meta">' + (it.chips ? '<ul class="ls-chips">' + it.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-          (it.diag ? diagSVG(it.diag, it.name + ' diagram: inspiration ' + it.diag.i + ', expiration ' + it.diag.e + (it.diag.gap ? ', with a pause between' : '')) : '') +
-          (C.plot && C.plot[it.clip] ? percPlot(C.plot, it.clip) : '') + '</div>' : '') +
+        ((it.chips || it.diag) ? '<div class="ls-meta">' + (it.chips ? '<ul class="ls-chips">' + it.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+          (it.diag ? diagSVG(it.diag, it.name + ' diagram: inspiration ' + it.diag.i + ', expiration ' + it.diag.e + (it.diag.gap ? ', with a pause between' : '')) : '') + '</div>' : '') +
         (it.rows && it.rows.length ? dl(it.rows) : '') +
         (it.flag ? '<p class="ls-flag">' + icon('warn') + '<span>' + it.flag + '</span></p>' : '') +
         (it.more && it.more.length ? '<details class="ls-more"' + (narrow ? '' : ' open') + '><summary>More: ' + esc(it.more.map(function (r) { return r[0].toLowerCase(); }).join(', ')) + '</summary>' + dl(it.more) + '</details>' : '') +
@@ -446,8 +484,9 @@
     }).join('');
     C.items.forEach(function (it) {
       var card = $('#ls-' + it.id, host);
+      if (!it.clip) return;
       LS.names[it.clip] = it.name;
-      var o = Player($('.ls-pw', card), it.clip, it.name, C.kind === 'perc' ? { h: 64, pitch: false } : { h: 78, hp: 30 });
+      var o = Player($('.ls-pw', card), it.clip, it.name, { h: 78, hp: 30 });
       if (it.variants) {
         it.variants.forEach(function (v) { LS.names[v.clip] = LS.names[v.clip] || it.name + ' (' + v.label + ')'; });
         $$('.ls-var .seg-b', card).forEach(function (b) {
@@ -556,10 +595,12 @@
     }).join('') + '</tr></thead><tbody>' + T.rows.map(function (r, i) {
       return '<tr><th scope="row" class="ls-t0">' + (r.clip ? '<button type="button" class="ls-play ls-play-xs" data-i="' + i + '" aria-pressed="false" aria-label="Play: ' + esc(r.name) + '"><span class="ls-pi">' + icon('play') + '</span><span class="ls-pp">' + icon('pause') + '</span></button>' : '') + '<span>' + esc(r.name) + '</span></th>' +
         r.cells.map(function (c, k) { return '<td' + (k ? (c === '—' ? ' class="ls-te"' : '') : ' class="ls-tm"') + ' data-l="' + esc(T.cols[k + 1] || '') + '">' + c + '</td>'; }).join('') + '</tr>';
-    }).join('') + '</tbody></table></div>' + (T.note ? '<p class="fine">' + T.note + '</p>' : '');
+    }).join('') + '</tbody></table></div>' + (T.note ? '<p class="fine">' + T.note + '</p>' : '') + '<p class="ls-cr ls-tbl-cr" aria-live="polite" hidden></p>';
+    var cr = $('.ls-tbl-cr', host);
+    groupCredit(cr);
     $$('.ls-play', host).forEach(function (b) {
       var r = T.rows[+b.dataset.i], o = makeOwner(b, null, r.name);
-      b.addEventListener('click', function () { play(o, r.clip); });
+      b.addEventListener('click', function () { groupCredit(cr, r.clip, r.name); play(o, r.clip); });
     });
   }
 
@@ -607,14 +648,74 @@
             var t = (c.dir ? '<span class="ls-dir" aria-hidden="true">' + DIR[c.dir] + '</span>' : '') + esc(c.t);
             return c.clip ? '<button type="button" class="ls-fc" data-r="' + esc(r.key) + '" data-k="' + k + '" aria-pressed="false" aria-label="Play: ' + esc(c.t) + '">' + icon('play') + t + '</button>' : '<span class="ls-fc ls-fc-x">' + t + '</span>';
           }).join('') + '</dd></div>';
-        }).join('') + '</dl></div>' + (it.note ? '<p class="ls-mx-n">' + icon('info') + '<span>' + it.note + '</span></p>' : '');
+        }).join('') + '</dl></div>' + (it.note ? '<p class="ls-mx-n">' + icon('info') + '<span>' + it.note + '</span></p>' : '') +
+        '<p class="ls-cr ls-mx-cr" aria-live="polite" hidden></p>';
+      var cr = $('.ls-mx-cr', box);
+      groupCredit(cr);
       $$('button.ls-fc', box).forEach(function (b) {
         var c = it.cells[b.dataset.r][+b.dataset.k], o = makeOwner(b, null, c.t);
-        b.addEventListener('click', function () { play(o, c.clip); });
+        b.addEventListener('click', function () { groupCredit(cr, c.clip, c.t); play(o, c.clip); });
       });
     }
     $$('.ls-mx-tabs .hz-t', host).forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.id; render(); }); });
     render();
+  }
+
+  /* ============================================================ lsperc: percussion notes (visual only, no audio) */
+  function meter(lv) {
+    if (!lv) return '';
+    var s = '<span class="ls-pm" aria-hidden="true">';
+    for (var k = 1; k <= 4; k++) s += '<i' + (k <= lv ? ' class="on"' : '') + '></i>';
+    return s + '</span>';
+  }
+  function PercC(host, data) {
+    var P = data.lsperc;
+    var LAB = { pitch: 'Pitch', length: 'Length', loud: 'Loudness' };
+    host.classList.add('ls-perc');
+    host.innerHTML = '<div class="ls-pc-g">' + P.items.map(function (it) {
+      var sv = it.sev || 'info';
+      return '<article class="card ls-pc ls-sev-' + esc(sv) + '" id="ls-' + esc(it.id) + '" style="' + sevVars(sv) + '">' +
+        '<header class="ls-ch"><h3>' + esc(it.name) + '</h3>' + (it.tag ? '<span class="ls-tag">' + esc(it.tag) + '</span>' : '') + '</header>' +
+        (it.means ? '<p class="ls-means"><span class="ls-means-k">Means</span><span>' + it.means + '</span></p>' : '') +
+        '<ul class="ls-pcm">' + ['pitch', 'length', 'loud'].map(function (k) {
+          var v = (it.m || {})[k]; if (!v) return '';
+          return '<li><span class="ls-pcm-k">' + LAB[k] + '</span><b>' + esc(v[0]) + '</b>' + meter(v[1]) + '</li>';
+        }).join('') + '</ul>' +
+        '<dl class="ls-rows">' + (it.found ? '<div><dt>Normally found</dt><dd>' + it.found + '</dd></div>' : '') +
+        (it.abn ? '<div><dt>When abnormal</dt><dd>' + it.abn + '</dd></div>' : '') + '</dl></article>';
+    }).join('') + '</div>' + (P.tryit ? '<aside class="card ls-try" aria-labelledby="ls-try-h"><h3 id="ls-try-h">' + icon('steth') + esc(P.tryit.title || 'Try it yourself') + '</h3>' +
+      (P.tryit.intro ? '<p>' + P.tryit.intro + '</p>' : '') + '<ol class="ls-try-l">' + P.tryit.steps.map(function (st) {
+        return '<li><b>' + esc(st.name) + '</b><span>' + st.where + '</span>' + (st.hear ? '<small>' + esc(st.hear) + '</small>' : '') + '</li>';
+      }).join('') + '</ol>' + (P.tryit.foot ? '<p class="ls-try-f">' + P.tryit.foot + '</p>' : '') + '</aside>' : '');
+  }
+
+  /* ============================================================ lscredits: every recording, its source and licence */
+  function Credits(host, data) {
+    var C = data.lscredits; base(data);
+    host.classList.add('refs', 'ls-credits'); host.id = 'sound-credits';
+    var foot = $('footer [data-shock="refs"]');
+    if (foot && foot.parentNode) foot.parentNode.insertBefore(host, foot.nextSibling);   // sits right after the references
+    function render() {
+      var M = LS.meta || { clips: {}, sources: {} }, S = M.sources || {};
+      host.innerHTML = '<h2>' + icon('phones') + esc(C.title || 'Sound credits') + '</h2>' + (C.intro ? '<p>' + C.intro + '</p>' : '') +
+        '<ul class="ls-crs">' + Object.keys(S).map(function (k) {
+          var s = S[k];
+          return '<li><b>' + ext(s.url, s.name) + '</b>. ' + esc(s.owner || '') + '. ' +
+            (s.lic ? 'License: ' + ext(s.licUrl, s.lic) + '. ' + (s.cite ? esc(s.cite) + ' ' : '') : '') +
+            (s.perm ? 'Permission: “' + esc(s.perm.replace(/ \(Permissions,.*$/, '')) + '” ' : '') + (s.origin ? esc(s.origin) + ' ' : '') + esc(s.use || '') + '</li>';
+        }).join('') + '</ul>' +
+        '<div class="ls-crw" tabindex="0" role="region" aria-label="Sound credits table"><table class="ls-crt"><thead><tr><th scope="col">Sound</th><th scope="col">Recording</th>' +
+        '<th scope="col">License / permission</th><th scope="col">Changes</th></tr></thead><tbody>' + C.items.map(function (it) {
+          var m = M.clips[it.clip], c = m && m.credit, s = c && S[c.src];
+          if (!c || !s) return '';
+          return '<tr><th scope="row">' + esc(it.name) + '</th><td>' + ext(c.file, '“' + c.title + '”') + ', ' + esc(s.short) +
+            (c.who ? '; contributor: ' + esc(c.who) : '') + (c.desc ? ' (' + esc(c.desc) + ')' : '') +
+            (c.ann ? '; ' + ext(c.ann, 'expert annotation') : '') + '</td><td>' +
+            (s.lic ? ext(s.licUrl, s.lic) : 'theSimTech permission (non-commercial use)') + '</td><td>' + esc(c.changes) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' + (C.norec ? '<p>' + C.norec + '</p>' : '') + (C.note ? '<p class="refs-note">' + C.note + '</p>' : '');
+    }
+    render();
+    (LS.ready || Promise.resolve()).then(render, function () {});
   }
 
   /* ============================================================ quiz play buttons (delegated: the quiz re-renders) */
@@ -624,6 +725,9 @@
     var o = makeOwner(b, null, 'the sound for this question');
     o.bar = $('.ls-qbar i', b);
     b._ls = o; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Play: the sound for this question');   // fixed label; pressed = playing
+    b.insertAdjacentHTML('afterend', '<span class="ls-cr ls-cr-q" hidden></span>');   // credit (no sound name: it would give the answer away)
+    if (!LS.ready) load(LS.base || '../../assets/audio/lung-sounds/');
+    fillCredit(b.nextElementSibling, b.getAttribute('data-clip'), 'q');
     return o;
   }
   if (window.MutationObserver) {
@@ -645,4 +749,6 @@
   S.register('lsguide', Guide, 'lsguide');
   S.register('lstable', Table, 'lstable');
   S.register('lsmatrix', Matrix, 'lsmatrix');
+  S.register('lsperc', PercC, 'lsperc');
+  S.register('lscredits', Credits, 'lscredits');
 })();
