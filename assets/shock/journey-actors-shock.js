@@ -874,14 +874,17 @@ void main(){
       this.svc = new THREE.Mesh(new THREE.BufferGeometry(), this.cavaMat); this.ivc = new THREE.Mesh(new THREE.BufferGeometry(), this.cavaMat); this.group.add(this.svc, this.ivc);
       this.key = '';
       const NV = this.NV = 120; this.vp = new GlowPoints(NV, ctx, { color: '#7f8cff', size: 0.24 }); this.group.add(this.vp.points); this.vu = new Float32Array(NV); for (let i = 0; i < NV; i++) this.vu[i] = r();
-      // needle decompression (2nd ICS, midclavicular line, patient's right)
+      // needle decompression (ATLS adult site: 4th ICS just anterior to the mid-axillary line, patient's right):
+      // enters the lateral chest wall just over the top of the 5th rib (away from the neurovascular bundle under rib 4), perpendicular
+      // to the wall; sits one space above the chest tube. Keep the needle out before tube > ~0.6: their inner paths nearly touch.
       const sm = steelMat();
-      this.nG = new THREE.Group(); this.group.add(this.nG); this.nEntry = new THREE.Vector3(-4.6, 3.7, 4.0); this.nDir = new THREE.Vector3(0.55, -0.12, -1).normalize();
+      this.nG = new THREE.Group(); this.group.add(this.nG); this.nEntry = new THREE.Vector3(-7.45, -0.3, 1.5); this.nDir = new THREE.Vector3(0.96, 0, -0.28).normalize();
+      this.nDepth = 1.2; // shaft length left outside the skin when fully in (tip ~2.8 deep, into the pleural air)
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.0, 12), sm); shaft.position.y = 2.0; this.nG.add(shaft);
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.9, 16), new THREE.MeshPhysicalMaterial({ color: '#ffb347', emissive: '#6a3a00', roughness: 0.35, clearcoat: 1 })); hub.position.y = -0.45; this.nG.add(hub);
       this.nG.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.nDir);
-      const NJ = this.NJ = 110; this.jet = new GlowPoints(NJ, ctx, { color: '#8ff4ff', size: 0.3 }); this.group.add(this.jet.points); this.ju = new Float32Array(NJ); this.jo = []; for (let i = 0; i < NJ; i++) { this.ju[i] = r(); this.jo.push(new THREE.Vector3((r() - 0.5), (r() - 0.5), 0)); }
-      // chest tube (4th–5th ICS, mid-axillary line, aimed up toward the apex)
+      const NJ = this.NJ = 110; this.jet = new GlowPoints(NJ, ctx, { color: '#8ff4ff', size: 0.3 }); this.group.add(this.jet.points); this.ju = new Float32Array(NJ); this.jo = []; for (let i = 0; i < NJ; i++) { this.ju[i] = r(); this.jo.push(new THREE.Vector3(0, (r() - 0.5), (r() - 0.5))); } // spread across the (lateral) jet axis
+      // chest tube (5th ICS, anterior to the mid-axillary line, one space below the needle; aimed up toward the apex)
       const tc = crv([[-11.5, -3.0, 1.2], [-8.6, -2.0, 0.8], [-7.2, -1.5, 0.5], [-5.6, -0.6, 0.4], [-4.6, 1.8, 0.3], [-4.1, 4.4, 0.2]]);
       this.tubeT = new CurveTable(tc, 200);
       this.tubeG = new THREE.TubeGeometry(tc, 160, 0.26, 14, false); this.tubeIdx = this.tubeG.index.count;
@@ -896,7 +899,7 @@ void main(){
       this.anchors.heart = () => this._v.copy(this.heart.position).add(this._w.set(0.6, -0.4, 1.8));
       this.anchors.svc = () => this._v.copy(this.svcK || V3([-1.4, 4, 0.3])).add(this._w.set(-0.2, 0, 0.6));
       this.anchors.ivc = () => this._v.copy(this.ivcK || V3([-1.2, -5, 0.3])).add(this._w.set(-0.2, 0, 0.6));
-      this.anchors.needle = () => this._v.copy(this.nEntry).add(this._w.set(-1.0, 1.3, 0.6));
+      this.anchors.needle = () => this._v.copy(this.nEntry).add(this._w.set(-1.6, 1.2, 0.5));
       this.anchors.tube = () => this._v.set(-8.2, -1.6, 1.4);
     }
     tearPos(out) { const s = this.rLung.scale.x; return out.copy(this.rLung.position).add(this._tq.set(-2.0 * s, 1.1 * s, 1.0 * s)); }
@@ -981,11 +984,11 @@ void main(){
       this.vp.commit(n);
       // needle + jet of escaping air
       const nd = clamp(p.needle);
-      this.nG.visible = nd > 0.01; this.nG.position.copy(this.nEntry).addScaledVector(this.nDir, -4.2 * (1 - smooth(nd)) + 0.0);
+      this.nG.visible = nd > 0.01; this.nG.position.copy(this.nEntry).addScaledVector(this.nDir, -this.nDepth - 4.2 * (1 - smooth(nd)));
       const vent = clamp(p.vent); let q = 0;
       for (let i = 0; i < this.NJ; i++) {
         this.ju[i] = (this.ju[i] + dt * 1.3) % 1; if (i / this.NJ > vent) continue;
-        const u = this.ju[i]; P.copy(this.nEntry).addScaledVector(this.nDir, -0.4 - u * 5.0).addScaledVector(this.jo[i], u * 2.2);
+        const u = this.ju[i]; P.copy(this.nEntry).addScaledVector(this.nDir, -this.nDepth - 0.9 - u * 5.0).addScaledVector(this.jo[i], u * 2.2); // out of the hub, laterally
         this.jet.setPos(q, P); this.jet.alpha[q] = 0.75 * (1 - u * 0.8); this.jet.size[q] = 0.22 + 0.4 * u; q++;
       }
       this.jet.commit(q);

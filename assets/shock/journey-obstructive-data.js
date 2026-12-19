@@ -7,7 +7,8 @@
  * Sources: Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. Elsevier; 2023.
  * Johnson KL, ed. AACN Procedure Manual for Progressive and Critical Care. 8th ed. Elsevier; 2023. American College of
  * Surgeons Committee on Trauma. Advanced Trauma Life Support (ATLS) Student Course Manual. 11th ed. ACS; 2025 (and
- * 10th ed. ACS; 2018: preferred adult site, 2nd ICS MCL as the pediatric site).
+ * 10th ed. ACS; 2018: preferred adult site, 2nd ICS MCL as the pediatric site). The animation shows needle decompression at
+ * the adult site (4th ICS just anterior to the mid-axillary line) and the chest tube one space lower (5th ICS).
  * Adler Y, Charron P, Imazio M, et al. 2015 ESC guidelines for the diagnosis and management of pericardial diseases.
  * Eur Heart J. 2015;36(42):2921-2964. Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the
  * diagnosis and management of acute pulmonary embolism. Eur Heart J. 2020;41(4):543-603. Jaff MR, McMurtry MS, Archer SL,
@@ -249,18 +250,18 @@
           { at: 8.6, text: '*Chest tube* → lung *re-expands*' }
         ],
         chips: [
-          { text: '4th–5th ICS just ant. to MAL, or 2nd ICS MCL', tone: 'info', at: 2.0, help: 'Needle decompression on the affected side. Preferred site in adults (ATLS 10th ed., further supported in the 11th ed.): 4th–5th intercostal space just anterior to the midaxillary line. The 2nd intercostal space, midclavicular line, is the classic site, still accepted (and the pediatric site in ATLS); it is the site shown in this animation. Go over the top of the rib. A rush of air confirms; it converts the tension pneumothorax to a simple pneumothorax.' },
+          { text: '4th–5th ICS just ant. to MAL, or 2nd ICS MCL', tone: 'info', at: 2.0, help: 'Needle decompression on the affected side. Preferred site in adults (ATLS 10th ed., further supported in the 11th ed.): 4th–5th intercostal space just anterior to the midaxillary line. The 2nd intercostal space, midclavicular line, is the classic site, still accepted (and the pediatric site in ATLS). The animation shows the adult site, with the chest tube one space lower. Go over the top of the rib. A rush of air confirms; it converts the tension pneumothorax to a simple pneumothorax.' },
           { text: 'Chest tube: water seal, tidaling', tone: 'good', at: 10, help: 'Definitive treatment: chest tube (usually 4th–5th ICS, mid-axillary line) to a drainage system. Nursing: keep the system below chest level; expect tidaling in the water-seal chamber; continuous bubbling = air leak; do not clamp (a clamped tube with an ongoing leak can recreate tension); confirm with chest x-ray after placement.' }
         ],
         labels: [
-          { at: 'chest.needle', text: 'Needle: 2nd ICS (alt. site)', tone: 'info', from: 1.4, to: 8.4 },
+          { at: 'chest.needle', text: 'Needle: 4th–5th ICS, ant. to MAL', tone: 'info', from: 1.4, to: 8.4 },
           { at: 'chest.heart', text: 'Heart back to midline', tone: 'good', from: 5.4, to: 9.6 },
           { at: 'chest.tube', text: 'Chest tube', tone: 'info', from: 9.4 },
           { at: 'chest.rlung', text: 'Lung re-expands', tone: 'good', from: 11.2 }
         ],
         hudShow: ['hr', 'bp', 'map', 'cvp', 'spo2'],
-        camera: { relativeTo: 'chest.center', pos: [[-11, 5, 17], [-6, 2.5, 21], [-3, 0.5, 24]], look: [[-3.2, 2.4, 0], [-1.6, 0.8, 0], [-2.2, 0.4, 0]], fov: 52,
-          portrait: { pos: [[-12, 4.5, 26], [-6, 2, 33], [-2.5, 0.5, 37]], look: [[-3, 2, 0], [-1.4, 0.4, 0], [-2, 0.2, 0]], fov: 64 } },
+        camera: { relativeTo: 'chest.center', pos: [[-15, 4, 15], [-7, 2.5, 21], [-3.5, 0.5, 24]], look: [[-4.4, 1.4, 0], [-1.8, 0.8, 0], [-2.4, 0.4, 0]], fov: 52,
+          portrait: { pos: [[-16, 4, 25], [-7, 2, 33], [-3, 0.5, 37]], look: [[-5.2, 1.2, 0], [-1.6, 0.4, 0], [-2.2, 0.2, 0]], fov: 64 } },
         env: ext(CHEST, { alarm: { keys: [[0, 0.7], [4.4, 0]] } }),
         actors: only(['chest', 'dustC'], { chest: {
           leak: { keys: [[0, 1], [4, 0.4], [9, 0]] }, needle: { keys: [[0.6, 0], [2.4, 1], [9.4, 1], [10.4, 0]] }, vent: { keys: [[2.4, 0], [2.8, 1], [6.5, 0.6], [9.4, 0]] },
