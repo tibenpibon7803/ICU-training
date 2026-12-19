@@ -1784,3 +1784,97 @@ button.h3d-pin { position: absolute; transform: translate(-50%, -50%); width: 30
 .cls-fig3d.h3d-on figcaption { margin-top: 4px; }
 @media (min-width: 761px) { .cls-has3d .cls-grid { grid-template-columns: minmax(300px, 46%) minmax(0, 1fr); } }
 @media (max-width: 760px) { .cls-l3d .h3d-stage { height: min(400px, 58vh); } }
+
+/* ---------- part 11: valves (four-valve beating heart + murmur timing strip + listening map); structural heart defects ---------- */
+.vv-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.vv-t:focus-visible, .vv-mb:focus-visible { outline: 3px solid #1971c2; outline-offset: 2px; }
+.vv-card { border-top: 5px solid var(--sev, #0b2545); }
+.vv-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 14px; align-items: start; }
+.vv-fig { margin: 0; }
+.vv-svg { width: 100%; max-width: 380px; display: block; margin: 0 auto; background: radial-gradient(circle at 60% 55%, #fff5f5, #f6f8fb 70%); border-radius: 14px; }
+.vv-tw { fill: none; stroke: #8a3b38; stroke-linecap: round; stroke-linejoin: round; }
+.vv-tl { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vv-pal { stroke: #b9cdf5; stroke-width: 20px; } .vv-paw { stroke-width: 26px; stroke: #5b6fa8; }
+.vv-aol { stroke: #ffb3b3; }
+.vv-aohot .vv-aow, .vv-pahot .vv-paw { stroke: #e8590c; }
+.vv-ch { stroke: #b3504c; }
+.vv-ch.vv-r { fill: #d6e2ff; } .vv-ch.vv-l { fill: #ffd9d9; }
+.vv-ch.vv-hot { stroke: #e8590c; filter: drop-shadow(0 0 4px rgba(232, 89, 12, .55)); }
+.vv-fl { fill: none; stroke: #1971c2; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 5 7; animation: vvflow .7s linear infinite; }
+.vv-fl.vv-turb { stroke: #e8590c; stroke-width: 2.5; stroke-dasharray: 3 4; }
+.vv-arwh { fill: #1971c2; } .vv-arjh { fill: #c92a2a; }
+.vv-jet { fill: none; stroke: #c92a2a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 4; animation: vvflow .5s linear infinite; }
+@keyframes vvflow { to { stroke-dashoffset: -12; } }
+.vv-lf { fill: none; stroke: #5c3b1e; stroke-width: 3; stroke-linecap: round; }
+.vv-v.vv-sten .vv-lf { stroke: #8a6d3b; stroke-width: 5.5; stroke-dasharray: 1 0; filter: drop-shadow(0 0 1px #3b2a10); }
+.vv-v.vv-regurg .vv-lf { stroke: #7048e8; }
+.vv-vk { font: 900 12px system-ui, sans-serif; fill: #52637a; pointer-events: none; }
+.vv-vk.on { fill: #c92a2a; font-size: 15px; }
+.vv-lvk { fill: #7a1f1c; }
+.vv-hit { fill: transparent; cursor: pointer; }
+.vv-hit:hover { fill: rgba(25, 113, 194, .12); }
+.vv-ph { font: 700 10.5px system-ui, sans-serif; fill: #52637a; }
+.vv-ph.vv-sys { fill: #9c3b00; } .vv-ph.vv-dia { fill: #1864ab; }
+.vv-side { min-width: 0; }
+.vv-eb { margin: 0 0 3px; }
+.vv-pcg { width: 100%; display: block; background: #0b2545; border-radius: 10px; }
+.vv-band { fill: #13335c; }
+.vv-bl { font: 700 9px system-ui, sans-serif; fill: #9fb8d8; }
+.vv-bs { fill: #ffd43b; } .vv-bd { fill: #66d9e8; } .vv-lo { opacity: .8; }
+.vv-x { fill: #ff8787; } .vv-sk { font: 800 8.5px system-ui, sans-serif; fill: #ff8787; }
+.vv-play path { stroke: #fff; stroke-width: 1.5; opacity: .75; }
+.vv-mt { margin: 5px 0 8px !important; font-size: .9rem; }
+.vv-row2 { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; align-items: start; }
+.vv-map { width: 100%; max-width: 170px; display: block; background: #f6f8fb; border-radius: 10px; }
+.vv-body { fill: #ffe8d6; stroke: #d8b49a; stroke-width: 1.5; }
+.vv-bone { fill: none; stroke: #c9a98e; stroke-width: 3; stroke-linecap: round; } rect.vv-bone { fill: #f3dcc8; stroke-width: 1.5; }
+.vv-rib { fill: none; stroke: #e2c4ac; stroke-width: 1.5; }
+.vv-rad { fill: none; stroke: #c92a2a; stroke-width: 2.5; stroke-dasharray: 3 3; opacity: 0; }
+.vv-rad.on { opacity: 1; }
+.vv-pt { cursor: pointer; }
+.vv-pt .vv-pd { fill: #fff; stroke: #52637a; stroke-width: 1.5; pointer-events: none; }
+.vv-pt .vv-pth { fill: transparent; stroke: none; }
+.vv-pt:hover .vv-pth { fill: rgba(25, 113, 194, .12); }
+.vv-pt:focus { outline: none; } .vv-pt:focus-visible .vv-pth { stroke: #1971c2; stroke-width: 2; }
+.vv-pt text { font: 800 8.5px system-ui, sans-serif; fill: #52637a; pointer-events: none; }
+.vv-pt.on .vv-pd { fill: #c92a2a; stroke: #fff; stroke-width: 2; r: 10; }
+.vv-pt.on text { fill: #fff; }
+.vv-pt.on2 .vv-pd { fill: #ffc9c9; stroke: #c92a2a; }
+.vv-lt { margin: 4px 0 0 !important; font-size: .82rem; line-height: 1.3; }
+.vv-mans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.vv-mb { display: flex; align-items: center; gap: 5px; text-align: left; font: inherit; padding: 5px 7px; min-height: 44px; border-radius: 10px; border: 1.5px solid #c5d0de; background: #fff; color: var(--ink); cursor: pointer; line-height: 1.15; }
+.vv-mb .ico { flex: none; width: 17px; height: 17px; color: #1864ab; }
+.vv-mb b { display: block; font-size: .84rem; } .vv-mb small { display: block; font-size: .68rem; color: var(--muted); }
+.vv-mb[aria-pressed="true"] { border: 2px solid #1971c2; background: #e7f5ff; }
+.vv-mo { margin-top: 6px; }
+.vv-mo p { margin: 0 !important; font-size: .88rem; }
+.vv-mo .ob-hint { padding: 6px 9px; border-radius: 10px; }
+.vv-mr { padding: 6px 9px; border-radius: 10px 10px 0 0; background: #f6f8fb; }
+.vv-mw { padding: 4px 9px 7px; border-radius: 0 0 10px 10px; background: #f6f8fb; color: var(--muted); }
+.vv-foil { white-space: nowrap; }
+.vv-info { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.vv-load { display: inline-block; font-size: .8rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.vv-load.vv-pressure { background: #fff4e6; color: #9c3b00; } .vv-load.vv-volume { background: #e7f5ff; color: #1864ab; }
+.vv-kv { margin: 0; }
+.vv-key { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0 !important; padding: 8px 10px; border-radius: 10px; background: #fff9db; border-left: 5px solid #f08c00; font-size: .95rem; }
+.vv-key .ico { color: #b35c00; flex: none; margin-top: 2px; }
+@media (min-width: 900px) { .vv-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; } }
+@media (max-width: 760px) {
+  .vv-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vv-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .vv-svg { max-width: 330px; }
+}
+@media (max-width: 520px) {
+  .vv-t { min-height: 44px; padding: 5px 8px; }
+  .vv-row2 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .vv-mapw { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+  .vv-mapw .vv-eb { grid-column: 1 / -1; }
+  .vv-map { max-width: 210px; }
+  .vv-mapw .vv-lt { margin: 0 !important; }
+  .vv-bl { font-size: 10.5px; } .vv-ph { font-size: 12px; } .vv-pt text { font-size: 9.5px; }
+  .vv-mb small { display: none; }
+  .vv-mb { min-height: 40px; padding: 4px 6px; }
+  .vv-kv dd { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vv-fl, .vv-jet { animation: none; } }
+@media (min-width: 761px) { .vv-pcg { max-width: 520px; } }

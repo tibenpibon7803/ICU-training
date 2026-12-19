@@ -102,6 +102,8 @@
  *       course): format in the "part 8" block at the END of this file.
  *   --- added for cardiomyopathy (generic): hearts (morphing, beating schematic heart: dilated / hypertrophic / restrictive /
  *       Takotsubo ...), obstruct (dynamic LV outflow obstruction lab: maneuvers → gradient + murmur): formats in the "part 9" block.
+ *   --- added for structural heart defects (generic): valves (four-valve beating heart + murmur timing strip + chest
+ *       listening map + maneuver chips): format in the "part 11" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -4084,4 +4086,274 @@
 
   S.register('wiring', Wiring, 'wiring');
   S.register('qtlab', QtLab, 'qtlab');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 11 (added for structural heart defects; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   valves    "The four valves": one schematic beating heart (RA, RV, LA, LV, pulmonary artery, aorta, 4 valves) with
+ *             animated forward flow, + a murmur timing strip (S1 – systole – S2 – diastole – S1, murmur shape, moving
+ *             playhead in step with the heart), + a chest map of where to listen (and where it radiates), + maneuver chips
+ *             (louder / softer). Tap a tab (or a valve in the drawing) → the valve lesion, its jet, the chamber that
+ *             remodels (thick = pressure overload, big = volume overload) and its info card.
+ *             { intro? (html), start? (item id), rows:[{key, label}], note? (html), labels?:{...},
+ *               maneuvers?:[{id, label, sub?, icon?, text (html: the physiology, shown when tapped)}],
+ *               items:[{id, label, short, sub?, sev, tag? (chip), load?:'pressure'|'volume' (badge), loadText? (badge text), figText (aria),
+ *                 valve?:'ao'|'pu'|'mi'|'tr', kind?:'sten'|'regurg',
+ *                 g?:{ra, la, rv, lv (chamber size ×, 0.8–1.25), lvw, rvw (wall thickness ×), ao (aortic root width ×)},
+ *                 hot?:[chamber ids: ra|la|rv|lv|ao|pa] (outlined: the chamber that suffers),
+ *                 tags?:[{x, y, text ('\n' = new line), anchor?, ax?, ay?, from?:[x, y]}] (viewBox 340x310),
+ *                 murmur:{shape:'none'|'ejection'|'holo'|'early-dia'|'rumble'|'continuous', peak? (0–0.36 of the cycle,
+ *                   ejection), end?, click? (ejection click), snap? (opening snap), presys? (presystolic accentuation),
+ *                   s1?, s2? (× loudness), text (html caption)},
+ *                 listen?:{at:[point ids: ao|pu|erb|tr|mi], rad?:'carotid'|'axilla', pos? (html: position / tip)},
+ *                 man?:{<maneuver id>: 1 (louder) | -1 (softer) | 0 (no change)} (missing = not a classic sign),
+ *                 foil?:{label, man:{<maneuver id>: 1 | -1 | 0}} (comparison murmur, e.g. HOCM),
+ *                 rows:{<key>: html}, key? (html: the one rule, shown last)}] }
+ *             Cycle = 1.0: systole 0–0.36 (S1 at 0, S2 at 0.36), diastole 0.36–1.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, sevVars = U.sevVars, clamp = U.clamp, lerp = U.lerp, reduced = U.reduced;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function sm(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  var SYS = 0.36, PERIOD = 1500;
+  var VAL = {
+    tr: { x: 92, y: 150, hw: 15, av: true, k: 'T', name: 'Tricuspid' },
+    mi: { x: 256, y: 146, hw: 16, av: true, k: 'M', name: 'Mitral' },
+    pu: { x: 140, y: 150, hw: 11, av: false, k: 'P', name: 'Pulmonic' },
+    ao: { x: 196, y: 148, hw: 11, av: false, k: 'A', name: 'Aortic' }
+  };
+  var FLOW = { tr: 'M84 118 L94 182', mi: 'M264 112 L252 184', pu: 'M120 206 Q138 184 140 72', ao: 'M232 220 Q198 194 196 66' };
+  var JET = {
+    tr: 'M92 154 Q86 134 66 114 M92 154 Q98 130 92 108', mi: 'M256 150 Q262 128 284 110 M256 150 Q250 126 258 100',
+    ao: 'M196 152 Q206 180 226 204 M196 152 Q190 182 204 214', pu: 'M140 154 Q134 180 118 200'
+  };
+  // listening points on the chest map (viewBox 160x170; patient's right = viewer's left)
+  var PTS = {
+    ao: { x: 64, y: 50, k: 'A', name: 'Aortic: 2nd ICS, right sternal border' },
+    pu: { x: 96, y: 50, k: 'P', name: 'Pulmonic: 2nd ICS, left sternal border' },
+    erb: { x: 98, y: 72, k: 'E', name: 'Erb point: 3rd ICS, left sternal border' },
+    tr: { x: 96, y: 98, k: 'T', name: 'Tricuspid: 4th ICS, left lower sternal border' },
+    mi: { x: 122, y: 112, k: 'M', name: 'Mitral: apex, 5th ICS, midclavicular line' }
+  };
+  var RAD = { carotid: 'M64 46 Q60 26 66 6', axilla: 'M128 110 Q142 104 154 96' };
+  function env(m, t) {
+    var sh = m.shape;
+    if (sh === 'ejection') { var a = 0.06, b = m.end || 0.33, p = m.peak || 0.17; return t < a || t > b ? 0 : t < p ? (t - a) / (p - a) : (b - t) / (b - p); }
+    if (sh === 'holo') return t > 0.02 && t < 0.355 ? 0.82 + 0.06 * Math.sin(t * 90) : 0;
+    if (sh === 'early-dia') { var e = m.end || 0.8; return t > 0.37 && t < e ? (e - t) / (e - 0.37) : 0; }
+    if (sh === 'rumble') {
+      if (t > 0.47 && t < 0.8) return 0.6 - 0.35 * (t - 0.47) / 0.33;
+      if (m.presys && t > 0.86 && t < 0.99) return 0.3 + 0.5 * (t - 0.86) / 0.13;
+      return 0;
+    }
+    if (sh === 'continuous') return t > 0.03 && t < 0.97 ? Math.max(0.15, 1 - Math.abs(t - SYS) / 0.62) : 0;
+    return 0;
+  }
+  function Valves(host, data) {
+    var V = data.valves, items = V.items, mans = V.maneuvers || [];
+    var Lb = Object.assign({ pick: 'Pick a valve problem', beat: 'Beating', sys: 'Systole', dia: 'Diastole', phono: 'Murmur timing: S1 – systole – S2 – diastole',
+      listen: 'Where to listen', man: 'Maneuvers: louder or softer?', tapMan: 'Tap a maneuver to predict the change.', louder: 'louder', softer: 'softer', same: 'no clear change', none: 'not a classic sign', noMur: 'no murmur to change',
+      pressure: 'Pressure overload: thick wall', volume: 'Volume overload: big chamber', key: 'Key rule', sysNow: 'Systole: ventricles squeeze, aortic + pulmonic valves open',
+      diaNow: 'Diastole: ventricles fill, mitral + tricuspid valves open', other: { pu: 'Pulmonic valve (P, 2nd left ICS): pulmonic stenosis or regurgitation, mostly congenital; less common in the adult ICU.' }, rad: { carotid: 'radiates to the carotids', axilla: 'radiates to the left axilla' } }, V.labels || {});
+    var cur = V.start || items[0].id, mode = reduced() ? 'sys' : 'beat', man = null, t = 0, t0 = 0, raf = 0, vis = true, lastPh = '';
+    host.classList.add('vv');
+    host.innerHTML = (V.intro ? '<p class="hz-intro">' + V.intro + '</p>' : '') +
+      '<div class="vv-tabs" role="group" aria-label="' + esc(Lb.pick) + '">' + items.map(function (it) {
+        return '<button type="button" class="hz-t vv-t" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '" aria-pressed="false"><b>' + esc(it.short) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card vv-card"><div class="vv-grid"><figure class="vv-fig">' +
+      '<svg class="vv-svg" viewBox="0 0 340 310" role="img" aria-label="">' +
+      '<defs><marker id="vvArw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="vv-arwh"/></marker>' +
+      '<marker id="vvArj" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="vv-arjh"/></marker></defs>' +
+      '<path class="vv-tw vv-paw" d="M140 196 V62 Q140 42 118 38 L74 34"/><path class="vv-tl vv-pal" d="M140 196 V62 Q140 42 118 38 L74 34"/>' +
+      '<path class="vv-tw vv-aow" d="M196 196 V58 Q196 22 234 20 Q290 20 300 64 V132"/><path class="vv-tl vv-aol" d="M196 196 V58 Q196 22 234 20 Q290 20 300 64 V132"/>' +
+      '<ellipse class="vv-ch vv-r" data-ch="ra"/><ellipse class="vv-ch vv-l" data-ch="la"/>' +
+      '<ellipse class="vv-ch vv-r" data-ch="rv"/><ellipse class="vv-ch vv-l" data-ch="lv"/>' +
+      '<g class="vv-flows">' + Object.keys(FLOW).map(function (k) { return '<path class="vv-fl" data-v="' + k + '" d="' + FLOW[k] + '" marker-end="url(#vvArw)"/>'; }).join('') + '</g>' +
+      '<g class="vv-jets">' + Object.keys(JET).map(function (k) { return '<path class="vv-jet" data-v="' + k + '" d="' + JET[k] + '" marker-end="url(#vvArj)"/>'; }).join('') + '</g>' +
+      '<g class="vv-vs">' + Object.keys(VAL).map(function (k) { return '<g class="vv-v" data-v="' + k + '"><path class="vv-lf"/><g class="vv-ca"></g></g>'; }).join('') + '</g>' +
+      '<g class="vv-lbl"><text class="hz-k" data-k="ra" text-anchor="middle">RA</text><text class="hz-k" data-k="la" text-anchor="middle">LA</text><text class="hz-k" data-k="rv" text-anchor="middle">RV</text><text class="hz-k vv-lvk" data-k="lv" text-anchor="middle">LV</text>' +
+      '<text class="hz-k" x="252" y="24" text-anchor="middle">Ao</text><text class="hz-k" x="98" y="40" text-anchor="middle">PA</text></g>' +
+      Object.keys(VAL).map(function (k) { var v = VAL[k]; return '<text class="vv-vk" data-v="' + k + '" x="' + (v.x + (v.av ? (k === 'tr' ? -24 : 24) : (k === 'pu' ? -19 : 19))) + '" y="' + (v.y + 4) + '" text-anchor="middle">' + v.k + '</text>'; }).join('') +
+      '<g class="vv-tags"></g><text class="vv-ph" x="8" y="300"></text>' +
+      Object.keys(VAL).map(function (k) { var v = VAL[k]; return '<circle class="vv-hit" data-v="' + k + '" cx="' + v.x + '" cy="' + v.y + '" r="17"><title>' + esc(v.name) + ' valve</title></circle>'; }).join('') +
+      '</svg><div class="hz-ctl"><div class="hz-mode" role="group" aria-label="Heart motion">' +
+      [['beat', Lb.beat], ['sys', Lb.sys], ['dia', Lb.dia]].map(function (m) { return '<button type="button" class="chip-b chip-sm vv-m" data-m="' + m[0] + '" aria-pressed="false">' + (m[0] === 'beat' ? icon('play') : '') + esc(m[1]) + '</button>'; }).join('') +
+      '</div></div></figure>' +
+      '<div class="vv-side"><p class="eyebrow vv-eb">' + icon('steth') + esc(Lb.phono) + '</p><svg class="vv-pcg" viewBox="0 0 300 92" role="img" aria-label=""></svg><p class="vv-mt"></p>' +
+      '<div class="vv-row2"><div class="vv-mapw"><p class="eyebrow vv-eb">' + esc(Lb.listen) + '</p><svg class="vv-map" viewBox="0 0 160 170" role="img" aria-label="">' +
+      '<path class="vv-body" d="M56 18 Q56 6 66 2 H94 Q104 6 104 18 L106 24 Q140 26 152 44 L158 168 H2 L8 44 Q20 26 54 24 Z"/>' +
+      '<path class="vv-bone" d="M14 36 Q40 26 74 34 M146 36 Q120 26 86 34"/><rect class="vv-bone" x="74" y="34" width="12" height="96" rx="5"/>' +
+      '<path class="vv-rib" d="M12 62 Q40 52 72 58 M88 58 Q120 52 148 62 M12 86 Q40 76 72 82 M88 82 Q120 76 148 86 M14 110 Q40 100 72 106 M88 106 Q120 100 146 110 M16 134 Q42 124 72 130 M88 130 Q118 124 146 134"/>' +
+      '<path class="vv-rad" data-r="carotid" d="' + RAD.carotid + '" marker-end="url(#vvArj)"/><path class="vv-rad" data-r="axilla" d="' + RAD.axilla + '" marker-end="url(#vvArj)"/>' +
+      Object.keys(PTS).map(function (k) { var p = PTS[k]; return '<g class="vv-pt" data-p="' + k + '" role="button" tabindex="0" aria-label="' + esc(p.name) + '"><circle class="vv-pth" cx="' + p.x + '" cy="' + p.y + '" r="11"/><circle class="vv-pd" cx="' + p.x + '" cy="' + p.y + '" r="8"/><text x="' + p.x + '" y="' + (p.y + 3.5) + '" text-anchor="middle">' + p.k + '</text><title>' + esc(p.name) + '</title></g>'; }).join('') +
+      '</svg><p class="vv-lt"></p></div>' +
+      (mans.length ? '<div class="vv-manw"><p class="eyebrow vv-eb">' + esc(Lb.man) + '</p><div class="vv-mans" role="group" aria-label="' + esc(Lb.man) + '">' + mans.map(function (m) {
+        return '<button type="button" class="vv-mb" data-id="' + esc(m.id) + '" aria-pressed="false">' + icon(m.icon || 'pulse') + '<span><b>' + esc(m.label) + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : '') + '</span></button>';
+      }).join('') + '</div><div class="vv-mo" aria-live="polite"></div></div>' : '') + '</div></div></div>' +
+      '<div class="vv-info" aria-live="polite"></div></div>' + (V.note ? '<p class="fine hz-note">' + V.note + '</p>' : '');
+    var svg = $('.vv-svg', host), pcg = $('.vv-pcg', host);
+    function G(it) { return Object.assign({ ra: 1, la: 1, rv: 1, lv: 1, lvw: 1, rvw: 1, ao: 1 }, it.g || {}); }
+    var gNow = G(find(items, cur)), gFrom = null, k0 = 1;
+    function geoNow() { var g = G(find(items, cur)); if (!gFrom || k0 >= 1) return g; var e = sm(k0), o = {}; for (var k in g) o[k] = lerp(gFrom[k], g[k], e); return o; }
+    function phases(tt) {
+      var c = tt < SYS ? sm(tt / SYS * 1.3) : tt < 0.6 ? 1 - sm((tt - SYS) / 0.24) : 0;             // ventricular squeeze
+      var semi = tt > 0.03 && tt < SYS - 0.02 ? Math.sin((tt - 0.03) / (SYS - 0.05) * Math.PI) : 0;  // aortic + pulmonic open
+      var avo = tt > 0.42 && tt < 0.98 ? Math.min(1, Math.sin((tt - 0.42) / 0.56 * Math.PI) * 1.6) : 0; // mitral + tricuspid open
+      return { c: c, semi: clamp(semi, 0, 1), avo: clamp(avo, 0, 1) };
+    }
+    function ell(node, cx, cy, rx, ry) { node.setAttribute('cx', r1(cx)); node.setAttribute('cy', r1(cy)); node.setAttribute('rx', r1(rx)); node.setAttribute('ry', r1(ry)); }
+    function leaf(k, open, kind) {
+      var v = VAL[k], x = v.x, y = v.y, hw = v.hw, L, R, cl, op;
+      if (v.av) {
+        cl = kind === 'regurg' ? [[x - 7, y - 1], [x + 7, y - 1]] : [[x - 1, y - 2], [x + 1, y - 2]];
+        op = kind === 'sten' ? [[x - 4, y + 15], [x + 4, y + 15]] : [[x - hw + 4, y + 20], [x + hw - 4, y + 20]];
+      } else {
+        cl = kind === 'regurg' ? [[x - 5, y + 3], [x + 5, y + 3]] : [[x - 1, y + 5], [x + 1, y + 5]];
+        op = kind === 'sten' ? [[x - 3.5, y - 9], [x + 3.5, y - 9]] : [[x - hw + 2, y - 14], [x + hw - 2, y - 14]];
+      }
+      L = [lerp(cl[0][0], op[0][0], open), lerp(cl[0][1], op[0][1], open)]; R = [lerp(cl[1][0], op[1][0], open), lerp(cl[1][1], op[1][1], open)];
+      return 'M' + (x - hw) + ' ' + y + ' Q' + r1((x - hw + L[0]) / 2) + ' ' + r1((y + L[1]) / 2 + (v.av ? 3 : -2)) + ' ' + r1(L[0]) + ' ' + r1(L[1]) +
+        ' M' + (x + hw) + ' ' + y + ' Q' + r1((x + hw + R[0]) / 2) + ' ' + r1((y + R[1]) / 2 + (v.av ? 3 : -2)) + ' ' + r1(R[0]) + ' ' + r1(R[1]);
+    }
+    function draw() {
+      var it = find(items, cur), g = geoNow(), p = phases(t), c = p.c, q = function (s) { return $(s, svg); };
+      var kv = 1 - 0.13 * c, ka = 1 + 0.07 * c;
+      var ra = q('[data-ch="ra"]'), la = q('[data-ch="la"]'), rv = q('[data-ch="rv"]'), lv = q('[data-ch="lv"]');
+      var rarx = 33 * g.ra * ka, rary = 28 * g.ra * ka; ell(ra, 86 - (g.ra - 1) * 22, 147 - rary, rarx, rary);
+      var larx = 33 * g.la * ka, lary = 27 * g.la * ka; ell(la, 262 + (g.la - 1) * 22, 143 - lary, larx, lary);
+      var rvrx = 43 * g.rv * kv, rvry = 50 * g.rv * kv; ell(rv, 106 - (g.rv - 1) * 18, 155 + rvry, rvrx, rvry);
+      var lvrx = 47 * g.lv * kv, lvry = 57 * g.lv * kv; ell(lv, 234 + (g.lv - 1) * 18, 153 + lvry, lvrx, lvry);
+      lv.style.strokeWidth = r1(6 * g.lvw + 3.5 * c) + 'px'; rv.style.strokeWidth = r1(4 * g.rvw + 2 * c) + 'px';
+      ra.style.strokeWidth = la.style.strokeWidth = '3px';
+      q('.vv-aol').style.strokeWidth = r1(20 * g.ao) + 'px'; q('.vv-aow').style.strokeWidth = r1(20 * g.ao + 6) + 'px';
+      var L = function (k, x, y) { var n = q('[data-k="' + k + '"]'); n.setAttribute('x', r1(x)); n.setAttribute('y', r1(y)); };
+      L('ra', 86 - (g.ra - 1) * 22, 147 - rary + 4); L('la', 262 + (g.la - 1) * 22 + 6, 143 - lary + 4);
+      L('rv', 100 - (g.rv - 1) * 18, 155 + rvry + 6); L('lv', 240 + (g.lv - 1) * 18, 153 + lvry + 10);
+      Object.keys(VAL).forEach(function (k) {
+        var kind = it.valve === k ? it.kind : null, open = VAL[k].av ? p.avo : p.semi;
+        var gnode = q('.vv-v[data-v="' + k + '"]');
+        $('.vv-lf', gnode).setAttribute('d', leaf(k, open, kind));
+        gnode.setAttribute('class', 'vv-v' + (kind ? ' vv-' + kind : '') + (it.valve === k ? ' vv-on' : ''));
+        var fl = q('.vv-fl[data-v="' + k + '"]');
+        fl.style.opacity = (open > 0.15 ? Math.min(1, open * 1.4) : 0).toFixed(2);
+        fl.setAttribute('class', 'vv-fl' + (kind === 'sten' ? ' vv-turb' : ''));
+        var jt = q('.vv-jet[data-v="' + k + '"]');
+        var back = kind === 'regurg' ? (VAL[k].av ? (t < SYS + 0.02 ? Math.min(1, c * 1.5 + 0.2) : 0) : (t > SYS + 0.02 && t < 0.97 ? 1 - (t - SYS) / 0.8 : 0)) : 0;
+        jt.style.opacity = back.toFixed(2);
+      });
+      var ph = t < SYS ? 'sys' : 'dia';
+      if (ph !== lastPh) { lastPh = ph; q('.vv-ph').textContent = ph === 'sys' ? Lb.sysNow : Lb.diaNow; q('.vv-ph').setAttribute('class', 'vv-ph vv-' + ph); }
+      var hd = $('.vv-play', pcg); if (hd) hd.setAttribute('transform', 'translate(' + r1(t * 260) + ' 0)');
+    }
+    function phono(it) {
+      var m = it.murmur || { shape: 'none' }, X = function (tt) { return 20 + tt * 260; }, bars = '', amp = 27, s1 = 26 * (m.s1 || 1), s2 = 22 * (m.s2 || 1);
+      for (var tt = 0.01; tt < 0.995; tt += 0.0135) {
+        var e = env(m, tt); if (e <= 0.02) continue;
+        var h = Math.max(1.5, amp * e * (0.85 + 0.15 * Math.sin(tt * 211))), dia = tt > SYS;
+        bars += '<rect class="' + (dia ? 'vv-bd' : 'vv-bs') + (m.shape === 'rumble' ? ' vv-lo' : '') + '" x="' + r1(X(tt) - 1.2) + '" y="' + r1(44 - h) + '" width="2.4" height="' + r1(h * 2) + '" rx="1"/>';
+      }
+      var extra = (m.click ? '<rect class="vv-x" x="' + r1(X(0.05) - 1) + '" y="26" width="2" height="36"/><text class="vv-sk" x="' + r1(X(0.05)) + '" y="20" text-anchor="middle">EC</text>' : '') +
+        (m.snap ? '<rect class="vv-x" x="' + r1(X(0.43) - 1) + '" y="24" width="2" height="40"/><text class="vv-sk" x="' + r1(X(0.43)) + '" y="18" text-anchor="middle">OS</text>' : '');
+      pcg.innerHTML = '<rect class="vv-band" x="20" y="4" width="' + r1(SYS * 260) + '" height="76" rx="4"/>' +
+        '<text class="vv-bl" x="' + r1(20 + SYS * 130) + '" y="13" text-anchor="middle">systole</text><text class="vv-bl" x="' + r1(20 + SYS * 260 + (1 - SYS) * 130) + '" y="13" text-anchor="middle">diastole</text>' +
+        '<path class="ob-base" d="M4 44H296"/>' + bars +
+        '<rect class="ob-s" x="' + r1(X(0) - 3) + '" y="' + r1(44 - s1) + '" width="6" height="' + r1(s1 * 2) + '" rx="2"/><text class="ob-sk" x="' + X(0) + '" y="90" text-anchor="middle">S1</text>' +
+        '<rect class="ob-s" x="' + r1(X(SYS) - 2.5) + '" y="' + r1(44 - s2) + '" width="5" height="' + r1(s2 * 2) + '" rx="2"/><text class="ob-sk" x="' + r1(X(SYS)) + '" y="90" text-anchor="middle">S2</text>' +
+        '<rect class="ob-s" x="' + r1(X(1) - 3) + '" y="' + r1(44 - s1) + '" width="6" height="' + r1(s1 * 2) + '" rx="2"/><text class="ob-sk" x="' + X(1) + '" y="90" text-anchor="middle">S1</text>' + extra +
+        '<g class="vv-play"><path d="M20 4V82"/></g>';
+      pcg.setAttribute('aria-label', 'Murmur timing: ' + String(m.text || 'no murmur').replace(/<[^>]+>/g, ''));
+      $('.vv-mt', host).innerHTML = m.text || '';
+    }
+    function mapPaint(it) {
+      var l = it.listen || { at: [] };
+      $$('.vv-pt', host).forEach(function (n) { var k = n.getAttribute('data-p'), i = l.at.indexOf(k); n.setAttribute('class', 'vv-pt' + (i === 0 ? ' on' : i > 0 ? ' on2' : '')); });
+      $$('.vv-rad', host).forEach(function (n) { n.setAttribute('class', 'vv-rad' + (l.rad === n.getAttribute('data-r') ? ' on' : '')); });
+      var main = l.at[0] ? PTS[l.at[0]].name : '';
+      $('.vv-map', host).setAttribute('aria-label', 'Chest map' + (main ? ': loudest at ' + main : ''));
+      $('.vv-lt', host).innerHTML = main ? '<b>' + esc(main) + '</b>' + (l.rad ? '; ' + esc(Lb.rad[l.rad] || '') : '') + (l.pos ? '. ' + l.pos : '') : (l.pos || '');
+    }
+    function manPaint(it) {
+      if (!mans.length) return;
+      pressed($$('.vv-mb', host), function (b) { return b.dataset.id === man; });
+      var o = $('.vv-mo', host);
+      if (!man) { o.innerHTML = '<p class="ob-hint">' + icon('hand') + esc(Lb.tapMan) + '</p>'; return; }
+      var M = find(mans, man), e = (it.man || {})[man];
+      var word = function (v) { return v == null ? '<span class="ob-nl">' + esc(Lb.none) + '</span>' : v > 0 ? '<b class="ob-up">▲ ' + esc(Lb.louder) + '</b>' : v < 0 ? '<b class="ob-dn">▼ ' + esc(Lb.softer) + '</b>' : '<b class="ob-nl">' + esc(Lb.same) + '</b>'; };
+      var mur = it.murmur && it.murmur.shape !== 'none';
+      o.innerHTML = '<p class="vv-mr"><b>' + esc(it.short) + ':</b> ' + (mur ? word(e) : '<span class="ob-nl">' + esc(Lb.noMur) + '</span>') +
+        (it.foil ? ' <span class="vv-foil">· ' + esc(it.foil.label) + ': ' + word(it.foil.man[man]) + '</span>' : '') + '</p><p class="vv-mw">' + M.text + '</p>';
+    }
+    function info() {
+      var it = find(items, cur);
+      pressed($$('.vv-t', host), function (b) { return b.dataset.id === cur; });
+      $('.vv-card', host).setAttribute('style', sevVars(it.sev));
+      svg.setAttribute('aria-label', 'Schematic beating heart, ' + it.label + ': ' + (it.figText || ''));
+      $$('.vv-ch', svg).forEach(function (n) { n.classList.toggle('vv-hot', (it.hot || []).indexOf(n.getAttribute('data-ch')) >= 0); });
+      svg.classList.toggle('vv-aohot', (it.hot || []).indexOf('ao') >= 0); svg.classList.toggle('vv-pahot', (it.hot || []).indexOf('pa') >= 0);
+      $$('.vv-vk', svg).forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-v') === it.valve); });
+      $('.vv-tags', svg).innerHTML = (it.tags || []).map(function (tg) {
+        return (tg.ax != null ? '<path class="hz-tl" d="M' + (tg.from ? tg.from[0] : tg.x) + ' ' + (tg.from ? tg.from[1] : tg.y + 3) + ' L' + tg.ax + ' ' + tg.ay + '"/><circle class="hz-td" cx="' + tg.ax + '" cy="' + tg.ay + '" r="3"/>' : '') +
+          '<text class="hz-tg" x="' + tg.x + '" y="' + tg.y + '" text-anchor="' + (tg.anchor || 'middle') + '">' + String(tg.text).split('\n').map(function (l, i) { return '<tspan x="' + tg.x + '" dy="' + (i ? '1.15em' : '0') + '">' + esc(l) + '</tspan>'; }).join('') + '</text>';
+      }).join('');
+      $('.vv-info', host).innerHTML = '<h3 class="hz-h">' + esc(it.label) + '</h3><p class="hz-badges">' + (it.tag ? '<span class="hz-chip">' + esc(it.tag) + '</span>' : '') +
+        (it.load ? '<span class="vv-load vv-' + it.load + '">' + esc(it.loadText || Lb[it.load]) + '</span>' : '') + '</p>' +
+        '<dl class="spec-kv hz-kv vv-kv">' + V.rows.map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + (it.rows[r.key] || '—') + '</dd></div>'; }).join('') + '</dl>' +
+        (it.key ? '<p class="vv-key">' + icon('star') + '<span><b>' + esc(Lb.key) + ':</b> ' + it.key + '</span></p>' : '');
+      phono(it); mapPaint(it); manPaint(it);
+    }
+    function frame(ts) {
+      raf = 0;
+      if (gFrom && k0 < 1) k0 = clamp(k0 + 0.07, 0, 1);
+      if (mode === 'beat') { if (!t0) t0 = ts; t = ((ts - t0) / PERIOD) % 1; }
+      draw();
+      if (vis && (mode === 'beat' || (gFrom && k0 < 1))) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && vis) raf = requestAnimationFrame(frame); }
+    function setMode(m) {
+      mode = m; if (m === 'sys') t = 0.2; if (m === 'dia') t = 0.68;
+      pressed($$('.vv-m', host), function (b) { return b.dataset.m === mode; });
+      draw(); kick();
+    }
+    function pick(id) {
+      if (id === cur || !find(items, id)) return;
+      gFrom = geoNow(); k0 = reduced() ? 1 : 0; cur = id; info();
+      if (reduced()) { gFrom = null; } draw(); kick();
+    }
+    $$('.vv-t', host).forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.id); }); });
+    $$('.vv-m', host).forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.m); }); });
+    $$('.vv-hit', svg).forEach(function (n) {
+      n.addEventListener('click', function () {
+        var v = n.getAttribute('data-v'), list = items.filter(function (it) { return it.valve === v; });
+        if (!list.length) { other(v); return; }
+        var i = list.indexOf(find(items, cur)); pick(list[(i + 1) % list.length].id);
+      });
+    });
+    function other(k) {   // a valve / listening point no lesion uses: say what it is instead of doing nothing
+      var tx = Lb.other && Lb.other[k]; if (!tx) return;
+      var lt = $('.vv-lt', host); lt.innerHTML = '<b>' + esc(tx) + '</b>';
+    }
+    $$('.vv-pt', host).forEach(function (n) {
+      function go() {
+        var p = n.getAttribute('data-p'), list = items.filter(function (it) { return it.listen && it.listen.at[0] === p; });
+        if (!list.length) { other(p); return; }
+        var i = list.indexOf(find(items, cur)); pick(list[(i + 1) % list.length].id);
+      }
+      n.addEventListener('click', go);
+      n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    $$('.vv-mb', host).forEach(function (b) { b.addEventListener('click', function () { man = man === b.dataset.id ? null : b.dataset.id; manPaint(find(items, cur)); }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; if (vis) kick(); }).observe(host);
+    info(); setMode(mode);
+    host.vvState = function () { return { cur: cur, mode: mode, t: t, man: man }; };   // for tests / debugging
+  }
+
+  S.register('valves', Valves, 'valves');
 })();

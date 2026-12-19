@@ -19,7 +19,8 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '1. Acute coronary syndrome' }],
     end: 'Done with acute coronary syndrome?',
     endLinks: [{ label: 'Related: Cardiac catheterization (after PCI)', href: 'cardiac-catheterization.html', icon: 'vessel' },
-      { label: 'Related: Conduction defects (LBBB, bundle branch blocks)', href: 'conduction-defects.html', icon: 'ecg' }]
+      { label: 'Related: Conduction defects (LBBB, bundle branch blocks)', href: 'conduction-defects.html', icon: 'ecg' },
+      { label: 'Related: Structural heart defects (papillary muscle rupture, VSR, murmurs)', href: 'structural-heart-defects.html', icon: 'heart' }]
   };
 
   /* ---------- page shell ---------- */

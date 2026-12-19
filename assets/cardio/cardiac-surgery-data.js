@@ -33,7 +33,8 @@
     endLinks: [
       { label: 'Related: Cardiac tamponade', href: 'cardiac-tamponade.html', icon: 'heart' },
       { label: 'Related: Dysrhythmias (pacing lab)', href: 'dysrhythmias.html#pacing', icon: 'ecg' },
-      { label: 'Related: Cardiogenic shock (MCS)', href: '../shock/cardiogenic.html#mcs', icon: 'pump' }
+      { label: 'Related: Cardiogenic shock (MCS)', href: '../shock/cardiogenic.html#mcs', icon: 'pump' },
+      { label: 'Related: Structural heart defects (valve disease, TAVR, warfarin)', href: 'structural-heart-defects.html', icon: 'heart' }
     ]
   };
 

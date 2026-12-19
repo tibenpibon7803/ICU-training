@@ -52,6 +52,9 @@
       "bullets": ["Four beating hearts: dilated, HOCM, restrictive, Takotsubo", "HOCM murmur & obstruction lab", "Opposite plans: Give / Hold-if cards + mini case"] },
     { "name": "conduction-defects", "area": "Cardiovascular", "accent": "#d32f2f",
       "title": "Conduction defects",
-      "bullets": ["Long QT, WPW, bundle branch blocks, Brugada", "QTc lab: Bazett math + torsades risk meter", "Pre-excited AF: block the AV node or not?"] }
+      "bullets": ["Long QT, WPW, bundle branch blocks, Brugada", "QTc lab: Bazett math + torsades risk meter", "Pre-excited AF: block the AV node or not?"] },
+    { "name": "structural-heart-defects", "area": "Cardiovascular", "accent": "#d32f2f",
+      "title": "Structural heart defects",
+      "bullets": ["Beating four-valve heart + murmur timing", "Stenosis vs leak: opposite drug plans", "TAVR, MitraClip, mechanical valve warfarin"] }
   ]
 }
