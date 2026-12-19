@@ -45,6 +45,15 @@ Shared code: `assets/shock/shock.js` (page shell, bedside, steps, tiles, quiz, e
 (cardiac add-ons incl. `aorta`, `armbp`, `repair`), `assets/lesson/lesson.js` + `lesson.css` (generic short-format
 components: `titrate`, `case`, `flashcards`, `points`, `redflags`).
 
+## Skill pages (supporting skills, not numbered test-plan items)
+A topic in `curriculum.js` with `skill: true` (and `num: null`) is a supplementary skill: the outline shows "Skill" instead
+of a number, search shows "<area code> · Skill", and it is left out of every topic count. Hero eyebrow "<Area> · Skill",
+`page.format = { type: 'skill', label: 'Skill', min }`. First one: `modules/pulmonary/lung-assessment.html`
+(+ `assets/pulm/lung-assessment-data.js`), built with `assets/pulm/lung-sounds.js` + `.css` (`lsmap` where-to-listen chest,
+`lscards` playable sound cards with waveform + pitch map, `lscompare` A/B player, `lsguide` decision guide, `lstable`,
+`lsmatrix` findings by condition; quiz play buttons). Its sounds are original synthesis: `python3 tools/lungsounds/gen.py`
+writes `assets/audio/lung-sounds/*.mp3` + `clips.json` (envelope, phases, pitch map).
+
 ## Add a topic lesson
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).
 2. Fill in the content (fictional cases only) and the back nav.

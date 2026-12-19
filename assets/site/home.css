@@ -132,6 +132,8 @@ h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -.012em; }
 .tp-x { display: flex; align-items: center; gap: 8px; }
 .tp[data-status="live"] { background: linear-gradient(90deg, #fff4f3, #f8fafd 60%); border-color: #f6cfcc; }
 .tp[data-status="live"] .tp-n { background: var(--icu-red); color: #fff; border-color: var(--icu-red); }
+.tp-n.tp-skill { font-size: .54rem; letter-spacing: 0; text-transform: uppercase; }
+.tp[data-status="live"] .tp-n.tp-skill { background: #fff; color: var(--icu-red); }
 .copy { position: relative; width: 36px; height: 36px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #6b7b90; cursor: pointer; display: grid; place-items: center; }
 .copy svg { width: 18px; height: 18px; }
 .copy:hover { background: #fff; border-color: var(--icu-line); color: var(--icu-blue-d); }

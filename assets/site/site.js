@@ -60,7 +60,8 @@
   /* ---------- search index ---------- */
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   ICU.norm = norm;
-  function topicCode(area, group, t) { return area.code + '.' + (group.num ? group.num + t.num : t.num); }
+  // skill pages (t.skill, see curriculum.js) are not numbered test-plan items: "<area code> · Skill"
+  function topicCode(area, group, t) { return t.skill ? area.code + ' · Skill' : area.code + '.' + (group.num ? group.num + t.num : t.num); }
   ICU.topicCode = topicCode;
   function buildIndex() {
     var C = window.CURRICULUM; if (!C) return [];
@@ -73,7 +74,7 @@
         g.topics.forEach(function (t) {
           var code = topicCode(a, g, t);
           var where = a.short + (g.title ? ' › ' + g.title : '');
-          add({ kind: 'topic', title: t.title, meta: code + ' · ' + where, href: t.status === 'live' && t.href ? t.href : '#t-' + t.slug, anchor: '#t-' + t.slug, status: t.status, tier: t.tier, ac: ac, label: code.replace(/^I+\.?/, ''), aliases: t.aliases, ctx: a.title + ' ' + (g.title || '') });
+          add({ kind: 'topic', title: t.title, meta: code + ' · ' + where, href: t.status === 'live' && t.href ? t.href : '#t-' + t.slug, anchor: '#t-' + t.slug, status: t.status, tier: t.tier, ac: ac, label: code.replace(/^I+\.?/, ''), skill: !!t.skill, icon: t.skill ? a.icon : null, aliases: t.aliases, ctx: a.title + ' ' + (g.title || '') });
           (t.lessons || []).forEach(function (l) {
             if (l.href === t.href) return;
             add({ kind: 'lesson', title: l.title, meta: 'Lesson in ' + code + ' ' + t.title.replace(/ \(.*\)$/, ''), href: l.href, status: l.status, ac: ac, icon: 'play', aliases: l.aliases, ctx: t.title + ' ' + a.title });
@@ -216,7 +217,7 @@
         lb.innerHTML = '<li class="icu-sempty" role="presentation">No match for “' + ICU.esc(q) + '”. Try an abbreviation (ARDS, DKA, GI bleed) or a body system.</li>';
       } else {
         lb.innerHTML = near + items.map(function (e, i) {
-          var ic = e.kind === 'topic' ? ICU.esc(e.label) : ICU.icon(e.icon || 'book');
+          var ic = e.kind === 'topic' && !e.skill ? ICU.esc(e.label) : ICU.icon(e.icon || 'book');
           return '<li class="icu-opt" role="option" id="' + id + '-o' + i + '" aria-selected="false" data-i="' + i + '" style="--ac:' + e.ac + '">' +
             '<span class="icu-opt-ic" aria-hidden="true">' + ic + '</span>' +
             '<span class="icu-opt-t">' + highlight(e.title, q) + '</span>' +

@@ -7,7 +7,10 @@
  *   id (home anchor), code ('I.A'), title, short, weight (% of exam), domain ('cj'|'pcep'),
  *   groups: [ { num|null, title|null, topics: [ {
  *     num ('17' or 'a'), title (verbatim), slug (anchor = '#t-'+slug), href (from site root) | null,
- *     tier, status: 'live'|'soon', aliases: [search terms], lessons?: [ {title, href, status, aliases} ]
+ *     tier, status: 'live'|'soon', aliases: [search terms], lessons?: [ {title, href, status, aliases} ],
+ *     skill?: true   // supplementary SKILL page (e.g. lung assessment), NOT a numbered test-plan item: num is null,
+ *                    // the outline shows "Skill" instead of a number, search shows "<area code> · Skill", and it is
+ *                    // left out of every topic count. List skills after the numbered topics of their area.
  *   } ] } ],
  *   actions: [ { label, items: [ string | {text, sub:[string]} ] } ]   // Testable Nursing Actions
  * } ] }
@@ -113,7 +116,10 @@
         T('10', 'Pulmonary hypertension', 'quick', 'pulmonary-hypertension', ['PAH', 'pulmonary HTN', 'right heart failure']),
         T('11', 'Status asthmaticus', 'standard', 'status-asthmaticus', ['asthma attack', 'severe asthma', 'heliox']),
         T('12', 'Thoracic and airway trauma (e.g., fractured rib, lung contusion, tracheal perforation)', 'quick', 'thoracic-airway-trauma', ['rib fracture', 'flail chest', 'pulmonary contusion', 'tracheal injury']),
-        T('13', 'Thoracic surgery', 'quick', 'thoracic-surgery', ['lobectomy', 'pneumonectomy', 'VATS', 'thoracotomy'])
+        T('13', 'Thoracic surgery', 'quick', 'thoracic-surgery', ['lobectomy', 'pneumonectomy', 'VATS', 'thoracotomy']),
+        // supplementary skill (not a numbered test-plan item): supports the Respiratory topics above
+        T(null, 'Lung assessment: breath sounds and percussion', 'standard', 'lung-assessment', ['lung sounds', 'breath sounds', 'auscultation', 'crackles', 'rales', 'wheeze', 'wheezing', 'rhonchi', 'stridor', 'friction rub', 'pleural friction rub', 'percussion', 'dull', 'dullness', 'hyperresonant', 'egophony', 'fremitus', 'tactile fremitus', 'bronchophony', 'whispered pectoriloquy', 'vesicular', 'bronchial breath sounds', 'diminished breath sounds', 'silent chest', 'stethoscope', 'lung exam', 'respiratory assessment'],
+          { skill: true, href: 'modules/pulmonary/lung-assessment.html', status: 'live' })
       ] }],
       actions: [{ label: 'Respiratory', items: [
         { text: 'Recognize indications for and manage patients with/requiring:', sub: ['airway management', 'bronchoscopy', 'chest tubes', 'mechanical ventilation', 'noninvasive positive pressure ventilation (e.g., BiPAP, CPAP, high-flow nasal cannula)', 'oxygen therapy delivery devices', 'prevention of complications related to mechanical ventilation and NIPPV', 'prone positioning', 'rapid sequence intubation (RSI)', 'respiratory monitoring devices (e.g., SPO2, SVO2, ETCO2)', 'therapeutic gases (e.g., oxygen, nitric oxide, heliox, CO2)', 'thoracentesis', 'tracheostomy'] }

@@ -13,3 +13,8 @@ Voice model: en_US-joe-medium (https://huggingface.co/rhasspy/piper-voices/tree/
 Voice model license, per its MODEL_CARD: dataset License: CC0 (the base model "rdh" is also listed as CC0 1.0).
 Engine: Piper (GPL-3.0), used offline as a tool; not distributed with this site. The narration is a synthetic voice.
 Narration scripts: ICU Training. Regenerate with: bash assets/audio/generate_narration.sh <voice> <journey>
+
+Lung sounds and percussion notes (lung assessment skill page)
+- assets/audio/lung-sounds/*.mp3 + clips.json  (page: modules/pulmonary/lung-assessment.html)
+Original synthesized teaching sounds made for ICU Training: built from filtered noise, damped sinusoids and tones
+with numpy (no recordings of patients and no third-party audio). Regenerate with: python3 tools/lungsounds/gen.py

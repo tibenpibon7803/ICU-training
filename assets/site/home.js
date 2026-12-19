@@ -8,16 +8,18 @@
 
   /* stats */
   var nTopics = 0, nLive = 0;
-  C.areas.forEach(function (a) { a.groups.forEach(function (g) { g.topics.forEach(function (t) { nTopics++; }); }); });
+  C.areas.forEach(function (a) { a.groups.forEach(function (g) { g.topics.forEach(function (t) { if (!t.skill) nTopics++; }); }); });
   nLive = document.querySelectorAll('.live .lcard').length;
   var st = function (k, v) { var el = $('[data-stat="' + k + '"]'); if (el) el.textContent = v; };
   st('areas', C.areas.length); st('topics', nTopics); st('live', nLive);
 
   function areaTopics(a) { var l = []; a.groups.forEach(function (g) { l = l.concat(g.topics); }); return l; }
+  // numbered test-plan topics only (skill pages, t.skill, are extras and not counted)
+  function planTopics(a) { return areaTopics(a).filter(function (t) { return !t.skill; }); }
 
   /* area cards + jump chips */
   $('[data-home="areas"]').innerHTML = C.areas.map(function (a) {
-    var ts = areaTopics(a), live = ts.filter(function (t) { return t.status === 'live'; }).length;
+    var ts = planTopics(a), live = ts.filter(function (t) { return t.status === 'live'; }).length;
     return '<a class="acard" href="#' + a.id + '" style="--ac:' + ICU.areaColor[a.id] + '">' +
       '<span class="acard-top"><span class="acard-ic">' + ICU.icon(a.icon) + '</span><span><span class="acard-code">' + (a.domain === 'pcep' ? 'II · PROFESSIONAL' : a.code + ' · CLINICAL JUDGMENT') + '</span><h3>' + esc(a.title) + '</h3></span>' +
       '<span class="acard-pct">' + a.weight + '<small style="font-size:.55em">%</small></span></span>' +
@@ -51,8 +53,8 @@
           var title = t.status === 'live' && t.href ? '<a href="' + esc(t.href) + '">' + esc(t.title) + '</a>' : esc(t.title);
           var lessons = (t.lessons || []).filter(function (l) { return l.href !== t.href; });
           return '<li class="tp" id="t-' + t.slug + '" tabindex="-1" data-status="' + t.status + '" data-tier="' + t.tier + '">' +
-            '<span class="tp-n" aria-hidden="true">' + esc(g.num ? g.num + t.num : t.num) + '</span>' +
-            '<span class="tp-t"><span class="icu-sr">' + esc(code) + ' </span>' + title + '<span class="icu-sr">. ' + ICU.tierLabel[t.tier] + ', ' + (t.status === 'live' ? 'live lesson' : 'coming soon') + '.</span></span>' +
+            (t.skill ? '<span class="tp-n tp-skill" aria-hidden="true">Skill</span>' : '<span class="tp-n" aria-hidden="true">' + esc(g.num ? g.num + t.num : t.num) + '</span>') +
+            '<span class="tp-t"><span class="icu-sr">' + esc(code) + ' </span>' + title + '<span class="icu-sr">. ' + (t.skill ? 'Supporting skill, not a numbered test-plan item. ' : '') + ICU.tierLabel[t.tier] + ', ' + (t.status === 'live' ? 'live lesson' : 'coming soon') + '.</span></span>' +
             '<span class="tp-x">' + ICU.tierMeter(t.tier).replace('class="icu-tier"', 'class="icu-tier" aria-hidden="true"') + '<span aria-hidden="true">' + ICU.badge(t.status) + '</span>' +
             '<button type="button" class="copy" data-copy="' + t.slug + '" aria-label="Copy link to ' + esc(t.title.replace(/ \(.*\)$/, '')) + '">' + linkIcon + '<span class="tip" aria-hidden="true">Link copied</span></button></span>' +
             (lessons.length ? '<span class="lessons">' + lessons.map(function (l) { return '<a href="' + esc(l.href) + '">' + ICU.icon('play') + esc(l.title) + '</a>'; }).join('') + '</span>' : '') +
@@ -62,7 +64,7 @@
     var na = a.actions.length ? naBlock('na-' + a.id, 'Testable nursing actions — ' + a.short, a.actions) : '';
     return '<section class="area" id="' + a.id + '" style="--ac:' + ac + '" aria-labelledby="h-' + a.id + '">' +
       '<div class="area-h"><span class="acard-ic">' + ICU.icon(a.icon) + '</span><h3 id="h-' + a.id + '">' + esc(a.title) + '</h3>' +
-      '<span class="sub"><span>' + (a.domain === 'pcep' ? 'II. Professional Caring &amp; Ethical Practice' : esc(a.code) + ' Clinical Judgment') + '</span><b>' + a.weight + '%</b><span class="wbar" aria-hidden="true"><i style="--w:' + (a.weight / maxW * 100).toFixed(1) + '%"></i></span><span>' + areaTopics(a).length + ' topics</span></span></div>' +
+      '<span class="sub"><span>' + (a.domain === 'pcep' ? 'II. Professional Caring &amp; Ethical Practice' : esc(a.code) + ' Clinical Judgment') + '</span><b>' + a.weight + '%</b><span class="wbar" aria-hidden="true"><i style="--w:' + (a.weight / maxW * 100).toFixed(1) + '%"></i></span><span>' + planTopics(a).length + ' topics</span></span></div>' +
       '<div class="area-b">' + body + na + '</div></section>';
   }).join('');
 
