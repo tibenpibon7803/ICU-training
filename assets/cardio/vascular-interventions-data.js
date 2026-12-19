@@ -18,7 +18,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '16. Vascular interventions' }],
     end: 'Done with vascular interventions?',
-    endLinks: [{ label: 'Related: Cardiac catheterization (sheath, access site)', href: 'cardiac-catheterization.html', icon: 'vessel' }]
+    endLinks: [{ label: 'Related: Cardiac catheterization (sheath, access site)', href: 'cardiac-catheterization.html', icon: 'vessel' }, { label: 'Related: Vascular disorders (PAD, ABI, acute limb ischemia, DVT)', href: 'vascular-disorders.html', icon: 'vessel' }]
   };
 
   /* ---------- page shell (QUICK format: at a glance → must-know → red flags → test) ---------- */

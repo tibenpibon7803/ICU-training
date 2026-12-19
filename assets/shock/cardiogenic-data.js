@@ -25,7 +25,8 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Cardiogenic' }],
     end: 'Done with cardiogenic shock?',
     next: { label: 'Obstructive shock', href: 'obstructive.html' },
-    endLinks: [{ label: 'Related: Cardiomyopathy (HOCM, Takotsubo)', href: '../cardiovascular/cardiomyopathy.html', icon: 'heart' }]
+    endLinks: [{ label: 'Related: Cardiomyopathy (HOCM, Takotsubo)', href: '../cardiovascular/cardiomyopathy.html', icon: 'heart' },
+      { label: 'Related: Cardiac infection and inflammation (fulminant myocarditis)', href: '../cardiovascular/cardiac-infection-inflammation.html', icon: 'heart' }]
   };
 
   /* ---------- page shell ---------- */

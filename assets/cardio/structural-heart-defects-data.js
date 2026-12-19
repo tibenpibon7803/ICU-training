@@ -51,7 +51,8 @@
       { label: 'Related: Acute coronary syndrome (papillary muscle rupture, VSR)', href: 'acs.html#complications', icon: 'heart' },
       { label: 'Related: Cardiomyopathy (HOCM murmur vs AS)', href: 'cardiomyopathy.html#hocm', icon: 'heart' },
       { label: 'Related: Heart failure', href: 'heart-failure.html', icon: 'heart' },
-      { label: 'Related: Cardiogenic shock (IABP, MCS)', href: '../shock/cardiogenic.html#mcs', icon: 'pump' }
+      { label: 'Related: Cardiogenic shock (IABP, MCS)', href: '../shock/cardiogenic.html#mcs', icon: 'pump' },
+      { label: 'Related: Cardiac infection and inflammation (endocarditis)', href: 'cardiac-infection-inflammation.html', icon: 'heart' }
     ]
   };
 
@@ -281,7 +282,7 @@
   var AC = [{ key: 'drug', label: 'Antithrombotic' }, { key: 'goal', label: 'Goal / duration' }, { key: 'teach', label: 'Nursing + teaching' }];
   D.repair = {
     label: 'Group',
-    note: 'Sternotomy care, epicardial wires and post-op bleeding: <a href="cardiac-surgery.html">cardiac surgery</a>. Endocarditis itself: <a href="../../index.html#t-cardiac-infection-inflammation">cardiac infection</a> (lesson coming). INR goals and antithrombotic choices follow the 2020 ACC/AHA valve guideline; your team may individualize them.',
+    note: 'Sternotomy care, epicardial wires and post-op bleeding: <a href="cardiac-surgery.html">cardiac surgery</a>. Endocarditis itself: <a href="cardiac-infection-inflammation.html">cardiac infection</a>. INR goals and antithrombotic choices follow the 2020 ACC/AHA valve guideline; your team may individualize them.',
     sets: [
       { id: 'aortic', label: 'Aortic valve', sub: 'TAVR vs SAVR', icon: 'heart', compareLabel: 'Compare all', startCompare: true, rows: PR,
         items: [

@@ -34,7 +34,8 @@
       { label: 'Related: Dysrhythmias (AF, VT, ICD)', href: 'dysrhythmias.html', icon: 'ecg' },
       { label: 'Related: Cardiogenic shock', href: '../shock/cardiogenic.html', icon: 'heart' },
       { label: 'Related: Conduction defects (long QT, LBBB)', href: 'conduction-defects.html', icon: 'ecg' },
-      { label: 'Related: Structural heart defects (AS vs HOCM murmur, valves)', href: 'structural-heart-defects.html', icon: 'heart' }
+      { label: 'Related: Structural heart defects (AS vs HOCM murmur, valves)', href: 'structural-heart-defects.html', icon: 'heart' },
+      { label: 'Related: Cardiac infection and inflammation (myocarditis)', href: 'cardiac-infection-inflammation.html', icon: 'heart' }
     ]
   };
 

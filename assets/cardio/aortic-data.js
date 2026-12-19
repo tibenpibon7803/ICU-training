@@ -17,7 +17,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: '2. Aortic aneurysm, dissection, rupture' }],
     end: 'Done with aortic disease?',
-    endLinks: [{ label: 'Related: Hypertensive crisis', href: 'hypertensive-crisis.html', icon: 'gauge' }, { label: 'Related: Structural heart defects (acute AR, new diastolic murmur)', href: 'structural-heart-defects.html', icon: 'heart' }]
+    endLinks: [{ label: 'Related: Hypertensive crisis', href: 'hypertensive-crisis.html', icon: 'gauge' }, { label: 'Related: Structural heart defects (acute AR, new diastolic murmur)', href: 'structural-heart-defects.html', icon: 'heart' }, { label: 'Related: Cardiac trauma (blunt aortic injury)', href: 'cardiac-trauma.html', icon: 'heart' }, { label: 'Related: Vascular disorders (PAD, acute limb ischemia)', href: 'vascular-disorders.html', icon: 'vessel' }]
   };
 
   /* ---------- page shell (STANDARD format: key picture → bedside → topic → fix → watch for → mini case → test) ---------- */

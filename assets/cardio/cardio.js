@@ -1719,6 +1719,8 @@
  *   site      { title?, prompt (html), need? (correct spots to find; default all ok spots), side?:'right'|'left' (lines drawn),
  *               spots:[{id, x, y (% of the chest picture), label, ok: bool, why (html)}], done? (html) }
  *               Tap the landmark on a chest diagram (ribs, intercostal spaces, MCL / AAL / MAL), e.g. needle decompression.
+ *               Optional: icon? (title icon; default 'needle'), fig? (html: your own picture <svg class="nds-svg" viewBox=...>
+ *               in place of the built-in chest; spot x / y are still % of it; e.g. the cardiac box in cardiac-trauma.html).
  *   spot      { title?, prompt?, options:[{id, label, icon?, sev?}], cols? (option columns at every width; short labels), cases:[{fig? (html, e.g. a rhythm strip above the clues), clues:[html], answer (option id), why (html)}],
  *               labels?:{next, again, done, perfect, retry (end-of-game lines)} }   "Which one is it?" case game: clue chips → pick an option → rationale.
  *   classify / devices / repair: new picture type vis:{type:'obst', kind:'normal'|'tamponade'|'ptx'|'pe', note?}
@@ -1934,8 +1936,8 @@
   function Site(host, data) {
     var Sd = data.site, found = {}, need = Sd.need || Sd.spots.filter(function (s) { return s.ok; }).length;
     host.classList.add('nds', 'card');
-    host.innerHTML = '<div class="qz-top"><h3 class="eyebrow">' + icon('needle') + ' ' + esc(Sd.title || 'Find the spot') + '</h3><span class="qz-score nds-score" aria-live="polite"></span></div>' +
-      '<p class="nds-p">' + Sd.prompt + '</p><div class="nds-grid"><div class="nds-fig">' + chestSVG(Sd.side) +
+    host.innerHTML = '<div class="qz-top"><h3 class="eyebrow">' + icon(Sd.icon || 'needle') + ' ' + esc(Sd.title || 'Find the spot') + '</h3><span class="qz-score nds-score" aria-live="polite"></span></div>' +
+      '<p class="nds-p">' + Sd.prompt + '</p><div class="nds-grid"><div class="nds-fig">' + (Sd.fig || chestSVG(Sd.side)) +
       Sd.spots.map(function (s) { return '<button type="button" class="nds-s" data-id="' + esc(s.id) + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + esc(s.label) + '"><span aria-hidden="true">' + esc(s.id.toUpperCase()) + '</span></button>'; }).join('') +
       '</div><div class="nds-out" aria-live="polite"><p class="nds-hint">' + icon('hand') + ' Tap a lettered spot.</p></div></div>';
     function score() { var k = Object.keys(found).length; $('.nds-score', host).textContent = k + ' / ' + need + ' found'; return k; }
