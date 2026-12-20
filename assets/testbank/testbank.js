@@ -50,15 +50,18 @@
   }
 
   /* The text that lands on the clipboard. info = { set, area, body, url, date } — body is the results screen's text.
-   * TODO(human): decide what a copied result should contain (see the Learn by Doing note). */
+   * Set, date, score/breakdown and a disclaimer; no link (people paste this into notes and messages). */
   function formatResults(info) {
+    // "Dec 19, 2026": spelled-out month, so it can't be misread as day/month.
+    var when = info.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     return [
       'ICU Training · Test bank',
-      info.set + ' (' + info.area + ')',
+      info.set + (info.area ? ' (' + info.area + ')' : ''),
+      when,
       '',
       info.body,
       '',
-      info.url
+      'Practice set, not an official CCRN score.'
     ].join('\n');
   }
 
