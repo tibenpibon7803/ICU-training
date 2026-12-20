@@ -949,7 +949,8 @@ const STYLE = `
 .j3d-btn[aria-pressed="false"].snd{opacity:.65}
 .j3d-vol{display:none;width:84px;accent-color:#ff4d62}
 @media (min-width:700px){.j3d-vol{display:block}}
-@media (max-width:480px){.j3d-ctl{gap:4px}.j3d-btn{width:36px;height:36px}.j3d-btn.main{width:42px;height:42px}.j3d-btn svg{width:18px;height:18px}.j3d-btn.txt{min-width:36px;padding:0 6px;font-size:12px}.j3d-segs{gap:3px}.j3d-seg{min-width:6px}}
+@media (max-width:480px){.j3d-ctl{gap:4px}.j3d-btn{width:36px;height:36px}.j3d-btn.main{width:42px;height:42px}.j3d-btn svg{width:18px;height:18px}.j3d-btn.txt{min-width:36px;padding:0 6px;font-size:12px}.j3d-segs{gap:3px}.j3d-seg{min-width:6px}.j3d-seg::after{content:"";position:absolute;inset:-8px -2px}}
+@media (max-width:520px){.j3d-nogl{align-items:flex-end;padding:0 24px 230px}.j3d-nogl p{position:relative;z-index:3;max-width:30em}}
 .j3d-start{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,rgba(11,37,69,.55),rgba(3,6,14,.9) 75%)}
 .j3d-start[hidden]{display:none}
 .j3d-start-card{max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}

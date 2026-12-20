@@ -38,6 +38,7 @@
       { label: 'Related: Heart failure (types, warm / cold, wet / dry, GDMT)', href: '../cardiovascular/heart-failure.html', icon: 'heart' },
       { label: 'Related: ARDS (the leak that needs a ventilator)', href: 'ards.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (sudden dyspnea with clear lungs)', href: 'pulmonary-embolus.html', icon: 'clot' },
+      { label: 'Related: Acute respiratory failure (ABGs, oxygen ladder, when NIV fails)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
       { label: 'Related: Hypertensive crisis (BP targets, IV drips)', href: '../cardiovascular/hypertensive-crisis.html', icon: 'gauge' },
       { label: 'Related: Cardiogenic shock (low output, inotropes)', href: '../shock/cardiogenic.html', icon: 'pump' },
       { label: 'Skill: Lung assessment (crackles)', href: 'lung-assessment.html#ls-fine-crackles', icon: 'steth' }

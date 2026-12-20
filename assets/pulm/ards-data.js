@@ -29,7 +29,8 @@
       { label: 'Related: Obstructive shock (tension pneumothorax on the ventilator)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
       { label: 'Related: Lung assessment (crackles, bronchial breath sounds, percussion)', href: 'lung-assessment.html', icon: 'steth' },
       { label: 'Related: Acute pulmonary edema (cardiogenic vs non-cardiogenic, TRALI)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
-      { label: 'Related: Acute pulmonary embolism (dead space, RV strain, intubation risk)', href: 'pulmonary-embolus.html', icon: 'clot' }]
+      { label: 'Related: Acute pulmonary embolism (dead space, RV strain, intubation risk)', href: 'pulmonary-embolus.html', icon: 'clot' },
+      { label: 'Related: Acute respiratory failure (type 1 vs 2, ABGs, high-flow, BiPAP, RSI)', href: 'acute-respiratory-failure.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */

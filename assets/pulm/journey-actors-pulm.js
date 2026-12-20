@@ -21,6 +21,7 @@
  *                gravity-driven). Turning prone moves the dense region: the large dorsal region reopens.
  *                params: dep (0..1 consolidation), prone (0 supine → 1 prone), breath, aer (0..1 air glow in open lung)
  *                anchors: center, dorsal, ventral, dependent, heart, bed
+ * EXPORTS  ArdsAlv (class) and breathWave(t, rate), for actor modules that extend them (journey-actors-arf.js).
  */
 import * as THREE from 'three';
 import { Journey } from '../shock/journey3d.js';
@@ -384,6 +385,7 @@ class ArdsAlv extends BaseActor {
   }
 }
 registerActor('ardsAlv', (c, x) => new ArdsAlv(c, x));
+export { ArdsAlv, breathWave };   // reused by assets/pulm/journey-actors-arf.js (arfAlv extends ArdsAlv)
 
 /* ============================================================ proneLungs */
 const CUT = -0.7;   // body-x of the transverse cut (feet side removed) = a CT-like section facing the camera

@@ -824,3 +824,452 @@
   S.register('rvspiral', RvSpiral, 'rvspiral');
   if (window.PulmUI) { window.PulmUI.paSVG = paSVG; window.PulmUI.rvModel = rvModel; }
 })();
+
+/* ==========================================================================================================
+ * PulmUI part 4 (added for acute respiratory failure; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   abg       { intro? (html), note? (html), start? (preset id), age? (default 60, for the A–a normal),
+ *               presets:[{id, label, sub?, sev?, paco2, hco3, pao2, fio2 (0.21–1), text? (html: who this is)}],
+ *               rules?:[{label, text (html)}] (memory card under the lab), labels?:{next, all, again} }
+ *               ABG interpreter. PaCO₂ + HCO₃⁻ sliders; the pH is CALCULATED (Henderson–Hasselbalch: 6.1 + log(HCO₃⁻ ÷
+ *               0.03·PaCO₂)) so every gas is physiologic. PaO₂ + FiO₂ sliders. Five steps shown one at a time or all at
+ *               once: pH → PaCO₂ → HCO₃⁻ → primary problem + compensation → oxygenation (SpO₂ estimate, P/F, A–a gradient,
+ *               type 1 / type 2 failure). Expected compensation: respiratory acidosis HCO₃⁻ +1 per 10 PaCO₂ (acute) or
+ *               +3.5–4 per 10 (chronic), between = acute-on-chronic; respiratory alkalosis −2 (acute) / −4 to −5 (chronic)
+ *               per 10; metabolic acidosis PaCO₂ = 1.5·HCO₃⁻ + 8 ± 2 (Winter); metabolic alkalosis PaCO₂ = 0.7·HCO₃⁻ + 21 ± 2.
+ *               PUBLIC: PulmUI.abgRead({paco2, hco3, pao2, fio2, age}) -> {ph, primary, label, comp, ox, type}.
+ *   vq        { intro? (html), note? (html), start? (−1..1), o2? (FiO₂ of the "give oxygen" toggle, default 0.6),
+ *               zones:[{id, max (slider upper bound, −1..1, ascending), label, sev, text (html), causes (html)}] }
+ *               One alveolus + capillary: slide from shunt (no air, V/Q 0) through matched (≈ 1) to dead space (no blood,
+ *               V/Q ∞). Teaching model of the O₂–CO₂ diagram (West): end-capillary PO₂, PCO₂ and saturation; the O₂ toggle
+ *               shows low V/Q responding and shunt not.
+ *   odc       { intro? (html), note? (html), start? (PaO₂), shifts:[{id, label, dir:'right'|'left', d (P50 change, mmHg),
+ *               text (html)}], marks?:[{p (PaO₂), label}] }
+ *               Oxyhemoglobin dissociation curve (Severinghaus, P50 26.8 mmHg): tap shift chips (right / left), drag the
+ *               PaO₂ to read the saturation on the normal and the shifted curve.
+ *   copdo2    { intro? (html), note? (html), start? (SpO₂), base:{paco2, hco3}, target:[lo, hi],
+ *               parts:[{id, label, text (html)}], texts:{low, ok, high} (html) }
+ *               "Too much O₂ in a CO₂ retainer": slide the SpO₂ the O₂ is driving → teaching-model PaCO₂ and pH, and the
+ *               mechanisms that light up as the SpO₂ climbs above the target.
+ *   o2ladder  { intro? (html), note? (html), start? (rung id),
+ *               rungs:[{id, label, short, sub?, sev, icon?, flow?:{min, max, step, value, unit?, label?},
+ *                 fio2:{a, b} (FiO₂ % ≈ a + b × flow) | {list:[{v (FiO₂ %), label}]} | {set:[min, max, value]} (own slider),
+ *                 range:[lo, hi] (typical FiO₂ %), text? (html), use:[html], watch:[html]}] }
+ *               O₂ escalation ladder: tap a rung → its FiO₂ band on a 21–100% bar, a flow / adaptor / FiO₂ slider with the
+ *               delivered FiO₂ estimate, "Use when" and "Watch" lists.
+ *   bipap     { intro? (html), note? (html), start:{ipap, epap, fio2 (0.21–1)}, presets?:[{label, ipap, epap, fio2?}],
+ *               base:{paco2, hco3, chronic (the patient's usual PaCO₂), vt0, rr0, dead (mL), pao2 (on room air, no NIV), k? (CO₂ curve: PaCO₂ = chronic + (paco2 − chronic)·e^(−k·PS^1.5), default 0.0245)},
+ *               target?:[lo, hi] (SpO₂) }
+ *               BiPAP lab: IPAP / EPAP / FiO₂ sliders → pressure waveform, pressure support (IPAP − EPAP), teaching-model VT,
+ *               RR, alveolar ventilation and, after 1–2 h, PaCO₂, pH and SpO₂, with warnings (gastric insufflation, too
+ *               little support, SpO₂ above the target in a CO₂ retainer).
+ *   classify picture type vis:{type:'gas', kind:'normal'|'vq'|'shunt'|'diffusion'|'hypovent'|'lowfio2'|'deadspace'|
+ *               'mixed'|'atel'|'shock', note?} — one alveolus over a capillary showing the gas-exchange problem.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  U.addIcons({
+    mask: '<path d="M12 4c-4 0-7 5-7 10 0 3 3 5 7 5s7-2 7-5c0-5-3-10-7-10z"/><path d="M5 11 2 9M19 11l3-2M12 19v3"/>',
+    mountain: '<path d="m3 20 6-11 4 6 3-4 5 9z"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function r0(v) { return String(Math.round(v)); }
+  function sat(p, p50) { p = Math.max(1, p) * 26.8 / (p50 || 26.8); return 100 / (23400 / (p * p * p + 150 * p) + 1); }   // Severinghaus (+ P50 shift)
+  function hh(paco2, hco3) { return 6.1 + Math.log(hco3 / (0.03 * paco2)) / Math.LN10; }
+  function slider(id, label, min, max, step, val, unit) {
+    return '<div class="hc-row ar-sl"><label for="' + id + '"><b>' + label + '</b>' + (unit ? ' <small>' + unit + '</small>' : '') + '</label><output for="' + id + '"></output>' +
+      '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>';
+  }
+
+  /* ------------------------------------------------------------ ABG reading (teaching rules) */
+  function abgRead(g) {
+    var pc = g.paco2, hc = g.hco3, ph = Math.round(hh(pc, hc) * 100) / 100, prim, comp = '', label, csev = 'info', bar = null;
+    var rA = pc > 45, rK = pc < 35, mA = hc < 22, mK = hc > 26;
+    if (ph < 7.35) prim = rA && mA ? 'mixa' : rA ? 'racid' : mA ? 'macid' : pc >= 40 ? 'racid' : 'macid';
+    else if (ph > 7.45) prim = rK && mK ? 'mixk' : rK ? 'ralk' : mK ? 'malk' : pc <= 40 ? 'ralk' : 'malk';
+    else if (!rA && !rK && !mA && !mK) prim = 'normal';
+    else if (ph <= 7.4) prim = rA ? 'racid' : mA ? 'macid' : rK ? 'ralk' : 'malk';
+    else prim = rK ? 'ralk' : mK ? 'malk' : rA ? 'racid' : 'macid';
+    var d, a, cl, ch, e;
+    if (prim === 'racid') {
+      d = pc - 40; a = 24 + d / 10; cl = 24 + 0.35 * d; ch = 24 + 0.4 * d;
+      bar = { lo: 18, hi: Math.max(46, ch + 6), acute: a, cl: cl, ch: ch, v: hc };
+      if (hc < a - 2) { label = 'Respiratory + metabolic acidosis (mixed)'; comp = 'HCO₃⁻ ' + r0(hc) + ' is <b>below</b> even the acute expectation (' + a.toFixed(0) + '): a metabolic acidosis too (lactate? ketones?).'; csev = 'critical'; }
+      else if (hc <= a + 2) { label = 'Acute respiratory acidosis'; comp = 'Acute: HCO₃⁻ should rise only <b>1 per 10</b> PaCO₂ → ' + a.toFixed(0) + '. It is ' + r0(hc) + ': the kidneys have not had time (hours to days). <b>Uncompensated.</b>'; csev = 'critical'; }
+      else if (hc < cl - 2) { label = 'Acute-on-chronic respiratory acidosis'; comp = 'HCO₃⁻ ' + r0(hc) + ' sits <b>between</b> acute (' + a.toFixed(0) + ') and chronic (' + cl.toFixed(0) + '–' + ch.toFixed(0) + '): a CO₂ retainer whose CO₂ rose <b>further</b> today. The usual COPD exacerbation.'; csev = 'severe'; }
+      else if (hc <= ch + 2) { label = (ph >= 7.35 ? 'Compensated (chronic)' : 'Chronic') + ' respiratory acidosis'; comp = 'Chronic: HCO₃⁻ rises <b>3.5–4 per 10</b> PaCO₂ → ' + cl.toFixed(0) + '–' + ch.toFixed(0) + '. It is ' + r0(hc) + ': the kidneys have caught up (days). Often this patient\'s baseline.'; csev = 'moderate'; }
+      else { label = 'Respiratory acidosis + metabolic alkalosis'; comp = 'HCO₃⁻ ' + r0(hc) + ' is <b>above</b> the chronic expectation (' + ch.toFixed(0) + '): an added metabolic alkalosis (diuretics, steroids, vomiting, NG suction).'; csev = 'severe'; }
+    } else if (prim === 'ralk') {
+      d = 40 - pc; a = 24 - 0.2 * d; cl = 24 - 0.5 * d; ch = 24 - 0.4 * d;
+      bar = { lo: Math.min(10, cl - 4), hi: 30, acute: a, cl: cl, ch: ch, v: hc, alk: true };
+      if (hc > a + 2) { label = 'Respiratory + metabolic alkalosis (mixed)'; comp = 'HCO₃⁻ ' + r0(hc) + ' is higher than expected (' + a.toFixed(0) + '): a metabolic alkalosis too.'; csev = 'severe'; }
+      else if (hc >= a - 2) { label = 'Acute respiratory alkalosis'; comp = 'Acute: HCO₃⁻ falls <b>2 per 10</b> PaCO₂ → ' + a.toFixed(0) + '. Fast breathing from hypoxemia, pain, anxiety, PE, early sepsis.'; csev = 'moderate'; }
+      else if (hc > ch + 2) { label = 'Respiratory alkalosis, partly compensated'; comp = 'HCO₃⁻ ' + r0(hc) + ' is on its way down to the chronic level (' + ch.toFixed(0) + ').'; csev = 'moderate'; }
+      else if (hc >= cl - 2) { label = 'Chronic respiratory alkalosis'; comp = 'Chronic: HCO₃⁻ falls <b>4–5 per 10</b> → ' + cl.toFixed(0) + '–' + ch.toFixed(0) + ' (pregnancy, liver disease, altitude).'; csev = 'mild'; }
+      else { label = 'Respiratory alkalosis + metabolic acidosis'; comp = 'HCO₃⁻ ' + r0(hc) + ' is lower than any compensation: a metabolic acidosis too (sepsis, salicylates).'; csev = 'severe'; }
+    } else if (prim === 'macid' || prim === 'mixa') {
+      e = 1.5 * hc + 8;
+      if (prim === 'mixa' || pc > e + 2) { label = 'Metabolic + respiratory acidosis (mixed)'; comp = 'Expected PaCO₂ (Winter: 1.5 × HCO₃⁻ + 8 ± 2) = <b>' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + '</b>. It is ' + r0(pc) + ': the lungs are <b>not</b> blowing off enough CO₂. Tiring? Sedated? A "normal" PaCO₂ here is a red flag.'; csev = 'critical'; }
+      else if (pc < e - 2) { label = 'Metabolic acidosis + respiratory alkalosis'; comp = 'PaCO₂ ' + r0(pc) + ' is lower than Winter\'s ' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + ': a separate respiratory alkalosis (sepsis, salicylates).'; csev = 'severe'; }
+      else { label = 'Metabolic acidosis, compensated by breathing'; comp = 'Winter: expected PaCO₂ = 1.5 × ' + r0(hc) + ' + 8 = <b>' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + '</b>; it is ' + r0(pc) + ': appropriate (Kussmaul breathing). Watch for fatigue.'; csev = 'severe'; }
+    } else if (prim === 'malk' || prim === 'mixk') {
+      e = 0.7 * hc + 21;
+      if (prim === 'mixk' || pc < e - 2) { label = 'Metabolic + respiratory alkalosis (mixed)'; comp = 'Expected PaCO₂ (0.7 × HCO₃⁻ + 21 ± 2) = ' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + '; it is ' + r0(pc) + ': also hyperventilating.'; csev = 'severe'; }
+      else if (pc > e + 2) { label = 'Metabolic alkalosis + respiratory acidosis'; comp = 'PaCO₂ ' + r0(pc) + ' is above the expected ' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + ': a respiratory acidosis too.'; csev = 'severe'; }
+      else { label = 'Metabolic alkalosis, compensated'; comp = 'Expected PaCO₂ = 0.7 × ' + r0(hc) + ' + 21 = ' + (e - 2).toFixed(0) + '–' + (e + 2).toFixed(0) + '; it is ' + r0(pc) + ': appropriate (slower breathing). Causes: vomiting, NG suction, diuretics.'; csev = 'moderate'; }
+    } else { label = 'Normal acid–base'; comp = 'pH, PaCO₂ and HCO₃⁻ all in range.'; csev = 'normal'; }
+    // oxygenation
+    var f = clamp(g.fio2 || 0.21, 0.21, 1), po = g.pao2, age = g.age || 60;
+    var pA = f * 713 - pc / 0.8, aa = pA - po, aaN = age / 4 + 4, pf = po / f, s = sat(po);
+    var hyp = po < 60 ? 'hypoxemia' : '';
+    var t2 = pc > 50 && ph < 7.35, t1 = po < 60 || (f > 0.21 && pf < 300);
+    var type = t2 && t1 ? 'Type 2 (hypercapnic) with hypoxemia' : t2 ? 'Type 2 (hypercapnic)' : t1 ? 'Type 1 (hypoxemic)' : '';
+    var aaTxt = f <= 0.22 ? (aa > aaN ? '<b>wide</b> (normal ≈ age ÷ 4 + 4 = ' + aaN.toFixed(0) + '): the lung itself is the problem (V/Q, shunt, diffusion)' : 'normal (≤ ' + aaN.toFixed(0) + '): the lung is fine; the CO₂ is high because breathing is low (hypoventilation)') :
+      'on O₂ the normal A–a rises: use the P/F to judge oxygenation';
+    var ox = { pA: pA, aa: aa, aaN: aaN, pf: pf, sat: s, aaTxt: aaTxt, hyp: hyp, sev: po < 40 ? 'critical' : po < 60 ? 'severe' : po < 80 ? 'mild' : 'normal' };
+    return { ph: ph, primary: prim, label: label, comp: comp, csev: csev, bar: bar, ox: ox, type: type, t1: t1, t2: t2 };
+  }
+  function compBar(b) {
+    if (!b) return '';
+    var W = 300, x = function (v) { return 10 + (clamp(v, b.lo, b.hi) - b.lo) / (b.hi - b.lo) * W; };
+    var s = '<svg class="abg-bar" viewBox="0 0 320 58" role="img" aria-label="Expected bicarbonate: acute ' + b.acute.toFixed(0) + ', chronic ' + b.cl.toFixed(0) + ' to ' + b.ch.toFixed(0) + '; measured ' + Math.round(b.v) + '">' +
+      '<line x1="10" y1="30" x2="310" y2="30" class="abg-ax"/>' +
+      '<rect class="abg-z1" x="' + (x(b.acute - 2)).toFixed(1) + '" y="22" width="' + (x(b.acute + 2) - x(b.acute - 2)).toFixed(1) + '" height="16" rx="4"/>' +
+      '<rect class="abg-z2" x="' + Math.min(x(b.cl - 2), x(b.ch + 2)).toFixed(1) + '" y="22" width="' + Math.abs(x(b.ch + 2) - x(b.cl - 2)).toFixed(1) + '" height="16" rx="4"/>' +
+      '<text x="' + x(b.acute).toFixed(1) + '" y="15" class="abg-bt" text-anchor="middle">acute</text>' +
+      '<text x="' + x((b.cl + b.ch) / 2).toFixed(1) + '" y="15" class="abg-bt" text-anchor="middle">chronic</text>' +
+      '<circle cx="' + x(b.v).toFixed(1) + '" cy="30" r="7" class="abg-dot"/><text x="' + x(b.v).toFixed(1) + '" y="54" class="abg-bv" text-anchor="middle">HCO₃⁻ ' + Math.round(b.v) + '</text></svg>';
+    return s;
+  }
+  function Abg(host, data) {
+    var A = data.abg, P = uid('abg'), Lb = Object.assign({ next: 'Next step', all: 'Show all steps', again: 'Start over' }, A.labels || {});
+    var cur = find(A.presets, A.start) || A.presets[0], g = Object.assign({}, cur), shown = 1;
+    host.classList.add('abg');
+    host.innerHTML = (A.intro ? '<p class="ar-intro">' + A.intro + '</p>' : '') +
+      '<div class="card abg-card"><p class="eyebrow">' + icon('flask') + 'Pick a patient, or build your own gas</p>' +
+      '<div class="seg seg-sm abg-pre" role="group" aria-label="Example gases">' + A.presets.map(function (p) {
+        return '<button type="button" class="seg-b" data-id="' + esc(p.id) + '" style="' + sevVars(p.sev || 'info') + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div><p class="abg-story" aria-live="polite"></p>' +
+      '<div class="abg-strip" aria-live="polite"></div>' +
+      '<details class="abg-ed"><summary>' + icon('calc') + 'Change the numbers</summary><div class="abg-sls">' +
+      slider(P + 'c', 'PaCO₂', 15, 110, 1, g.paco2, 'mmHg') + slider(P + 'h', 'HCO₃⁻', 6, 50, 1, g.hco3, 'mEq/L') +
+      slider(P + 'o', 'PaO₂', 30, 200, 1, g.pao2, 'mmHg') + slider(P + 'f', 'FiO₂', 21, 100, 1, Math.round(g.fio2 * 100), '%') +
+      '</div><p class="fine">The pH is calculated from PaCO₂ and HCO₃⁻ (Henderson–Hasselbalch), so every gas you build is possible.</p></details>' +
+      '<ol class="abg-steps"></ol><div class="qz-nav abg-nav"><button type="button" class="btn abg-next">' + icon('right') + esc(Lb.next) + '</button>' +
+      '<button type="button" class="btn btn-ghost abg-all">' + esc(Lb.all) + '</button><button type="button" class="btn btn-ghost abg-again" hidden>' + icon('refresh') + esc(Lb.again) + '</button></div>' +
+      '<div class="abg-dx" aria-live="polite" hidden></div></div>' +
+      (A.rules ? '<div class="card abg-rules"><h3 class="ar-h">' + icon('list') + 'Rules to carry in your head</h3><dl>' + A.rules.map(function (r) { return '<dt>' + esc(r.label) + '</dt><dd>' + r.text + '</dd>'; }).join('') + '</dl></div>' : '') +
+      (A.note ? '<p class="fine">' + A.note + '</p>' : '');
+    var ins = { c: $('#' + P + 'c', host), h: $('#' + P + 'h', host), o: $('#' + P + 'o', host), f: $('#' + P + 'f', host) };
+    function cell(k, v, u, sev, dir) { return '<div style="' + sevVars(sev) + '"><span>' + k + '</span><b>' + v + (dir ? ' <i aria-hidden="true">' + dir + '</i>' : '') + '</b>' + (u ? '<small>' + u + '</small>' : '') + '</div>'; }
+    function render() {
+      var R = abgRead(g), ox = R.ox;
+      ins.c.value = g.paco2; ins.h.value = g.hco3; ins.o.value = g.pao2; ins.f.value = Math.round(g.fio2 * 100);
+      $$('.ar-sl output', host).forEach(function (o, i) { o.textContent = [g.paco2, g.hco3, g.pao2, Math.round(g.fio2 * 100) + '%'][i]; });
+      pressed($$('.abg-pre .seg-b', host), function (b) { return cur && b.dataset.id === cur.id; });
+      $('.abg-story', host).innerHTML = cur && cur.text ? cur.text : 'Your own gas.';
+      var phs = R.ph < 7.35 ? (R.ph < 7.2 ? 'critical' : 'severe') : R.ph > 7.45 ? 'moderate' : 'normal';
+      $('.abg-strip', host).innerHTML = cell('pH', R.ph.toFixed(2), '7.35–7.45', phs, R.ph < 7.35 ? '↓' : R.ph > 7.45 ? '↑' : '') +
+        cell('PaCO₂', r0(g.paco2), '35–45', g.paco2 > 45 ? 'severe' : g.paco2 < 35 ? 'moderate' : 'normal', g.paco2 > 45 ? '↑' : g.paco2 < 35 ? '↓' : '') +
+        cell('HCO₃⁻', r0(g.hco3), '22–26', g.hco3 < 22 ? 'severe' : g.hco3 > 26 ? 'moderate' : 'normal', g.hco3 > 26 ? '↑' : g.hco3 < 22 ? '↓' : '') +
+        cell('PaO₂', r0(g.pao2), '80–100', ox.sev, g.pao2 < 80 ? '↓' : '') + cell('FiO₂', Math.round(g.fio2 * 100) + '%', g.fio2 <= 0.21 ? 'room air' : 'on O₂', 'info');
+      var acid = R.ph < 7.35, alk = R.ph > 7.45;
+      var steps = [
+        { h: '1. pH', v: R.ph.toFixed(2), sev: phs, t: acid ? '<b>Acidemia</b> (below 7.35).' : alk ? '<b>Alkalemia</b> (above 7.45).' : 'In range (7.35–7.45). Still check the other two: a normal pH can hide two problems or full compensation (' + (R.ph < 7.4 ? 'acid side of 7.40' : R.ph > 7.4 ? 'alkaline side of 7.40' : 'exactly 7.40') + ').' },
+        { h: '2. PaCO₂ (the lungs)', v: r0(g.paco2), sev: g.paco2 > 45 ? 'severe' : g.paco2 < 35 ? 'moderate' : 'normal', t: g.paco2 > 45 ? '<b>High = acid</b>: not breathing enough CO₂ off (hypoventilation).' + (acid ? ' Matches the pH → respiratory.' : '') : g.paco2 < 35 ? '<b>Low = base</b>: blowing CO₂ off (hyperventilation).' + (alk ? ' Matches the pH → respiratory.' : acid ? ' Opposite to the pH → compensating.' : '') : 'Normal (35–45).' },
+        { h: '3. HCO₃⁻ (the kidneys)', v: r0(g.hco3), sev: g.hco3 < 22 ? 'severe' : g.hco3 > 26 ? 'moderate' : 'normal', t: g.hco3 < 22 ? '<b>Low = acid</b>' + (acid ? ': matches the pH → metabolic.' : ': opposite to the pH → compensating.') : g.hco3 > 26 ? '<b>High = base</b>' + (alk ? ': matches the pH → metabolic.' : ': opposite to the pH → the kidneys are holding base (compensation).') : 'Normal (22–26).' },
+        { h: '4. Primary problem + compensation', v: '', sev: R.csev, t: '<b>' + esc(R.label) + '.</b> ' + R.comp + compBar(R.bar) },
+        { h: '5. Oxygenation', v: r0(g.pao2), sev: ox.sev, t: 'PaO₂ ' + r0(g.pao2) + ' ≈ SpO₂ <b>' + Math.round(ox.sat) + '%</b>' + (ox.hyp ? ' (<b>hypoxemia</b>)' : '') + '. P/F = ' + r0(g.pao2) + ' ÷ ' + g.fio2.toFixed(2) + ' = <b>' + r0(ox.pf) + '</b>' + (ox.pf < 300 ? ' (&lt; 300 = impaired)' : '') +
+          '. A–a gradient = ' + r0(ox.pA) + ' − ' + r0(g.pao2) + ' = <b>' + r0(ox.aa) + '</b>: ' + ox.aaTxt + '.' + (R.type ? ' <b>Respiratory failure: ' + R.type + '.</b>' : '') }
+      ];
+      $('.abg-steps', host).innerHTML = steps.map(function (s, i) {
+        return '<li class="abg-st" style="' + sevVars(s.sev) + '"' + (i < shown ? '' : ' hidden') + '><h4>' + s.h + (s.v ? ' <span>' + s.v + '</span>' : '') + '</h4><p>' + s.t + '</p></li>';
+      }).join('');
+      var done = shown >= steps.length;
+      $('.abg-next', host).hidden = done; $('.abg-all', host).hidden = done; $('.abg-again', host).hidden = !done;
+      var dx = $('.abg-dx', host); dx.hidden = !done;
+      dx.style.cssText = sevVars(R.csev);
+      dx.innerHTML = '<b>Answer:</b> ' + esc(R.label) + (ox.hyp ? ' · hypoxemia' : '') + (R.type ? ' · ' + esc(R.type) + ' respiratory failure' : '') + '.';
+    }
+    $$('.abg-pre .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { cur = find(A.presets, b.dataset.id); g = Object.assign({}, cur); shown = 1; render(); }); });
+    function inp() { cur = null; g = { paco2: +ins.c.value, hco3: +ins.h.value, pao2: +ins.o.value, fio2: +ins.f.value / 100, age: A.age }; render(); }
+    Object.keys(ins).forEach(function (k) { ins[k].addEventListener('input', inp); });
+    $('.abg-next', host).addEventListener('click', function () { shown++; render(); if (shown >= 5) $('.abg-again', host).focus({ preventScroll: true }); else $('.abg-next', host).focus({ preventScroll: true }); });
+    $('.abg-all', host).addEventListener('click', function () { shown = 5; render(); $('.abg-again', host).focus({ preventScroll: true }); });
+    $('.abg-again', host).addEventListener('click', function () { shown = 1; render(); $('.abg-next', host).focus({ preventScroll: true }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ V/Q lab: one alveolus + capillary */
+  var VQT = [[0, 40, 46], [0.05, 43, 45.5], [0.1, 48, 45], [0.3, 65, 43], [0.5, 78, 42], [1, 100, 40], [2, 113, 35], [4, 125, 28], [10, 138, 15]];
+  function vqGas(r) {
+    if (r === Infinity) return [150, 0];
+    if (r <= 0) return [40, 46];
+    if (r < 0.05) { var t = r / 0.05; return [40 + 3 * t, 46 - 0.5 * t]; }
+    if (r > 10) { var u = clamp((r - 10) / 90, 0, 1); return [138 + 12 * u, 15 - 15 * u]; }
+    var lr = Math.log(r);
+    for (var i = 1; i < VQT.length; i++) {
+      if (r <= VQT[i][0]) { var a = VQT[i - 1], b = VQT[i], k = (lr - Math.log(a[0])) / (Math.log(b[0]) - Math.log(a[0])); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+    }
+    return [138, 15];
+  }
+  function bloodCol(po) { var t = clamp((po - 40) / 60, 0, 1); return 'rgb(' + Math.round(112 + t * 112) + ',' + Math.round(72 - t * 30) + ',' + Math.round(200 - t * 150) + ')'; }
+  function vqSVG(V, Q, po, pc) {
+    var s = '', i, nR = Math.round(Q * 7), cx = 160, cy = 74, r = 48;
+    // airway (width ∝ ventilation) and plug
+    s += '<path class="vq-aw" d="M' + (cx - 10) + ' 0 V' + (cy - r + 6) + ' M' + (cx + 10) + ' 0 V' + (cy - r + 6) + '"/>';
+    if (V < 0.98) s += '<rect class="vq-plug" x="' + (cx - 9) + '" y="' + (8 + V * 6) + '" width="18" height="' + (14 * (1 - V) + 3).toFixed(1) + '" rx="5"/>';
+    if (V > 0.02) s += '<path class="vq-in" style="stroke-width:' + (1.5 + V * 3.5).toFixed(1) + '" d="M' + cx + ' 4 V' + (cy - r + 14) + ' M' + (cx - 5) + ' ' + (cy - r + 8) + ' l5 6 5 -6"/>';
+    s += '<circle class="vq-alv" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+    if (V < 0.15) s += '<circle class="vq-fl" cx="' + cx + '" cy="' + cy + '" r="' + (r - 4) + '" style="opacity:' + (0.9 - V * 4).toFixed(2) + '"/>';
+    // O₂ (blue) and CO₂ (grey) dots in the alveolus: counts follow the gas tensions
+    var nO = Math.round(clamp(po / 150, 0, 1) * 9), nC = Math.round(clamp(pc / 46, 0, 1) * 7);
+    for (i = 0; i < nO; i++) { var a1 = i * 2.4, d1 = 14 + (i % 3) * 10; s += '<circle class="vq-o2" cx="' + (cx + Math.cos(a1) * d1).toFixed(1) + '" cy="' + (cy - 6 + Math.sin(a1) * d1 * 0.8).toFixed(1) + '" r="4.2"/>'; }
+    for (i = 0; i < nC; i++) { var a2 = i * 2.4 + 1.2, d2 = 18 + (i % 3) * 9; s += '<circle class="vq-co2" cx="' + (cx + Math.cos(a2) * d2).toFixed(1) + '" cy="' + (cy + 4 + Math.sin(a2) * d2 * 0.7).toFixed(1) + '" r="3.6"/>'; }
+    // capillary + red cells; clot when Q ~ 0
+    s += '<path class="vq-cap" d="M8 138 H312 M8 160 H312"/>';
+    s += '<rect x="8" y="140" width="304" height="18" class="vq-pl"/>';
+    if (Q < 0.05) s += '<rect class="vq-clot" x="22" y="139" width="26" height="20" rx="6"/><text class="vq-lb" x="35" y="176" text-anchor="middle">clot</text>';
+    for (i = 0; i < nR; i++) { var x = 60 + i * 36, t = clamp((x - 60) / 200, 0, 1); s += '<ellipse class="vq-rbc" cx="' + x + '" cy="149" rx="11" ry="6" style="fill:' + (t < 0.3 ? bloodCol(40) : bloodCol(40 + (po - 40) * Math.min(1, (t - 0.3) * 2.5))) + '"/>'; }
+    s += '<text class="vq-lb" x="10" y="132">from the body (PO₂ 40)</text><text class="vq-lb" x="310" y="132" text-anchor="end">to the heart</text>';
+    var alt = 'Alveolus with ' + (V < 0.05 ? 'no air reaching it' : V < 0.95 ? 'reduced air flow' : 'normal air flow') + ' over a capillary with ' + (Q < 0.05 ? 'no blood flow (clot)' : Q < 0.95 ? 'reduced blood flow' : 'normal blood flow');
+    return '<svg class="vq-svg" viewBox="0 0 320 180" role="img" aria-label="' + esc(alt) + '">' + s + '</svg>';
+  }
+  function Vq(host, data) {
+    var Q = data.vq, P = uid('vq'), pos = Q.start || 0, o2 = false, F = Q.o2 || 0.6;
+    host.classList.add('vqlab');
+    host.innerHTML = (Q.intro ? '<p class="ar-intro">' + Q.intro + '</p>' : '') + '<div class="card vq-card">' +
+      '<div class="seg seg-sm vq-z" role="group" aria-label="Jump to">' + Q.zones.map(function (z, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(z.sev) + '"><b>' + esc(z.label) + '</b></button>';
+      }).join('') + '</div>' +
+      '<div class="vq-grid"><figure class="vq-fig"></figure><div><div class="vq-nums" aria-live="polite"></div>' +
+      '<button type="button" class="btn btn-sm btn-ghost vq-o2b" aria-pressed="false">' + icon('lungs') + 'Give ' + Math.round(F * 100) + '% O₂</button><div class="vq-tx"></div></div></div>' +
+      '<label class="sr-only" for="' + P + 'r">Ventilation to perfusion balance</label><input type="range" id="' + P + 'r" class="vq-r" min="-100" max="100" step="1" value="' + Math.round(pos * 100) + '">' +
+      '<div class="vq-ends" aria-hidden="true"><span>◀ no air<br>(shunt)</span><span>matched</span><span>no blood ▶<br>(dead space)</span></div></div>' +
+      (Q.note ? '<p class="fine">' + Q.note + '</p>' : '');
+    var rng = $('#' + P + 'r', host);
+    function zone() { for (var i = 0; i < Q.zones.length; i++) if (pos <= Q.zones[i].max) return i; return Q.zones.length - 1; }
+    function render() {
+      var V = pos < 0 ? 1 + pos : 1, Qf = pos > 0 ? 1 - pos : 1, r = Qf <= 0.001 ? Infinity : V / Qf;
+      var gs = vqGas(r), po = gs[0], pc = gs[1];
+      if (o2 && V > 0.001) { var f = (po - 40) / 110; po = 40 + Math.pow(clamp(f, 0, 1), 0.6) * (F * 713 - 40); }
+      var zi = zone(), z = Q.zones[zi], sv = Qf <= 0.001 ? null : sat(po);
+      pressed($$('.vq-z .seg-b', host), function (b) { return +b.dataset.i === zi; });
+      $('.vq-fig', host).innerHTML = vqSVG(V, Qf, po, pc);
+      $('.vq-card', host).style.cssText = sevVars(z.sev);
+      $('.vq-nums', host).innerHTML = '<div><span>V/Q</span><b>' + (r === Infinity ? '∞' : r < 0.01 ? '0' : r >= 10 ? r.toFixed(0) : r.toFixed(2)) + '</b></div>' +
+        '<div><span>PO₂</span><b>' + r0(po) + '</b><small>leaving unit</small></div><div><span>PCO₂</span><b>' + r0(pc) + '</b><small>leaving unit</small></div>' +
+        '<div><span>Sat</span><b>' + (sv == null ? '—' : Math.round(sv) + '%') + '</b><small>' + (sv == null ? 'no blood' : 'of this blood') + '</small></div>';
+      $('.vq-tx', host).innerHTML = '<h3>' + esc(z.label) + '</h3><p>' + z.text + '</p><p class="vq-c"><b>Causes:</b> ' + z.causes + '</p>' +
+        (o2 ? '<p class="vq-o2t">' + (V < 0.02 ? '<b>Extra O₂ does nothing here:</b> it never reaches this blood. Shunt needs the alveolus reopened (PEEP, prone, treat the cause).' : Qf < 0.02 ? 'Extra O₂ fills an alveolus no blood visits: no gain.' : V < 0.95 ? '<b>Extra O₂ works:</b> even a little air carrying 60% O₂ loads this blood.' : 'Already well loaded: extra O₂ adds little saturation.') + '</p>' : '');
+      rng.value = Math.round(pos * 100);
+    }
+    rng.addEventListener('input', function () { pos = +rng.value / 100; render(); });
+    $$('.vq-z .seg-b', host).forEach(function (b) {
+      b.addEventListener('click', function () { var i = +b.dataset.i, lo = i ? Q.zones[i - 1].max : -1; pos = i === 0 ? -1 : i === Q.zones.length - 1 ? 1 : (lo + Q.zones[i].max) / 2; render(); });
+    });
+    var ob = $('.vq-o2b', host);
+    ob.addEventListener('click', function () { o2 = !o2; ob.setAttribute('aria-pressed', o2 ? 'true' : 'false'); render(); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ oxyhemoglobin dissociation curve */
+  function Odc(host, data) {
+    var O = data.odc, P = uid('odc'), on = {}, p = O.start || 60;
+    host.classList.add('odc');
+    host.innerHTML = (O.intro ? '<p class="ar-intro">' + O.intro + '</p>' : '') + '<div class="card odc-card">' +
+      '<div class="odc-chips" role="group" aria-label="Shift the curve">' + O.shifts.map(function (s) {
+        return '<button type="button" class="odc-c odc-' + s.dir + '" data-id="' + esc(s.id) + '" aria-pressed="false">' + (s.dir === 'right' ? '→ ' : '← ') + esc(s.label) + '</button>';
+      }).join('') + '</div><div class="odc-grid"><figure class="odc-fig"></figure><div class="odc-out" aria-live="polite"></div></div>' +
+      slider(P + 'p', 'PaO₂', 10, 120, 1, p, 'mmHg') + '</div>' + (O.note ? '<p class="fine">' + O.note + '</p>' : '');
+    var X = function (v) { return 34 + v / 120 * 276; }, Y = function (s) { return 186 - s / 100 * 170; };
+    function curve(p50) { var d = ''; for (var v = 1; v <= 120; v += 1.5) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(sat(v, p50)).toFixed(1); return d; }
+    function render() {
+      var dP = 0, act = O.shifts.filter(function (s) { return on[s.id]; });
+      act.forEach(function (s) { dP += s.d; });
+      var p50 = clamp(26.8 + dP, 14, 42), s0 = sat(p), s1 = sat(p, p50), g = '';
+      for (var i = 0; i <= 120; i += 20) g += '<line class="odc-g" x1="' + X(i) + '" y1="16" x2="' + X(i) + '" y2="186"/><text class="odc-t" x="' + X(i) + '" y="200" text-anchor="middle">' + i + '</text>';
+      for (var j = 0; j <= 100; j += 25) g += '<line class="odc-g" x1="34" y1="' + Y(j) + '" x2="310" y2="' + Y(j) + '"/><text class="odc-t" x="28" y="' + (Y(j) + 4) + '" text-anchor="end">' + j + '</text>';
+      g += (dP ? [] : O.marks || []).map(function (m) { return '<circle class="odc-m" cx="' + X(m.p) + '" cy="' + Y(sat(m.p)) + '" r="3.5"/><text class="odc-ml" x="' + (X(m.p) + 8) + '" y="' + (Y(sat(m.p)) + 18) + '">' + esc(m.label) + '</text>'; }).join('');
+      g += '<path class="odc-n" d="' + curve(26.8) + '"/>' + (dP ? '<path class="odc-s ' + (dP > 0 ? 'r' : 'l') + '" d="' + curve(p50) + '"/>' : '');
+      g += '<line class="odc-pl" x1="' + X(p) + '" y1="16" x2="' + X(p) + '" y2="186"/><circle class="odc-d" cx="' + X(p) + '" cy="' + Y(s1) + '" r="6"/>';
+      g += '<text class="odc-ax" x="172" y="214" text-anchor="middle">PaO₂ (mmHg)</text><text class="odc-ax" x="40" y="9">SpO₂ %</text>';
+      $('.odc-fig', host).innerHTML = '<svg class="odc-svg" viewBox="0 0 320 218" role="img" aria-label="Oxyhemoglobin dissociation curve; at PaO₂ ' + p + ' the saturation is ' + Math.round(s1) + ' percent' + (dP ? ' on the shifted curve (normal curve ' + Math.round(s0) + ' percent)' : '') + '">' + g + '</svg>';
+      $('.ar-sl output', host).textContent = p;
+      var dir = dP > 0 ? 'right' : dP < 0 ? 'left' : '';
+      $('.odc-out', host).innerHTML = '<div class="odc-nums"><div><span>PaO₂</span><b>' + p + '</b></div><div><span>Sat (normal)</span><b>' + Math.round(s0) + '%</b></div>' +
+        (dP ? '<div class="odc-sh-' + dir + '"><span>Sat (shifted)</span><b>' + Math.round(s1) + '%</b></div>' : '') + '<div><span>P50</span><b>' + p50.toFixed(0) + '</b></div></div>' +
+        (dP > 0 ? '<p><b>Right shift:</b> Hb lets go of O₂ more easily: the tissues get more, but the same PaO₂ gives a lower SpO₂.</p>' : dP < 0 ? '<p><b>Left shift:</b> Hb holds on tighter: a good SpO₂ but the tissues get less.</p>' : '<p>' + (p < 60 ? '<b>Steep part:</b> below a PaO₂ of 60 the saturation falls fast. Small drops = big trouble.' : '<b>Flat part:</b> above 60 the saturation barely moves. A PaO₂ of 60 ≈ SpO₂ 90%.') + '</p>') +
+        act.map(function (s) { return '<p class="odc-why">' + s.text + '</p>'; }).join('');
+      pressed($$('.odc-c', host), function (b) { return !!on[b.dataset.id]; });
+    }
+    $$('.odc-c', host).forEach(function (b) { b.addEventListener('click', function () { on[b.dataset.id] = !on[b.dataset.id]; render(); }); });
+    $('#' + P + 'p', host).addEventListener('input', function (e) { p = +e.target.value; render(); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ COPD: too much O₂ */
+  function CopdO2(host, data) {
+    var C = data.copdo2, P = uid('cx'), s = C.start || 90, T = C.target || [88, 92];
+    host.classList.add('copdo2');
+    host.innerHTML = (C.intro ? '<p class="ar-intro">' + C.intro + '</p>' : '') + '<div class="card co-card">' +
+      slider(P + 's', 'SpO₂ the O₂ is driving', 84, 100, 1, s, '%') +
+      '<div class="co-scale" aria-hidden="true"><i style="left:' + ((T[0] - 84) / 16 * 100) + '%;width:' + ((T[1] - T[0]) / 16 * 100) + '%"></i><span style="left:' + ((T[0] - 84) / 16 * 100) + '%">target ' + T[0] + '–' + T[1] + '%</span></div>' +
+      '<div class="co-grid"><div class="co-nums" aria-live="polite"></div><ul class="co-parts">' + C.parts.map(function (p) { return '<li data-id="' + esc(p.id) + '"><b>' + esc(p.label) + '</b><span>' + p.text + '</span></li>'; }).join('') + '</ul></div>' +
+      '<p class="co-msg" aria-live="polite"></p></div>' + (C.note ? '<p class="fine">' + C.note + '</p>' : '');
+    function render() {
+      var over = Math.max(0, s - T[1]), rise = 18 * Math.pow(over / (100 - T[1]), 1.4), pc = C.base.paco2 + rise, ph = hh(pc, C.base.hco3);
+      var sev = s < T[0] ? 'severe' : s <= T[1] ? 'normal' : rise > 8 ? 'critical' : 'severe';
+      $('.ar-sl output', host).textContent = s + '%';
+      $('.co-card', host).style.cssText = sevVars(sev);
+      $('.co-nums', host).innerHTML = '<div><span>PaCO₂</span><b>' + r0(pc) + '</b><small>mmHg</small></div><div><span>pH</span><b>' + ph.toFixed(2) + '</b></div><div><span>Mental status</span><b class="co-mn">' + (rise > 12 ? 'drowsy' : rise > 5 ? 'sleepy' : 'awake') + '</b></div>';
+      $$('.co-parts li', host).forEach(function (li, i) { li.classList.toggle('on', over > i * 2); });
+      $('.co-msg', host).innerHTML = s < T[0] ? C.texts.low : s <= T[1] ? C.texts.ok : C.texts.high;
+    }
+    $('#' + P + 's', host).addEventListener('input', function (e) { s = +e.target.value; render(); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ O₂ escalation ladder */
+  function O2Ladder(host, data) {
+    var L = data.o2ladder, cur = find(L.rungs, L.start) || L.rungs[0], P = uid('o2l'), val = {};
+    L.rungs.forEach(function (r) { val[r.id] = { flow: r.flow ? r.flow.value : 0, set: r.fio2.set ? r.fio2.set[2] : 0, li: r.fio2.list ? (r.fio2.start || 0) : 0 }; });
+    host.classList.add('o2l');
+    host.innerHTML = (L.intro ? '<p class="ar-intro">' + L.intro + '</p>' : '') +
+      '<ol class="o2l-rungs" role="group" aria-label="Oxygen devices, least to most support">' + L.rungs.map(function (r, i) {
+        return '<li><button type="button" class="o2l-b" data-id="' + esc(r.id) + '" style="' + sevVars(r.sev) + '"><span class="o2l-n">' + (i + 1) + '</span>' + (r.icon ? icon(r.icon) : '') + '<b>' + esc(r.short) + '</b></button></li>';
+      }).join('') + '</ol><div class="card o2l-card" aria-live="polite"></div>' + (L.note ? '<p class="fine">' + L.note + '</p>' : '');
+    var card = $('.o2l-card', host);
+    function fio2(r) {
+      var v = val[r.id];
+      if (r.fio2.list) return r.fio2.list[v.li].v;
+      if (r.fio2.set) return v.set;
+      return clamp(r.fio2.a + r.fio2.b * v.flow, 21, 100);
+    }
+    function bar(r, f) {
+      var x = function (q) { return (q - 21) / 79 * 100; };
+      return '<div class="o2l-bar" aria-hidden="true"><i class="o2l-band" style="left:' + x(r.range[0]) + '%;width:' + (x(r.range[1]) - x(r.range[0])) + '%"></i><i class="o2l-mk" style="left:' + x(f) + '%"></i>' +
+        '<span style="left:0">21%</span><span style="left:50%">60%</span><span style="left:100%">100%</span></div>';
+    }
+    function nums(r) {
+      var f = fio2(r), v = val[r.id];
+      $('.o2l-out', card).innerHTML = (r.flow ? '<div><span>' + esc(r.flow.label || 'Flow') + '</span><b>' + v.flow + '</b><small>' + esc(r.flow.unit || 'L/min') + '</small></div>' : '') +
+        '<div><span>FiO₂</span><b>' + (r.fio2.set || r.fio2.list ? '' : '≈ ') + Math.round(f) + '%</b><small>' + (r.fio2.set ? 'set' : r.fio2.list ? 'fixed by adaptor' : 'varies with breathing') + '</small></div>';
+      $('.o2l-barw', card).innerHTML = bar(r, f);
+      $$('.ar-sl output', card).forEach(function (o) { var k = o.getAttribute('data-k'); o.textContent = k === 'flow' ? v.flow + ' ' + (r.flow.unit || 'L/min') : k === 'set' ? v.set + '%' : r.fio2.list[v.li].label; });
+    }
+    function render() {
+      var r = cur, v = val[r.id];
+      pressed($$('.o2l-b', host), function (b) { return b.dataset.id === r.id; });
+      card.style.cssText = sevVars(r.sev);
+      card.innerHTML = '<h3 class="o2l-h">' + (r.icon ? icon(r.icon) : '') + esc(r.label) + (r.sub ? ' <small>' + esc(r.sub) + '</small>' : '') + '</h3>' + (r.text ? '<p class="o2l-t">' + r.text + '</p>' : '') +
+        '<div class="o2l-barw"></div><div class="o2l-ctl">' +
+        (r.flow ? slider(P + 'f', esc(r.flow.label || 'Flow'), r.flow.min, r.flow.max, r.flow.step, v.flow).replace('<output ', '<output data-k="flow" ') : '') +
+        (r.fio2.set ? slider(P + 's', 'FiO₂', r.fio2.set[0], r.fio2.set[1], 1, v.set).replace('<output ', '<output data-k="set" ') : '') +
+        (r.fio2.list ? slider(P + 'l', 'Adaptor', 0, r.fio2.list.length - 1, 1, v.li).replace('<output ', '<output data-k="li" ') : '') +
+        '</div><div class="o2l-out"></div><div class="o2l-cols"><div><p class="eyebrow">' + icon('check') + 'Use when</p><ul>' + r.use.map(function (u) { return '<li>' + u + '</li>'; }).join('') + '</ul></div>' +
+        '<div><p class="eyebrow">' + icon('warn') + 'Watch</p><ul>' + r.watch.map(function (u) { return '<li>' + u + '</li>'; }).join('') + '</ul></div></div>';
+      var f = $('#' + P + 'f', card), s = $('#' + P + 's', card), l = $('#' + P + 'l', card);
+      if (f) f.addEventListener('input', function () { v.flow = +f.value; nums(r); });
+      if (s) s.addEventListener('input', function () { v.set = +s.value; nums(r); });
+      if (l) l.addEventListener('input', function () { v.li = +l.value; nums(r); });
+      nums(r);
+    }
+    $$('.o2l-b', host).forEach(function (b) { b.addEventListener('click', function () { cur = find(L.rungs, b.dataset.id); render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ BiPAP lab */
+  function bipapModel(B, st) {
+    var b = B.base, ps = Math.max(0, st.ipap - st.epap), vt = b.vt0 + 26 * ps, rr = Math.max(14, b.rr0 - 0.9 * ps);
+    var va = (vt - b.dead) * rr / 1000;
+    // CO₂ falls toward the patient's chronic baseline as pressure support rises (teaching curve: little at PS ≤ 5, most of the gain by PS 12–15)
+    var pc = b.chronic + (b.paco2 - b.chronic) * Math.exp(-(b.k || 0.0245) * Math.pow(ps, 1.5)), ph = Math.round(hh(pc, b.hco3) * 100) / 100;   // round once: display and thresholds use the same pH
+    var po = b.pao2 + (st.fio2 - 0.21) * 300 + (st.epap - 4) * 1.5 + (b.paco2 - pc) * 0.8;
+    return { ps: ps, vt: vt, rr: rr, va: va, mv: vt * rr / 1000, paco2: pc, ph: ph, pao2: po, spo2: sat(po) };
+  }
+  function Bipap(host, data) {
+    var B = data.bipap, P = uid('bp'), st = Object.assign({}, B.start), T = B.target || [88, 92];
+    host.classList.add('bipap');
+    host.innerHTML = (B.intro ? '<p class="ar-intro">' + B.intro + '</p>' : '') + '<div class="card bp-card">' +
+      (B.presets ? '<div class="seg seg-sm bp-pre" role="group" aria-label="Try">' + B.presets.map(function (p, i) { return '<button type="button" class="seg-b" data-i="' + i + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="bp-grid"><div>' + slider(P + 'i', 'IPAP', 5, 28, 1, st.ipap, 'cmH₂O') + slider(P + 'e', 'EPAP', 4, 15, 1, st.epap, 'cmH₂O') + slider(P + 'f', 'FiO₂', 21, 60, 1, Math.round(st.fio2 * 100), '%') +
+      '<div class="bp-wave"></div></div><div><div class="bp-nums" aria-live="polite"></div><p class="eyebrow bp-ah">' + icon('clock') + 'After 1–2 h on these settings</p><div class="bp-abg"></div><ul class="bp-ck"></ul></div></div></div>' +
+      (B.note ? '<p class="fine">' + B.note + '</p>' : '');
+    var I = $('#' + P + 'i', host), E = $('#' + P + 'e', host), F = $('#' + P + 'f', host);
+    function wave(m) {
+      var y = function (p) { return 96 - p / 30 * 84; }, cyc = 60 / m.rr, pxs = 300 / 8, t = 0, d = 'M10 ' + y(st.epap);
+      while (t < 8) { var x0 = 10 + t * pxs; d += ' L' + (x0 + 4) + ' ' + y(st.ipap) + ' L' + (x0 + 1 * pxs) + ' ' + y(st.ipap) + ' L' + (x0 + 1 * pxs + 6) + ' ' + y(st.epap) + ' L' + Math.min(310, x0 + cyc * pxs) + ' ' + y(st.epap); t += cyc; }
+      return '<svg class="bp-svg" viewBox="0 0 320 112" role="img" aria-label="Airway pressure: IPAP ' + st.ipap + ', EPAP ' + st.epap + ' cmH₂O">' +
+        '<line class="bp-g" x1="10" y1="' + y(20) + '" x2="310" y2="' + y(20) + '"/><text class="bp-gt" x="312" y="' + (y(20) + 3) + '">20</text>' +
+        '<path class="bp-ps" d="M290 ' + y(st.ipap) + ' V' + y(st.epap) + '"/><text class="bp-pst" x="286" y="' + ((y(st.ipap) + y(st.epap)) / 2 + 4) + '" text-anchor="end">PS ' + m.ps + '</text>' +
+        '<path class="bp-w" d="' + d + '"/><text class="bp-gt" x="12" y="108">pressure over 8 s</text></svg>';
+    }
+    function render() {
+      if (st.epap > st.ipap) st.ipap = st.epap;
+      I.value = st.ipap; E.value = st.epap; F.value = Math.round(st.fio2 * 100);
+      var o = $$('.ar-sl output', host); o[0].textContent = st.ipap; o[1].textContent = st.epap; o[2].textContent = Math.round(st.fio2 * 100) + '%';
+      var m = bipapModel(B, st);
+      $('.bp-wave', host).innerHTML = wave(m);
+      $('.bp-nums', host).innerHTML = '<div><span>Pressure support</span><b>' + m.ps + '</b><small>IPAP − EPAP</small></div><div><span>VT</span><b>' + r0(m.vt) + '</b><small>mL</small></div><div><span>RR</span><b>' + r0(m.rr) + '</b></div><div><span>Minute vent.</span><b>' + m.mv.toFixed(1) + '</b><small>L/min</small></div>';
+      var phs = m.ph < 7.25 ? 'critical' : m.ph < 7.35 ? 'severe' : 'normal', ss = m.spo2 > T[1] ? 'moderate' : m.spo2 < T[0] ? 'severe' : 'normal';
+      $('.bp-abg', host).innerHTML = '<div style="' + sevVars(phs) + '"><span>pH</span><b>' + m.ph.toFixed(2) + '</b></div><div style="' + sevVars(phs) + '"><span>PaCO₂</span><b>' + r0(m.paco2) + '</b></div><div style="' + sevVars(ss) + '"><span>SpO₂</span><b>' + Math.round(m.spo2) + '%</b></div>';
+      var ck = [];
+      if (m.ps < 5) ck.push(['bad', '<b>Too little support</b> (PS ' + m.ps + '): the breaths stay small, the CO₂ stays high. Raise the <b>IPAP</b>.']);
+      else if (m.ph < 7.3 && st.ipap < 20) ck.push(['bad', 'PS ' + m.ps + ': some help, not enough yet. Raise the <b>IPAP</b> by 2–5 cmH₂O every 10–30 min as tolerated.']);
+      else ck.push(['ok', 'PS ' + m.ps + ': bigger breaths (VT ' + r0(m.vt) + ') wash out CO₂; RR falls as the work eases.']);
+      if (st.ipap > 20) ck.push(['bad', 'IPAP ' + st.ipap + ' &gt; 20: air starts going into the <b>stomach</b> (distension, vomiting, aspiration). Leaks and discomfort rise.']);
+      if (m.spo2 > T[1]) ck.push(['bad', 'SpO₂ ' + Math.round(m.spo2) + '% in a CO₂ retainer: <b>turn the FiO₂ down</b> to ' + T[0] + '–' + T[1] + '%.']);
+      else if (m.spo2 < T[0]) ck.push(['bad', 'SpO₂ ' + Math.round(m.spo2) + '%: raise the <b>FiO₂</b> (or the EPAP) a little.']);
+      else ck.push(['ok', 'SpO₂ ' + Math.round(m.spo2) + '%: on target (' + T[0] + '–' + T[1] + '%).']);
+      if (m.ph < 7.25) ck.push(['bad', 'pH still &lt; 7.25 at 1–2 h: NIV is <b>failing</b>. Call the provider; prepare to intubate.']);
+      else if (m.ph >= 7.3) ck.push(['ok', 'pH ' + m.ph.toFixed(2) + ' and rising: NIV is working. Keep going, repeat the ABG.']);
+      $('.bp-ck', host).innerHTML = ck.map(function (c) { return '<li class="' + c[0] + '">' + icon(c[0] === 'ok' ? 'check' : 'warn') + '<span>' + c[1] + '</span></li>'; }).join('');
+    }
+    I.addEventListener('input', function () { st.ipap = +I.value; if (st.epap > st.ipap) st.epap = st.ipap; render(); });
+    E.addEventListener('input', function () { st.epap = +E.value; render(); });
+    F.addEventListener('input', function () { st.fio2 = +F.value / 100; render(); });
+    $$('.bp-pre .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { var p = B.presets[+b.dataset.i]; st.ipap = p.ipap; st.epap = p.epap; if (p.fio2) st.fio2 = p.fio2; pressed($$('.bp-pre .seg-b', host), function (x) { return x === b; }); render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ vis 'gas': the gas-exchange problem for classify cards */
+  function gasSVG(v) {
+    var k = v.kind || 'normal', cx = 120, cy = 58, r = 38, s = '', i;
+    var fluid = k === 'shunt' ? 1 : k === 'mixed' ? 0.55 : 0, thick = k === 'diffusion', atel = k === 'atel', noFlow = k === 'deadspace', fewR = k === 'shock';
+    var airW = k === 'hypovent' || k === 'mixed' ? 2 : k === 'vq' ? 2.5 : k === 'shunt' || atel ? 0 : 4.5;
+    var out = { normal: 100, vq: 62, shunt: 40, diffusion: 70, hypovent: 62, lowfio2: 58, deadspace: 100, mixed: 48, atel: 44, shock: 85 }[k] || 100;
+    var nO = { normal: 6, vq: 3, shunt: 0, diffusion: 6, hypovent: 3, lowfio2: 2, deadspace: 7, mixed: 2, atel: 0, shock: 6 }[k];
+    var nC = { normal: 2, vq: 3, shunt: 0, diffusion: 2, hypovent: 7, lowfio2: 2, deadspace: 0, mixed: 6, atel: 0, shock: 2 }[k];
+    s += '<path class="gs-aw" d="M110 0 V24 M130 0 V24"/>';
+    if (k === 'vq') s += '<rect class="vq-plug" x="111" y="6" width="18" height="9" rx="4"/>';
+    if (airW) s += '<path class="gs-in" style="stroke-width:' + airW + '" d="M120 2 V28 M115 22 l5 6 5 -6"/>';
+    if (atel) s += '<ellipse class="gs-alv" cx="' + cx + '" cy="' + (cy + 18) + '" rx="40" ry="12"/>';
+    else s += '<circle class="gs-alv" cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + (thick ? ' style="stroke-width:9;stroke:#a1887f"' : '') + '/>';
+    if (fluid) s += '<path class="gs-fl" d="M' + (cx - r + 2) + ' ' + (cy + r - fluid * 2 * r + 4).toFixed(1) + ' H' + (cx + r - 2) + ' A' + (r - 2) + ' ' + (r - 2) + ' 0 0 1 ' + (cx - r + 2) + ' ' + (cy + r - fluid * 2 * r + 4).toFixed(1) + 'Z" />';
+    for (i = 0; i < nO; i++) s += '<circle class="vq-o2" cx="' + (cx - 22 + (i % 3) * 22) + '" cy="' + (cy - 16 + Math.floor(i / 3) * 14) + '" r="4"/>';
+    for (i = 0; i < nC; i++) s += '<circle class="vq-co2" cx="' + (cx - 26 + (i % 4) * 17) + '" cy="' + (cy + 8 + Math.floor(i / 4) * 12) + '" r="3.4"/>';
+    if (k === 'lowfio2') s += '<path class="gs-mt" d="M168 40 l14 -22 10 14 6 -8 12 16z"/>';
+    s += '<path class="vq-cap" d="M8 112 H232 M8 132 H232"/><rect x="8" y="114" width="224" height="16" class="vq-pl"/>';
+    if (noFlow) s += '<rect class="vq-clot" x="16" y="113" width="22" height="18" rx="6"/>';
+    else for (i = 0; i < (fewR ? 3 : 6); i++) { var x = 30 + i * 36, t = clamp((x - 70) / 100, 0, 1); s += '<ellipse class="vq-rbc" cx="' + x + '" cy="122" rx="10" ry="5.5" style="fill:' + bloodCol(40 + (out - 40) * t) + '"/>'; }
+    if (!noFlow && !fluid && !atel) s += '<path class="gs-x" d="M120 ' + (cy + r - 6) + ' V108"/>';
+    var lab = { normal: 'O₂ in, CO₂ out', vq: 'little air, normal blood', shunt: 'blood passes a flooded alveolus', diffusion: 'thick wall slows O₂', hypovent: 'small breaths: CO₂ piles up', lowfio2: 'less O₂ in the air', deadspace: 'air, but no blood', mixed: 'flooded + tired', atel: 'collapsed (atelectasis)', shock: 'too little flow, high O₂ use' }[k];
+    s += '<text class="gs-l" x="120" y="150" text-anchor="middle">' + esc(lab) + '</text>';
+    return '<svg class="gs-svg cl-svg" viewBox="0 0 240 156" role="img" aria-label="Alveolus and capillary: ' + esc(lab) + '">' + s + '</svg>';
+  }
+
+  S.register('abg', Abg, 'abg');
+  S.register('vq', Vq, 'vq');
+  S.register('odc', Odc, 'odc');
+  S.register('copdo2', CopdO2, 'copdo2');
+  S.register('o2ladder', O2Ladder, 'o2ladder');
+  S.register('bipap', Bipap, 'bipap');
+  if (CU && CU.addVis) CU.addVis('gas', gasSVG);
+  if (window.PulmUI) { window.PulmUI.abgRead = abgRead; window.PulmUI.gasSVG = gasSVG; window.PulmUI.bipapModel = bipapModel; window.PulmUI.vqGas = vqGas; }
+})();
