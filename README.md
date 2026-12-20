@@ -22,6 +22,19 @@ Absolute `https://icutraining.org/...` URLs are used only where they must be abs
 - `assets/icons/` — favicon (`favicon.svg`, `favicon-32.png`) and `apple-touch-icon.png` (180 px); `favicon.ico` in the root.
 - `modules/shock/` — Shock states lessons: `index.html` (overview), `hypovolemic.html`, `cardiogenic.html`, `obstructive.html`, `distributive.html` (each with data in `assets/shock/<type>-data.js`) and their 3D journeys `journey-<type>.html` (actors for the new types in `assets/shock/journey-actors-shock.js`). Shared code in `assets/shock/`; Three.js vendored in `assets/vendor/three/`.
 
+## Test bank (practice question sets)
+- `testbank/index.html` — the Test bank page: sets grouped by test-plan area (`#<area-id>`), the exam simulation first in its area,
+  and "Sources & references" per set (`#sources`, `#src-<set name>`). Rendered by `assets/testbank/index.js` (references live there).
+- `testbank/<name>.html` — 13 self-contained practice sets (own questions, rationales, study / exam modes and styles). They are
+  **built**, not hand-edited: the originals and `build-icutraining.js` live outside this repo (the author's `ccrn-quizzes` folder).
+  `node build-icutraining.js <path-to-this-repo>` rewrites title / description / canonical / share-card tags, drops external fonts,
+  and adds the site footer (legal lines, feedback, "About this set" source note) and `assets/testbank/testbank.js` + `.css`
+  ("← Test bank" + "Copy my results" bar; each page's `window.TB_PAGE` names its results container and what to leave out of the copy).
+- The list of sets is `window.CURRICULUM.testbank` at the end of `assets/site/curriculum.js` (name, title, area, n, modes, aliases,
+  `featured`, `same`). It feeds search ("Practice questions: …"), the header's "Test bank" link, the Test bank strip under each
+  home area card (`home.js` `testbankStrip`, styles `.acard-wrap` / `.acard-tb` in `home.css`) and the Test bank page.
+- The same sets also run on a separate Netlify site (ccrn-practice-quizzes), built by `build.ps1` in the same folder. Leave that site alone.
+
 ## Links and anchors
 - Areas: `index.html#cardiovascular`, `#respiratory`, `#endo-heme-gi-renal-integ`, `#msk-neuro-behavioral`, `#multisystem`, `#professional`.
 - Every topic: `index.html#t-<slug>` (e.g. `#t-ards`, `#t-shock-states`) — the page scrolls to it and highlights it. Each row has a copy-link button.

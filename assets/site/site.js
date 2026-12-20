@@ -1,7 +1,7 @@
 /* ICU Training — shared site chrome: header, search (inline + modal), icons, link helper.
  * Usage on any page (paths relative to that page):
  *   <link rel="stylesheet" href="../../assets/site/site.css">
- *   <div data-icu-header data-current="plan"></div>        (current: home | plan | lesson)
+ *   <div data-icu-header data-current="plan"></div>        (current: home | plan | testbank | lesson)
  *   <script src="../../assets/site/curriculum.js"></script>
  *   <script src="../../assets/site/site.js"></script>
  * The site root is derived from this script's own src, so links work under the GitHub Pages subpath.
@@ -84,6 +84,12 @@
       a.actions.forEach(function (grp) { addActions(grp, '#na-' + a.id, a.short, ac); });
     });
     if (C.general) addActions(C.general, '#na-general', 'General', '#0d47a1');
+    // Test bank practice sets (curriculum.js, C.testbank): "Practice set · <area>", opened from testbank/<name>.html
+    (C.testbank || []).forEach(function (s) {
+      var a = C.areas.filter(function (x) { return x.id === s.area; })[0] || {};
+      add({ kind: 'quiz', title: 'Practice questions: ' + s.title, meta: 'Test bank · ' + s.n + ' questions · ' + (a.short || ''), href: 'testbank/' + s.name + '.html', status: null, ac: ICU.areaColor[s.area], icon: 'list', aliases: ['practice questions', 'quiz', 'test bank', 'questions'].concat(s.aliases || []), ctx: (a.title || '') + ' ' + s.desc });
+    });
+    if (C.testbank) add({ kind: 'quiz', title: 'Test bank', meta: 'All ' + C.testbank.length + ' practice question sets', href: 'testbank/index.html', status: null, ac: '#0d47a1', icon: 'list', aliases: ['practice questions', 'quiz', 'quizzes', 'question bank', 'practice exam'], ctx: '' });
     function addActions(grp, href, area, ac) {
       grp.items.forEach(function (it) {
         var list = typeof it === 'string' ? [it] : it.sub;
@@ -152,7 +158,7 @@
       else if (n.title.indexOf(qn) === 0) s += 40;
       else if (n.aliases.some(function (x) { return x.indexOf(qn) === 0; })) s += 50;
       else if (wordStart(n.title, qn)) s += 40;
-      s += { topic: 6, lesson: 5, area: 3, action: -12 }[e.kind];
+      s += { topic: 6, lesson: 5, area: 3, quiz: 1, action: -12 }[e.kind];
       if (e.status === 'live') s += 8;
       res.push({ e: e, s: s });
     });
@@ -169,7 +175,7 @@
           anyFuzzy = true; s += dd === 1 ? 4 : 1;
         }
         if (!anyFuzzy) return;
-        s += { topic: 6, lesson: 5, area: 3, action: -12 }[e.kind];
+        s += { topic: 6, lesson: 5, area: 3, quiz: 1, action: -12 }[e.kind];
         if (e.status === 'live') s += 2;
         res.push({ e: e, s: s });
       });
@@ -275,6 +281,7 @@
       '<nav class="icu-nav" aria-label="Site">' +
       '<a class="icu-nav-x" href="' + homeHref + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>Home</a>' +
       '<a href="' + planHref + '"' + (cur === 'plan' ? ' aria-current="page"' : '') + '>Test plan</a>' +
+      (window.CURRICULUM && window.CURRICULUM.testbank ? '<a href="' + ICU.base + 'testbank/index.html"' + (cur === 'testbank' ? ' aria-current="page"' : '') + '>Test bank</a>' : '') +
       '<button type="button" class="icu-sbtn" data-icu-search-open aria-label="Search (press /)">' + ICU.icon('search') + '<span class="icu-sbtn-t">Search</span><span class="icu-kbd">/</span></button>' +
       '</nav></div>';
     slot.parentNode.replaceChild(hdr, slot);

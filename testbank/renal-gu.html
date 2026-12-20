@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCRN Renal &amp; Genitourinary Practice Questions (25) · Test bank · ICU Training</title>
+<meta name="description" content="25 free Adult CCRN renal practice questions with rationales: AKI, electrolytes, CRRT and dialysis.">
+<link rel="canonical" href="https://icutraining.org/testbank/renal-gu.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ICU Training">
+<meta property="og:title" content="CCRN Renal &amp; Genitourinary Practice Questions (25)">
+<meta property="og:description" content="25 free Adult CCRN renal practice questions with rationales: AKI, electrolytes, CRRT and dialysis. Free practice for ICU nurses.">
+<meta property="og:url" content="https://icutraining.org/testbank/renal-gu.html">
+<meta property="og:image" content="https://icutraining.org/assets/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ICU Training: free interactive Adult CCRN review for ICU nurses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site/site.css">
+<link rel="stylesheet" href="../assets/testbank/testbank.css">
+
+<style>
+:root{
+  --bg:#0B1014;
+  --panel:#131C23;
+  --panel-2:#19242D;
+  --raised:#213039;
+  --line:#26343E;
+  --line-soft:#1E2A33;
+  --ink:#E8EFF4;
+  --muted:#93A7B4;
+  --dim:#63798A;
+  --blood:#D9455C;
+  --blood-soft:#3A1B23;
+  --effluent:#E0A33E;
+  --effluent-soft:#3A2D14;
+  --dialysate:#35A8A0;
+  --dialysate-soft:#0F2E2C;
+  --focus:#7FD4CE;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 96px;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+
+/* ---------- console header ---------- */
+header.console{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0E161C 0%,#0B1014 100%);
+  position:sticky;top:0;z-index:20;
+}
+.console-inner{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 12px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{
+  font-family:var(--mono);
+  font-size:15px;letter-spacing:.14em;text-transform:uppercase;
+  margin:0;font-weight:600;color:var(--ink);
+}
+.brand .sub{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.readout{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gauge{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:3px;padding:5px 9px;color:var(--muted);
+  background:var(--panel);white-space:nowrap;
+}
+.gauge b{color:var(--ink);font-weight:600;letter-spacing:.04em}
+.modeswitch{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--panel)}
+.modeswitch button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  background:transparent;color:var(--dim);border:0;padding:6px 11px;cursor:pointer;
+}
+.modeswitch button[aria-pressed="true"]{background:var(--dialysate-soft);color:var(--focus)}
+.modeswitch button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+/* ---------- circuit strip ---------- */
+.strip-shell{border-bottom:1px solid var(--line-soft);background:#0E161C}
+.strip{display:flex;gap:3px;padding:12px 0 13px;flex-wrap:wrap}
+.node{
+  position:relative;flex:1 1 18px;min-width:18px;height:30px;padding:0;
+  background:transparent;border:0;cursor:pointer;
+}
+.node::after{
+  content:"";position:absolute;left:0;right:0;bottom:9px;height:3px;
+  background:var(--line);border-radius:1px;transition:height .15s ease,background .15s ease;
+}
+.node::before{
+  content:attr(data-n);position:absolute;left:0;right:0;top:0;
+  font-family:var(--mono);font-size:9px;color:#3E4E5A;letter-spacing:.02em;
+}
+.node[data-s="seen"]::after{background:var(--dim)}
+.node[data-s="answered"]::after{background:var(--effluent);height:6px}
+.node[data-s="right"]::after{background:var(--dialysate);height:10px;bottom:6px}
+.node[data-s="wrong"]::after{background:var(--blood);height:14px;bottom:4px}
+.node[aria-current="true"]::before{color:var(--effluent)}
+.node[aria-current="true"]::after{box-shadow:0 0 0 1px var(--effluent),0 0 10px rgba(224,163,62,.5)}
+.node:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+/* ---------- question card ---------- */
+main{padding-top:26px}
+.card{
+  position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:4px;padding:26px 26px 24px 30px;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--blood) 0%,var(--blood) 30%,var(--effluent) 62%,var(--dialysate) 100%);
+}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 8px;border-radius:2px;border:1px solid var(--line);color:var(--muted);background:var(--panel-2);
+}
+.tag.code{color:var(--effluent);border-color:#4A3A1B;background:var(--effluent-soft)}
+.stem{font-size:17px;margin:0 0 18px}
+.flow{
+  border:1px solid var(--line);border-left:2px solid var(--dim);
+  background:#0F171D;border-radius:3px;padding:12px 14px;margin:0 0 18px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;color:var(--muted);
+  list-style:none;
+}
+.flow li{padding-left:14px;position:relative;white-space:normal}
+.flow li::before{content:"\2022";position:absolute;left:0;color:#3E4E5A}
+.lead{font-size:17px;font-weight:600;margin:0 0 18px;color:var(--ink)}
+.lead em{font-style:normal;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--effluent)}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.opt{
+  width:100%;text-align:left;display:flex;gap:13px;align-items:flex-start;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
+  border-radius:3px;padding:13px 15px;font:inherit;font-size:15.5px;line-height:1.55;
+  cursor:pointer;transition:border-color .12s ease,background .12s ease;
+}
+.opt:hover:not(:disabled){border-color:var(--dim);background:var(--raised)}
+.opt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt .ltr{
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;
+  color:var(--dim);border:1px solid var(--line);border-radius:2px;
+  min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px;
+}
+.opt[aria-pressed="true"]{border-color:var(--effluent);background:var(--effluent-soft)}
+.opt[aria-pressed="true"] .ltr{color:var(--effluent);border-color:#4A3A1B}
+.opt.correct{border-color:var(--dialysate);background:var(--dialysate-soft)}
+.opt.correct .ltr{color:var(--dialysate);border-color:#1C4B48;background:transparent}
+.opt.wrong{border-color:var(--blood);background:var(--blood-soft)}
+.opt.wrong .ltr{color:var(--blood);border-color:#5A2530}
+.opt:disabled{cursor:default;opacity:1}
+
+.rats{margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
+.rat{
+  border:1px solid var(--line-soft);border-left:3px solid var(--dim);
+  border-radius:3px;padding:11px 14px;background:#0F171D;font-size:14.5px;color:var(--muted);
+}
+.rat.correct{border-left-color:var(--dialysate);color:#CDE7E4}
+.rat.wrong{border-left-color:var(--blood)}
+.rat .rl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:3px}
+.rat.correct .rl{color:var(--dialysate)}
+.rat.wrong .rl{color:var(--blood)}
+.pearl{
+  margin-top:16px;border:1px dashed #4A3A1B;border-radius:3px;background:var(--effluent-soft);
+  padding:12px 14px;font-size:14.5px;color:#F0D9A8;
+}
+.pearl b{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--effluent);display:block;margin-bottom:3px;font-weight:600}
+
+/* ---------- footer nav ---------- */
+.navbar{
+  position:fixed;left:0;right:0;bottom:0;background:rgba(11,16,20,.96);
+  border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:25;
+}
+.navbar-inner{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0}
+.btn{
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
+  border-radius:3px;padding:10px 16px;cursor:pointer;
+}
+.btn:hover:not(:disabled){border-color:var(--dim);background:var(--raised)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--dialysate-soft);border-color:#1C4B48;color:var(--focus)}
+.btn.warn{background:var(--effluent-soft);border-color:#4A3A1B;color:var(--effluent)}
+.counter{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim)}
+.kbd{font-family:var(--mono);font-size:10.5px;color:#4A5C69;letter-spacing:.04em;text-align:center;padding:6px 0 0}
+
+/* ---------- results ---------- */
+.score-head{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:22px}
+.big{font-family:var(--mono);font-size:56px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.big small{font-size:20px;color:var(--dim);letter-spacing:0}
+.verdict{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:14px;margin:0 0 26px}
+.barrow .bt{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:6px}
+.barrow .bt span:last-child{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.track{height:8px;background:var(--line-soft);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--dialysate);border-radius:2px}
+.fill.low{background:var(--blood)}
+.fill.mid{background:var(--effluent)}
+h2.sec{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:30px 0 14px;font-weight:600}
+.review-item{border:1px solid var(--line);border-left:3px solid var(--blood);border-radius:3px;padding:14px 16px;margin-bottom:12px;background:var(--panel)}
+.review-item .q{font-size:15px;margin:0 0 8px}
+.review-item .line{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:3px 0}
+.review-item .line b{color:var(--blood);font-weight:600}
+.review-item .line.ok b{color:var(--dialysate)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.note{color:var(--dim);font-size:13.5px;border-top:1px solid var(--line-soft);margin-top:34px;padding-top:16px}
+.hide{display:none !important}
+@media (max-width:640px){
+  .card{padding:20px 18px 20px 22px}
+  .stem,.lead{font-size:16px}
+  .opt{font-size:15px;padding:12px}
+  .big{font-size:44px}
+  .navbar-inner{gap:6px}
+  .btn{padding:10px 11px;font-size:11px}
+  .kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="console">
+  <div class="wrap console-inner">
+    <div class="brand">
+      <h1>Renal &amp; Genitourinary</h1>
+      <span class="sub">Adult CCRN &middot; Direct Care &middot; 25 items</span>
+    </div>
+    <div class="readout">
+      <span class="gauge" id="gTimer">Elapsed <b>00:00</b></span>
+      <span class="gauge" id="gProg">Answered <b>0/25</b></span>
+      <div class="modeswitch" role="group" aria-label="Mode">
+        <button id="mStudy" aria-pressed="true">Study</button>
+        <button id="mExam" aria-pressed="false">Exam</button>
+      </div>
+    </div>
+  </div>
+  <div class="strip-shell"><div class="wrap"><div class="strip" id="strip" role="tablist" aria-label="Question navigator"></div></div></div>
+</header>
+
+<main class="wrap">
+  <div id="quizView">
+    <div class="card" id="card"></div>
+  </div>
+  <div id="resultsView" class="hide"></div>
+</main>
+
+<nav class="navbar" id="navbar">
+  <div class="wrap">
+    <div class="navbar-inner">
+      <button class="btn" id="prevBtn">&larr; Prev</button>
+      <span class="counter" id="counter">01 / 25</span>
+      <div style="display:flex;gap:10px">
+        <button class="btn warn" id="finishBtn">Score</button>
+        <button class="btn primary" id="nextBtn">Next &rarr;</button>
+      </div>
+    </div>
+    <div class="kbd">A&ndash;D or 1&ndash;4 select &middot; &larr; &rarr; navigate &middot; Enter next</div>
+  </div>
+</nav>
+
+<script type="application/json" id="qdata">[{"area":"AKI, ATN & Etiology","code":"I.C.4.a","stem":"A 68-year-old is postoperative day 1 from emergent repair of a ruptured infrarenal abdominal aortic aneurysm. Intraoperatively the patient received 9 L of crystalloid, 6 units of packed red blood cells, and 4 units of fresh frozen plasma. Over the past 4 hours the nurse documents the following trend.","data":["Urine output 45 to 8 mL/hr","CVP 9 to 21 mmHg","Peak inspiratory pressure 30 to 44 cm H2O","MAP 74 to 66 mmHg","Creatinine 1.0 to 2.1 mg/dL","Bladder (intra-abdominal) pressure 26 mmHg","Abdomen distended, tense, tympanitic"],"lead":"Which mechanism is MOST likely responsible for the falling urine output?","pearl":"Renal perfusion pressure = MAP minus intra-abdominal pressure. When IAP exceeds 20 mmHg with new organ failure, treat the pressure, not the urine output.","options":[{"t":"Contrast-associated acute kidney injury from the preoperative CT angiogram","r":"Contrast-associated injury typically peaks 48 to 72 hours after exposure and is more often nonoliguric. It also explains none of the pressure findings.","correct":false},{"t":"Ongoing retroperitoneal hemorrhage producing intravascular volume depletion","r":"Bleeding is a legitimate postoperative worry, and it is what most nurses reach for first. But hypovolemia lowers the CVP rather than tripling it, and it does nothing to airway pressures. The simultaneous rise in filling pressure, peak inspiratory pressure, and bladder pressure describes a compartment problem, not an empty tank.","correct":false},{"t":"Elevated intra-abdominal pressure reducing renal perfusion pressure and obstructing renal venous outflow","r":"A sustained bladder pressure of 26 mmHg with new organ dysfunction meets criteria for abdominal compartment syndrome. Renal perfusion pressure is MAP minus intra-abdominal pressure, which is only about 40 mmHg here, and compression of the renal veins raises back-pressure across the glomerulus, so filtration collapses even though the CVP reads full. The treatment is decompression, sedation, gastric and rectal drainage, neuromuscular blockade, or laparotomy, not more volume.","correct":true},{"t":"Ischemic acute tubular necrosis from the intraoperative aortic cross-clamp","r":"Suprarenal clamping does cause ischemic ATN, and it may well coexist here. However, this was an infrarenal repair, and ATN does not distend the abdomen, raise peak inspiratory pressures, or elevate bladder pressure. It cannot account for the full constellation.","correct":false}]},{"area":"AKI, ATN & Etiology","code":"I.C.4.a","stem":"A 74-year-old with decompensated heart failure has received a furosemide infusion for 3 days. Creatinine has risen from 1.3 to 2.7 mg/dL and urine output is 15 mL/hr. The nurse reviews the following data before rounds.","data":["BP 104/62, HR 96","CVP 19 mmHg, jugular venous distention to the jaw","Urine sodium 44 mEq/L, FENa 2.6%","FEUrea 27%","Urine osmolality 338 mOsm/kg","Urine microscopy: rare hyaline casts, no granular casts"],"lead":"Which interpretation of these data is MOST accurate?","pearl":"Diuretics break the FENa. In the diuresed patient use FEUrea (below 35% suggests prerenal), and remember that venous congestion, not just low output, drives cardiorenal AKI.","options":[{"t":"The FENa is unreliable during loop diuretic therapy; the FEUrea of 27% with a bland sediment supports a hemodynamic, congestive cause","r":"Urea is reabsorbed proximally, so the FEUrea survives loop diuretic therapy intact. A value below roughly 35% with a bland sediment points to prerenal or congestive physiology. In cardiorenal syndrome, elevated central venous pressure is a stronger driver of falling GFR than low cardiac output, and effective decongestion usually improves the creatinine rather than worsening it.","correct":true},{"t":"The urine osmolality of 338 mOsm/kg demonstrates preserved concentrating ability and rules out tubular injury","r":"An osmolality near 300 is essentially isosthenuric, meaning the kidney is neither concentrating nor diluting. It is a weak discriminator on its own and rules nothing out.","correct":false},{"t":"The absence of granular casts excludes intrinsic injury, so obstruction is present and a bladder scan is the priority","r":"A bladder scan is cheap and reasonable in unexplained oliguria, but a bland sediment does not make obstruction the answer, and nothing in this history suggests it. Absent casts lower the probability of ATN without eliminating it.","correct":false},{"t":"The FENa above 2% confirms acute tubular necrosis, so diuresis should be stopped and isotonic fluid started","r":"This is the trap the numbers are built around. Loop diuretics force sodium into the urine and make the FENa uninterpretable in anyone actively diuresing. Acting on it would mean giving fluid to a patient with a CVP of 19 and jugular venous distention to the jaw, worsening the renal venous congestion that is driving the injury.","correct":false}]},{"area":"AKI, ATN & Etiology","code":"I.C.4.a / I.E.15","stem":"A 29-year-old is admitted after being found unresponsive on the floor for an estimated 14 hours. Admission data are below.","data":["CK 92,400 units/L","Creatinine 2.8 mg/dL (baseline 0.9)","Potassium 5.4 mEq/L","Total calcium 6.4 mg/dL, ionized 0.96 mmol/L","Phosphorus 8.2 mg/dL","Urine dipstick large blood; microscopy 0 to 2 RBC/hpf","ECG: sinus rhythm, QRS 88 msec, no peaked T waves","No paresthesias; Chvostek and Trousseau signs absent"],"lead":"The provider writes the orders below. Which order should the nurse question FIRST?","pearl":"Dipstick positive for blood with few RBCs on microscopy means myoglobin or hemoglobin. In rhabdomyolysis, do not chase the calcium. Treat the volume.","options":[{"t":"Infuse 0.9% sodium chloride at 400 mL/hr titrated to a urine output of 200 to 300 mL/hr","r":"Appropriate. Early, aggressive isotonic volume expansion is the single intervention that changes outcome in myoglobinuric AKI, by maintaining tubular flow and limiting cast formation.","correct":false},{"t":"Obtain CK, basic metabolic panel, and ionized calcium every 6 hours","r":"Appropriate. Serial values track the CK trajectory and catch the hyperkalemia and worsening azotemia that follow massive muscle breakdown.","correct":false},{"t":"Hold the home atorvastatin and avoid NSAIDs for pain control","r":"Appropriate. Statins contribute to myopathy and NSAIDs impair afferent arteriolar vasodilation in a volume-depleted patient with tubular injury.","correct":false},{"t":"Administer calcium gluconate 2 g IV for the total calcium of 6.4 mg/dL","r":"Question this one. Early hypocalcemia in rhabdomyolysis occurs because calcium binds phosphate and deposits in injured muscle. Giving calcium to an asymptomatic patient adds substrate for calcium-phosphate precipitation and produces rebound hypercalcemia during the recovery phase, when that calcium is released. Calcium is reserved for symptomatic hypocalcemia or for membrane stabilization in hyperkalemia with ECG changes, and neither is present here.","correct":true}]},{"area":"AKI, ATN & Etiology","code":"I.C.4.a","stem":"An 80-kg patient in the medical ICU has the following data over the past 48 hours.","data":["Baseline creatinine 0.8 mg/dL (documented 3 weeks ago)","Creatinine now 1.2 mg/dL","Urine output 32 mL/hr for the last 13 consecutive hours","No renal replacement therapy initiated","Post-void bladder scan 15 mL"],"lead":"Using KDIGO criteria, which stage of acute kidney injury BEST describes this patient?","pearl":"Stage by the worst criterion, not the most convenient one. A creatinine inside the reference range can still be a 50% rise from baseline.","options":[{"t":"Stage 1, because the creatinine has risen 0.4 mg/dL but has not doubled","r":"The creatinine criterion alone is indeed Stage 1, since a rise of at least 0.3 mg/dL within 48 hours qualifies. But KDIGO stages by whichever criterion, creatinine or urine output, yields the higher stage, and stopping at the creatinine understages this patient.","correct":false},{"t":"Stage 2, because the urine output criterion outranks the creatinine criterion here","r":"32 mL/hr in an 80-kg patient is 0.4 mL/kg/hr. Less than 0.5 mL/kg/hr for 12 hours or more is Stage 2, while the creatinine rise reaches only Stage 1. Because staging uses the highest applicable criterion, this is Stage 2, and the distinction matters: each stage carries a stepwise increase in mortality and in the likelihood of needing renal replacement.","correct":true},{"t":"Stage 3, because oliguria has persisted for longer than 12 hours","r":"Stage 3 by urine output requires less than 0.3 mL/kg/hr for 24 hours or more, or anuria for 12 hours. Stage 3 by creatinine requires tripling, a value of at least 4.0 mg/dL, or initiation of RRT. None of those thresholds is met.","correct":false},{"t":"Does not meet criteria, because the creatinine remains within the laboratory reference range","r":"A common and costly trap. KDIGO is based on change from the patient's own baseline, not on the reference interval printed on the lab slip. A rise from 0.8 to 1.2 within 48 hours is diagnostic of AKI.","correct":false}]},{"area":"Nephrotoxic Agents & Pharmacology","code":"I.C.4.a / Nephrotoxic agents","stem":"A 63-year-old with ventilator-associated pneumonia has received vancomycin and piperacillin-tazobactam for 4 days. Cultures returned yesterday: methicillin-susceptible Staphylococcus aureus, no gram-negative organisms.","data":["Creatinine 0.9 to 1.6 to 2.2 mg/dL over 3 days","Urine output 0.4 mL/kg/hr","Vancomycin AUC 720 mg-h/L (target 400 to 600)","Urinalysis: muddy brown granular casts, no eosinophils","No vasopressors, MAP 78 mmHg, CVP 10 mmHg"],"lead":"Which recommendation should the nurse advocate for FIRST during rounds?","pearl":"Muddy brown granular casts mean ATN. When they appear on antibiotic day 4, review the drug list before you review the fluid balance.","options":[{"t":"De-escalate the antibiotics based on the culture and adjust vancomycin to the AUC target","r":"Vancomycin combined with piperacillin-tazobactam carries an additive nephrotoxicity signal well above vancomycin with cefepime or meropenem. With MSSA isolated and no gram-negative organism, continuing the combination offers no microbiologic benefit and real renal cost, and the AUC is supratherapeutic on top of it. Narrowing therapy and correcting the dose addresses the injury at its source, and the muddy brown casts confirm the tubules are already involved.","correct":true},{"t":"Stop the vancomycin and continue piperacillin-tazobactam alone until the AUC normalizes","r":"This keeps the drug with no microbiologic indication and removes the one covering the isolated pathogen. For MSSA the definitive move is de-escalation to an antistaphylococcal beta-lactam, not abandoning gram-positive coverage.","correct":false},{"t":"Add a furosemide infusion to convert the oliguric injury to a nonoliguric injury","r":"Loop diuretics increase urine volume without improving renal recovery, dialysis-free survival, or mortality in established AKI. Manufacturing urine also masks the true severity of the injury and can delay recognition.","correct":false},{"t":"Order a renal ultrasound and start low-dose dopamine to improve renal blood flow","r":"Ultrasound is reasonable to exclude obstruction but is not the priority when the mechanism is in the medication list. Renal-dose dopamine has been repeatedly shown not to prevent or treat AKI and adds tachyarrhythmia risk.","correct":false}]},{"area":"Nephrotoxic Agents & Pharmacology","code":"Renal therapeutic intervention","stem":"A patient with septic shock and Pseudomonas aeruginosa bacteremia is receiving CVVHDF at an effluent dose of 30 mL/kg/hr. The pharmacist and intensivist review the medication list with the bedside nurse.","data":[],"lead":"Which order is MOST important for the nurse to clarify before it is carried out?","pearl":"CRRT is not anuria. Dose antibiotics for the clearance the machine is providing, not for the kidneys the patient no longer has.","options":[{"t":"Continue norepinephrine titration through a dedicated central venous lumen","r":"Appropriate. Vasoactive infusions are not run through the CRRT circuit, and titration proceeds independent of the therapy.","correct":false},{"t":"Dose vancomycin using drug levels rather than the calculated creatinine clearance","r":"Appropriate and correct practice. Serum creatinine is meaningless as a dosing guide during CRRT because the machine, not the kidney, is clearing solute. Levels guide therapy.","correct":false},{"t":"Replace phosphate as needed and check magnesium every 12 hours","r":"Appropriate and frequently overlooked. CRRT continuously removes phosphate and magnesium, and CRRT-associated hypophosphatemia is a well-described contributor to prolonged ventilator dependence.","correct":false},{"t":"Cefepime 1 g IV every 24 hours, dosed for a creatinine clearance below 10 mL/min","r":"This is the most common and most dangerous CRRT prescribing error. Continuous therapy delivers ongoing clearance roughly equivalent to a creatinine clearance of 25 to 50 mL/min, so anuria-based dosing systematically underdoses hydrophilic, renally cleared antibiotics. In Pseudomonas bacteremia that means subtherapeutic concentrations, treatment failure, and selection for resistance. CRRT patients usually need near-normal, extended-infusion, or CRRT-specific dosing.","correct":true}]},{"area":"Nephrotoxic Agents & Pharmacology","code":"I.C.4.a / Nephrotoxic agents","stem":"A 77-year-old with CKD stage 3b (baseline creatinine 1.9 mg/dL, eGFR 34 mL/min) needs a contrast-enhanced CT angiogram for suspected mesenteric ischemia. Home medications include metformin, lisinopril, and ibuprofen. The patient is euvolemic and normotensive.","data":[],"lead":"Which intervention has the STRONGEST evidence for reducing the risk of contrast-associated acute kidney injury?","pearl":"Volume, fewer nephrotoxins, less contrast. And never let contrast anxiety delay the scan that diagnoses a lethal problem.","options":[{"t":"Administer N-acetylcysteine before and after the study","r":"Once near-universal practice, N-acetylcysteine has not survived rigorous testing. The large PRESERVE trial found no reduction in death, dialysis, or persistent renal impairment. It is not harmful, but it is not protection.","correct":false},{"t":"Give isotonic crystalloid before and after the study and hold the ibuprofen and lisinopril","r":"Periprocedural isotonic volume expansion remains the intervention with consistent supporting evidence, alongside using the smallest feasible contrast volume and removing concurrent nephrotoxins. NSAIDs block prostaglandin-mediated afferent arteriolar dilation and ACE inhibitors blunt efferent tone, so together they strip the kidney of both autoregulatory defenses at exactly the wrong moment.","correct":true},{"t":"Substitute a sodium bicarbonate infusion for saline to alkalinize the urine","r":"PRESERVE compared isotonic bicarbonate against isotonic saline and found no difference. Bicarbonate adds cost and complexity without benefit.","correct":false},{"t":"Hold metformin for 48 hours before the scan to prevent contrast-induced tubular injury","r":"Metformin is held around contrast in advanced CKD, but for a different reason: it does not injure the kidney, it accumulates if AKI develops and causes lactic acidosis. That is a safety measure, not AKI prevention. Worth noting as well that in suspected mesenteric ischemia, delaying a diagnostic scan is far more dangerous than the contrast.","correct":false}]},{"area":"Nephrotoxic Agents & Pharmacology","code":"I.C.4.a","stem":"A 71-year-old is postoperative day 2 from laparoscopic cholecystectomy. Home medications were resumed the evening of surgery. Current medications are lisinopril, hydrochlorothiazide, ketorolac every 6 hours, cefazolin, pantoprazole, and ondansetron.","data":["Creatinine 1.0 to 1.9 mg/dL","Urine output 0.3 mL/kg/hr for 10 hours","BP 98/54, HR 88, afebrile","Urinalysis: bland, no casts, no pyuria, no eosinophiluria","Weight up 2 kg from preoperative"],"lead":"Which combination is the MOST likely contributor to this patient's acute kidney injury?","pearl":"ACE inhibitor plus diuretic plus NSAID is the triple whammy. In the postoperative patient, medication reconciliation is part of the renal assessment.","options":[{"t":"Cefazolin causing direct proximal tubular toxicity","r":"First-generation cephalosporins are among the least nephrotoxic antibiotics in routine use, and direct tubular toxicity would be expected to produce granular casts rather than a bland sediment.","correct":false},{"t":"Cefazolin and pantoprazole causing acute interstitial nephritis","r":"Both agents can cause AIN, and proton pump inhibitors are a leading cause of it. But AIN generally follows a longer exposure and usually shows pyuria, white cell casts, or eosinophiluria. This urinalysis is bland.","correct":false},{"t":"Lisinopril, hydrochlorothiazide, and ketorolac acting together","r":"The classic triple whammy. The thiazide depletes volume, the NSAID blocks prostaglandin-mediated afferent arteriolar dilation, and the ACE inhibitor blocks angiotensin-mediated efferent constriction, so glomerular filtration pressure collapses from both ends. The bland sediment, the borderline blood pressure, and the timing immediately after home medications were resumed all fit.","correct":true},{"t":"Ondansetron and pantoprazole reducing renal blood flow","r":"Neither agent meaningfully alters renal hemodynamics. Ondansetron's principal ICU risk is QT prolongation, not nephrotoxicity.","correct":false}]},{"area":"CRRT, HD & PD Management","code":"Renal therapeutic intervention","stem":"A patient with acute liver failure and AKI is receiving CVVHD with regional citrate anticoagulation. Over 8 hours the nurse has increased the systemic calcium chloride infusion three times to maintain the systemic ionized calcium.","data":["Total serum calcium 12.6 mg/dL","Systemic ionized calcium 0.94 mmol/L","Total-to-ionized calcium ratio 3.3","pH 7.24, HCO3 16 mEq/L, anion gap 22","Post-filter ionized calcium 0.28 mmol/L","Lactate 5.1 mmol/L, INR 3.4"],"lead":"Which action is MOST appropriate?","pearl":"Rising total calcium plus falling ionized calcium plus a widening anion gap on citrate equals citrate accumulation. Suspect it first in liver failure and shock.","options":[{"t":"Administer sodium bicarbonate to correct the metabolic acidosis and continue therapy unchanged","r":"Treating the number rather than the mechanism. Bicarbonate does not clear accumulated citrate and it delays recognition of the real problem while the calcium requirement keeps climbing.","correct":false},{"t":"Increase the citrate infusion rate to improve filter life and recheck the ionized calcium in 2 hours","r":"This deepens the problem. The circuit is already well anticoagulated, as the post-filter ionized calcium of 0.28 mmol/L shows, and more citrate means more accumulation in a liver that cannot metabolize what is already there.","correct":false},{"t":"Give a calcium chloride bolus and continue the current prescription","r":"Boluses drive the total calcium higher without touching the cause. The ionized calcium stays low because calcium is bound to unmetabolized citrate, not because the patient is calcium depleted.","correct":false},{"t":"Notify the provider of probable citrate accumulation and anticipate reducing or stopping citrate and changing the anticoagulation strategy","r":"A total-to-ionized calcium ratio above roughly 2.5, combined with a widening anion gap acidosis and escalating calcium requirements, is the signature of citrate accumulation, sometimes called citrate lock. The failing liver cannot convert citrate to bicarbonate, so citrate builds up, chelates calcium, and contributes unmeasured anions. Management is to reduce or stop the citrate and move to a heparin-free or systemically anticoagulated approach.","correct":true}]},{"area":"CRRT, HD & PD Management","code":"Renal therapeutic intervention","stem":"A 54-year-old with septic shock and oliguric AKI is in hour 20 of CVVH with systemic heparin anticoagulation. The nurse observes the following trend over 2 hours.","data":["Transmembrane pressure 92 to 245 mmHg","Pressure drop across the filter 48 to 130 mmHg","Access pressure unchanged at -110 mmHg","Return pressure unchanged","Blood flow 200 mL/min, filtration fraction 27%","Filter fibers appear dark and streaked","No alarms other than repeated high transmembrane pressure"],"lead":"Which action is the MOST appropriate initial response?","pearl":"Read the pressures like a map: access means inflow, return means outflow, and transmembrane pressure with filter pressure drop means the membrane itself.","options":[{"t":"Prepare to return the blood and change the circuit, and review the anticoagulation strategy and filtration fraction with the team","r":"A rising transmembrane pressure together with a rising pressure drop across the filter, in the setting of normal access and return pressures, localizes the problem to the membrane itself. The fibers are clotting. Returning the blood before the circuit clots completely preserves roughly 150 to 250 mL of blood in a patient who is usually already anemic. A filtration fraction near or above 25% causes hemoconcentration and shortens filter life, so the prescription needs review, not just the filter.","correct":true},{"t":"Increase the blood flow rate to 350 mL/min to flush the clotted fibers","r":"Raising blood flow does lower filtration fraction and can prolong filter life preventively, but at a transmembrane pressure of 245 mmHg the membrane is already fouled. Blood that has clotted within the fibers cannot be flushed, and the delay costs the return.","correct":false},{"t":"Silence the alarm and continue until the machine stops the treatment automatically","r":"Waiting for a hard stop nearly guarantees losing the circuit blood volume in a patient who can least afford it, and it interrupts the delivered clearance dose.","correct":false},{"t":"Reposition the patient and rotate the dialysis catheter to correct recirculation","r":"Access-side problems announce themselves through the access pressure, which is unchanged here. Repositioning addresses flow into the circuit, not fouling of the membrane.","correct":false}]},{"area":"CRRT, HD & PD Management","code":"Renal therapeutic intervention","stem":"A patient with septic shock and oliguric AKI is receiving CVVHDF with a net ultrafiltration goal of 150 mL/hr. Over 90 minutes the nurse notes the following.","data":["MAP 72 to 58 mmHg","Norepinephrine 0.08 to 0.22 mcg/kg/min","HR 96 to 118","Lactate 2.1 to 3.4 mmol/L","Pulse pressure variation 8% to 18%","Net fluid removed this shift 620 mL","New mottling to mid-thigh"],"lead":"Which intervention should the nurse implement FIRST?","pearl":"Ultrafiltration and clearance are two dials, not one. When the patient will not tolerate fluid removal, turn down the UF, not the therapy.","options":[{"t":"Administer a 500 mL albumin bolus and maintain the current ultrafiltration rate","r":"Giving fluid while the machine continues to remove it is self-cancelling. Volume may well be needed, but not while 150 mL/hr is being pulled off a patient already showing preload dependence.","correct":false},{"t":"Increase norepinephrine to reach a MAP of 75 mmHg and continue the prescription","r":"This treats the displayed number while the cause continues. Escalating vasopressors to tolerate ultrafiltration further compromises regional perfusion, including the renal perfusion that recovery depends on.","correct":false},{"t":"Reduce the net ultrafiltration rate to zero and reassess volume status and hemodynamics","r":"The evidence of intolerance is unambiguous: escalating vasopressor requirement, rising pulse pressure variation, rising lactate, and new mottling. Net ultrafiltration is the adjustable variable, and it can be dialed to zero while solute clearance and acid-base control continue uninterrupted. Removing fluid faster than the plasma refill rate produces exactly this picture.","correct":true},{"t":"Stop the CRRT entirely and disconnect the circuit","r":"This discards clearance and acid-base control in a patient who needs both, and wastes a circuit. Ultrafiltration and clearance are separate settings; you can stop removing fluid without stopping the therapy.","correct":false}]},{"area":"CRRT, HD & PD Management","code":"Renal therapeutic intervention","stem":"A 46-year-old with newly diagnosed end-stage kidney disease is receiving a first hemodialysis treatment through a temporary catheter. Ninety minutes into a 4-hour high-efficiency treatment, the patient reports severe headache and nausea, becomes restless and confused, and then has a generalized tonic-clonic seizure.","data":["Pretreatment BUN 152 mg/dL, creatinine 14.8 mg/dL","Pretreatment sodium 138 mEq/L","BP 168/94, HR 92","Glucose 118 mg/dL","Ultrafiltration removed so far 400 mL","No focal deficits before the event"],"lead":"Which explanation is MOST consistent with these findings?","pearl":"The first dialysis is the dangerous one. Very high BUN plus a high-efficiency prescription means go short, go slow, go low-flow.","options":[{"t":"Acute hyponatremia from a dialysate sodium mismatch","r":"A dialysate composition error is a real hazard and worth verifying, but the pretreatment sodium was normal and the syndrome described is classic for urea-driven disequilibrium.","correct":false},{"t":"Dialysis disequilibrium syndrome from rapid solute removal creating an osmotic gradient into the brain","r":"Rapid urea clearance drops plasma osmolality faster than urea can leave the central nervous system, so water shifts into brain tissue and cerebral edema follows. The risk profile fits precisely: first treatment, very high BUN, high-efficiency prescription. Management is to stop or slow the treatment, notify the provider, protect the airway, and consider osmotic therapy. Prevention is a short, low blood flow, low-efficiency first session.","correct":true},{"t":"Uremic encephalopathy progressing despite initiation of dialysis","r":"Uremic encephalopathy is a gradual decline that improves with dialysis rather than an abrupt deterioration during a treatment. Onset midway through the first session points at the treatment itself.","correct":false},{"t":"Cerebral hypoperfusion from excessive ultrafiltration","r":"Only 400 mL has been removed and the blood pressure is 168/94. Intradialytic hypotension is common enough to be worth considering, but the hemodynamics here refute it.","correct":false}]},{"area":"CRRT, HD & PD Management","code":"Renal therapeutic intervention","stem":"A patient maintained on peritoneal dialysis at home is admitted to the ICU with hypotension. The nurse notes that the drained effluent has become cloudy, and the patient reports diffuse abdominal pain. Temperature is 37.2 C (99.0 F).","data":[],"lead":"Which action is the MOST appropriate FIRST step?","pearl":"Cloudy bag plus belly pain equals peritonitis, fever or not. Send the effluent before the antibiotics, and keep the catheter unless it fails.","options":[{"t":"Send effluent for cell count with differential, Gram stain, and culture before intraperitoneal antibiotics are given","r":"Cloudy effluent with abdominal pain is peritonitis until proven otherwise, and most patients are afebrile, so the normal temperature must not slow the workup. Diagnosis rests on an effluent white cell count above 100/mm3 with at least 50% neutrophils, and specimens must be obtained before antibiotics to preserve culture yield. Empiric intraperitoneal antibiotics follow immediately afterward.","correct":true},{"t":"Withhold the workup until the patient becomes febrile, since peritonitis requires documented fever","r":"Most PD peritonitis presents without fever. Waiting for a temperature forfeits the treatment window in a patient who is already hypotensive.","correct":false},{"t":"Remove the peritoneal catheter immediately to eliminate the source","r":"Catheter removal is reserved for refractory, relapsing, or fungal peritonitis, or for a tunnel infection that will not clear. Most episodes are cured with intraperitoneal antibiotics and the catheter left in place.","correct":false},{"t":"Switch the patient to hemodialysis and discard the effluent to limit further contamination","r":"Discarding the effluent destroys the diagnostic specimen. Modality change may eventually be necessary, but the immediate priority is diagnosis and treatment.","correct":false}]},{"area":"Electrolyte & Acid-Base Emergencies","code":"I.E.8 / I.C.4.b","stem":"A patient with end-stage kidney disease who missed two hemodialysis sessions is admitted with weakness. The monitor shows a widening QRS with tall, narrow T waves, and the rate has slowed from 78 to 46/min over 10 minutes.","data":["Potassium 7.3 mEq/L","QRS 168 msec","BP 88/50","Bicarbonate 15 mEq/L","The laboratory calls to say the specimen may be slightly hemolyzed and offers to redraw","Functioning left AV fistula"],"lead":"Which intervention should the nurse implement FIRST?","pearl":"Stabilize, shift, remove, in that order. Never delay treatment for a repeat potassium when the QRS is widening.","options":[{"t":"Hold treatment and redraw the specimen to exclude pseudohyperkalemia","r":"Reasonable when the ECG is normal and the value is unexpected. Here the ECG confirms the potassium is biologically real, and the patient is minutes from arrest.","correct":false},{"t":"Give regular insulin with dextrose and start a beta-2 agonist nebulizer","r":"Both are correct and both are needed, but they shift potassium intracellularly over 15 to 30 minutes. They follow calcium; they do not replace it.","correct":false},{"t":"Call the dialysis team to initiate emergent hemodialysis through the AV fistula","r":"Dialysis is the only therapy that actually removes potassium from the body and must be arranged urgently, but setup takes time the myocardium does not have. Stabilize, shift, then remove.","correct":false},{"t":"Administer IV calcium to stabilize the myocardial membrane","r":"When the ECG is changing, treat the ECG. Calcium does not lower the potassium at all, but it raises the threshold potential within 1 to 3 minutes and buys time against ventricular fibrillation and asystole. It takes precedence over every shifting and removing therapy. The laboratory's offer to redraw is deliberate misdirection: with a widening QRS and a falling rate, you never wait for a repeat value.","correct":true}]},{"area":"Electrolyte & Acid-Base Emergencies","code":"I.C.2.e / I.C.4.a","stem":"A 58-year-old with high-grade lymphoma and bulky adenopathy is 36 hours into induction chemotherapy. Allopurinol and maintenance fluids were started with the first cycle.","data":["Potassium 6.0 mEq/L","Phosphorus 8.6 mg/dL","Total calcium 6.6 mg/dL, ionized 0.98 mmol/L","Uric acid 13.2 mg/dL","Creatinine 1.1 to 2.6 mg/dL","LDH 1,940 units/L","Urine output 0.4 mL/kg/hr","No tetany, no seizures, no ECG changes"],"lead":"Which set of interventions is MOST appropriate?","pearl":"In tumor lysis: flood, rasburicase, bind the phosphate. Leave the calcium alone unless the patient is symptomatic.","options":[{"t":"Sodium bicarbonate infusion to raise the urine pH above 7.0, with furosemide to maintain output","r":"Urinary alkalinization is no longer recommended. It increases calcium-phosphate precipitation in the tubules and is unnecessary when rasburicase is available. Loop diuretics manufacture urine without treating the injury.","correct":false},{"t":"Fluid restriction to prevent volume overload, with urgent hemodialysis for the uric acid level","r":"Restriction is exactly backwards, since flow through the tubules is what protects them. Dialysis is reserved for refractory hyperkalemia, refractory acidosis, uremia, or volume overload, not for a uric acid number by itself.","correct":false},{"t":"Aggressive isotonic fluid, rasburicase, phosphate binders, and no calcium replacement unless symptoms develop","r":"This is established tumor lysis syndrome with AKI. Volume expansion maintains tubular flow, rasburicase converts uric acid to soluble allantoin and works within hours, and binders address the phosphate load driving both the hypocalcemia and the tubular injury. Repleting calcium against a phosphorus of 8.6 mg/dL promotes calcium-phosphate deposition in the tubules and worsens the AKI, so it is withheld unless the patient becomes symptomatic.","correct":true},{"t":"Aggressive isotonic fluid, allopurinol, and IV calcium gluconate to correct the hypocalcemia","r":"Allopurinol blocks new uric acid formation but does nothing about the 13.2 mg/dL already circulating, which is why rasburicase is the agent for established TLS. Repleting asymptomatic hypocalcemia in this setting is actively harmful.","correct":false}]},{"area":"Electrolyte & Acid-Base Emergencies","code":"I.E.1","stem":"A patient with AKI and 3 days of high-volume nasogastric suction has the following results.","data":["pH 7.34, PaCO2 38 mmHg, HCO3 20 mEq/L","Sodium 140 mEq/L, chloride 96 mEq/L","Albumin 4.0 g/dL","Lactate 4.8 mmol/L","Creatinine 3.9 mg/dL"],"lead":"Which interpretation is MOST accurate?","pearl":"A near-normal pH can hide two opposing disorders. Calculate the gap, then the delta ratio, then check compensation with Winter's formula.","options":[{"t":"Isolated high anion gap metabolic acidosis with appropriate respiratory compensation","r":"The anion gap is 24, so a high anion gap acidosis is certainly present. But if it were the only process, the bicarbonate would have fallen by roughly the amount the gap rose, to about 12, not 20. Something is propping the bicarbonate up.","correct":false},{"t":"High anion gap metabolic acidosis with a coexisting metabolic alkalosis and appropriate respiratory compensation","r":"Anion gap equals 140 minus (96 plus 20), or 24, so the gap has risen 12 above normal while the bicarbonate has fallen only 4. A delta ratio near 3 means a second, alkalinizing process is present, and 3 days of nasogastric suction supplies it through loss of hydrogen and chloride. Winter's formula predicts a PaCO2 of about 38 mmHg for a bicarbonate of 20, which is exactly what the patient has, so the respiratory response is appropriate rather than a third disorder. The nearly normal pH conceals two serious processes.","correct":true},{"t":"Primary respiratory acidosis with metabolic compensation","r":"A PaCO2 of 38 mmHg is normal, and a primary respiratory acidosis requires an elevated PaCO2. Compensation also never fully corrects the pH, so a near-normal pH with abnormal chemistry should prompt a search for a mixed disorder.","correct":false},{"t":"Normal anion gap metabolic acidosis from renal bicarbonate wasting","r":"The gap is 24, not normal. Renal tubular acidosis produces a hyperchloremic, normal-gap picture, and the chloride here is low rather than high.","correct":false}]},{"area":"Electrolyte & Acid-Base Emergencies","code":"I.E.8 / I.C.4.b","stem":"A patient with CKD stage 5 (eGFR 12 mL/min, not yet on dialysis) received magnesium sulfate per an electrolyte replacement protocol and has been taking magnesium-containing antacids for reflux. The nurse is called for unresponsiveness.","data":["Magnesium 9.8 mg/dL","Deep tendon reflexes absent","BP 82/44, HR 48","Respiratory rate 8 and shallow","Pupils 4 mm, sluggish, equal","Last opioid dose 12 hours ago","Potassium 4.8 mEq/L, calcium 8.4 mg/dL"],"lead":"Which intervention should the nurse anticipate FIRST?","pearl":"In advanced CKD, magnesium has no exit. Areflexia is the early warning, calcium buys time, and dialysis is the cure.","options":[{"t":"Obtain a stat head CT to evaluate for an intracranial event","r":"Imaging may follow, but a patient with a respiratory rate of 8 and a magnesium of 9.8 mg/dL needs treatment before transport. Taking an unstable, hypoventilating patient off the unit is the wrong sequence.","correct":false},{"t":"Administer naloxone for suspected opioid-induced respiratory depression","r":"The scenario invites this, and hypoventilation in the ICU is opioid-related often enough that it is a reasonable reflex. But the last opioid was 12 hours ago, the pupils are mid-sized rather than pinpoint, and areflexia is not an opioid finding. Naloxone here loses minutes.","correct":false},{"t":"Give a 1 L normal saline bolus with furosemide to promote urinary magnesium excretion","r":"Saline plus a loop diuretic is a sound strategy when the kidneys work. With an eGFR of 12 mL/min there is no meaningful renal route for magnesium removal, and volume loading risks pulmonary edema in a patient who cannot excrete it.","correct":false},{"t":"Give IV calcium to antagonize the neuromuscular and cardiac effects, stop all magnesium sources, and prepare for urgent dialysis","r":"Loss of deep tendon reflexes with bradycardia, hypotension, and respiratory depression describes advancing hypermagnesemia. Calcium directly antagonizes magnesium at the neuromuscular junction and the myocardium and works within minutes, but the effect is temporary. Because this patient cannot excrete magnesium, dialysis is the definitive treatment, and every magnesium-containing product must be stopped, including over-the-counter antacids and laxatives that never appear on the ordered medication list.","correct":true}]},{"area":"CKD, Access & Transplant","code":"I.C.4.b","stem":"A patient with ESRD and a mature left brachiocephalic arteriovenous fistula is admitted to the ICU with pneumonia. At the start of the shift the nurse finds a noninvasive blood pressure cuff cycling on the left arm and a peripheral IV in the left forearm. Assessment of the left hand follows.","data":["Thrill palpable at the fistula, bruit audible","Hand cool and pale compared with the right","Capillary refill 5 seconds","Numbness and deep aching pain, worse during dialysis","Radial pulse faint, improves when the fistula is briefly compressed"],"lead":"Which action is the MOST appropriate?","pearl":"Protect the access arm: no cuffs, no sticks, no lines. A warm, thrilling fistula above a cold, painful hand is steal, not success.","options":[{"t":"Notify the provider immediately for evaluation of access-related hand ischemia, and move the blood pressure cuff and IV to the opposite arm","r":"Pain, coolness, and numbness distal to a patent access, with the radial pulse improving when the fistula is briefly compressed, describe dialysis access steal syndrome, in which arterial flow is diverted away from the distal hand. Worsening during dialysis is characteristic. This needs urgent vascular evaluation because untreated steal causes nerve injury and tissue loss. The cuff and the IV are a second, independent error: the access extremity is off limits for pressures, venipuncture, and lines.","correct":true},{"t":"Apply a pressure dressing over the fistula to reduce shunt flow until the surgeon arrives","r":"Sustained compression risks thrombosing the access and destroying the patient's lifeline. Brief compression as a diagnostic maneuver is not the same thing as a pressure dressing.","correct":false},{"t":"Document the absent thrill and hold the next dialysis treatment","r":"The thrill is present, so the access is patent, which is precisely why this is steal rather than thrombosis. Holding dialysis does not address the ischemia and creates a second problem.","correct":false},{"t":"Apply a warm compress and elevate the arm, as these findings are expected after fistula maturation","r":"Coolness, pallor, prolonged capillary refill, and pain are never expected findings in an access limb. Treating ischemia with warm compresses delays a diagnosis that threatens the hand.","correct":false}]},{"area":"CKD, Access & Transplant","code":"I.C.4.b","stem":"A patient with ESRD who has missed dialysis for 10 days reports sharp chest pain that eases when leaning forward. A friction rub is audible at the left sternal border.","data":["ECG: diffuse ST elevation with PR depression, no reciprocal changes","Troponin mildly elevated and flat on serial testing","BUN 138 mg/dL","BP 104/68, pulsus paradoxus 8 mmHg","Echocardiogram: small circumferential effusion, no tamponade physiology"],"lead":"Which aspect of the plan is MOST important for the nurse to anticipate?","pearl":"Uremic pericarditis: dialyze more, heparinize less, and watch for tamponade at every treatment.","options":[{"t":"High-dose NSAIDs and colchicine as first-line therapy, as in viral pericarditis","r":"NSAIDs are nephrotoxic and considerably less effective here, because the cause is retained solute rather than a viral inflammatory process. Anti-inflammatories are adjunctive at best.","correct":false},{"t":"Intensified dialysis using a heparin-free or minimal-heparin protocol","r":"Uremic pericarditis is treated by removing the uremic toxins, usually with daily dialysis for several days. The critical nursing point is that systemic anticoagulation during dialysis can turn an inflamed, friable pericardium into a hemorrhagic effusion and tamponade, so a heparin-free protocol with periodic saline flushes, citrate, or tight-heparin technique is used, with close hemodynamic monitoring for tamponade at every treatment.","correct":true},{"t":"Urgent cardiac catheterization for the ST elevation and troponin elevation","r":"Diffuse ST elevation with PR depression, no reciprocal changes, positional pain, an audible rub, and flat serial troponins describe pericarditis rather than coronary occlusion. Chronically elevated troponin is also common in ESRD and is not by itself evidence of infarction.","correct":false},{"t":"Full-dose therapeutic anticoagulation to prevent thrombus within the effusion","r":"The opposite of what is required. Anticoagulation is the specific hazard in uremic pericarditis because it can convert a small effusion into a hemorrhagic one.","correct":false}]},{"area":"CKD, Access & Transplant","code":"I.C.4.b / I.E.4","stem":"A kidney transplant recipient 5 months post-transplant is admitted to the ICU with candidemia and was started on fluconazole 4 days ago. Immunosuppression is tacrolimus, mycophenolate, and prednisone.","data":["Creatinine 1.2 to 2.4 mg/dL","Tacrolimus trough 24 ng/mL (target 5 to 8)","Urine output 0.6 mL/kg/hr","BP 148/88, afebrile","Graft ultrasound: normal size, no hydronephrosis, mildly elevated resistive index","New tremor and headache"],"lead":"Which explanation is MOST likely?","pearl":"Every new drug in a transplant patient is a potential interaction. Azoles, diltiazem, and macrolides push calcineurin inhibitor levels up; rifampin and phenytoin drive them down.","options":[{"t":"Acute cellular rejection requiring high-dose methylprednisolone and graft biopsy","r":"Rejection stays on the differential and often needs biopsy to exclude, which is what makes this such an attractive distractor. But rejection does not raise the tacrolimus trough. A supratherapeutic level with an obvious pharmacologic explanation points elsewhere first.","correct":false},{"t":"BK virus nephropathy requiring reduction of immunosuppression and antiviral therapy","r":"BK nephropathy is a genuine cause of graft dysfunction in this window, but it produces an indolent creatinine rise accompanied by viremia, not an abrupt change tied to a new drug and a tripled trough.","correct":false},{"t":"Calcineurin inhibitor toxicity from a fluconazole and tacrolimus interaction","r":"Azole antifungals inhibit CYP3A4 and P-glycoprotein, and tacrolimus levels can triple within days of starting fluconazole. Supratherapeutic calcineurin inhibitor levels cause afferent arteriolar vasoconstriction, producing a functional and largely reversible AKI along with tremor, headache, and hypertension, which is exactly the picture described. Management is dose reduction with frequent trough monitoring, and levels must be rechecked again when the azole stops, because they fall just as fast.","correct":true},{"t":"Obstructive uropathy at the ureteral anastomosis requiring nephrostomy placement","r":"Anastomotic obstruction is a recognized post-transplant complication, but the ultrasound shows no hydronephrosis, which makes it very unlikely.","correct":false}]},{"area":"Renal Infection & Urosepsis","code":"I.C.4.c","stem":"A 66-year-old with a known 9 mm left ureteral stone presents with flank pain and confusion.","data":["Temperature 39.4 C (102.9 F), HR 124","BP 82/44 after 30 mL/kg crystalloid; norepinephrine started","Lactate 4.6 mmol/L","WBC 21,400/mm3","Creatinine 2.9 mg/dL","CT: left hydroureteronephrosis with perinephric stranding","Broad-spectrum antibiotics given 40 minutes ago"],"lead":"Which intervention is the MOST urgent priority now?","pearl":"Infection behind an obstruction is a surgical emergency. Antibiotics buy time; drainage buys survival.","options":[{"t":"Urgent urinary tract decompression with a ureteral stent or percutaneous nephrostomy","r":"An obstructed, infected collecting system is a closed-space abscess under pressure. Antibiotics cannot penetrate it and the patient will not stabilize until it is drained. Decompression within hours is the source control that determines survival, and it takes precedence over further medical optimization. The nurse's role is to expedite urology or interventional radiology and prepare the patient for transport while resuscitation continues.","correct":true},{"t":"Repeat the lactate and give an additional 30 mL/kg of crystalloid before any procedure","r":"Resuscitation continues in parallel, but repeating labs and adding volume while the obstruction remains simply documents the deterioration. Fluid does not drain an obstructed kidney.","correct":false},{"t":"Add vasopressin and titrate to a MAP of 65 mmHg before consulting urology","r":"Vasopressin is a reasonable second agent, but sequencing hemodynamic optimization ahead of source control delays the only definitive intervention and reliably worsens outcome.","correct":false},{"t":"Obtain urine and blood cultures and broaden antibiotic coverage to include antifungal therapy","r":"Cultures should already be drawn, and empiric antifungals are not indicated for stone-associated pyelonephritis. Broadening the spectrum is not a substitute for drainage.","correct":false}]},{"area":"Renal Infection & Urosepsis","code":"I.C.4.c / I.E.9","stem":"An ICU patient on day 9 of an indwelling urinary catheter develops a temperature of 38.6 C (101.5 F). A urine culture from the catheter grows more than 100,000 CFU/mL of Escherichia coli. The same day the patient has new purulent tracheal secretions, a new right lower lobe infiltrate, and a rising oxygen requirement.","data":["Urinalysis: no pyuria","No suprapubic or flank tenderness, no urinary symptoms","Catheter placed for accurate output measurement on admission; patient is now able to use a bedside commode"],"lead":"Which action is MOST appropriate?","pearl":"A cultured catheter tells you what is growing, not what is wrong. Look for pyuria, symptoms, and a better source, then ask whether the catheter is still needed.","options":[{"t":"Exchange the catheter and repeat the culture before deciding on therapy","r":"Catheter exchange has a role when a true CAUTI is being treated through a long-dwelling catheter, but here it perpetuates an unnecessary device and continues the pursuit of the wrong source.","correct":false},{"t":"Add antifungal coverage and send fungal urine cultures given the prolonged catheter duration","r":"Nothing suggests candiduria, and even candiduria in a stable patient is usually managed by removing the catheter rather than by treating.","correct":false},{"t":"Treat the urine culture with a 7-day course of antibiotics targeted to the E. coli","r":"A positive culture from a catheter without pyuria or symptoms is colonization, not infection. Treating it selects resistant organisms and Clostridioides difficile without benefit, and it anchors the team on a source that does not fit the clinical picture.","correct":false},{"t":"Treat the pneumonia as the source and evaluate whether the catheter is still indicated, removing it if not","r":"Nearly every catheter is colonized by day 9, so a positive culture cannot stand alone as a diagnosis. With no pyuria, no urinary symptoms, and a compelling pulmonary source, the fever belongs to the lung. Asymptomatic bacteriuria is not treated in most ICU patients, and the highest-yield renal intervention here is removing a catheter that no longer has an indication, since duration of catheterization is the dominant modifiable risk factor for catheter-associated urinary tract infection.","correct":true}]},{"area":"Synergy Model in Renal Care","code":"II.A Advocacy / Moral Agency","stem":"A patient with ESRD, metastatic pancreatic cancer, and a functional status that has declined to bed-bound is intubated in the ICU. Before this admission the patient told the nephrologist, and documented in an advance directive, that dialysis should not continue if he became ventilator dependent. The adult children insist that dialysis continue, telling the nurse they are not giving up on him. The nephrologist writes an order for dialysis today.","data":[],"lead":"Which action BEST reflects the Synergy Model characteristic of advocacy and moral agency?","pearl":"Advocacy is not choosing sides. It is making sure the patient's voice is in the room when the decision gets made.","options":[{"t":"Ask the ethics committee to determine whether dialysis should be withdrawn","r":"Ethics consultation is a valuable resource and may well be needed here, but committees advise rather than decide, and a referral should not replace the direct conversation among the family, the clinicians, and the documented wishes.","correct":false},{"t":"Proceed with dialysis as ordered, since the family is present and the patient cannot speak for himself","r":"Family distress is real and deserves care, but an incapacitated patient's previously expressed and documented wishes do not lapse because relatives are at the bedside. Deferring automatically abandons the patient's voice at the moment it matters most.","correct":false},{"t":"Bring the documented directive forward and arrange an interprofessional goals-of-care meeting with the family, nephrology, and palliative care","r":"Advocacy and moral agency means representing the patient's own concerns when the patient cannot, and working to resolve conflict rather than picking a side. The nurse does not unilaterally stop a treatment or overrule a family, but does make certain the directive is visible to every decision maker and that the conversation happens with the right people in the room. That protects the patient's voice while supporting a family who are grieving in advance.","correct":true},{"t":"Refuse to participate in the dialysis treatment and document a conscientious objection","r":"Conscientious objection has a legitimate place, but exercising it before any attempt at resolution abandons both the patient and the team and does nothing to bring the directive into the decision.","correct":false}]},{"area":"Synergy Model in Renal Care","code":"II.G Systems Thinking","stem":"Unit quality data show that patients on CRRT receive an average delivered effluent dose of 19 mL/kg/hr against a prescribed 30 mL/kg/hr. Chart review reveals a mean of 5.8 hours of circuit downtime per 24 hours, clustered around imaging trips, filter changes at shift change, and delays obtaining replacement fluid from pharmacy.","data":[],"lead":"Which response BEST demonstrates the Synergy Model characteristic of systems thinking?","pearl":"Prescribed dose is a plan; delivered dose is the care. When the gap is systemic, the fix has to be systemic too.","options":[{"t":"Increase the prescribed effluent dose to 40 mL/kg/hr so the delivered dose reaches target despite downtime","r":"A tempting workaround, but overprescribing to compensate for downtime is imprecise, increases electrolyte, micronutrient, and drug losses, and leaves the actual defect untouched. Higher doses have not improved outcomes in trials.","correct":false},{"t":"Partner with radiology, pharmacy, and nephrology to redesign trip scheduling, filter-change timing, and fluid delivery, then track delivered dose as a unit metric","r":"Systems thinking means recognizing that a bedside outcome is produced by processes crossing department boundaries, and using resources beyond the unit to redesign them. This downtime does not live in nursing diligence; it lives in scheduling, handoff structure, and supply logistics, so the intervention has to reach those systems, with delivered dose tracked as the measure that shows whether the redesign worked.","correct":true},{"t":"Audit individual nurses' documentation of downtime and give feedback to those with the longest interruptions","r":"Auditing individuals for a system-level defect drives underreporting and erodes trust while the underlying process continues unchanged.","correct":false},{"t":"Ask the charge nurse to remind staff at huddle to restart CRRT promptly after procedures","r":"Reminders target individual behavior and fade within weeks. The data describe process failures in trip coordination, handoff timing, and supply chain that no amount of exhortation will fix.","correct":false}]},{"area":"Synergy Model in Renal Care","code":"II.F Response to Diversity","stem":"A patient receiving intermittent hemodialysis in the ICU tells the nurse that religious observance requires fasting from food and drink between sunrise and sunset for the coming month, and that he intends to observe it. The patient is alert, oriented, and has decision-making capacity. The nephrology plan calls for a 3-hour treatment scheduled at midday with a fluid removal goal of 2.5 L.","data":[],"lead":"Which response BEST reflects the Synergy Model characteristic of response to diversity?","pearl":"Response to diversity is not tolerating a preference. It is redesigning the plan so the patient never has to choose between his values and his treatment.","options":[{"t":"Explain that fasting is unsafe during dialysis and document that the patient declined the recommended plan","r":"This reduces a personal and religious commitment to a compliance problem, and documenting a refusal closes a conversation that has not actually happened yet. Education without adaptation is not a response to diversity.","correct":false},{"t":"Support the fast without changing anything, since the patient has capacity and the choice belongs to him","r":"Autonomy is necessary but not sufficient. Honoring a choice without adjusting the plan around it exposes the patient to avoidable intradialytic hypotension and fails to put the nurse's expertise to work on his behalf.","correct":false},{"t":"Work with the patient, nephrology, and the dialysis team to shift the treatment time and adjust the ultrafiltration goal so the observance and the therapy can both proceed safely","r":"Response to diversity means incorporating the patient's values, beliefs, and preferences into the plan of care rather than asking him to set them aside. Concretely that can mean moving the session to after sunset or before sunrise, lowering the per-session fluid goal and spreading removal across more frequent treatments, reviewing medication timing, and monitoring closely for hypotension. The observance becomes a parameter of the plan rather than an obstacle to it.","correct":true},{"t":"Ask the chaplain to speak with the patient about obtaining a religious exemption from fasting","r":"Chaplaincy is a valuable partner, and many traditions do provide exemptions during illness, but the nurse's first move should not be to recruit someone to change the patient's mind. Spiritual support is offered, not deployed as a persuasion tool.","correct":false}]}]</script>
+<script>
+(function(){
+"use strict";
+var Q = JSON.parse(document.getElementById('qdata').textContent);
+var LTR = ['A','B','C','D'];
+
+var state = {
+  order: Q.map(function(_,i){return i;}),
+  pos: 0,
+  answers: {},      // qIndex -> option index
+  revealed: {},     // qIndex -> true (study mode feedback shown)
+  seen: {},
+  mode: 'study',
+  scored: false,
+  start: Date.now(),
+  elapsed: 0,
+  running: true
+};
+
+var el = {
+  card: document.getElementById('card'),
+  strip: document.getElementById('strip'),
+  counter: document.getElementById('counter'),
+  prev: document.getElementById('prevBtn'),
+  next: document.getElementById('nextBtn'),
+  finish: document.getElementById('finishBtn'),
+  quizView: document.getElementById('quizView'),
+  resultsView: document.getElementById('resultsView'),
+  navbar: document.getElementById('navbar'),
+  gProg: document.getElementById('gProg'),
+  gTimer: document.getElementById('gTimer'),
+  mStudy: document.getElementById('mStudy'),
+  mExam: document.getElementById('mExam')
+};
+
+function curQ(){ return Q[state.order[state.pos]]; }
+function curIdx(){ return state.order[state.pos]; }
+function correctOf(q){ for(var i=0;i<q.options.length;i++){ if(q.options[i].correct) return i; } return -1; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- strip ---------- */
+function nodeState(qi){
+  if(state.answers[qi]===undefined) return state.seen[qi] ? 'seen' : 'blank';
+  var showTruth = state.scored || (state.mode==='study' && state.revealed[qi]);
+  if(!showTruth) return 'answered';
+  return state.answers[qi]===correctOf(Q[qi]) ? 'right' : 'wrong';
+}
+function buildStrip(){
+  el.strip.innerHTML='';
+  state.order.forEach(function(qi,p){
+    var b=document.createElement('button');
+    b.className='node';
+    b.setAttribute('data-n', String(p+1).padStart(2,'0'));
+    b.setAttribute('data-q', qi);
+    b.title='Item '+(p+1);
+    b.setAttribute('aria-label','Go to item '+(p+1));
+    b.addEventListener('click', function(){ state.pos=p; render(); });
+    el.strip.appendChild(b);
+  });
+  paintStrip();
+}
+function paintStrip(){
+  var nodes = el.strip.children;
+  for(var p=0;p<nodes.length;p++){
+    var qi = state.order[p];
+    nodes[p].setAttribute('data-s', nodeState(qi));
+    nodes[p].setAttribute('aria-current', p===state.pos ? 'true':'false');
+  }
+}
+
+/* ---------- render question ---------- */
+function render(){
+  var qi = curIdx(), q = curQ();
+  state.seen[qi]=true;
+  var chosen = state.answers[qi];
+  var showFeedback = (state.mode==='study' && state.revealed[qi]);
+  var ci = correctOf(q);
+
+  var html = '';
+  html += '<div class="tags"><span class="tag">'+esc(q.area)+'</span><span class="tag code">'+esc(q.code)+'</span></div>';
+  html += '<p class="stem">'+esc(q.stem)+'</p>';
+  if(q.data && q.data.length){
+    html += '<ul class="flow">';
+    q.data.forEach(function(d){ html += '<li>'+esc(d)+'</li>'; });
+    html += '</ul>';
+  }
+  html += '<p class="lead">'+q.lead.replace(/\b(MOST LIKELY|MOST|FIRST|BEST|NEXT|STRONGEST|IMMEDIATE|PRIORITY|URGENT)\b/g,'<em>$1</em>')+'</p>';
+  html += '<ul class="opts" id="opts">';
+  q.options.forEach(function(o,i){
+    var cls='opt', extra='';
+    if(chosen===i) extra += ' aria-pressed="true"'; else extra += ' aria-pressed="false"';
+    if(showFeedback){
+      if(i===ci) cls+=' correct';
+      else if(chosen===i) cls+=' wrong';
+      extra += ' disabled';
+    }
+    html += '<li><button class="'+cls+'" data-i="'+i+'"'+extra+'><span class="ltr">'+LTR[i]+'</span><span>'+esc(o.t)+'</span></button></li>';
+  });
+  html += '</ul>';
+
+  if(showFeedback){
+    html += '<div class="rats" role="status">';
+    q.options.forEach(function(o,i){
+      var c = i===ci ? 'correct' : (chosen===i ? 'wrong' : '');
+      var label = LTR[i] + (i===ci ? ' \u2014 Correct' : (chosen===i ? ' \u2014 Your answer' : ''));
+      html += '<div class="rat '+c+'"><span class="rl">'+label+'</span>'+esc(o.r)+'</div>';
+    });
+    html += '</div>';
+    html += '<div class="pearl"><b>Test-taking pearl</b>'+esc(q.pearl)+'</div>';
+  }
+
+  el.card.innerHTML = html;
+  Array.prototype.forEach.call(el.card.querySelectorAll('.opt'), function(btn){
+    btn.addEventListener('click', function(){ choose(parseInt(btn.getAttribute('data-i'),10)); });
+  });
+
+  el.counter.textContent = String(state.pos+1).padStart(2,'0')+' / '+String(state.order.length).padStart(2,'0');
+  el.prev.disabled = state.pos===0;
+  el.next.disabled = state.pos===state.order.length-1;
+  var n = Object.keys(state.answers).length;
+  el.gProg.innerHTML = 'Answered <b>'+n+'/'+state.order.length+'</b>';
+  paintStrip();
+  window.scrollTo(0,0);
+}
+
+function choose(i){
+  var qi = curIdx();
+  if(state.mode==='study' && state.revealed[qi]) return;
+  state.answers[qi]=i;
+  if(state.mode==='study') state.revealed[qi]=true;
+  render();
+}
+
+/* ---------- mode ---------- */
+function setMode(m){
+  state.mode=m;
+  el.mStudy.setAttribute('aria-pressed', m==='study');
+  el.mExam.setAttribute('aria-pressed', m==='exam');
+  if(m==='exam'){ state.revealed={}; }
+  else { Object.keys(state.answers).forEach(function(k){ state.revealed[k]=true; }); }
+  render();
+}
+el.mStudy.addEventListener('click', function(){ setMode('study'); });
+el.mExam.addEventListener('click', function(){ setMode('exam'); });
+
+/* ---------- results ---------- */
+function computeResults(){
+  var byArea={}, missed=[], right=0;
+  state.order.forEach(function(qi){
+    var q=Q[qi], ci=correctOf(q), a=state.answers[qi];
+    if(!byArea[q.area]) byArea[q.area]={n:0,c:0};
+    byArea[q.area].n++;
+    if(a===ci){ right++; byArea[q.area].c++; }
+    else missed.push(qi);
+  });
+  return {right:right, total:state.order.length, byArea:byArea, missed:missed};
+}
+
+function showResults(){
+  state.scored=true; state.running=false;
+  var r=computeResults();
+  var pct = r.total ? Math.round(r.right/r.total*100) : 0;
+  var verdict = pct>=85 ? 'Strong \u2014 exam ready in this domain'
+              : pct>=75 ? 'Passing range \u2014 tighten the misses'
+              : pct>=60 ? 'Below target \u2014 rework the rationales'
+                        : 'Rebuild this domain from the pearls up';
+  var h='';
+  h += '<div class="score-head"><div><div class="big">'+pct+'<small>%</small></div>'
+     + '<div class="verdict">'+r.right+' of '+r.total+' correct &middot; '+fmt(state.elapsed)+'</div></div>'
+     + '<div style="flex:1;min-width:220px"><div class="verdict" style="margin-bottom:8px">'+verdict+'</div>'
+     + '<div class="track"><div class="fill '+(pct<70?'low':(pct<85?'mid':''))+'" style="width:'+pct+'%"></div></div></div></div>';
+
+  h += '<h2 class="sec">Performance by content area</h2><div class="bars">';
+  Object.keys(r.byArea).forEach(function(a){
+    var o=r.byArea[a], p=Math.round(o.c/o.n*100);
+    h += '<div class="barrow"><div class="bt"><span>'+esc(a)+'</span><span>'+o.c+'/'+o.n+' &middot; '+p+'%</span></div>'
+       + '<div class="track"><div class="fill '+(p<70?'low':(p<85?'mid':''))+'" style="width:'+p+'%"></div></div></div>';
+  });
+  h += '</div>';
+
+  if(r.missed.length){
+    h += '<h2 class="sec">Missed items ('+r.missed.length+')</h2>';
+    r.missed.forEach(function(qi){
+      var q=Q[qi], ci=correctOf(q), a=state.answers[qi];
+      h += '<div class="review-item"><p class="q"><b style="font-family:var(--mono);font-size:12px;color:var(--dim)">ITEM '+(state.order.indexOf(qi)+1)+' &middot; '+esc(q.area)+'</b><br>'+esc(q.lead)+'</p>';
+      h += '<p class="line">Your answer: <b>'+(a===undefined?'(blank)':LTR[a]+'. '+esc(q.options[a].t))+'</b></p>';
+      h += '<p class="line ok">Correct: <b>'+LTR[ci]+'. '+esc(q.options[ci].t)+'</b></p>';
+      h += '<div class="rat correct" style="margin-top:10px">'+esc(q.options[ci].r)+'</div>';
+      if(a!==undefined){ h += '<div class="rat wrong" style="margin-top:8px"><span class="rl">Why your choice fails</span>'+esc(q.options[a].r)+'</div>'; }
+      h += '<div class="pearl">'+esc(q.pearl)+'</div></div>';
+    });
+  } else {
+    h += '<h2 class="sec">Missed items</h2><p style="color:var(--dialysate)">Clean sweep. Every item correct.</p>';
+  }
+
+  h += '<div class="actions">';
+  h += '<button class="btn primary" id="retakeAll">Retake all 25</button>';
+  if(r.missed.length) h += '<button class="btn warn" id="retakeMissed">Retake '+r.missed.length+' missed</button>';
+  h += '<button class="btn" id="backToQuiz">Back to items</button>';
+  h += '</div>';
+  h += '<p class="note">Blueprint mapping: Renal/GU items sit in Section I.C.4 (AKI/ATN, CKD, renal infections) inside the 21% Endocrine/Hematology/GI/Renal/Integumentary block, with renal-relevant Multisystem items from I.E and Synergy Model characteristics from Section II. Practice items are written to AACN item conventions and are not actual exam content.</p>';
+
+  el.resultsView.innerHTML=h;
+  el.quizView.classList.add('hide');
+  el.resultsView.classList.remove('hide');
+  el.navbar.classList.add('hide');
+  document.getElementById('retakeAll').addEventListener('click', function(){ reset(Q.map(function(_,i){return i;})); });
+  var rm=document.getElementById('retakeMissed');
+  if(rm) rm.addEventListener('click', function(){ reset(r.missed.slice()); });
+  document.getElementById('backToQuiz').addEventListener('click', function(){
+    el.resultsView.classList.add('hide'); el.quizView.classList.remove('hide'); el.navbar.classList.remove('hide');
+    state.scored=true;
+    Object.keys(state.answers).forEach(function(k){ state.revealed[k]=true; });
+    if(state.mode==='exam') state.mode='study';
+    el.mStudy.setAttribute('aria-pressed','true'); el.mExam.setAttribute('aria-pressed','false');
+    render();
+  });
+  paintStrip();
+  window.scrollTo(0,0);
+}
+
+function reset(order){
+  state.order=order; state.pos=0; state.answers={}; state.revealed={}; state.seen={};
+  state.scored=false; state.start=Date.now(); state.elapsed=0; state.running=true;
+  el.resultsView.classList.add('hide'); el.quizView.classList.remove('hide'); el.navbar.classList.remove('hide');
+  buildStrip(); render();
+}
+
+/* ---------- nav + keys ---------- */
+el.prev.addEventListener('click', function(){ if(state.pos>0){state.pos--;render();} });
+el.next.addEventListener('click', function(){ if(state.pos<state.order.length-1){state.pos++;render();} });
+el.finish.addEventListener('click', function(){
+  var unanswered = state.order.filter(function(qi){ return state.answers[qi]===undefined; }).length;
+  if(unanswered && !window.confirm(unanswered+' item(s) unanswered. Score anyway?')) return;
+  showResults();
+});
+document.addEventListener('keydown', function(e){
+  if(el.quizView.classList.contains('hide')) return;
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA') return;
+  var k=e.key;
+  if(k==='ArrowRight'){ if(state.pos<state.order.length-1){state.pos++;render();} e.preventDefault(); return; }
+  if(k==='ArrowLeft'){ if(state.pos>0){state.pos--;render();} e.preventDefault(); return; }
+  if(k==='Enter'){ if(state.pos<state.order.length-1){state.pos++;render();} else showResults(); e.preventDefault(); return; }
+  var m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+  var i=m[String(k).toLowerCase()];
+  if(i!==undefined){ choose(i); e.preventDefault(); }
+});
+
+/* ---------- timer ---------- */
+function fmt(ms){
+  var s=Math.floor(ms/1000), m=Math.floor(s/60);
+  return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+setInterval(function(){
+  if(!state.running) return;
+  state.elapsed = Date.now()-state.start;
+  el.gTimer.innerHTML='Elapsed <b>'+fmt(state.elapsed)+'</b>';
+}, 1000);
+
+/* ---------- test hooks ---------- */
+window.QUIZ_API = {
+  data:Q, state:state,
+  correctOf:correctOf,
+  go:function(p){ state.pos=p; render(); },
+  pick:function(i){ choose(i); },
+  setMode:setMode,
+  score:function(){ showResults(); return computeResults(); },
+  results:computeResults,
+  rationalesVisible:function(){ return el.card.querySelectorAll('.rat').length>0; }
+};
+
+buildStrip();
+render();
+})();
+</script>
+
+<footer class="icu-ftr tb-ftr">
+  <div class="icu-ftr-in" data-icu-footer>
+    <div class="tb-about">
+      <p><b>About this set.</b> Original practice questions written for ICU Training and mapped to the published Adult CCRN test plan (I.C Endocrine, Hematology, GI, Renal &amp; Integumentary). They are not taken from the CCRN exam, exam recall, a question bank or a review book.</p>
+      <p>Answers reflect commonly cited critical care guidelines; follow your institution's protocols. <a href="index.html#src-renal-gu">References for this set</a> · <a href="index.html">All practice sets</a></p>
+    </div>
+    <div data-icu-feedback-slot></div>
+  </div>
+</footer>
+<script>window.TB_PAGE = {"name":"renal-gu","title":"CCRN Renal & Genitourinary Practice Questions","area":"I.C Endocrine, Hematology, GI, Renal & Integumentary","area_id":"endo-heme-gi-renal-integ","results":"#resultsView","drop":[".review-item",".actions"]};</script>
+<script src="../assets/site/curriculum.js"></script>
+<script src="../assets/site/site.js"></script>
+<script src="../assets/testbank/testbank.js"></script>
+</body>
+</html>

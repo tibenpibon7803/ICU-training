@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCRN Musculoskeletal &amp; Behavioral Practice Questions (20) · Test bank · ICU Training</title>
+<meta name="description" content="20 free Adult CCRN practice questions with rationales: compartment syndrome, delirium and substance withdrawal.">
+<link rel="canonical" href="https://icutraining.org/testbank/msk-behavioral.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ICU Training">
+<meta property="og:title" content="CCRN Musculoskeletal &amp; Behavioral Practice Questions (20)">
+<meta property="og:description" content="20 free Adult CCRN practice questions with rationales: compartment syndrome, delirium and substance withdrawal. Free practice for ICU nurses.">
+<meta property="og:url" content="https://icutraining.org/testbank/msk-behavioral.html">
+<meta property="og:image" content="https://icutraining.org/assets/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ICU Training: free interactive Adult CCRN review for ICU nurses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site/site.css">
+<link rel="stylesheet" href="../assets/testbank/testbank.css">
+
+<style>
+:root{
+  --bg:#E7ECF0;
+  --surface:#FFFFFF;
+  --ink:#141F2A;
+  --muted:#5B6B7A;
+  --rule:#CFD8E0;
+  --rule-soft:#E4EAEF;
+  --primary:#134E63;
+  --primary-soft:#E3EFF3;
+  --correct:#0E6B47;
+  --correct-soft:#E4F2EB;
+  --wrong:#9E3826;
+  --wrong-soft:#F7E9E5;
+  --marker:#FFE066;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 80px}
+
+/* ---------- masthead ---------- */
+.masthead{padding:36px 0 20px;border-bottom:1px solid var(--rule)}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 10px
+}
+.masthead h1{
+  font-size:clamp(26px,5vw,38px);line-height:1.08;letter-spacing:-.022em;
+  font-weight:700;margin:0 0 12px
+}
+.masthead p{margin:0;color:var(--muted);font-size:15px;max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid var(--rule);background:var(--surface);color:var(--muted);
+  padding:5px 9px;border-radius:2px
+}
+
+/* ---------- strip / progress ---------- */
+.strip{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:14px 0 12px;border-bottom:1px solid var(--rule);margin-bottom:26px
+}
+.ticks{display:flex;gap:3px;align-items:flex-end;height:26px}
+.tick{
+  flex:1;height:10px;background:var(--rule);border:0;padding:0;border-radius:1px;
+  cursor:pointer;transition:height .15s ease,background .15s ease
+}
+.tick:hover{height:18px}
+.tick[data-state="right"]{background:var(--correct)}
+.tick[data-state="wrong"]{background:var(--wrong)}
+.tick[data-state="current"]{background:var(--primary);height:22px}
+.tick:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.strip-legend{
+  display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)
+}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:26px 24px 24px
+}
+.card-head{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--rule-soft)
+}
+.qnum{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.code{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  background:var(--primary-soft);color:var(--primary);padding:3px 7px;border-radius:2px
+}
+.topic{font-size:12px;letter-spacing:.02em;color:var(--muted);margin-left:auto}
+.stem{font-size:17px;line-height:1.6;margin:0 0 18px}
+.emph{
+  font-style:normal;font-weight:700;
+  background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%);
+  padding:0 2px
+}
+.vitals{
+  font-family:var(--mono);font-size:13.5px;line-height:1.75;
+  border-left:3px solid var(--primary);background:#F5F8FA;
+  padding:12px 14px;margin:0 0 18px
+}
+.vitals div{display:flex;gap:12px}
+.vitals span:first-child{min-width:150px;color:var(--muted)}
+
+/* ---------- options ---------- */
+.options{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.opt{
+  display:flex;gap:13px;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--rule);border-radius:2px;
+  padding:13px 15px;font:inherit;color:inherit;cursor:pointer;
+  transition:border-color .12s ease,background .12s ease
+}
+.opt:hover:not(:disabled){border-color:var(--primary);background:#F7FAFB}
+.opt:disabled{cursor:default}
+.opt:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.opt-letter{
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--muted);
+  flex:0 0 auto;padding-top:1px
+}
+.opt-text{flex:1}
+.opt-mark{font-family:var(--mono);font-size:12px;font-weight:700;flex:0 0 auto;padding-top:2px}
+.opt[data-mark="right"]{border-color:var(--correct);background:var(--correct-soft)}
+.opt[data-mark="right"] .opt-letter,.opt[data-mark="right"] .opt-mark{color:var(--correct)}
+.opt[data-mark="wrong"]{border-color:var(--wrong);background:var(--wrong-soft)}
+.opt[data-mark="wrong"] .opt-letter,.opt[data-mark="wrong"] .opt-mark{color:var(--wrong)}
+
+/* ---------- rationale ---------- */
+.rationale{margin-top:22px;border-top:1px solid var(--rule-soft);padding-top:18px}
+.verdict{
+  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  margin:0 0 12px
+}
+.verdict[data-v="right"]{color:var(--correct)}
+.verdict[data-v="wrong"]{color:var(--wrong)}
+.rationale h4{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin:18px 0 8px
+}
+.rationale h4:first-of-type{margin-top:0}
+.rationale p{margin:0 0 10px;font-size:15px}
+.why-not{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.why-not li{display:flex;gap:10px;font-size:14.5px;color:var(--muted)}
+.why-not b{font-family:var(--mono);font-size:12.5px;color:var(--ink);flex:0 0 auto;padding-top:1px}
+.takeaway{
+  margin-top:16px;background:#F5F8FA;border-left:3px solid var(--primary);
+  padding:11px 14px;font-size:14.5px
+}
+.takeaway b{
+  display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--primary);margin-bottom:4px;font-weight:600
+}
+
+/* ---------- nav ---------- */
+.nav{display:flex;gap:10px;align-items:center;margin-top:22px}
+.btn{
+  font:inherit;font-size:14px;font-weight:600;padding:11px 20px;border-radius:2px;
+  border:1px solid var(--primary);background:var(--primary);color:#fff;cursor:pointer;
+  transition:opacity .12s ease
+}
+.btn:hover{opacity:.88}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn:disabled{opacity:.35;cursor:default}
+.nav-hint{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em}
+
+/* ---------- results ---------- */
+.results{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:28px 24px}
+.score-big{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:6px 0 4px}
+.score-sub{color:var(--muted);font-size:14px;margin:0 0 24px}
+.breakdown{border-top:1px solid var(--rule-soft);padding-top:18px}
+.bd-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule-soft)}
+.bd-label{flex:1;font-size:14.5px}
+.bd-label small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em}
+.bar{flex:0 0 110px;height:8px;background:var(--rule);border-radius:1px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary)}
+.bd-score{font-family:var(--mono);font-size:13px;font-weight:700;flex:0 0 auto;min-width:48px;text-align:right}
+.missed{margin-top:22px}
+.missed button{
+  display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule-soft);
+  padding:11px 0;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)
+}
+.missed button:hover{color:var(--primary)}
+.missed button span{font-family:var(--mono);font-size:12px;color:var(--wrong);margin-right:10px}
+.note{
+  margin-top:24px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--rule-soft);padding-top:16px
+}
+footer{margin-top:34px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.hide{display:none}
+@media (max-width:560px){
+  .card{padding:20px 16px}
+  .topic{margin-left:0;flex-basis:100%}
+  .vitals span:first-child{min-width:110px}
+  .nav-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Adult CCRN · Practice Set</p>
+    <h1>Musculoskeletal &amp; Behavioral/Psychosocial</h1>
+    <p>Twenty items drawn from test-plan section I.D — Musculoskeletal, Neurological, Behavioral/Psychosocial, which carries 18% of the Adult CCRN exam. Each item is tagged with its blueprint code. Answer, then read the rationale before moving on.</p>
+    <div class="meta-row">
+      <span class="chip">20 items</span>
+      <span class="chip">9 musculoskeletal</span>
+      <span class="chip">11 behavioral</span>
+      <span class="chip">Blueprint I.D</span>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="ticks" id="ticks" role="tablist" aria-label="Question progress"></div>
+    <div class="strip-legend">
+      <span id="legendLeft">Item 1 of 20</span>
+      <span id="legendRight">0 answered</span>
+    </div>
+  </div>
+
+  <main id="stage"></main>
+
+  <footer>
+    Blueprint codes reference the Adult CCRN Test Plan (AACN Certification Corporation, CCRN Exam Handbook — Direct Care). The real exam is 150 multiple-choice items over 3 hours, of which 125 are scored. AACN sets the passing point by a criterion-referenced modified-Angoff process, so there is no fixed percentage to hit — this practice score is a study signal, not a predicted result.
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+/* ============ MUSCULOSKELETAL ============ */
+{
+  domain:"msk", code:"I.D.1.a", topic:"Compartment syndrome",
+  stem:'A patient is admitted after a closed tibial shaft fracture and placed in a long-leg cast. Six hours later the patient reports deep, unrelenting calf pain that has not improved after two doses of IV opioid. Pedal pulses are 2+ and capillary refill is 2 seconds. Which additional finding is the <em class="emph">EARLIEST</em> and most reliable indicator of acute compartment syndrome?',
+  options:[
+    "loss of the dorsalis pedis pulse",
+    "pain with passive stretch of the toes",
+    "pallor and coolness of the foot",
+    "inability to actively dorsiflex the foot"
+  ],
+  answer:1,
+  why:"Pain out of proportion to injury that intensifies with passive stretch of the muscles inside the involved compartment is the earliest reliable sign. Compartment pressure rises above capillary perfusion pressure long before it exceeds arterial pressure, so ischemia begins in muscle and nerve while the pulse is still palpable.",
+  not:{
+    A:"Pulselessness is a late and ominous finding. Waiting for it means waiting past the window for limb salvage.",
+    C:"Pallor and coolness also reflect arterial compromise, which occurs late in the sequence.",
+    D:"Motor loss follows sensory change and pain; by the time active movement is lost, nerve injury is often established."
+  },
+  key:"The 6 P's are not equal in timing. Pain with passive stretch and paresthesia come first; pallor, pulselessness, and paralysis are late."
+},
+{
+  domain:"msk", code:"I.D.1.a", topic:"Compartment syndrome",
+  stem:'A patient with a crush injury to the forearm has an intracompartmental pressure of 45 mmHg. Vital signs are:',
+  vitals:[["BP","118/72"],["HR","102"],["RR","20"],["T","99.1° F (37.3° C)"]],
+  stemAfter:'Based on these data, which action should the nurse anticipate?',
+  options:[
+    "continued serial neurovascular checks every hour",
+    "elevation of the extremity above heart level",
+    "immediate preparation for fasciotomy",
+    "application of cold packs to reduce swelling"
+  ],
+  answer:2,
+  why:"Delta pressure equals diastolic BP minus compartment pressure: 72 − 45 = 27 mmHg. A delta pressure below 30 mmHg is the accepted threshold for surgical decompression, so fasciotomy should be prepared for without delay.",
+  not:{
+    A:"Serial checks alone are appropriate only when the delta pressure is above 30 mmHg and the exam is reassuring. Here the threshold has already been crossed.",
+    B:"Elevating above heart level lowers arterial inflow pressure and worsens ischemia in an already compromised compartment.",
+    D:"Cold causes vasoconstriction and further reduces perfusion to ischemic tissue."
+  },
+  key:"Delta pressure = DBP − compartment pressure. Less than 30 mmHg means decompress."
+},
+{
+  domain:"msk", code:"I.D.1.a", topic:"Compartment syndrome",
+  stem:'While awaiting the surgeon for a patient with suspected lower-leg compartment syndrome, which nursing action is <em class="emph">MOST</em> appropriate?',
+  options:[
+    "elevate the leg on two pillows to reduce edema",
+    "position the leg at the level of the heart and bivalve the cast",
+    "apply an elastic compression wrap over the calf",
+    "encourage active range of motion to promote venous return"
+  ],
+  answer:1,
+  why:"Keeping the limb at heart level preserves arterial inflow without adding hydrostatic resistance, and removing or bivalving the cast and underlying padding is a bedside measure that can drop compartment pressure substantially.",
+  not:{
+    A:"Elevation above the heart reduces arterial perfusion pressure and can accelerate ischemia.",
+    C:"Circumferential compression raises compartment pressure — the opposite of the goal.",
+    D:"Active and passive movement increase pain and tissue oxygen demand without relieving pressure."
+  },
+  key:"Level, not elevated. Release everything constricting."
+},
+{
+  domain:"msk", code:"I.D.1.b", topic:"Fractures",
+  stem:'Thirty-six hours after open reduction of a femur fracture, a patient becomes restless and disoriented. The nurse notes a fine petechial rash across the chest and axillae. Vital signs are:',
+  vitals:[["BP","104/62"],["HR","124"],["RR","32"],["T","101.5° F (38.6° C)"],["SpO₂","86% on 4 L nasal cannula"]],
+  stemAfter:'Which condition is the <em class="emph">MOST LIKELY</em> cause of this presentation?',
+  options:[
+    "fat embolism syndrome",
+    "acute pulmonary embolism from deep vein thrombosis",
+    "surgical site infection with early sepsis",
+    "opioid-induced respiratory depression"
+  ],
+  answer:0,
+  why:"The triad of hypoxemia, acute neurologic change, and a petechial rash appearing 24 to 72 hours after a long-bone or pelvic fracture is characteristic of fat embolism syndrome. The petechiae, which favor the conjunctivae, chest, axillae, and neck, are the feature that distinguishes it.",
+  not:{
+    B:"Pulmonary embolism produces hypoxemia and tachycardia but does not cause a petechial rash, and the neurologic change is less typical.",
+    C:"Sepsis is plausible given the fever and tachycardia, but the timing, the rash distribution, and the abrupt neurologic decline point elsewhere. There is also no wound finding described.",
+    D:"Opioid effect causes hypoventilation with sedation, not agitation, fever, and petechiae."
+  },
+  key:"Long-bone fracture + hypoxemia + confusion + petechiae in the axilla or conjunctiva = fat embolism."
+},
+{
+  domain:"msk", code:"I.D.1.d", topic:"Musculoskeletal trauma",
+  stem:'A patient arrives after a motor vehicle crash with an unstable open-book pelvic fracture. Vital signs are:',
+  vitals:[["BP","82/48"],["HR","136"],["RR","28"],["SpO₂","96% on 100% non-rebreather"]],
+  stemAfter:'Which intervention is the <em class="emph">HIGHEST PRIORITY</em>?',
+  options:[
+    "log-roll the patient to complete the posterior assessment",
+    "apply a pelvic binder centered over the greater trochanters",
+    "insert an indwelling urinary catheter to monitor output",
+    "obtain a CT of the abdomen and pelvis"
+  ],
+  answer:1,
+  why:"An open-book pelvic fracture increases pelvic volume and allows massive retroperitoneal venous bleeding. A binder placed at the level of the greater trochanters — not the iliac crests — closes the pelvic ring, tamponades the bleed, and is the immediate intervention for the hypotension.",
+  not:{
+    A:"Log-rolling an unstable pelvis disrupts clot and worsens hemorrhage. Use a flat lift or scoop instead.",
+    C:"Catheterization is deferred until urethral injury is excluded, and it does not address the bleeding.",
+    D:"CT is diagnostic, not resuscitative. A patient this unstable is stabilized before transport to imaging."
+  },
+  key:"Binder goes over the greater trochanters. Placing it too high does nothing."
+},
+{
+  domain:"msk", code:"I.D.1.d", topic:"Musculoskeletal trauma",
+  stem:'A patient is extricated after being trapped under debris for five hours with both legs compressed. Shortly after extrication the cardiac monitor shows peaked T waves and a widening QRS. Which complication should the nurse recognize as the <em class="emph">MOST</em> immediately life-threatening?',
+  options:[
+    "hypocalcemia from calcium binding in injured muscle",
+    "hyperkalemia from release of intracellular potassium",
+    "myoglobinuric acute kidney injury",
+    "hypovolemia from third spacing into injured tissue"
+  ],
+  answer:1,
+  why:"When compressed muscle is reperfused, intracellular potassium washes into the circulation. The peaked T waves and widening QRS signal hyperkalemia severe enough to progress to a sine wave and cardiac arrest within minutes, making it the most immediate threat.",
+  not:{
+    A:"Hypocalcemia does occur in crush syndrome and can prolong the QT, but it is not the finding on this monitor and is less immediately lethal.",
+    C:"Myoglobin-induced kidney injury is the major late complication and warrants aggressive fluid resuscitation, but it develops over hours to days.",
+    D:"Third spacing is real and contributes to shock, but it does not produce these ECG changes."
+  },
+  key:"Reperfusion of crushed muscle is a potassium bolus. Watch the monitor at the moment of extrication."
+},
+{
+  domain:"msk", code:"I.D.1.b", topic:"Fractures",
+  stem:'Two days after a posterior-approach total hip arthroplasty, a patient reports sudden severe groin pain while being repositioned. The nurse observes that the operative leg is shortened, adducted, and internally rotated. Which action should the nurse take <em class="emph">FIRST</em>?',
+  options:[
+    "assist the patient to ambulate to assess weight bearing",
+    "administer the ordered analgesic and reassess in 30 minutes",
+    "keep the patient supine, immobilize the limb, and notify the surgeon",
+    "apply ice and place a pillow between the knees"
+  ],
+  answer:2,
+  why:"Shortening with adduction and internal rotation after a posterior approach is classic prosthetic dislocation. The limb should be immobilized in a neutral position, the patient kept from bearing weight, and the surgeon notified for reduction, with neurovascular status monitored for sciatic nerve compromise.",
+  not:{
+    A:"Weight bearing on a dislocated prosthesis risks fracture and nerve or vascular injury.",
+    B:"Analgesia is needed but does not address a mechanical emergency, and delaying 30 minutes wastes time.",
+    D:"An abduction pillow is a correct precaution but is not sufficient alone; the dislocation itself must be reported and reduced."
+  },
+  key:"Posterior approach dislocates with internal rotation and adduction. Anterior approach dislocates with external rotation and extension."
+},
+{
+  domain:"msk", code:"I.D.1.c", topic:"Muscular deconditioning",
+  stem:'A patient recovering from septic shock required seven days of mechanical ventilation, deep sedation, continuous neuromuscular blockade, and high-dose corticosteroids. After sedation is stopped the patient is awake and follows commands but has symmetric, flaccid weakness of all four limbs with intact facial movement and preserved sensation. Which finding <em class="emph">BEST</em> supports a diagnosis of ICU-acquired weakness?',
+  options:[
+    "a Medical Research Council sum score of 42 out of 60",
+    "a Richmond Agitation-Sedation Scale score of −2",
+    "asymmetric weakness with a positive Babinski sign",
+    "a serum creatine kinase of 8,000 units/L"
+  ],
+  answer:0,
+  why:"ICU-acquired weakness is defined clinically by symmetric, diffuse limb weakness with relative sparing of the facial muscles, and an MRC sum score below 48 out of 60 in an awake, cooperative patient is the standard diagnostic threshold.",
+  not:{
+    B:"A RASS of −2 means the patient is too sedated for a valid strength exam. Testing requires an awake, cooperative patient.",
+    C:"Asymmetry and upper motor neuron signs point to a central lesion such as stroke, not ICU-acquired weakness.",
+    D:"A markedly elevated creatine kinase suggests rhabdomyolysis. Creatine kinase is typically normal or only mildly elevated in ICU-acquired weakness."
+  },
+  key:"MRC sum score under 48/60 in an awake patient. Prolonged blockade, steroids, sepsis, hyperglycemia, and immobility are the risk drivers."
+},
+{
+  domain:"msk", code:"I.D.1.c", topic:"Early mobility",
+  stem:'The nurse is screening four patients for participation in the unit early mobility protocol. Which patient should the nurse <em class="emph">HOLD</em> from mobilization?',
+  options:[
+    "a patient on norepinephrine 4 mcg/min, unchanged for 12 hours, with a MAP of 72",
+    "a patient on 40% FiO₂ and PEEP of 5 with an SpO₂ of 96%",
+    "a patient with new ST-segment elevation and ongoing chest pain",
+    "a patient with an endotracheal tube and a RASS score of 0"
+  ],
+  answer:2,
+  why:"Active myocardial ischemia is an absolute contraindication to mobilization because activity increases myocardial oxygen demand during a period of supply-demand mismatch. Mobility resumes once the ischemia is treated and the patient is stable.",
+  not:{
+    A:"A stable, low dose of vasopressor with an adequate MAP is not a barrier. Escalating doses or an unstable MAP would be.",
+    B:"These are modest ventilator settings. Concern generally begins around an FiO₂ above 0.6 or PEEP above 10.",
+    D:"An endotracheal tube is not a contraindication. A calm, alert patient at RASS 0 is an ideal mobility candidate."
+  },
+  key:"Screen on hemodynamic trend and oxygenation, not on the presence of devices. Tubes and lines are not automatic exclusions."
+},
+/* ============ BEHAVIORAL / PSYCHOSOCIAL ============ */
+{
+  domain:"beh", code:"I.D.3.c", topic:"Delirium",
+  stem:'A patient who was oriented on admission is now inattentive and fluctuating in mental status through the shift, missing more than two letters on the attention screen. The patient is drowsy but arousable with a RASS of −1 and answers all four yes/no logic questions correctly. Which conclusion is correct?',
+  options:[
+    "CAM-ICU is negative because thinking is organized",
+    "CAM-ICU is positive because altered level of consciousness satisfies the third feature",
+    "CAM-ICU cannot be scored until the patient is fully alert",
+    "CAM-ICU is negative because inattention alone is not diagnostic"
+  ],
+  answer:1,
+  why:"CAM-ICU requires Feature 1, an acute change or fluctuating course, plus Feature 2, inattention, and then either Feature 3, an altered level of consciousness with a RASS other than 0, or Feature 4, disorganized thinking. This patient meets Features 1, 2, and 3, so the screen is positive even though thinking is organized.",
+  not:{
+    A:"Organized thinking rules out Feature 4 only. Feature 3 independently completes the algorithm.",
+    C:"CAM-ICU is scored at any RASS of −3 or above. Only an unarousable patient at RASS −4 or −5 makes it unassessable.",
+    D:"Inattention alone is not diagnostic, which is why the algorithm pairs it with the other features — and here they are present."
+  },
+  key:"1 and 2, plus 3 or 4. Feature 3 is simply any RASS other than zero."
+},
+{
+  domain:"beh", code:"I.D.3.c", topic:"Delirium",
+  stem:'A 78-year-old patient screens positive for delirium on postoperative day two. Which nursing action should be implemented <em class="emph">FIRST</em>?',
+  options:[
+    "request an order for scheduled lorazepam at bedtime",
+    "review the medication profile and rule out pain, hypoxemia, and urinary retention",
+    "request an order for haloperidol to shorten the duration of delirium",
+    "apply soft wrist restraints to prevent line removal"
+  ],
+  answer:1,
+  why:"Delirium is a symptom, not a diagnosis. The first step is to search for and correct precipitants — deliriogenic medications, untreated pain, hypoxemia, infection, electrolyte derangement, a distended bladder — because treating the cause is what resolves the delirium.",
+  not:{
+    A:"Benzodiazepines are a leading precipitant of ICU delirium and are avoided except for alcohol or sedative withdrawal.",
+    C:"Antipsychotics may be used for distressing agitation or hallucinations, but evidence does not show they shorten delirium duration, and they are not the first action.",
+    D:"Restraints are associated with more agitation and worse delirium outcomes, and they are never a first-line response."
+  },
+  key:"Non-pharmacologic first: reorient, mobilize, restore sleep and day-night cues, get glasses and hearing aids on, remove the offending drug."
+},
+{
+  domain:"beh", code:"I.D.3.c", topic:"Delirium",
+  stem:'A quiet, withdrawn patient lies still, rarely speaks, and does not initiate interaction. The nurse notes inattention on screening and a RASS of −2. The night nurse charted that the patient was "pleasantly cooperative and no trouble." Which statement about this presentation is accurate?',
+  options:[
+    "this is expected fatigue after critical illness and requires no intervention",
+    "hypoactive delirium is the most common subtype and carries worse outcomes than hyperactive delirium",
+    "hypoactive delirium is less serious because the patient is not at risk of self-extubation",
+    "sedation should be increased to help the patient rest"
+  ],
+  answer:1,
+  why:"Hypoactive delirium is the most common subtype in critically ill and older adults and is routinely missed because the patient causes no disruption. It is associated with longer hospitalization, greater long-term cognitive impairment, and higher mortality than the hyperactive form.",
+  not:{
+    A:"Fatigue does not produce inattention with a fluctuating course. Attributing it to tiredness is precisely how this subtype gets overlooked.",
+    C:"Low risk of pulling lines is not the same as low risk. Outcomes are worse, not better.",
+    D:"Increasing sedation deepens the delirium and prolongs it."
+  },
+  key:"The quiet patient is the one most often missed. Routine screening exists because hypoactive delirium does not announce itself."
+},
+{
+  domain:"beh", code:"I.D.3.i", topic:"Substance use disorder",
+  stem:'A patient admitted for pancreatitis reports drinking heavily every day. Forty-eight hours after the last drink the patient becomes tremulous and diaphoretic, is disoriented to place, and reports seeing insects on the wall. Vital signs are:',
+  vitals:[["BP","172/98"],["HR","128"],["RR","24"],["T","100.9° F (38.3° C)"]],
+  stemAfter:'Which intervention should the nurse anticipate as the <em class="emph">PRIORITY</em>?',
+  options:[
+    "administer symptom-triggered benzodiazepines guided by CIWA-Ar scoring",
+    "administer haloperidol for the visual hallucinations",
+    "administer a beta blocker to control heart rate and blood pressure",
+    "apply restraints and reorient the patient frequently"
+  ],
+  answer:0,
+  why:"This is alcohol withdrawal delirium, which typically emerges 48 to 96 hours after the last drink. Benzodiazepines are the only class that treats the underlying GABA deficit and prevents progression to seizures and death, and symptom-triggered dosing driven by CIWA-Ar scores reduces total dose and duration compared with fixed schedules.",
+  not:{
+    B:"Antipsychotics lower the seizure threshold and do not treat withdrawal. They are at most an adjunct once benzodiazepines are on board.",
+    C:"Beta blockade masks the tachycardia and hypertension that clinicians use to gauge withdrawal severity, without treating it.",
+    D:"Restraints and reorientation do not stop the physiologic withdrawal and increase agitation."
+  },
+  key:"Timeline: minor symptoms 6–12 h, hallucinosis 12–24 h, seizures 12–48 h, delirium tremens 48–96 h."
+},
+{
+  domain:"beh", code:"I.D.3.a", topic:"Agitation",
+  stem:'A mechanically ventilated patient is at RASS +2, pulling at the endotracheal tube and dyssynchronous with the ventilator. Which action should the nurse take <em class="emph">FIRST</em>?',
+  options:[
+    "increase the continuous sedative infusion rate",
+    "assess for untreated pain, hypoxemia, bladder distention, and ventilator dyssynchrony",
+    "administer an intermittent dose of a benzodiazepine",
+    "obtain an order for bilateral soft wrist restraints"
+  ],
+  answer:1,
+  why:"Current sedation practice is analgesia-first and cause-first. Agitation is usually a signal — pain, hypoxemia, a full bladder, an obstructed tube, dyssynchrony, or withdrawal — and identifying and treating the trigger resolves the agitation without deepening sedation and extending ventilator days.",
+  not:{
+    A:"Reflexively increasing sedation buries the cause and increases the risk of delirium, weakness, and prolonged ventilation.",
+    C:"Benzodiazepines are specifically de-emphasized because of their association with delirium; propofol or dexmedetomidine are preferred when sedation is genuinely needed.",
+    D:"Restraints are a last resort, applied only after less restrictive alternatives fail."
+  },
+  key:"Treat pain before sedating. Then ask what the agitation is telling you."
+},
+{
+  domain:"beh", code:"I.D.3.b", topic:"Aggression and violence",
+  stem:'A visitor becomes verbally hostile at the bedside, raises their voice, clenches their fists, and steps toward the nurse. Which response demonstrates appropriate de-escalation technique?',
+  options:[
+    "stand close and maintain firm, continuous eye contact to convey authority",
+    "position yourself with a clear exit, keep a calm tone, and have one staff member speak",
+    "tell the visitor that security will remove them if they do not stop shouting",
+    "gather several staff members to surround the visitor and demonstrate control"
+  ],
+  answer:1,
+  why:"De-escalation depends on reducing perceived threat. Keeping an unobstructed path to the door, maintaining more than an arm's length of personal space, using a low and steady voice, and designating a single speaker prevents the person from feeling cornered or overwhelmed and gives them room to regain control.",
+  not:{
+    A:"Close proximity and sustained eye contact are read as confrontation and commonly escalate an agitated person.",
+    C:"Leading with a threat invites a power struggle. Limits are set calmly and paired with a choice, not issued as an ultimatum.",
+    D:"Surrounding someone removes their escape route and reliably escalates the encounter. Backup stays visible but at a distance."
+  },
+  key:"Space, exit, one voice, low tone. Offer a choice before you set a consequence."
+},
+{
+  domain:"beh", code:"I.D.3.b", topic:"Behavioral emergencies",
+  stem:'A patient in violent behavioral restraints is being monitored. Which observation requires the nurse to intervene?',
+  options:[
+    "the order for restraints is written as PRN for agitation",
+    "the patient is offered fluids and toileting at defined intervals",
+    "circulation and skin integrity are assessed at each check",
+    "the plan of care documents the criteria for discontinuation"
+  ],
+  answer:0,
+  why:"Restraints may never be ordered PRN or as a standing order. Each episode requires an individual order, a face-to-face evaluation within the required timeframe, and a defined time limit, so a PRN order must be corrected immediately.",
+  not:{
+    B:"Offering fluids, nutrition, and toileting at set intervals is required care during restraint.",
+    C:"Assessing circulation, range of motion, and skin at every check is expected practice.",
+    D:"Documenting behavior-based criteria for release supports discontinuing restraints at the earliest safe moment."
+  },
+  key:"Restraint is an intervention of last resort, least restrictive type, shortest duration, never PRN."
+},
+{
+  domain:"beh", code:"I.D.3.j", topic:"Suicidal ideation",
+  stem:'A patient admitted after an intentional overdose is medically stable and awaiting psychiatric evaluation. The patient says quietly, "Everyone would be better off without me." Which response by the nurse is <em class="emph">MOST</em> appropriate?',
+  options:[
+    '"You have so much to live for — think about your family."',
+    '"Are you having thoughts of killing yourself right now?"',
+    '"Let\'s talk about something more positive until the psychiatrist arrives."',
+    '"I understand. Many people feel this way after a hospitalization."'
+  ],
+  answer:1,
+  why:"Asking directly and specifically about suicidal thoughts is the standard of care. It does not plant the idea; it opens the conversation, communicates that the topic is safe to discuss, and produces the information needed to determine the level of observation and safety measures required.",
+  not:{
+    A:"Offering reasons to live minimizes the patient's experience and often ends disclosure.",
+    C:"Redirecting away from the statement signals that the topic is unwelcome and forfeits the chance to assess risk.",
+    D:"Normalizing the feeling without assessing risk dismisses a direct warning sign."
+  },
+  key:"Ask directly. Then maintain continuous observation and a safe environment while the evaluation is arranged."
+},
+{
+  domain:"beh", code:"I.D.3.f", topic:"Post-intensive care syndrome",
+  stem:"A patient's spouse asks why the ICU team insists on daily sedation interruption, early mobility, and keeping a diary of the ICU stay. The nurse explains that these practices are used primarily to reduce the risk of post-intensive care syndrome. Which description of PICS is accurate?",
+  options:[
+    "a delirium subtype occurring only during the ICU admission",
+    "new or worsening impairment in physical, cognitive, or mental health persisting after critical illness",
+    "muscle weakness caused by prolonged neuromuscular blockade alone",
+    "a form of PTSD that affects only the patient, not family members"
+  ],
+  answer:1,
+  why:"PICS refers to new or worsened impairment across three domains — physical function, cognition, and mental health — that persists beyond the ICU stay and can last months to years. The parallel term PICS-F describes the same burden in family members.",
+  not:{
+    A:"PICS is defined by what persists after the ICU, and delirium is a risk factor for it rather than a synonym.",
+    C:"Physical weakness is only one of the three domains, and its causes extend well beyond neuromuscular blockade.",
+    D:"Family members are explicitly included through PICS-F, which most often manifests as anxiety, depression, and complicated grief."
+  },
+  key:"Three domains: physical, cognitive, mental health. The ABCDEF bundle is the prevention strategy."
+},
+{
+  domain:"beh", code:"I.D.3.g", topic:"PTSD",
+  stem:'Which factor during a patient\'s ICU stay is <em class="emph">MOST</em> strongly associated with the later development of post-traumatic stress disorder?',
+  options:[
+    "length of stay greater than seven days",
+    "delusional and frightening memories formed during deep sedation",
+    "the presence of an arterial line and central venous catheter",
+    "receiving physical therapy on the second ICU day"
+  ],
+  answer:1,
+  why:"Delusional memories — hallucinations, nightmares, and paranoid recollections formed during deep sedation and delirium — are among the strongest predictors of post-ICU PTSD, and benzodiazepine exposure increases their frequency. ICU diaries help by giving patients an accurate factual narrative to replace those memories.",
+  not:{
+    A:"Length of stay alone is a weak predictor; the quality of the experience and the memories formed matter more.",
+    C:"Invasive lines are near-universal in critical care and are not independently predictive.",
+    D:"Early mobility is protective and is part of the bundle intended to prevent these outcomes."
+  },
+  key:"Lighter sedation, delirium prevention, and ICU diaries all target the same mechanism: real memories instead of delusional ones."
+},
+{
+  domain:"beh", code:"I.D.3.d", topic:"Medical non-adherence",
+  stem:'A patient with heart failure is admitted for the third time in six months with volume overload. The patient states, "I stop the water pill on days I have to work — I can\'t be running to the bathroom on the job." Which nursing response is <em class="emph">MOST</em> appropriate?',
+  options:[
+    '"Skipping the diuretic is what keeps bringing you back here. It has to be taken every day."',
+    '"Tell me more about your work schedule so we can look at the timing of your dose with the provider."',
+    '"I\'ll ask the provider to switch you to a medication with fewer side effects."',
+    '"Let\'s go over how heart failure causes fluid to build up in your lungs."'
+  ],
+  answer:1,
+  why:"The patient has already named a concrete, practical barrier. Exploring it without judgment and then partnering to adapt the regimen — for example, adjusting dose timing around the work schedule — addresses the actual obstacle and is the approach most likely to change behavior.",
+  not:{
+    A:"Correcting and instructing the patient increases defensiveness and does nothing about the barrier that caused the omission.",
+    C:"Changing the drug jumps to a solution before the problem is understood, and the timing, not the drug, is the issue.",
+    D:"More pathophysiology teaching assumes a knowledge deficit. This patient understands the medication and is making a deliberate trade-off."
+  },
+  key:"Non-adherence is usually a barrier, not ignorance. Find the barrier before you re-teach."
+}
+];
+
+/* ---------------- state ---------------- */
+const state = { i:0, picks:new Array(QUESTIONS.length).fill(null), done:false };
+const LETTERS = ["A","B","C","D"];
+const DOMAIN_NAME = { msk:"Musculoskeletal", beh:"Behavioral / Psychosocial" };
+
+const stage = document.getElementById("stage");
+const ticksEl = document.getElementById("ticks");
+const legendL = document.getElementById("legendLeft");
+const legendR = document.getElementById("legendRight");
+
+/* ---------------- ticks ---------------- */
+QUESTIONS.forEach((q,idx)=>{
+  const b = document.createElement("button");
+  b.className = "tick";
+  b.type = "button";
+  b.setAttribute("aria-label","Go to item "+(idx+1));
+  b.addEventListener("click",()=>{ state.done=false; state.i=idx; render(); });
+  ticksEl.appendChild(b);
+});
+
+function paintTicks(){
+  [...ticksEl.children].forEach((b,idx)=>{
+    const p = state.picks[idx];
+    let s = "";
+    if(p!==null) s = (p===QUESTIONS[idx].answer) ? "right" : "wrong";
+    if(idx===state.i && !state.done) s = "current";
+    if(s) b.dataset.state = s; else delete b.dataset.state;
+  });
+  const answered = state.picks.filter(p=>p!==null).length;
+  legendL.textContent = state.done ? "Results" : "Item "+(state.i+1)+" of "+QUESTIONS.length;
+  legendR.textContent = answered+" answered";
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  if(state.done){ renderResults(); paintTicks(); window.scrollTo({top:0,behavior:"instant"}); return; }
+  const q = QUESTIONS[state.i];
+  const pick = state.picks[state.i];
+  const locked = pick !== null;
+
+  let html = '<article class="card">';
+  html += '<div class="card-head">';
+  html += '<span class="qnum">ITEM '+String(state.i+1).padStart(2,"0")+'</span>';
+  html += '<span class="code">'+q.code+'</span>';
+  html += '<span class="topic">'+q.topic+'</span>';
+  html += '</div>';
+
+  html += '<p class="stem">'+q.stem+'</p>';
+  if(q.vitals){
+    html += '<div class="vitals">';
+    q.vitals.forEach(v=>{ html += '<div><span>'+v[0]+'</span><span>'+v[1]+'</span></div>'; });
+    html += '</div>';
+  }
+  if(q.stemAfter) html += '<p class="stem">'+q.stemAfter+'</p>';
+
+  html += '<div class="options">';
+  q.options.forEach((o,oi)=>{
+    let mark = "", glyph = "";
+    if(locked){
+      if(oi===q.answer){ mark = "right"; glyph = "CORRECT"; }
+      else if(oi===pick){ mark = "wrong"; glyph = "CHOSEN"; }
+    }
+    html += '<button class="opt" type="button" data-oi="'+oi+'"'+(locked?" disabled":"")+
+            (mark?' data-mark="'+mark+'"':"")+'>'+
+            '<span class="opt-letter">'+LETTERS[oi]+'</span>'+
+            '<span class="opt-text">'+o+'</span>'+
+            (glyph?'<span class="opt-mark">'+glyph+'</span>':"")+
+            '</button>';
+  });
+  html += '</div>';
+
+  if(locked){
+    const right = pick===q.answer;
+    html += '<div class="rationale">';
+    html += '<p class="verdict" data-v="'+(right?"right":"wrong")+'">'+
+            (right?"Correct":"Incorrect")+' — the answer is '+LETTERS[q.answer]+'</p>';
+    html += '<h4>Why '+LETTERS[q.answer]+' is right</h4><p>'+q.why+'</p>';
+    html += '<h4>Why the others fall short</h4><ul class="why-not">';
+    Object.keys(q.not).forEach(k=>{
+      html += '<li><b>'+k+'</b><span>'+q.not[k]+'</span></li>';
+    });
+    html += '</ul>';
+    html += '<div class="takeaway"><b>Exam takeaway</b>'+q.key+'</div>';
+    html += '</div>';
+  }
+
+  html += '<div class="nav">';
+  html += '<button class="btn ghost" id="prev" type="button"'+(state.i===0?" disabled":"")+'>Previous</button>';
+  const last = state.i===QUESTIONS.length-1;
+  html += '<button class="btn" id="next" type="button"'+(locked?"":" disabled")+'>'+(last?"See results":"Next item")+'</button>';
+  html += '<span class="nav-hint">Press A–D to answer · Enter to continue</span>';
+  html += '</div>';
+  html += '</article>';
+
+  stage.innerHTML = html;
+
+  stage.querySelectorAll(".opt").forEach(btn=>{
+    btn.addEventListener("click",()=>choose(parseInt(btn.dataset.oi,10)));
+  });
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  if(prev) prev.addEventListener("click",()=>{ state.i--; render(); });
+  if(next) next.addEventListener("click",advance);
+
+  paintTicks();
+}
+
+function choose(oi){
+  if(state.picks[state.i]!==null) return;
+  state.picks[state.i] = oi;
+  render();
+}
+
+function advance(){
+  if(state.picks[state.i]===null) return;
+  if(state.i === QUESTIONS.length-1){ state.done = true; }
+  else { state.i++; }
+  render();
+}
+
+/* ---------------- results ---------------- */
+function renderResults(){
+  const total = QUESTIONS.length;
+  const correct = QUESTIONS.reduce((n,q,idx)=>n+(state.picks[idx]===q.answer?1:0),0);
+  const pct = Math.round(correct/total*100);
+
+  const byDomain = {};
+  QUESTIONS.forEach((q,idx)=>{
+    const d = byDomain[q.domain] || (byDomain[q.domain]={n:0,c:0});
+    d.n++; if(state.picks[idx]===q.answer) d.c++;
+  });
+
+  const byTopic = {};
+  QUESTIONS.forEach((q,idx)=>{
+    const t = byTopic[q.topic] || (byTopic[q.topic]={n:0,c:0,code:q.code});
+    t.n++; if(state.picks[idx]===q.answer) t.c++;
+  });
+
+  let html = '<section class="results">';
+  html += '<p class="eyebrow">Practice set complete</p>';
+  html += '<div class="score-big">'+correct+'<span style="font-size:26px;color:var(--muted)">/'+total+'</span></div>';
+  html += '<p class="score-sub">'+pct+'% correct across blueprint section I.D</p>';
+
+  html += '<div class="breakdown"><h4 style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600">By content area</h4>';
+  Object.keys(byDomain).forEach(d=>{
+    const o = byDomain[d], p = Math.round(o.c/o.n*100);
+    html += '<div class="bd-row"><div class="bd-label">'+DOMAIN_NAME[d]+
+            '<small>'+(d==="msk"?"I.D.1":"I.D.3")+'</small></div>'+
+            '<div class="bar"><i style="width:'+p+'%"></i></div>'+
+            '<div class="bd-score">'+o.c+'/'+o.n+'</div></div>';
+  });
+  html += '</div>';
+
+  html += '<div class="breakdown" style="margin-top:20px"><h4 style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600">By blueprint topic</h4>';
+  Object.keys(byTopic).forEach(t=>{
+    const o = byTopic[t], p = Math.round(o.c/o.n*100);
+    html += '<div class="bd-row"><div class="bd-label">'+t+'<small>'+o.code+'</small></div>'+
+            '<div class="bar"><i style="width:'+p+'%"></i></div>'+
+            '<div class="bd-score">'+o.c+'/'+o.n+'</div></div>';
+  });
+  html += '</div>';
+
+  const missed = QUESTIONS.map((q,idx)=>({q,idx})).filter(o=>state.picks[o.idx]!==o.q.answer);
+  html += '<div class="missed"><h4 style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;font-weight:600">'+
+          (missed.length? "Items to review" : "Nothing missed")+'</h4>';
+  if(missed.length){
+    missed.forEach(o=>{
+      html += '<button type="button" data-jump="'+o.idx+'"><span>'+String(o.idx+1).padStart(2,"0")+'</span>'+o.q.topic+' — '+o.q.code+'</button>';
+    });
+  } else {
+    html += '<p style="font-size:14.5px;color:var(--muted);margin:8px 0 0">Every item correct. Move on to the Neurological items in I.D.2, which carry the largest share of this section.</p>';
+  }
+  html += '</div>';
+
+  html += '<p class="note">Scores on a 20-item set are noisy — one or two items swing the percentage by 10 points. Use the topic breakdown to decide what to restudy, not the overall number. AACN sets the real passing point through a criterion-referenced modified-Angoff process rather than a fixed percentage.</p>';
+
+  html += '<div class="nav"><button class="btn ghost" id="review" type="button">Review all items</button>'+
+          '<button class="btn" id="restart" type="button">Start over</button></div>';
+  html += '</section>';
+
+  stage.innerHTML = html;
+
+  stage.querySelectorAll("[data-jump]").forEach(b=>{
+    b.addEventListener("click",()=>{ state.done=false; state.i=parseInt(b.dataset.jump,10); render(); });
+  });
+  document.getElementById("review").addEventListener("click",()=>{ state.done=false; state.i=0; render(); });
+  document.getElementById("restart").addEventListener("click",()=>{
+    state.picks = new Array(QUESTIONS.length).fill(null);
+    state.i = 0; state.done = false; render();
+  });
+}
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown",e=>{
+  if(state.done) return;
+  const k = e.key.toLowerCase();
+  const map = {a:0,b:1,c:2,d:3,1:0,2:1,3:2,4:3};
+  if(k in map){ choose(map[k]); return; }
+  if(e.key==="Enter"){ e.preventDefault(); advance(); return; }
+  if(e.key==="ArrowLeft" && state.i>0){ state.i--; render(); }
+  if(e.key==="ArrowRight" && state.picks[state.i]!==null){ advance(); }
+});
+
+render();
+</script>
+
+<footer class="icu-ftr tb-ftr">
+  <div class="icu-ftr-in" data-icu-footer>
+    <div class="tb-about">
+      <p><b>About this set.</b> Original practice questions written for ICU Training and mapped to the published Adult CCRN test plan (I.D Musculoskeletal, Neurological &amp; Behavioral). They are not taken from the CCRN exam, exam recall, a question bank or a review book.</p>
+      <p>Answers reflect commonly cited critical care guidelines; follow your institution's protocols. <a href="index.html#src-msk-behavioral">References for this set</a> · <a href="index.html">All practice sets</a></p>
+    </div>
+    <div data-icu-feedback-slot></div>
+  </div>
+</footer>
+<script>window.TB_PAGE = {"name":"msk-behavioral","title":"CCRN Musculoskeletal & Behavioral Practice Questions","area":"I.D Musculoskeletal, Neurological & Behavioral","area_id":"msk-neuro-behavioral","results":"section.results","drop":[".missed",".note",".nav"]};</script>
+<script src="../assets/site/curriculum.js"></script>
+<script src="../assets/site/site.js"></script>
+<script src="../assets/testbank/testbank.js"></script>
+</body>
+</html>

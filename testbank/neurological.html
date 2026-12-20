@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCRN Neurological Practice Questions (30) · Test bank · ICU Training</title>
+<meta name="description" content="30 free Adult CCRN neuro practice questions with rationales: stroke, ICP, seizures and subarachnoid hemorrhage.">
+<link rel="canonical" href="https://icutraining.org/testbank/neurological.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ICU Training">
+<meta property="og:title" content="CCRN Neurological Practice Questions (30)">
+<meta property="og:description" content="30 free Adult CCRN neuro practice questions with rationales: stroke, ICP, seizures and subarachnoid hemorrhage. Free practice for ICU nurses.">
+<meta property="og:url" content="https://icutraining.org/testbank/neurological.html">
+<meta property="og:image" content="https://icutraining.org/assets/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ICU Training: free interactive Adult CCRN review for ICU nurses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site/site.css">
+<link rel="stylesheet" href="../assets/testbank/testbank.css">
+
+<style>
+:root{
+  --bg:#070d18;
+  --panel:#0d1626;
+  --panel-2:#111e33;
+  --line:#1e3050;
+  --line-soft:#182742;
+  --ink:#e4ecf6;
+  --ink-dim:#93a6c0;
+  --ink-faint:#63799a;
+  --trace:#5ee0d0;
+  --trace-dim:#2b6b68;
+  --good:#5ce1a6;
+  --bad:#ff7a85;
+  --warn:#ffc25c;
+  --accent:#8ea2ff;
+  --radius:10px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #10203a 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:64px;
+}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+
+/* ---------- header ---------- */
+header.bar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(7,13,24,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.bar-inner{max-width:900px;margin:0 auto;padding:10px 16px}
+.bar-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--trace);
+}
+.brand b{color:var(--ink);font-weight:600}
+.bar-stats{margin-left:auto;display:flex;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--ink-dim)}
+.bar-stats span b{color:var(--ink);font-weight:600}
+
+/* ---------- EEG strip ---------- */
+.strip{
+  display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin-top:9px;
+  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+  padding:5px 0;
+}
+.cell{
+  position:relative;background:none;border:0;padding:0;cursor:pointer;
+  height:26px;border-radius:3px;overflow:hidden;
+}
+.cell svg{display:block;width:100%;height:100%}
+.cell polyline{fill:none;stroke:var(--trace-dim);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.cell.answered polyline{stroke:var(--accent)}
+.cell.correct polyline{stroke:var(--good)}
+.cell.wrong polyline{stroke:var(--bad)}
+.cell.current{background:rgba(94,224,208,.13);box-shadow:inset 0 0 0 1px var(--trace)}
+.cell:focus-visible{outline:2px solid var(--trace);outline-offset:1px}
+.cell .num{
+  position:absolute;left:0;right:0;bottom:0;text-align:center;
+  font-family:var(--mono);font-size:8px;color:var(--ink-faint);line-height:1;
+}
+@media (max-width:640px){
+  .strip{grid-template-columns:repeat(15,1fr)}
+  .cell{height:22px}
+  .cell .num{display:none}
+}
+
+/* ---------- generic ---------- */
+.card{
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;margin-top:18px;
+}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 10px}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--trace);margin:0 0 8px;
+}
+p.lead{color:var(--ink-dim);margin:0 0 14px}
+ul.plain{margin:0;padding-left:18px;color:var(--ink-dim)}
+ul.plain li{margin:3px 0}
+.rule{height:1px;background:var(--line-soft);margin:16px 0}
+
+.btn{
+  font:inherit;font-weight:600;cursor:pointer;
+  background:var(--trace);color:#04211f;border:1px solid var(--trace);
+  padding:11px 20px;border-radius:8px;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.35;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--trace);color:var(--trace)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+
+.toggle{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.toggle button{
+  font:inherit;font-size:13px;cursor:pointer;background:transparent;color:var(--ink-dim);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+}
+.toggle button[aria-pressed="true"]{border-color:var(--trace);color:var(--trace);background:rgba(94,224,208,.08)}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- question ---------- */
+.qmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tag{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-dim);
+}
+.tag.area{border-color:var(--trace-dim);color:var(--trace)}
+.qnum{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin-left:auto}
+.stem{font-size:17px;line-height:1.6;margin:0 0 18px}
+.stem em{color:var(--warn);font-style:normal;font-weight:700}
+
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  font:inherit;color:var(--ink);cursor:pointer;
+  background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:9px;
+  padding:13px 14px;transition:border-color .12s,background .12s;
+}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(142,162,255,.06)}
+.opt:disabled{cursor:default}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt .ltr{
+  flex:0 0 26px;height:26px;border-radius:6px;border:1px solid var(--line);
+  display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);
+}
+.opt .txt{flex:1}
+.opt.picked{border-color:var(--accent)}
+.opt.picked .ltr{border-color:var(--accent);color:var(--accent)}
+.opt.is-correct{border-color:var(--good);background:rgba(92,225,166,.09)}
+.opt.is-correct .ltr{border-color:var(--good);color:var(--good);background:rgba(92,225,166,.12)}
+.opt.is-wrong{border-color:var(--bad);background:rgba(255,122,133,.08)}
+.opt.is-wrong .ltr{border-color:var(--bad);color:var(--bad);background:rgba(255,122,133,.12)}
+.opt .why{
+  display:block;margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--ink-dim);
+  border-left:2px solid var(--line);padding-left:10px;
+}
+.opt.is-correct .why{border-left-color:var(--good)}
+.opt.is-wrong .why{border-left-color:var(--bad)}
+
+.verdict{
+  margin-top:16px;border-radius:9px;padding:14px 16px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+}
+.verdict .vhead{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;
+}
+.verdict.ok{border-color:var(--good)}
+.verdict.ok .vhead{color:var(--good)}
+.verdict.no{border-color:var(--bad)}
+.verdict.no .vhead{color:var(--bad)}
+.verdict p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.verdict .code{
+  display:block;margin-top:9px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+}
+
+.nav{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.hint{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-left:auto}
+@media (max-width:640px){.hint{display:none}}
+
+/* ---------- results ---------- */
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score .big{font-family:var(--mono);font-size:52px;font-weight:700;line-height:1;color:var(--trace)}
+.score .of{font-family:var(--mono);font-size:15px;color:var(--ink-dim)}
+.verdictline{font-size:15px;color:var(--ink-dim);margin-top:8px}
+.areas{margin-top:8px}
+.arow{margin:12px 0}
+.arow .top{display:flex;gap:10px;font-size:14px;align-items:baseline}
+.arow .top .n{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--ink-dim)}
+.meter{height:7px;background:var(--line-soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--trace);border-radius:4px}
+.meter i.low{background:var(--bad)}
+.meter i.mid{background:var(--warn)}
+.missed{margin-top:6px;display:flex;flex-direction:column;gap:7px}
+.missed button{
+  font:inherit;font-size:14px;text-align:left;cursor:pointer;color:var(--ink);
+  background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+}
+.missed button:hover{border-color:var(--bad)}
+.missed button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.missed .mn{font-family:var(--mono);font-size:11.5px;color:var(--bad);margin-right:8px}
+
+footer.foot{
+  max-width:900px;margin:26px auto 0;padding:0 16px;
+  font-size:12px;color:var(--ink-faint);line-height:1.6;
+}
+.hidden{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <div class="bar-inner">
+    <div class="bar-top">
+      <div class="brand"><b>Adult CCRN</b> &nbsp;/&nbsp; Neurological &mdash; Blueprint I.D.2</div>
+      <div class="bar-stats">
+        <span>ANS <b id="stAns">0</b>/30</span>
+        <span id="stScoreWrap" class="hidden">CORRECT <b id="stScore">0</b></span>
+        <span>TIME <b id="stTime">00:00</b></span>
+      </div>
+    </div>
+    <div class="strip" id="strip" role="tablist" aria-label="Question navigator"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- START -->
+  <section id="startView" class="card">
+    <p class="kicker">Practice test &middot; 30 items</p>
+    <h1>Neurological: ICU nursing interventions</h1>
+    <p class="lead">Built from the AACN Adult CCRN test plan, section I.D.2 (Musculoskeletal, Neurological, Behavioral/Psychosocial &mdash; 18% of the exam) and the Neurological testable nursing actions. Every item is written as a bedside decision: what the critical care nurse does, and in what order.</p>
+
+    <div class="rule"></div>
+    <h2>Content areas</h2>
+    <ul class="plain" id="areaList"></ul>
+
+    <div class="rule"></div>
+    <h2>How you want to run it</h2>
+    <div class="toggle" role="group" aria-label="Feedback mode">
+      <button type="button" id="mStudy" aria-pressed="true">Study mode &mdash; rationale after each answer</button>
+      <button type="button" id="mExam" aria-pressed="false">Exam mode &mdash; rationale at the end</button>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn" id="startBtn">Start the test</button>
+      <span class="hint">Keys: A&ndash;D to answer &middot; Enter or &rarr; to advance &middot; &larr; to go back</span>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section id="quizView" class="card hidden" aria-live="polite"></section>
+
+  <!-- RESULTS -->
+  <section id="resultView" class="card hidden"></section>
+
+</main>
+
+<footer class="foot">
+  Independent study aid. Not affiliated with, endorsed by, or containing content from the AACN Certification Corporation exam. Item topics are mapped to the publicly published Adult CCRN test plan. Clinical content reflects commonly cited critical care references and does not replace your institution&rsquo;s protocols or a provider&rsquo;s orders.
+</footer>
+
+<script id="qdata" type="application/json">[
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "EVD management",
+  "code": "I.D.2.o Traumatic brain injury; nursing action \u2014 neurologic monitoring devices and drains",
+  "stem": "A patient with a severe traumatic brain injury has an external ventricular drain (EVD) leveled at the tragus with the head of bed at 30 degrees. To assist with a procedure, the nurse raises the head of bed to 45 degrees. Which action should the nurse take NEXT?",
+  "options": [
+    {"t": "Record the intracranial pressure currently displayed on the monitor before making any other adjustment.", "r": "The displayed value is being measured against a transducer that is no longer at the anatomic zero reference, so it is not a valid ICP. Charting it propagates an error and may trigger unnecessary treatment.", "c": false},
+    {"t": "Lower the drip chamber by an amount equal to the change in bed height.", "r": "Drip chamber height is prescribed relative to the anatomic zero reference, not to the bed frame. Moving it independently changes the drainage pressure and risks overdrainage.", "c": false},
+    {"t": "Re-level the transducer and drainage system to the external auditory meatus at the new position, then reassess.", "r": "Correct. The zero reference for both ICP measurement and CSF drainage is the foramen of Monro, approximated externally at the tragus or external auditory meatus. Any change in head-of-bed angle moves that landmark, so the system must be re-leveled before readings or drainage are valid.", "c": true},
+    {"t": "Flush the ventricular catheter to confirm patency at the new height.", "r": "EVDs are not flushed by the bedside nurse without a specific order and strict sterile technique. Flushing can raise ICP acutely and is a route for ventriculitis.", "c": false}
+  ],
+  "explain": "Leveling is the single most common source of EVD error. A transducer left low reads a falsely high ICP and, if the system is open, drains excessive CSF; a transducer left high reads falsely low and underdrains. Re-level to the tragus every time the bed angle or patient position changes, at the start of every shift, and any time the values do not fit the clinical picture."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "CPP optimization",
+  "code": "I.D.2.o Traumatic brain injury; nursing action \u2014 neurologic monitoring devices and drains",
+  "stem": "A patient 2 days after a traumatic brain injury has an ICP of 26 mm Hg and a MAP of 72 mm Hg. The nurse observes that the head is turned to the right and the rigid cervical collar is fitting snugly against the neck. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Return the head to a midline neutral position and verify that the cervical collar is not compressing the jugular veins.", "r": "Correct. The cerebral perfusion pressure is 46 mm Hg, well below the 60 to 70 mm Hg target. Head rotation and a tight collar obstruct jugular venous outflow, raising cerebral blood volume and ICP. Restoring midline alignment and relieving external neck compression are immediate, no-cost interventions that often drop ICP within minutes.", "c": true},
+    {"t": "Administer the as-needed mannitol dose before repositioning the patient.", "r": "Hyperosmolar therapy is appropriate for sustained intracranial hypertension, but giving it before correcting a mechanical cause of venous obstruction treats the number rather than the problem and exposes the patient to volume and electrolyte shifts.", "c": false},
+    {"t": "Increase the ventilator rate to bring the PaCO2 to 25 mm Hg.", "r": "Aggressive hyperventilation causes vasoconstriction severe enough to produce ischemia. Brief, mild hyperventilation to a PaCO2 of 30 to 35 mm Hg is reserved as a temporizing bridge for signs of herniation, not routine ICP control.", "c": false},
+    {"t": "Lower the head of bed flat to raise the mean arterial pressure.", "r": "Lying flat impairs venous drainage and typically raises ICP more than it raises MAP, so CPP usually worsens. Thirty degrees with the head midline is the standard position.", "c": false}
+  ],
+  "explain": "CPP equals MAP minus ICP; here 72 minus 26 equals 46 mm Hg. Before escalating to drugs, work the mechanical checklist: head midline, head of bed at 30 degrees, collar and tracheostomy ties loose, no hip flexion beyond 90 degrees, pain and agitation treated, ventilator not fighting the patient, and fever controlled. Then reassess ICP and escalate if it remains above 22 mm Hg."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "ICP waveform interpretation",
+  "code": "I.D.2.o Traumatic brain injury; nursing action \u2014 neurologic monitoring devices and drains",
+  "stem": "The nurse notes that a patient with an intraparenchymal ICP monitor now has a waveform in which the P2 component is taller than P1. Baseline ICP is 19 mm Hg and it climbs to 32 mm Hg with suctioning and turning, returning to baseline only slowly. Which nursing action is MOST appropriate?",
+  "options": [
+    {"t": "Recognize the P2 elevation as an expected finding and continue the routine care schedule.", "r": "A P2 that exceeds P1 signals reduced intracranial compliance and is never a normal finding. It warns that small additional volumes will now produce large pressure increases.", "c": false},
+    {"t": "Cluster bathing, turning, and suctioning into a single block so the patient has longer undisturbed rest periods.", "r": "This is the classic trap. Clustering care in a poorly compliant brain stacks stimuli and produces sustained intracranial hypertension. Longer rest afterward does not undo the ischemic time.", "c": false},
+    {"t": "Increase the frequency of endotracheal suctioning to prevent carbon dioxide retention.", "r": "Suctioning is a potent ICP stimulus. It should be limited to clinical indication, preceded by preoxygenation and sedation, and kept to two passes of about 10 seconds each.", "c": false},
+    {"t": "Space nursing activities apart and limit noxious stimuli, allowing ICP to return to baseline between interventions.", "r": "Correct. With reduced compliance, the nursing priority is to reduce the volume and frequency of pressure-generating stimuli. Separate interventions, pre-treat with sedation or analgesia as ordered, and allow ICP to return to baseline before the next activity.", "c": true}
+  ],
+  "explain": "The normal ICP waveform descends in amplitude: P1 (percussion) is tallest, then P2 (tidal), then P3 (dicrotic). When P2 rises above P1, the brain has exhausted its compensatory reserve and sits on the steep part of the volume-pressure curve. Nursing care changes accordingly: spread activities out, minimize noxious stimulation, and escalate to the provider when ICP fails to return to baseline within a few minutes."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "Herniation syndrome",
+  "code": "I.D.2.o Traumatic brain injury; I.D.2.m Space-occupying lesions",
+  "stem": "A patient with a large subdural hematoma has a blood pressure of 198/62 mm Hg, a heart rate of 44/min, an irregular respiratory pattern, and a newly dilated, nonreactive left pupil. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Administer the as-needed antihypertensive to bring the systolic pressure down.", "r": "The hypertension is a compensatory response attempting to maintain cerebral perfusion against a rising ICP. Lowering it pharmacologically can drop CPP and worsen ischemia.", "c": false},
+    {"t": "Notify the provider immediately and prepare for emergent hyperosmolar therapy and imaging.", "r": "Correct. Cushing triad with a new fixed, dilated pupil is uncal herniation until proven otherwise. This is a time-critical emergency requiring immediate provider notification, hyperosmolar therapy, brief controlled hyperventilation if directed, and emergent imaging or surgical decompression.", "c": true},
+    {"t": "Document the findings and repeat the neurologic assessment in 30 minutes.", "r": "Herniation progresses over minutes. A 30-minute reassessment interval in this situation is a failure to rescue.", "c": false},
+    {"t": "Place the bed flat to improve cerebral perfusion pressure.", "r": "Flat positioning impedes cerebral venous outflow and raises ICP further. Keep the head of bed at 30 degrees with the head midline.", "c": false}
+  ],
+  "explain": "Cushing triad is hypertension with a widening pulse pressure, bradycardia, and irregular or depressed respirations. It is a late sign of critically elevated ICP. Combined with an ipsilateral blown pupil from third cranial nerve compression and contralateral weakness, it indicates uncal herniation. The nursing action is immediate escalation with simultaneous ICP-lowering measures, not treatment of the individual vital signs."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "Hyperosmolar therapy",
+  "code": "I.D.2.o Traumatic brain injury; nursing action \u2014 medications, safe administration",
+  "stem": "For a patient with impending herniation, the provider orders 30 mL of 23.4% sodium chloride. The patient has an 18-gauge peripheral IV in the forearm and a triple-lumen central catheter confirmed by chest radiograph. Which action is MOST appropriate before administering the dose?",
+  "options": [
+    {"t": "Confirm central venous access and verify catheter tip placement and patency before administering.", "r": "Correct. Concentrated saline of 23.4% has an osmolarity near 8000 mOsm/L and requires central venous administration. Extravasation causes severe tissue necrosis. Confirming placement and patency is the required safety step.", "c": true},
+    {"t": "Administer through the 18-gauge peripheral IV because the total volume is small.", "r": "Volume is irrelevant. It is the osmolarity that injures the vein. Peripheral administration of 23.4% saline risks phlebitis, thrombosis, and tissue necrosis.", "c": false},
+    {"t": "Dilute the dose in sterile water to reduce the osmolarity before infusing.", "r": "Diluting the ordered dose changes the sodium delivered and defeats the purpose of the therapy. Sterile water is also never given as a diluent for direct infusion because it causes hemolysis.", "c": false},
+    {"t": "Withhold the dose until the serum sodium falls below 130 mEq/L.", "r": "Hypertonic saline is given to raise serum sodium and pull water from cerebral tissue. Waiting for hyponatremia inverts the logic and delays a life-saving intervention.", "c": false}
+  ],
+  "explain": "Hyperosmolar therapy is either mannitol or hypertonic saline. Mannitol requires monitoring of serum osmolality and osmol gap, adequate volume status, and attention to the osmotic diuresis that follows. Hypertonic saline in high concentrations requires central access, frequent sodium checks, and awareness that rapid overcorrection carries risk. In both cases the nurse tracks serial sodium, osmolality, renal function, and the neurologic exam response."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "Intrahospital transport with an EVD",
+  "code": "Nursing action \u2014 intrahospital transport; neurologic monitoring devices and drains",
+  "stem": "A patient with an external ventricular drain set to drain at 15 cm H2O above the tragus must be transported to the CT scanner. Which action should the nurse take when preparing for the move?",
+  "options": [
+    {"t": "Leave the drain open to drainage throughout transport so that ICP does not rise during the move.", "r": "An open system during transport is uncontrolled drainage. Every change in patient height relative to the collection chamber alters the drainage gradient and can cause rapid overdrainage, upward herniation, or subdural hemorrhage.", "c": false},
+    {"t": "Lower the drip chamber by 10 cm during the move to compensate for the transfer.", "r": "This deliberately increases the drainage gradient and would accelerate CSF loss. Chamber height is only changed on a provider order.", "c": false},
+    {"t": "Disconnect the drainage tubing at the stopcock and cap the ventricular catheter.", "r": "Breaking the closed system is a direct route to ventriculitis and is not an acceptable substitute for clamping.", "c": false},
+    {"t": "Clamp the drain before moving the patient, then re-level the system and unclamp after arrival.", "r": "Correct. Clamping before any move or transfer prevents uncontrolled drainage while the reference point is changing. Once the patient is settled, the transducer and drip chamber are re-leveled to the tragus and the drain reopened per order, with the neurologic exam and ICP reassessed.", "c": true}
+  ],
+  "explain": "Clamp the EVD before any position change: transport, transfers between bed and stretcher, sitting the patient up, and turning. The one caution is time. Prolonged clamping in a patient dependent on drainage can allow ICP to climb, so the nurse monitors the ICP waveform during the clamped period when a monitoring channel is available and reopens the drain as soon as the patient is repositioned and re-leveled."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "Decompressive craniectomy",
+  "code": "I.D.2.j Neurosurgery; nursing action \u2014 neurosurgical procedures",
+  "stem": "A patient returns from a left decompressive craniectomy with the bone flap removed. Which nursing intervention is MOST appropriate?",
+  "options": [
+    {"t": "Position the patient on the left side to promote dependent drainage from the surgical bed.", "r": "Lying on the craniectomy defect places direct pressure on unprotected brain tissue and can cause herniation through the defect or injury to the swollen cortex.", "c": false},
+    {"t": "Apply a firm pressure dressing over the cranial defect.", "r": "Compression over an unprotected craniectomy site raises local pressure on the brain. Dressings are applied without compressive force.", "c": false},
+    {"t": "Avoid positioning the patient on the craniectomy side and apply the protective helmet before out-of-bed activity.", "r": "Correct. With the bone flap absent, the brain has no rigid protection. The care plan includes clear signage at the bedside, no positioning on the defect, helmet use for any out-of-bed activity, and assessment of the flap site for bulging or sinking with position and ICP changes.", "c": true},
+    {"t": "Maintain the bed flat for the first 24 hours after surgery.", "r": "Head of bed elevation of about 30 degrees with the head midline supports venous drainage. Flat positioning is not indicated and worsens cerebral congestion.", "c": false}
+  ],
+  "explain": "After craniectomy the nurse posts the no bone flap alert, protects the site during all care, and assesses the scalp over the defect: a tense bulging flap suggests rising ICP or hemorrhage, while a sunken site with new neurologic decline suggests overdrainage or the syndrome of the trephined. Both findings warrant provider notification."
+},
+{
+  "area": "ICP, neuromonitoring & neurosurgery",
+  "topic": "CSF leak",
+  "code": "I.D.2.o Traumatic brain injury; I.D.2.j Neurosurgery",
+  "stem": "A patient admitted after a fall has periorbital ecchymosis and clear drainage from the right nostril that forms a central spot with a lighter ring when dropped on a gauze pad. Which nursing action is MOST appropriate?",
+  "options": [
+    {"t": "Elevate the head of bed, place a drip pad beneath the nose, and instruct the patient not to blow the nose, sneeze with the mouth closed, or strain.", "r": "Correct. The halo or ring sign suggests a CSF leak from a basilar skull fracture. Care is aimed at preventing pressure that widens the dural tear and at keeping bacteria out of the subarachnoid space: head of bed elevated, loose drip pad only, no nose blowing, no straining, and stool softeners as needed.", "c": true},
+    {"t": "Insert a nasogastric tube to decompress the stomach.", "r": "Blind nasal instrumentation with a suspected basilar skull fracture risks intracranial placement of the tube. If gastric access is needed, the orogastric route is used.", "c": false},
+    {"t": "Pack the nares with sterile gauze to stop the drainage.", "r": "Packing obstructs egress and can force contaminated material intracranially. A loose external drip pad is used instead, and saturation is monitored and reported.", "c": false},
+    {"t": "Suction the nares every 2 hours to keep the airway clear.", "r": "Nasal suctioning carries the same intracranial risk as nasal tube placement and increases the risk of meningitis.", "c": false}
+  ],
+  "explain": "Suspect a CSF leak with clear or blood-tinged rhinorrhea or otorrhea, a halo sign, a salty taste reported by the patient, or fluid that tests positive for glucose. Nursing priorities are avoiding nasal instrumentation, avoiding Valsalva, keeping the drainage path open but clean, and monitoring for meningitis: fever, headache, nuchal rigidity, and photophobia."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Thrombolysis blood pressure limits",
+  "code": "I.D.2.d Stroke; nursing action \u2014 medications, safe administration",
+  "stem": "A patient who arrived 90 minutes after ischemic stroke symptom onset is being prepared for IV alteplase. Blood pressure is 196/112 mm Hg on two readings 5 minutes apart. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Administer alteplase now, since blood pressure typically falls after reperfusion.", "r": "Giving a thrombolytic above the pretreatment threshold substantially increases the risk of symptomatic intracranial hemorrhage. Blood pressure must be brought under the limit before the bolus.", "c": false},
+    {"t": "Withhold alteplase and administer the prescribed IV labetalol to bring the pressure below 185/110 mm Hg, then proceed.", "r": "Correct. Blood pressure must be under 185/110 mm Hg before thrombolysis and maintained below 180/105 mm Hg for the following 24 hours. Short-acting titratable IV agents such as labetalol or nicardipine are used, with the neurologic exam repeated as pressure falls.", "c": true},
+    {"t": "Withhold all antihypertensives to preserve perfusion to the ischemic penumbra.", "r": "Permissive hypertension applies to patients who are not receiving reperfusion therapy. Once thrombolysis is planned, the bleeding risk drives the target.", "c": false},
+    {"t": "Place the patient flat and recheck the pressure in 30 minutes.", "r": "This wastes treatment time in a therapy where benefit is measured in minutes and does not reliably control blood pressure.", "c": false}
+  ],
+  "explain": "Around thrombolysis the nurse owns the blood pressure. Before the bolus, under 185/110 mm Hg. After the bolus, under 180/105 mm Hg for 24 hours, with pressure and neurologic checks every 15 minutes for 2 hours, every 30 minutes for 6 hours, then hourly. Use short-acting titratable IV agents and keep the patient NPO until a swallow screen is passed."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Post-thrombolysis deterioration",
+  "code": "I.D.2.d Stroke; nursing action \u2014 recognize signs of emergencies",
+  "stem": "Forty minutes into an alteplase infusion, a patient develops a severe headache, vomits, becomes acutely more somnolent, and the blood pressure rises to 214/108 mm Hg. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Stop the alteplase infusion.", "r": "Correct. This presentation is symptomatic intracranial hemorrhage until proven otherwise. Stopping the infusion halts ongoing fibrinolysis and is the immediate action, done at the same time as calling for help. Emergent noncontrast CT, coagulation studies, type and crossmatch, and reversal agents follow.", "c": true},
+    {"t": "Administer the prescribed antiemetic and continue the infusion.", "r": "This treats a symptom of a catastrophic complication and allows the thrombolytic to keep infusing into an actively bleeding brain.", "c": false},
+    {"t": "Send the patient for a stat noncontrast CT and continue the infusion until results return.", "r": "Imaging is essential but the drug is stopped first. Continuing the infusion during transport and scanning extends the bleeding.", "c": false},
+    {"t": "Administer IV labetalol and continue the infusion.", "r": "Blood pressure control is part of management, but the thrombolytic must be stopped before anything else.", "c": false}
+  ],
+  "explain": "The warning signs of post-thrombolysis hemorrhage are new severe headache, acute hypertension, nausea and vomiting, and any decline in level of consciousness or worsening neurologic deficit. Stop the infusion, call the stroke team, obtain emergent imaging, send a CBC, PT, aPTT, and fibrinogen, and anticipate cryoprecipitate or an antifibrinolytic along with neurosurgical consultation."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Permissive hypertension",
+  "code": "I.D.2.d Stroke; nursing action \u2014 evaluate response to interventions",
+  "stem": "A patient with an acute ischemic stroke is not a candidate for thrombolysis or thrombectomy. Blood pressure is 186/98 mm Hg, the patient is asymptomatic from the pressure, and the deficit is stable. Which nursing action is MOST appropriate?",
+  "options": [
+    {"t": "Start a nicardipine infusion titrated to a blood pressure below 140/90 mm Hg.", "r": "Aggressive lowering reduces collateral flow to the ischemic penumbra and can extend the infarct. This target is inappropriate in the acute phase.", "c": false},
+    {"t": "Administer sublingual nifedipine for rapid control.", "r": "Immediate-release nifedipine causes abrupt, unpredictable pressure drops and is not used in acute stroke.", "c": false},
+    {"t": "Continue monitoring and withhold antihypertensives unless the pressure exceeds 220/120 mm Hg or another indication develops.", "r": "Correct. In the patient who receives no reperfusion therapy, elevated pressure supports collateral perfusion of the penumbra. Treatment is generally deferred unless the pressure exceeds roughly 220/120 mm Hg or there is a competing indication such as aortic dissection, acute coronary syndrome, heart failure, or preeclampsia.", "c": true},
+    {"t": "Raise the head of bed to 60 degrees to lower the blood pressure.", "r": "Higher head elevation can reduce cerebral perfusion in a patient dependent on collateral flow. Flat to 30 degrees is typical when there is no ICP or aspiration concern.", "c": false}
+  ],
+  "explain": "The blood pressure rules split cleanly by treatment. No reperfusion therapy means permissive hypertension with a threshold near 220/120 mm Hg. Thrombolysis means under 185/110 mm Hg before and under 180/105 mm Hg for 24 hours after. Intracerebral hemorrhage means careful lowering toward a systolic near 140 mm Hg when the presenting pressure is in the 150 to 220 mm Hg range. Knowing which patient is in front of you determines the answer."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Post-thrombectomy access site",
+  "code": "I.D.2.k Neurovascular abnormalities; nursing action \u2014 neuroendovascular interventions",
+  "stem": "Two hours after a mechanical thrombectomy through a right femoral approach, the nurse finds a firm, enlarging mass at the puncture site. The heart rate is 116/min and blood pressure has fallen from 132/74 to 92/56 mm Hg. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Raise the head of bed to 45 degrees to reduce pressure on the site.", "r": "Raising the head of bed flexes the hip and does nothing to stop arterial bleeding. Hip flexion is also avoided after femoral access.", "c": false},
+    {"t": "Apply an ice pack and reassess in 30 minutes.", "r": "A 30-minute delay in an expanding arterial hematoma with hemodynamic change allows significant blood loss. Ice does not control arterial bleeding.", "c": false},
+    {"t": "Assist the patient to a chair to relieve pressure on the groin.", "r": "Mobilizing a patient with an active access-site bleed and falling blood pressure risks massive hemorrhage and syncope.", "c": false},
+    {"t": "Apply firm manual pressure proximal to the puncture site and call for immediate help.", "r": "Correct. An expanding hematoma with tachycardia and hypotension is active arterial bleeding. Direct manual pressure proximal to the arteriotomy is the immediate intervention while help is summoned, IV fluids are given, the site is marked, and hemoglobin and coagulation studies are sent.", "c": true}
+  ],
+  "explain": "After femoral access the nurse assesses the site and distal pulses on a set schedule, keeps the leg straight with the head of bed low, and watches for both visible hematoma and occult retroperitoneal bleeding. Back or flank pain, unexplained tachycardia and hypotension, and a falling hemoglobin without an obvious external hematoma suggest a retroperitoneal bleed and warrant urgent imaging."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Dysphagia screening",
+  "code": "I.D.2.d Stroke; nursing action \u2014 swallow evaluation",
+  "stem": "A patient admitted 3 hours ago with a left middle cerebral artery infarct is alert and asks for a drink of water. The dysphagia screen has not yet been performed. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Offer small sips of water and watch closely for coughing.", "r": "Silent aspiration occurs without coughing in a large share of stroke patients. An unscreened trial of liquids is not a substitute for a validated screen.", "c": false},
+    {"t": "Keep the patient NPO, including oral medications, until a validated dysphagia screen is passed.", "r": "Correct. Nothing by mouth, including medications, until the patient passes a bedside swallow screen. If the screen is failed or questionable, the patient stays NPO pending a formal speech-language pathology evaluation and an alternative route for medications is arranged.", "c": true},
+    {"t": "Offer ice chips, which are safe for all stroke patients.", "r": "Ice chips melt to thin liquid, the consistency most easily aspirated. They are not automatically safe.", "c": false},
+    {"t": "Crush the oral medications in applesauce to make them easier to swallow.", "r": "Giving anything by mouth before screening carries the same aspiration risk, and thickened textures do not make an unscreened swallow safe.", "c": false}
+  ],
+  "explain": "Dysphagia screening before any oral intake is a core stroke measure because aspiration pneumonia drives morbidity, length of stay, and mortality after stroke. The bedside nurse typically performs the initial validated screen and escalates to speech-language pathology for anyone who fails, who has a decreased level of consciousness, or whose voice becomes wet or breathy during the screen."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Anticoagulation reversal in ICH",
+  "code": "I.D.2.d Stroke, hemorrhagic; nursing action \u2014 medications",
+  "stem": "A patient on long-term warfarin arrives with an intracerebral hemorrhage. The INR is 4.1 and the patient is becoming less responsive. Which intervention should the nurse anticipate FIRST?",
+  "options": [
+    {"t": "Two units of fresh frozen plasma infused over 4 hours.", "r": "Plasma corrects the INR slowly, requires thawing and large volumes, and risks fluid overload. It is a fallback when four-factor concentrate is unavailable.", "c": false},
+    {"t": "Oral vitamin K alone.", "r": "Vitamin K is essential for sustained correction but takes hours to work. Given alone in an expanding intracranial bleed it leaves the patient anticoagulated during the highest-risk window, and the oral route is too slow.", "c": false},
+    {"t": "Four-factor prothrombin complex concentrate together with IV vitamin K.", "r": "Correct. Four-factor PCC reverses warfarin within minutes in a small volume, and IV vitamin K is given at the same time to sustain correction after the concentrate wears off. Hematoma expansion is greatest in the first hours, so speed matters.", "c": true},
+    {"t": "Platelet transfusion.", "r": "Platelets do not reverse warfarin, and routine platelet transfusion in ICH associated with antiplatelet agents has been associated with worse outcomes.", "c": false}
+  ],
+  "explain": "In intracerebral hemorrhage the nurse drives three simultaneous priorities: reverse the coagulopathy immediately, control blood pressure toward a systolic near 140 mm Hg when presenting between 150 and 220 mm Hg, and perform serial neurologic assessments to catch hematoma expansion. Repeat the INR after reversal, watch for thrombotic complications of concentrate, and keep the patient NPO pending a swallow screen."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Nimodipine administration",
+  "code": "I.D.2.k Neurovascular abnormalities; nursing action \u2014 medications",
+  "stem": "On day 4 after an aneurysmal subarachnoid hemorrhage, the scheduled nimodipine 60 mg dose is due. The blood pressure is 92/48 mm Hg and the heart rate is 94/min. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Hold the dose, notify the provider, and discuss dividing it into smaller, more frequent doses.", "r": "Correct. Nimodipine improves neurologic outcome after aneurysmal SAH but causes hypotension that can compromise cerebral perfusion during the vasospasm window. The standard approach is to hold and notify, with the provider frequently ordering 30 mg every 2 hours in place of 60 mg every 4 hours to preserve total daily dose while blunting the pressure drop.", "c": true},
+    {"t": "Administer the full dose as scheduled because nimodipine improves outcomes.", "r": "Giving a full dose into an already low pressure can drop cerebral perfusion at exactly the time the brain is most vulnerable to ischemia.", "c": false},
+    {"t": "Give half the dose and document the reason without notifying the provider.", "r": "Splitting a dose independently is a prescribing decision outside nursing scope. The concept is right, but it requires an order.", "c": false},
+    {"t": "Administer the dose along with a 500 mL fluid bolus to offset the blood pressure effect.", "r": "Adding fluid without an order does not reliably prevent the drop, and it substitutes a workaround for the required provider notification.", "c": false}
+  ],
+  "explain": "Nimodipine is given orally or by enteral tube, never intravenously, since IV administration has caused fatal cardiovascular collapse. It is typically continued for 21 days. The nurse checks blood pressure before every dose, holds and notifies for hypotension, and separates administration from enteral feeds when the label directs."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Delayed cerebral ischemia",
+  "code": "I.D.2.k Neurovascular abnormalities; nursing action \u2014 recognize signs of emergencies",
+  "stem": "On day 7 after an aneurysmal subarachnoid hemorrhage, a patient who had been oriented becomes confused and develops a new left arm drift. Transcranial Doppler velocities have been climbing. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Administer the prescribed diuretic to reduce cerebral edema.", "r": "Diuresis reduces intravascular volume and worsens delayed cerebral ischemia. Euvolemia is the goal in this window.", "c": false},
+    {"t": "Restrict fluids to 1200 mL per day.", "r": "Fluid restriction is contraindicated after subarachnoid hemorrhage. Hypovolemia is a direct trigger for ischemic deficits.", "c": false},
+    {"t": "Start a nicardipine infusion to lower the blood pressure.", "r": "Lowering blood pressure during vasospasm reduces flow through narrowed vessels and can convert a reversible deficit into an infarct.", "c": false},
+    {"t": "Notify the provider promptly, maintain euvolemia, and anticipate imaging with escalation of blood pressure augmentation.", "r": "Correct. A new focal deficit or a decline in level of consciousness between days 4 and 14 after aneurysmal SAH is delayed cerebral ischemia from vasospasm until proven otherwise. The nurse escalates immediately, keeps the patient euvolemic, and anticipates CT angiography or perfusion imaging, induced hypertension, and possible endovascular treatment.", "c": true}
+  ],
+  "explain": "Vasospasm risk peaks between days 4 and 14, with the highest incidence around days 7 to 10. Frequent, consistent neurologic assessments by the same examiner are the most sensitive monitor available at the bedside. Ruling out the mimics matters too: hyponatremia, hypoxemia, fever, seizure, hydrocephalus, and oversedation can all reproduce the picture."
+},
+{
+  "area": "Stroke & neurovascular",
+  "topic": "Cerebral salt wasting",
+  "code": "I.D.2.k Neurovascular abnormalities; nursing action \u2014 fluid and electrolyte balance",
+  "stem": "A patient 5 days after subarachnoid hemorrhage has a serum sodium of 124 mEq/L, a urine sodium of 80 mEq/L, a net negative fluid balance of 2.5 L over 24 hours, a 3 kg weight loss, and orthostatic changes. Which prescribed order should the nurse question?",
+  "options": [
+    {"t": "Serum sodium every 6 hours.", "r": "Frequent sodium monitoring is appropriate. It guides the rate of correction and helps distinguish cerebral salt wasting from SIADH over time.", "c": false},
+    {"t": "Fluid restriction of 1000 mL per 24 hours.", "r": "Correct. This picture is cerebral salt wasting: hyponatremia with volume depletion. Fluid restriction, which is the treatment for SIADH, would worsen hypovolemia and markedly increase the risk of delayed cerebral ischemia. The nurse questions this order before implementing it.", "c": true},
+    {"t": "A 3% sodium chloride infusion with sodium monitoring.", "r": "Hypertonic saline replaces both sodium and volume, which is the appropriate direction of therapy here, with correction rate limited to avoid osmotic demyelination.", "c": false},
+    {"t": "Strict intake and output with daily weights.", "r": "Volume tracking is exactly how cerebral salt wasting is distinguished from SIADH and how the response to therapy is judged.", "c": false}
+  ],
+  "explain": "Both conditions produce hyponatremia with concentrated urine and high urine sodium. Volume status separates them. Cerebral salt wasting is hypovolemic, with negative fluid balance, weight loss, high urine output, and orthostasis, and it is treated with sodium and volume replacement. SIADH is euvolemic or slightly hypervolemic and is treated with fluid restriction. Getting this wrong after subarachnoid hemorrhage directly increases the risk of ischemic deficits."
+},
+{
+  "area": "Seizure disorders & EEG",
+  "topic": "Active generalized seizure",
+  "code": "I.D.2.l Seizure disorders; nursing action \u2014 seizure precautions",
+  "stem": "A patient begins a generalized tonic-clonic seizure while the nurse is at the bedside. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Insert an oral airway to prevent the patient from biting the tongue.", "r": "Nothing is forced into the mouth during a seizure. It causes dental and oral injury, can obstruct the airway, and risks injury to the person inserting it.", "c": false},
+    {"t": "Restrain the extremities to prevent injury from the movements.", "r": "Restraining a convulsing patient causes fractures and soft tissue injury. Padding and clearing the surrounding area is the correct protective approach.", "c": false},
+    {"t": "Turn the patient to a lateral position, protect the head, and apply oxygen.", "r": "Correct. Side-lying protects the airway by letting secretions drain, protecting the head prevents injury, and supplemental oxygen supports the patient through the apneic and hypoventilating phase. Timing the seizure and observing its characteristics happen simultaneously.", "c": true},
+    {"t": "Leave the room to retrieve the crash cart.", "r": "Leaving an actively seizing patient unattended forfeits airway protection and injury prevention. Call for help without leaving the bedside.", "c": false}
+  ],
+  "explain": "During the event: position side-lying, protect the head, loosen restrictive clothing, suction and oxygen ready, nothing in the mouth, do not restrain, time it, and observe the onset, progression, eye deviation, and duration. After the event: assess the airway, vital signs, glucose, and neurologic status, document the postictal course, and check for injury, including posterior shoulder dislocation and tongue laceration."
+},
+{
+  "area": "Seizure disorders & EEG",
+  "topic": "Status epilepticus pharmacology",
+  "code": "I.D.2.l Seizure disorders; nursing action \u2014 medications, safe administration",
+  "stem": "A patient in convulsive status epilepticus received IV lorazepam and is still seizing. Fosphenytoin 20 mg PE/kg is now ordered. Which nursing action is MOST important during administration?",
+  "options": [
+    {"t": "Infuse at no faster than 150 mg PE/min while continuously monitoring the ECG and blood pressure.", "r": "Correct. Fosphenytoin causes hypotension and cardiac dysrhythmias when infused too rapidly. The maximum rate is 150 mg PE/min, and continuous cardiac and blood pressure monitoring is required throughout the load and for a period afterward.", "c": true},
+    {"t": "Administer the loading dose as a rapid IV push to reach therapeutic levels quickly.", "r": "Rapid push causes severe hypotension and bradydysrhythmias. Speed of loading never overrides the maximum infusion rate.", "c": false},
+    {"t": "Dilute the dose in dextrose 5% and infuse it over 4 hours.", "r": "Fosphenytoin may be diluted in dextrose or saline, but a 4-hour infusion is far too slow for status epilepticus, where the second-line agent must be loaded promptly to stop ongoing seizure activity.", "c": false},
+    {"t": "Hold the dose if the temperature exceeds 38 degrees C.", "r": "Fever does not contraindicate fosphenytoin. Hyperthermia is common in prolonged status epilepticus and is treated alongside, not instead of, antiseizure loading.", "c": false}
+  ],
+  "explain": "The standard sequence is a benzodiazepine first, given at an adequate dose, followed promptly by a second-line agent such as fosphenytoin, valproate, or levetiracetam, and then anesthetic infusion with continuous EEG if seizures persist. Nursing responsibilities include securing the airway and oxygenation, checking glucose, obtaining IV access, monitoring hemodynamics through the load, and tracking total benzodiazepine dose given before arrival."
+},
+{
+  "area": "Seizure disorders & EEG",
+  "topic": "Nonconvulsive status epilepticus",
+  "code": "I.D.2.l Seizure disorders; nursing action \u2014 continuous EEG monitoring",
+  "stem": "Thirty minutes after visible convulsions stopped, a patient who has received no sedation remains unresponsive with intermittent eyelid fluttering and roving eye movements. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Attribute the findings to a prolonged postictal state and reassess in 4 hours.", "r": "Failure to return toward baseline within 20 to 30 minutes after convulsions stop is a red flag, not an expected postictal course. Waiting 4 hours allows ongoing neuronal injury.", "c": false},
+    {"t": "Administer flumazenil to reverse the benzodiazepine effect.", "r": "Flumazenil can precipitate refractory seizures in a patient with a seizure disorder or benzodiazepine exposure and is contraindicated here.", "c": false},
+    {"t": "Request a stat head CT as the only additional workup.", "r": "Imaging rules out a structural cause but cannot detect ongoing electrographic seizure activity. A normal CT would falsely reassure.", "c": false},
+    {"t": "Advocate for continuous EEG monitoring to evaluate for nonconvulsive status epilepticus.", "r": "Correct. Persistent unresponsiveness after convulsions stop, with subtle findings such as eyelid fluttering, nystagmoid eye movements, or focal twitching, suggests ongoing electrographic seizures. Only EEG can confirm it, and treatment is time-sensitive.", "c": true}
+  ],
+  "explain": "Nonconvulsive status epilepticus accounts for a meaningful share of unexplained coma in the ICU and is easily missed because the motor manifestations are minimal. Populations at risk include patients after convulsive status, after cardiac arrest, with sepsis-associated encephalopathy, and after acute brain injury. The bedside nurse is often the person who notices the mismatch between the expected recovery and what the patient is doing, and who escalates for cEEG."
+},
+{
+  "area": "Seizure disorders & EEG",
+  "topic": "Seizure precautions",
+  "code": "I.D.2.l Seizure disorders; nursing action \u2014 seizure precautions",
+  "stem": "A patient with a newly diagnosed brain tumor and a history of seizures is admitted to the ICU. Which set of nursing actions BEST reflects appropriate seizure precautions?",
+  "options": [
+    {"t": "Apply soft wrist restraints to prevent injury if a seizure occurs.", "r": "Restraints do not prevent seizures and increase injury risk during convulsive movements. They are not part of seizure precautions.", "c": false},
+    {"t": "Pad the side rails, keep the bed low and locked, keep suction and oxygen set up at the bedside, and maintain patent IV access.", "r": "Correct. Seizure precautions are about the environment and readiness: padded rails, bed in the lowest position with rails up, functioning suction and oxygen immediately available, patent IV access for rescue medication, and rescue medication readily obtainable.", "c": true},
+    {"t": "Tape an oral airway to the head of the bed for rapid insertion during a seizure.", "r": "Nothing is inserted into the mouth during a seizure. Keeping an airway staged for that purpose institutionalizes an unsafe practice.", "c": false},
+    {"t": "Keep a padded tongue blade at the bedside to place between the teeth if a seizure begins.", "r": "Tongue blades cause dental fractures, oral lacerations, and airway obstruction. This practice has been abandoned.", "c": false}
+  ],
+  "explain": "Seizure precautions prepare for an event without restricting the patient. Add continuous observation appropriate to risk, oxygen and suction checked at the start of the shift, patent IV access, rescue medication accessible, and documentation of any aura or triggers the patient reports. Vagus nerve stimulator magnets, when present, are kept with the patient."
+},
+{
+  "area": "Spinal cord injury",
+  "topic": "Neurogenic shock",
+  "code": "I.D.2.f Neurogenic shock; I.D.2.a Acute spinal cord injury",
+  "stem": "A patient with a C5 fracture and complete motor loss below the level of injury has a blood pressure of 76/42 mm Hg and a heart rate of 42/min. The skin is warm and dry, there is no external bleeding, and the hemoglobin is normal. Which intervention should the nurse anticipate?",
+  "options": [
+    {"t": "Repeated 2-liter crystalloid boluses until the blood pressure normalizes.", "r": "The problem is loss of vascular tone, not volume loss. Chasing the pressure with unlimited fluid causes pulmonary edema and worsens cord edema without correcting the underlying vasodilation.", "c": false},
+    {"t": "A beta blocker to control the rhythm.", "r": "The bradycardia comes from unopposed vagal tone after loss of sympathetic outflow. A beta blocker would deepen it and further reduce cardiac output.", "c": false},
+    {"t": "A measured fluid bolus, then a vasopressor for vascular tone, with atropine for symptomatic bradycardia.", "r": "Correct. Neurogenic shock is distributive shock from loss of sympathetic tone below the injury. Modest fluid resuscitation restores preload, a vasopressor restores vascular tone and chronotropy, and atropine treats symptomatic bradycardia. Mean arterial pressure is typically supported at 85 to 90 mm Hg for the first several days to maintain spinal cord perfusion.", "c": true},
+    {"t": "Preparation for emergency transfusion for presumed hemorrhagic shock.", "r": "Hemorrhagic shock produces tachycardia with cool, clammy skin. This patient has bradycardia, warm dry skin, and a normal hemoglobin. That said, occult hemorrhage must still be excluded in any trauma patient.", "c": false}
+  ],
+  "explain": "Neurogenic shock accompanies injuries at or above roughly T6 and presents with the triad of hypotension, bradycardia, and warm dry skin from loss of vasomotor tone and thermoregulation. Do not confuse it with spinal shock, which is the transient loss of all reflex activity below the injury. Nursing care includes MAP support at 85 to 90 mm Hg, temperature regulation because these patients become poikilothermic, and vigilance for concurrent hemorrhagic shock in the trauma patient."
+},
+{
+  "area": "Spinal cord injury",
+  "topic": "Autonomic dysreflexia",
+  "code": "I.D.2.a Acute spinal cord injury; nursing action \u2014 recognize signs of emergencies",
+  "stem": "A patient with a T4 spinal cord injury reports a pounding headache. Blood pressure is 212/114 mm Hg, up from a baseline of 106/62 mm Hg. The face is flushed and diaphoretic, the skin below the injury is cool and pale, and the heart rate is 50/min. Which action should the nurse take FIRST?",
+  "options": [
+    {"t": "Sit the patient upright and lower the legs.", "r": "Correct. Upright positioning uses orthostatic pooling to lower blood pressure immediately and costs nothing. It is the first action, done while loosening constrictive clothing and devices and beginning the search for the noxious stimulus.", "c": true},
+    {"t": "Insert a straight catheter to drain the bladder.", "r": "Bladder distension is the most common trigger and relieving it is essential, but it follows positioning. Catheterization is also performed with lidocaine jelly because instrumentation itself can intensify the episode.", "c": false},
+    {"t": "Administer the prescribed IV antihypertensive.", "r": "Rapid-acting antihypertensives are used when the pressure stays dangerously high after positioning and removal of the stimulus. Given first, they risk profound hypotension once the trigger is removed.", "c": false},
+    {"t": "Notify the provider and continue to monitor.", "r": "Notification is necessary but is not an intervention. Autonomic dysreflexia can cause seizure, intracranial hemorrhage, and death within minutes, so treatment begins at the bedside.", "c": false}
+  ],
+  "explain": "Autonomic dysreflexia occurs with injuries at or above T6 and is triggered by a noxious stimulus below the level of injury. The sequence is: sit the patient up and lower the legs, loosen anything constricting, then hunt the trigger, starting with the bladder, then the bowel, then the skin. Blood pressure is monitored every 2 to 5 minutes, and a short-acting antihypertensive is used if the pressure remains dangerously elevated after the stimulus is removed."
+},
+{
+  "area": "Spinal cord injury",
+  "topic": "High cervical respiratory failure",
+  "code": "I.D.2.a Acute spinal cord injury; nursing action \u2014 airway management",
+  "stem": "Twelve hours after a C4 spinal cord injury, a patient breathing spontaneously has a vital capacity that has fallen from 1.2 L to 0.7 L, a weak cough, a respiratory rate of 28/min, and rising drowsiness. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Apply a nonrebreather mask and recheck the vital capacity in 4 hours.", "r": "Oxygen masks the hypoxemia while ventilation continues to fail. The declining vital capacity and rising somnolence signal hypercapnic respiratory failure, which oxygen does not correct.", "c": false},
+    {"t": "Notify the provider and prepare for intubation and mechanical ventilation.", "r": "Correct. A vital capacity falling toward and below roughly 15 mL/kg, a weakening cough, and a changing mental status in a high cervical injury predict imminent respiratory arrest. Controlled, early intubation with spinal precautions is far safer than emergency intubation after collapse.", "c": true},
+    {"t": "Coach hourly incentive spirometry and reassess in the morning.", "r": "Incentive spirometry cannot compensate for progressive loss of diaphragmatic and intercostal function, and deferring reassessment until morning misses the deterioration window.", "c": false},
+    {"t": "Place the patient in Trendelenburg for postural drainage.", "r": "Head-down positioning pushes abdominal contents against a weakened diaphragm and worsens ventilation. It also conflicts with spinal alignment goals.", "c": false}
+  ],
+  "explain": "The diaphragm is innervated by C3 through C5, so injuries at or above that level threaten ventilation. Ascending cord edema in the first 24 to 72 hours can raise the functional level of injury, so serial bedside measurement of vital capacity and negative inspiratory force, plus assessment of cough strength and secretion clearance, is a core nursing responsibility. Trend the numbers rather than reacting to a single value."
+},
+{
+  "area": "Spinal cord injury",
+  "topic": "Spinal precautions",
+  "code": "I.D.2.a Acute spinal cord injury; nursing action \u2014 spinal precautions",
+  "stem": "A patient with an unstable thoracolumbar burst fracture awaiting surgical stabilization needs to be repositioned for pressure injury prevention. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Turn the patient with a draw sheet and two staff members, raising the head of bed to 45 degrees during the turn.", "r": "Two staff with a draw sheet cannot maintain segmental alignment, and raising the head of bed introduces flexion at the fracture site.", "c": false},
+    {"t": "Turn only to the right side to avoid pressure on the fracture.", "r": "Restricting turning to one side creates pressure injury risk on the dependent surfaces. Both sides can be used safely with proper logrolling technique.", "c": false},
+    {"t": "Delay repositioning until the spine has been surgically cleared.", "r": "Immobility is precisely what produces pressure injuries in these patients. Repositioning is not deferred; it is performed with the correct technique.", "c": false},
+    {"t": "Logroll with at least three staff members, one dedicated to maintaining head and neck alignment, keeping the shoulders, hips, and legs turning as a unit.", "r": "Correct. Logrolling preserves neutral spinal alignment and prevents rotation, flexion, and extension at the injury. One person controls the head and coordinates the count, the others control the torso and legs, and pillows support the alignment once the patient is turned.", "c": true}
+  ],
+  "explain": "Spinal precautions continue until the spine is cleared or stabilized: logroll for every turn, keep the bed flat unless reverse Trendelenburg is ordered, maintain the collar with scheduled skin assessment under it, and use a supportive surface. Collar-related pressure injuries at the occiput, chin, and shoulders develop quickly, so inspect the skin under the collar with two-person technique on the standard schedule."
+},
+{
+  "area": "TBI, encephalopathy & neuro infection",
+  "topic": "Paroxysmal sympathetic hyperactivity",
+  "code": "I.D.2.h Neurological storming; I.D.2.o Traumatic brain injury",
+  "stem": "On day 5 after a severe traumatic brain injury, a patient has recurring episodes of heart rate 148/min, blood pressure 190/98 mm Hg, temperature 38.9 degrees C, profuse diaphoresis, and extensor posturing. The episodes reliably follow suctioning and repositioning. An infectious workup 24 hours ago was negative. Which nursing intervention is MOST appropriate?",
+  "options": [
+    {"t": "Cluster all care into one prolonged block to limit total stimulation time.", "r": "Clustering stacks triggers and typically drives a longer, more severe episode. Care is spaced out with recovery time between activities.", "c": false},
+    {"t": "Apply restraints to control the posturing movements.", "r": "Posturing is a reflex response to brain injury, not purposeful movement. Restraints add a noxious stimulus that can worsen the episode.", "c": false},
+    {"t": "Reduce environmental and noxious stimuli, allow recovery time between activities, and administer the prescribed propranolol.", "r": "Correct. Management of paroxysmal sympathetic hyperactivity pairs trigger reduction with pharmacologic blunting of the sympathetic surge. Nonselective beta blockade, gabapentin, clonidine, and opioids are commonly used, while the nurse dims lights, limits noise, spaces care, and pretreats before known triggers.", "c": true},
+    {"t": "Obtain pan-cultures and start broad-spectrum antibiotics as the immediate priority.", "r": "Paroxysmal sympathetic hyperactivity is a diagnosis of exclusion and infection must always be reconsidered, but with a recent negative workup and episodes clearly tied to stimulation, treating the storming episode is the immediate nursing intervention.", "c": false}
+  ],
+  "explain": "Paroxysmal sympathetic hyperactivity, often called storming, appears days into recovery from severe brain injury and presents with paroxysms of tachycardia, hypertension, tachypnea, hyperthermia, diaphoresis, and posturing. The metabolic cost is high and untreated episodes worsen secondary injury. Documenting the frequency, duration, and triggers of episodes is what allows the team to build an effective prophylactic regimen."
+},
+{
+  "area": "TBI, encephalopathy & neuro infection",
+  "topic": "Bacterial meningitis",
+  "code": "I.D.2.g Neurologic infectious disease; nursing action \u2014 medications, safe administration",
+  "stem": "A patient arrives with fever, severe headache, photophobia, nuchal rigidity, and new confusion. Bacterial meningitis is suspected and the lumbar puncture is delayed pending a head CT. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Delay antibiotics until CSF is obtained so that culture yield is preserved.", "r": "Mortality rises with every hour of delay. Blood cultures drawn first preserve some yield, and CSF findings such as cell count, protein, glucose, and molecular testing remain informative after antibiotics.", "c": false},
+    {"t": "Draw blood cultures, then administer the prescribed antibiotic without waiting for the lumbar puncture, and maintain droplet precautions.", "r": "Correct. In suspected bacterial meningitis, antibiotics are given promptly, ideally within an hour of presentation, and are never delayed for imaging or lumbar puncture. Blood cultures are obtained immediately beforehand, and droplet precautions are maintained until 24 hours of effective therapy have been given.", "c": true},
+    {"t": "Place the patient on airborne precautions with an N95 respirator.", "r": "Airborne precautions are for tuberculosis, measles, and varicella. Meningococcal and other bacterial meningitides are transmitted by respiratory droplets, so droplet precautions apply.", "c": false},
+    {"t": "Withhold dexamethasone until culture results return.", "r": "When adjunctive dexamethasone is indicated, it is given just before or with the first antibiotic dose. Waiting for cultures eliminates its benefit.", "c": false}
+  ],
+  "explain": "Ongoing nursing care includes serial neurologic assessment for rising ICP, seizure precautions, a quiet darkened room for photophobia, aggressive fever control, and monitoring for complications such as hydrocephalus, SIADH, and septic shock. Close contacts of a meningococcal case require prophylaxis, and exposed staff should be identified early."
+},
+{
+  "area": "Neuromuscular & brain death",
+  "topic": "Guillain-Barre syndrome",
+  "code": "I.D.2.i Neuromuscular disorders; nursing action \u2014 airway management",
+  "stem": "A patient with Guillain-Barre syndrome has ascending weakness that now involves the hips. Forced vital capacity has fallen to 18 mL/kg and the negative inspiratory force is minus 22 cm H2O. The patient speaks in short phrases. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Continue neurologic checks every 4 hours and reassess in the morning.", "r": "The measurements already cross the thresholds that predict respiratory failure. Continuing routine monitoring while the trend declines invites an emergency intubation.", "c": false},
+    {"t": "Coach hourly incentive spirometry to strengthen the respiratory muscles.", "r": "Incentive spirometry does not reverse demyelinating neuromuscular weakness and delays the needed intervention.", "c": false},
+    {"t": "Start noninvasive positive pressure ventilation and continue monitoring every 8 hours.", "r": "Noninvasive ventilation is a poor choice in progressive neuromuscular weakness with bulbar involvement and impaired secretion clearance, and an 8-hour interval is far too long during active progression.", "c": false},
+    {"t": "Notify the provider and prepare for elective intubation.", "r": "Correct. The 20-30-40 rule flags impending respiratory failure: vital capacity below 20 mL/kg, negative inspiratory force weaker than minus 30 cm H2O, and maximal expiratory pressure below 40 cm H2O. This patient meets criteria, and controlled elective intubation is safer than a crash airway.", "c": true}
+  ],
+  "explain": "Serial bedside pulmonary measurements, not pulse oximetry, detect neuromuscular respiratory failure. Oxygen saturation stays normal until very late. The nurse also watches for autonomic instability with wide blood pressure and heart rate swings, protects against aspiration when bulbar muscles are involved, and provides meticulous attention to pain, immobility complications, and the profound anxiety of a patient who is alert while progressively paralyzed."
+},
+{
+  "area": "Neuromuscular & brain death",
+  "topic": "Apnea testing prerequisites",
+  "code": "I.D.2.b Brain death; nursing action \u2014 pre- and post-procedural care",
+  "stem": "The team plans an apnea test as part of a brain death evaluation. The core temperature is 35.2 degrees C and the systolic blood pressure is 96 mm Hg on a low-dose vasopressor. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Proceed with the apnea test as planned.", "r": "Proceeding with unmet prerequisites invalidates the examination and exposes the patient to hemodynamic collapse during the test.", "c": false},
+    {"t": "Administer sedation before the test so the patient does not experience distress.", "r": "Sedatives are confounders that must be cleared before brain death testing can proceed, not added immediately before it.", "c": false},
+    {"t": "Actively rewarm the patient to at least 36 degrees C and support the systolic pressure to at least 100 mm Hg before testing.", "r": "Correct. Brain death determination requires normothermia, typically a core temperature of at least 36 degrees C, and hemodynamic stability, generally a systolic pressure of at least 100 mm Hg. It also requires correction of severe metabolic and endocrine derangements and clearance of sedatives and neuromuscular blockade. The nurse corrects these prerequisites first.", "c": true},
+    {"t": "Hyperventilate the patient to a PaCO2 of 25 mm Hg before disconnecting from the ventilator.", "r": "The test begins from a normal baseline PaCO2 after preoxygenation. Starting hypocapnic lengthens the apneic period needed to reach the target and increases the risk of hypoxemia and instability.", "c": false}
+  ],
+  "explain": "Before brain death testing the nurse verifies the prerequisites: a known catastrophic and irreversible cause, normothermia, systolic blood pressure at goal, no confounding sedatives or paralytics, absence of severe acid-base, electrolyte, or endocrine derangement, and eucapnia at baseline. During the apnea test the nurse preoxygenates, monitors continuously, and aborts for desaturation, hypotension, or dysrhythmia. Referral to the organ procurement organization occurs on clinical triggers and is made by the organization, not the bedside nurse, when approaching the family."
+},
+{
+  "area": "TBI, encephalopathy & neuro infection",
+  "topic": "Hepatic encephalopathy",
+  "code": "I.D.2.c Encephalopathy; nursing action \u2014 evaluate response to interventions",
+  "stem": "A patient receiving lactulose for hepatic encephalopathy has had 7 large loose stools in 12 hours. The potassium is 2.9 mEq/L, the sodium is 149 mEq/L, and the patient is more confused than on admission. Which action is MOST appropriate?",
+  "options": [
+    {"t": "Hold the next lactulose dose and notify the provider.", "r": "Correct. Lactulose is titrated to 2 or 3 soft stools per day. Overshooting produces volume depletion, hypokalemia, and hypernatremia, all of which worsen encephalopathy. Holding the dose and reporting the electrolyte picture allows the dose to be retitrated and the deficits corrected.", "c": true},
+    {"t": "Increase the lactulose dose because the confusion has worsened.", "r": "This is the trap. The worsening mental status here is being driven by the metabolic consequences of overtreatment, so more lactulose deepens the problem.", "c": false},
+    {"t": "Administer loperamide to slow the stool output.", "r": "Antimotility agents interfere with the mechanism of therapy and can precipitate ileus in a patient with liver failure. Dose adjustment is the correct response, not an opposing drug.", "c": false},
+    {"t": "Continue the current dose because loose stools are an expected effect.", "r": "Loose stools are expected but not without limit. Seven large stools with hypokalemia and hypernatremia signals overtreatment requiring intervention.", "c": false}
+  ],
+  "explain": "Lactulose works by acidifying the gut lumen and trapping ammonia for excretion, and it is titrated by stool output, not by a fixed dose. The nurse monitors mental status with a consistent tool, tracks stool frequency and consistency, follows potassium, sodium, and renal function, and looks for the precipitant behind the episode: GI bleeding, infection including spontaneous bacterial peritonitis, constipation, dehydration, or sedatives."
+}
+]
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var LETTERS = ["A","B","C","D"];
+  var QS = [];
+  try {
+    QS = JSON.parse(document.getElementById("qdata").textContent);
+  } catch (err) {
+    document.getElementById("startView").innerHTML =
+      "<h1>Question data failed to load</h1><p class='lead'>" + String(err) + "</p>";
+    return;
+  }
+
+  var N = QS.length;
+  var state = {
+    idx: 0,
+    picks: new Array(N).fill(null),
+    mode: "study",
+    started: false,
+    finished: false,
+    reviewing: false,
+    t0: 0,
+    timer: null
+  };
+
+  var el = {
+    strip: document.getElementById("strip"),
+    stAns: document.getElementById("stAns"),
+    stScore: document.getElementById("stScore"),
+    stScoreWrap: document.getElementById("stScoreWrap"),
+    stTime: document.getElementById("stTime"),
+    start: document.getElementById("startView"),
+    quiz: document.getElementById("quizView"),
+    result: document.getElementById("resultView"),
+    areaList: document.getElementById("areaList"),
+    bar: document.getElementById("bar")
+  };
+
+  /* ---------- helpers ---------- */
+  function correctIndex(q){
+    for (var i=0;i<q.options.length;i++){ if (q.options[i].c) return i; }
+    return -1;
+  }
+  function answered(i){ return state.picks[i] !== null; }
+  function isRight(i){ return answered(i) && QS[i].options[state.picks[i]].c === true; }
+  function scoreNow(){
+    var s=0; for (var i=0;i<N;i++){ if (isRight(i)) s++; } return s;
+  }
+  function countAnswered(){
+    var c=0; for (var i=0;i<N;i++){ if (answered(i)) c++; } return c;
+  }
+  function showFeedback(i){
+    if (!answered(i)) return false;
+    if (state.mode === "study") return true;
+    return state.finished;
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function markStem(s){
+    return esc(s).replace(/\b(FIRST|NEXT|BEST|MOST|LEAST|PRIORITY|INITIAL|EXCEPT)\b/g,"<em>$1<\/em>");
+  }
+
+  /* ---------- areas ---------- */
+  var AREAS = [];
+  (function(){
+    var seen = {};
+    QS.forEach(function(q){
+      if (!seen[q.area]) { seen[q.area] = true; AREAS.push(q.area); }
+    });
+  })();
+
+  AREAS.forEach(function(a){
+    var n = QS.filter(function(q){ return q.area === a; }).length;
+    var li = document.createElement("li");
+    li.textContent = a + " \u2014 " + n + (n === 1 ? " item" : " items");
+    el.areaList.appendChild(li);
+  });
+
+  /* ---------- EEG strip ---------- */
+  var SPARKS = [
+    "0,14 6,14 9,5 12,20 15,11 18,14 26,14 30,14 34,7 38,14 46,14",
+    "0,14 5,14 8,16 11,4 14,19 17,13 24,14 29,9 33,17 37,13 46,14",
+    "0,14 4,12 7,15 10,6 13,18 16,12 22,14 28,14 32,10 36,15 46,14"
+  ];
+  function buildStrip(){
+    el.strip.innerHTML = "";
+    for (var i=0;i<N;i++){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell";
+      b.setAttribute("aria-label","Question " + (i+1));
+      b.dataset.i = String(i);
+      b.innerHTML =
+        '<svg viewBox="0 0 46 28" preserveAspectRatio="none" aria-hidden="true">' +
+        '<polyline points="' + SPARKS[i % SPARKS.length] + '"><\/polyline><\/svg>' +
+        '<span class="num">' + (i+1) + '<\/span>';
+      b.addEventListener("click", function(){
+        var t = parseInt(this.dataset.i, 10);
+        if (!state.started) return;
+        state.idx = t;
+        state.reviewing = state.finished;
+        renderQuestion();
+        el.result.classList.add("hidden");
+        el.quiz.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      el.strip.appendChild(b);
+    }
+  }
+  function paintStrip(){
+    var cells = el.strip.children;
+    for (var i=0;i<N;i++){
+      var c = cells[i];
+      c.className = "cell";
+      if (answered(i)){
+        if (showFeedback(i)) { c.classList.add(isRight(i) ? "correct" : "wrong"); }
+        else { c.classList.add("answered"); }
+      }
+      if (i === state.idx && state.started) c.classList.add("current");
+    }
+    el.stAns.textContent = String(countAnswered());
+    if (state.mode === "study" || state.finished){
+      el.stScoreWrap.classList.remove("hidden");
+      el.stScore.textContent = String(scoreNow());
+    }
+  }
+
+  /* ---------- timer ---------- */
+  function tick(){
+    var s = Math.floor((Date.now() - state.t0)/1000);
+    var m = Math.floor(s/60), r = s % 60;
+    el.stTime.textContent = (m<10?"0":"") + m + ":" + (r<10?"0":"") + r;
+  }
+
+  /* ---------- render question ---------- */
+  function renderQuestion(){
+    var i = state.idx, q = QS[i];
+    var fb = showFeedback(i);
+    var ci = correctIndex(q);
+    var pick = state.picks[i];
+
+    var h = "";
+    h += '<div class="qmeta">';
+    h += '<span class="tag area">' + esc(q.area) + '<\/span>';
+    h += '<span class="tag">' + esc(q.topic) + '<\/span>';
+    h += '<span class="qnum">ITEM ' + (i+1) + " / " + N + '<\/span>';
+    h += '<\/div>';
+    h += '<p class="stem">' + markStem(q.stem) + '<\/p>';
+    h += '<div class="opts" role="group" aria-label="Answer options">';
+
+    q.options.forEach(function(o, k){
+      var cls = "opt";
+      if (pick === k && !fb) cls += " picked";
+      if (fb){
+        if (k === ci) cls += " is-correct";
+        else if (pick === k) cls += " is-wrong";
+      }
+      h += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (fb ? " disabled" : "") + '>';
+      h += '<span class="ltr">' + LETTERS[k] + '<\/span>';
+      h += '<span class="txt">' + esc(o.t);
+      if (fb) h += '<span class="why">' + esc(o.r) + '<\/span>';
+      h += '<\/span><\/button>';
+    });
+    h += '<\/div>';
+
+    if (fb){
+      var ok = pick === ci;
+      h += '<div class="verdict ' + (ok ? "ok" : "no") + '">';
+      h += '<div class="vhead">' + (ok ? "Correct \u2014 " + LETTERS[ci] : "Incorrect \u2014 correct answer is " + LETTERS[ci]) + '<\/div>';
+      h += '<p>' + esc(q.explain) + '<\/p>';
+      h += '<span class="code">Test plan: ' + esc(q.code) + '<\/span>';
+      h += '<\/div>';
+    }
+
+    h += '<div class="nav">';
+    h += '<button class="btn ghost" id="prevBtn"' + (i === 0 ? " disabled" : "") + '>&larr; Back<\/button>';
+    if (i < N-1){
+      h += '<button class="btn" id="nextBtn">Next &rarr;<\/button>';
+    } else {
+      h += '<button class="btn" id="finishBtn">' + (state.finished ? "Back to results" : "Finish and score") + '<\/button>';
+    }
+    if (!state.finished && countAnswered() === N && i < N-1){
+      h += '<button class="btn ghost" id="finishBtn2">Finish and score<\/button>';
+    }
+    h += '<span class="hint">A\u2013D to answer \u00b7 Enter to advance<\/span>';
+    h += '<\/div>';
+
+    el.quiz.innerHTML = h;
+
+    Array.prototype.forEach.call(el.quiz.querySelectorAll(".opt"), function(b){
+      b.addEventListener("click", function(){ choose(parseInt(this.dataset.k,10)); });
+    });
+    var p = document.getElementById("prevBtn");
+    if (p) p.addEventListener("click", function(){ go(-1); });
+    var nx = document.getElementById("nextBtn");
+    if (nx) nx.addEventListener("click", function(){ go(1); });
+    var f1 = document.getElementById("finishBtn");
+    if (f1) f1.addEventListener("click", finishOrReturn);
+    var f2 = document.getElementById("finishBtn2");
+    if (f2) f2.addEventListener("click", finishOrReturn);
+
+    paintStrip();
+  }
+
+  function choose(k){
+    var i = state.idx;
+    if (showFeedback(i)) return;
+    state.picks[i] = k;
+    renderQuestion();
+  }
+
+  function go(d){
+    var t = state.idx + d;
+    if (t < 0 || t >= N) return;
+    state.idx = t;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function finishOrReturn(){
+    if (state.finished){ showResults(); return; }
+    var missing = [];
+    for (var i=0;i<N;i++){ if (!answered(i)) missing.push(i+1); }
+    if (missing.length){
+      var msg = missing.length + " item" + (missing.length>1?"s":"") +
+        " still unanswered (" + missing.slice(0,8).join(", ") +
+        (missing.length>8 ? ", \u2026" : "") + "). Score anyway?";
+      if (!window.confirm(msg)) { state.idx = missing[0]-1; renderQuestion(); return; }
+    }
+    state.finished = true;
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+    showResults();
+  }
+
+  /* ---------- results ---------- */
+  function showResults(){
+    var s = scoreNow();
+    var pct = Math.round((s/N)*100);
+    var line;
+    if (pct >= 90) line = "Strong command of neuro ICU management. Skim the misses and move to the next blueprint section.";
+    else if (pct >= 80) line = "Solid. Work the misses below until the reasoning, not just the answer, is automatic.";
+    else if (pct >= 70) line = "Passing range on a practice set, but thin margin. Rebuild the weakest content area before moving on.";
+    else line = "This section needs a focused review pass. Read every rationale below, then retake the missed items.";
+
+    var h = "";
+    h += '<p class="kicker">Results \u00b7 Neurological I.D.2<\/p>';
+    h += '<div class="score"><span class="big">' + pct + '%<\/span><span class="of">' + s + " of " + N + " correct \u00b7 " + el.stTime.textContent + " elapsed" + '<\/span><\/div>';
+    h += '<p class="verdictline">' + line + '<\/p>';
+
+    h += '<div class="rule"><\/div><h2>By content area<\/h2><div class="areas">';
+    AREAS.forEach(function(a){
+      var tot=0, got=0;
+      for (var i=0;i<N;i++){
+        if (QS[i].area === a){ tot++; if (isRight(i)) got++; }
+      }
+      var p2 = tot ? Math.round((got/tot)*100) : 0;
+      var cls = p2 >= 80 ? "" : (p2 >= 60 ? "mid" : "low");
+      h += '<div class="arow"><div class="top"><span>' + esc(a) + '<\/span><span class="n">' + got + "/" + tot + '<\/span><\/div>';
+      h += '<div class="meter"><i class="' + cls + '" style="width:' + p2 + '%"><\/i><\/div><\/div>';
+    });
+    h += '<\/div>';
+
+    var missed = [];
+    for (var i=0;i<N;i++){ if (!isRight(i)) missed.push(i); }
+    h += '<div class="rule"><\/div>';
+    if (missed.length){
+      h += '<h2>Review these (' + missed.length + ')<\/h2><div class="missed">';
+      missed.forEach(function(i){
+        var short = QS[i].stem.length > 118 ? QS[i].stem.slice(0,118) + "\u2026" : QS[i].stem;
+        h += '<button type="button" data-i="' + i + '"><span class="mn">' + (i+1) + '<\/span>' + esc(short) + '<\/button>';
+      });
+      h += '<\/div>';
+    } else {
+      h += '<h2>Nothing missed.<\/h2><p class="lead">30 for 30. Move to the next blueprint section.<\/p>';
+    }
+
+    h += '<div class="btnrow">';
+    h += '<button class="btn ghost" id="reviewAll">Review all items<\/button>';
+    if (missed.length) h += '<button class="btn" id="retryMissed">Retake the ' + missed.length + ' missed<\/button>';
+    h += '<button class="btn ghost" id="retryAll">Start over<\/button>';
+    h += '<\/div>';
+
+    el.result.innerHTML = h;
+    el.quiz.classList.add("hidden");
+    el.result.classList.remove("hidden");
+    paintStrip();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    Array.prototype.forEach.call(el.result.querySelectorAll(".missed button"), function(b){
+      b.addEventListener("click", function(){
+        state.idx = parseInt(this.dataset.i,10);
+        el.result.classList.add("hidden");
+        el.quiz.classList.remove("hidden");
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    var ra = document.getElementById("reviewAll");
+    if (ra) ra.addEventListener("click", function(){
+      state.idx = 0;
+      el.result.classList.add("hidden");
+      el.quiz.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    var rm = document.getElementById("retryMissed");
+    if (rm) rm.addEventListener("click", function(){
+      missed.forEach(function(i){ state.picks[i] = null; });
+      state.finished = false;
+      state.idx = missed[0];
+      startClock();
+      el.result.classList.add("hidden");
+      el.quiz.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    var rall = document.getElementById("retryAll");
+    if (rall) rall.addEventListener("click", function(){
+      state.picks = new Array(N).fill(null);
+      state.finished = false;
+      state.idx = 0;
+      startClock();
+      el.result.classList.add("hidden");
+      el.quiz.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function startClock(){
+    state.t0 = Date.now();
+    if (state.timer) clearInterval(state.timer);
+    tick();
+    state.timer = setInterval(tick, 1000);
+  }
+
+  /* ---------- mode + start ---------- */
+  var mStudy = document.getElementById("mStudy");
+  var mExam = document.getElementById("mExam");
+  function setMode(m){
+    state.mode = m;
+    mStudy.setAttribute("aria-pressed", m === "study" ? "true" : "false");
+    mExam.setAttribute("aria-pressed", m === "exam" ? "true" : "false");
+    if (m === "exam") el.stScoreWrap.classList.add("hidden");
+  }
+  mStudy.addEventListener("click", function(){ setMode("study"); });
+  mExam.addEventListener("click", function(){ setMode("exam"); });
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    state.started = true;
+    state.idx = 0;
+    startClock();
+    el.start.classList.add("hidden");
+    el.quiz.classList.remove("hidden");
+    renderQuestion();
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", function(e){
+    if (!state.started) return;
+    if (el.quiz.classList.contains("hidden")) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    var k = e.key;
+    var up = k.length === 1 ? k.toUpperCase() : k;
+    var li = LETTERS.indexOf(up);
+    if (li === -1 && "1234".indexOf(k) !== -1) li = parseInt(k,10) - 1;
+
+    if (li >= 0 && li < 4){ e.preventDefault(); choose(li); return; }
+    if (k === "ArrowRight"){ e.preventDefault(); go(1); return; }
+    if (k === "ArrowLeft"){ e.preventDefault(); go(-1); return; }
+    if (k === "Enter"){
+      e.preventDefault();
+      if (state.idx === N-1) finishOrReturn(); else go(1);
+    }
+  });
+
+  buildStrip();
+  paintStrip();
+  setMode("study");
+})();
+</script>
+
+<footer class="icu-ftr tb-ftr">
+  <div class="icu-ftr-in" data-icu-footer>
+    <div class="tb-about">
+      <p><b>About this set.</b> Original practice questions written for ICU Training and mapped to the published Adult CCRN test plan (I.D Musculoskeletal, Neurological &amp; Behavioral). They are not taken from the CCRN exam, exam recall, a question bank or a review book.</p>
+      <p>Answers reflect commonly cited critical care guidelines; follow your institution's protocols. <a href="index.html#src-neurological">References for this set</a> · <a href="index.html">All practice sets</a></p>
+    </div>
+    <div data-icu-feedback-slot></div>
+  </div>
+</footer>
+<script>window.TB_PAGE = {"name":"neurological","title":"CCRN Neurological Practice Questions","area":"I.D Musculoskeletal, Neurological & Behavioral","area_id":"msk-neuro-behavioral","results":"#resultView","drop":[".missed"]};</script>
+<script src="../assets/site/curriculum.js"></script>
+<script src="../assets/site/site.js"></script>
+<script src="../assets/testbank/testbank.js"></script>
+</body>
+</html>

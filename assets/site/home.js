@@ -17,14 +17,21 @@
   // numbered test-plan topics only (skill pages, t.skill, are extras and not counted)
   function planTopics(a) { return areaTopics(a).filter(function (t) { return !t.skill; }); }
 
-  /* area cards + jump chips */
+  /* area cards + jump chips; each card has a Test bank strip under it (a sibling link: links can't nest) */
+  function testbankStrip(a) {
+    var sets = (C.testbank || []).filter(function (s) { return s.area === a.id; });
+    if (!sets.length) return '';
+    var n = sets.reduce(function (k, s) { return k + (s.same ? 0 : s.n); }, 0);   // unique questions (the exam simulation reuses a set)
+    return '<a class="acard-tb" href="testbank/index.html#' + a.id + '" style="--ac:' + ICU.areaColor[a.id] + '">' + ICU.icon('list') + 'Test bank<span>' + sets.length + ' set' + (sets.length > 1 ? 's' : '') + ' · ' + n + ' questions</span></a>';
+  }
   $('[data-home="areas"]').innerHTML = C.areas.map(function (a) {
     var ts = planTopics(a), live = ts.filter(function (t) { return t.status === 'live'; }).length;
-    return '<a class="acard" href="#' + a.id + '" style="--ac:' + ICU.areaColor[a.id] + '">' +
+    var tb = testbankStrip(a);
+    return (tb ? '<div class="acard-wrap">' : '') + '<a class="acard" href="#' + a.id + '" style="--ac:' + ICU.areaColor[a.id] + '">' +
       '<span class="acard-top"><span class="acard-ic">' + ICU.icon(a.icon) + '</span><span><span class="acard-code">' + (a.domain === 'pcep' ? 'II · PROFESSIONAL' : a.code + ' · CLINICAL JUDGMENT') + '</span><h3>' + esc(a.title) + '</h3></span>' +
       '<span class="acard-pct">' + a.weight + '<small style="font-size:.55em">%</small></span></span>' +
       '<span class="wbar" role="img" aria-label="' + a.weight + ' percent of the exam"><i style="--w:' + (a.weight / maxW * 100).toFixed(1) + '%"></i></span>' +
-      '<span class="acard-f"><span>' + ts.length + ' topics</span>' + (live ? '<span class="lv">● ' + live + ' live</span>' : '<span>Coming soon</span>') + '</span></a>';
+      '<span class="acard-f"><span>' + ts.length + ' topics</span>' + (live ? '<span class="lv">● ' + live + ' live</span>' : '<span>Coming soon</span>') + '</span></a>' + (tb ? tb + '</div>' : '');
   }).join('');
   $('[data-home="jump"]').innerHTML = C.areas.map(function (a) {
     return '<a href="#' + a.id + '" style="--ac:' + ICU.areaColor[a.id] + '"><i></i>' + esc(a.short) + ' · ' + a.weight + '%</a>';

@@ -100,6 +100,16 @@ h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -.012em; }
 .wbar i { display: block; height: 100%; width: var(--w); background: var(--ac); border-radius: 6px; }
 .acard-f { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--icu-muted); font-weight: 600; }
 .acard-f .lv { color: var(--icu-red-d); }
+/* Test bank strip under an area card (home.js testbankStrip): card + strip sit in .acard-wrap and read as one card */
+.acard-wrap { display: flex; flex-direction: column; border-radius: var(--icu-r); box-shadow: var(--icu-sh); }
+.acard-wrap > .acard { flex: 1; box-shadow: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.acard-wrap > .acard:hover { transform: none; box-shadow: none; background: #fbfdff; }
+.acard-tb { --ac: var(--icu-blue); position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 16px 9px 21px; background: #f4f7fb; border: 1px solid var(--icu-line); border-top: 1px dashed var(--icu-line); border-radius: 0 0 var(--icu-r) var(--icu-r); font-size: .85rem; font-weight: 750; color: var(--ac) !important; text-decoration: none; overflow: hidden; }
+.acard-tb::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--ac); }
+.acard-tb svg { width: 17px; height: 17px; flex: none; }
+.acard-tb span { margin-left: auto; color: var(--icu-muted); font-weight: 600; font-size: .8rem; }
+.acard-tb:hover { background: #e8f0fb; }
+.acard-tb:focus-visible, .acard-wrap > .acard:focus-visible { outline: none; box-shadow: var(--icu-focus); }
 
 /* ---------- Test plan outline ---------- */
 .planbar { position: sticky; top: var(--icu-hdr-h); z-index: 20; background: rgba(244,247,251,.94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 10px 0; margin: 0 -16px 8px; padding-left: 16px; padding-right: 16px; border-bottom: 1px solid var(--icu-line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }

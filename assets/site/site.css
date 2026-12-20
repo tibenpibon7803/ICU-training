@@ -39,6 +39,8 @@
   .icu-nav .icu-nav-x, .icu-sbtn .icu-kbd, .icu-sbtn .icu-sbtn-t { display: none; }
   .icu-sbtn { padding: 10px 12px; }
   .icu-logo small { display: none; }
+  .icu-nav { gap: 0; }
+  .icu-nav a { padding: 10px 8px; white-space: nowrap; font-size: .86rem; }   /* Home, Test plan, Test bank, Search on one line */
 }
 
 /* ---------- Search (shared combobox; used inline on home and in the modal elsewhere) ---------- */

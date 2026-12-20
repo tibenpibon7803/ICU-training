@@ -310,3 +310,40 @@
     areas: areas
   };
 })();
+
+/* ---------- Test bank (practice question sets; page: testbank/index.html) ----------
+ * window.CURRICULUM.testbank = [ { name (file testbank/<name>.html), title, area (area id above), desc, n (questions),
+ *   modes: ['study','exam'], aliases: [search terms], featured?: true (exam simulation, shown first), same?: name of a set
+ *   with the same questions } ]. Search, the home area cards and the Test bank page read this list.
+ * All sets are original items written for ICU Training (sources and references: testbank/index.html#sources). */
+(function () {
+  var C = window.CURRICULUM; if (!C) return;
+  C.testbank = [
+    { name: 'full-length-exam', title: 'Practice exam: exam simulation', area: 'endo-heme-gi-renal-integ', n: 30, modes: ['exam', 'study'], featured: true, same: 'section-ic-mixed',
+      desc: 'Test-center style interface with a timer, flagging and question navigation. Uses the 30 Section I.C items.', aliases: ['practice exam', 'mock exam', 'exam simulation', 'full length exam', 'timed exam'] },
+    { name: 'cardiovascular', title: 'Cardiovascular', area: 'cardiovascular', n: 30, modes: ['study', 'exam'],
+      desc: 'STEMI, dysrhythmias, heart failure and cardiac output.', aliases: ['cardiac questions', 'cardio quiz', 'acs', 'heart failure', 'dysrhythmia'] },
+    { name: 'respiratory-1', title: 'Respiratory, set 1', area: 'respiratory', n: 30, modes: ['study', 'exam'],
+      desc: 'ARDS, PEEP, pneumothorax and pulmonary embolism.', aliases: ['pulmonary questions', 'resp quiz', 'ards', 'peep', 'pneumothorax', 'pe'] },
+    { name: 'respiratory-2', title: 'Respiratory, set 2', area: 'respiratory', n: 30, modes: ['study', 'exam'],
+      desc: 'Ventilator management, ARDS, asthma and COPD.', aliases: ['pulmonary questions', 'resp quiz', 'ventilator', 'vent', 'asthma', 'copd'] },
+    { name: 'section-ic-mixed', title: 'Endocrine, Heme, GI, Renal & Integumentary (mixed)', area: 'endo-heme-gi-renal-integ', n: 30, modes: ['study', 'exam'],
+      desc: 'Mixed Section I.C review: DKA, HIT, GI bleeding, pancreatitis, AKI and skin.', aliases: ['endocrine questions', 'heme questions', 'dka', 'hit', 'section ic'] },
+    { name: 'gastrointestinal', title: 'Gastrointestinal', area: 'endo-heme-gi-renal-integ', n: 25, modes: ['study', 'exam'],
+      desc: 'GI bleeding, pancreatitis, cirrhosis and hepatic failure.', aliases: ['gi questions', 'gi bleed', 'pancreatitis', 'liver failure', 'varices'] },
+    { name: 'renal-gu', title: 'Renal & Genitourinary', area: 'endo-heme-gi-renal-integ', n: 25, modes: ['study', 'exam'],
+      desc: 'AKI, electrolytes, CRRT and dialysis.', aliases: ['renal questions', 'kidney', 'aki', 'crrt', 'dialysis', 'electrolytes'] },
+    { name: 'integumentary', title: 'Integumentary', area: 'endo-heme-gi-renal-integ', n: 25, modes: ['study', 'exam'],
+      desc: 'Pressure injury, wounds and necrotizing soft tissue infection.', aliases: ['skin questions', 'wound', 'pressure injury', 'necrotizing fasciitis'] },
+    { name: 'neurological', title: 'Neurological', area: 'msk-neuro-behavioral', n: 30, modes: ['study', 'exam'],
+      desc: 'Stroke, ICP, seizures and subarachnoid hemorrhage.', aliases: ['neuro questions', 'stroke', 'icp', 'seizure', 'sah'] },
+    { name: 'neuro-msk-behavioral', title: 'Neuro, Musculoskeletal & Behavioral (mixed)', area: 'msk-neuro-behavioral', n: 30, modes: ['study', 'exam'],
+      desc: 'Mixed Section I.D review across neuro, MSK and behavioral topics.', aliases: ['neuro questions', 'msk', 'behavioral', 'delirium', 'section id'] },
+    { name: 'msk-behavioral', title: 'Musculoskeletal & Behavioral', area: 'msk-neuro-behavioral', n: 20, modes: ['study'],
+      desc: 'Compartment syndrome, delirium and substance withdrawal.', aliases: ['msk questions', 'compartment syndrome', 'delirium', 'withdrawal', 'psych'] },
+    { name: 'sepsis-shock', title: 'Sepsis, SIRS & Shock', area: 'multisystem', n: 25, modes: ['study', 'exam'],
+      desc: 'Sepsis, shock states, resuscitation and MODS.', aliases: ['sepsis questions', 'shock questions', 'septic shock', 'mods', 'multisystem quiz'] },
+    { name: 'professional-caring-ethics', title: 'Professional Caring & Ethical Practice', area: 'professional', n: 30, modes: ['study'],
+      desc: 'Synergy Model: advocacy, ethics, collaboration and family care.', aliases: ['ethics questions', 'synergy', 'advocacy', 'professional caring'] }
+  ];
+})();

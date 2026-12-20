@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCRN Cardiovascular Practice Questions (30) · Test bank · ICU Training</title>
+<meta name="description" content="30 free Adult CCRN cardiovascular practice questions with rationales: STEMI, dysrhythmias, heart failure and cardiac output.">
+<link rel="canonical" href="https://icutraining.org/testbank/cardiovascular.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ICU Training">
+<meta property="og:title" content="CCRN Cardiovascular Practice Questions (30)">
+<meta property="og:description" content="30 free Adult CCRN cardiovascular practice questions with rationales: STEMI, dysrhythmias, heart failure and cardiac output. Free practice for ICU nurses.">
+<meta property="og:url" content="https://icutraining.org/testbank/cardiovascular.html">
+<meta property="og:image" content="https://icutraining.org/assets/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ICU Training: free interactive Adult CCRN review for ICU nurses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site/site.css">
+<link rel="stylesheet" href="../assets/testbank/testbank.css">
+
+<style>
+  :root{
+    --bench:#0d1113;
+    --bench-2:#121819;
+    --panel:#161d1f;
+    --panel-2:#1b2426;
+    --line:#2a3639;
+    --line-soft:#212b2e;
+    --ink:#e6eced;
+    --ink-2:#a9bcbf;
+    --ink-3:#6f8589;
+    --sodium:#f0b429;
+    --sodium-dim:#8a6717;
+    --reagent:#3fc1ad;
+    --reagent-dim:#1d6a60;
+    --hazard:#e0574c;
+    --hazard-dim:#7a2a25;
+    --violet:#9a8cf0;
+    --font-mono:ui-monospace,SFMono-Regular,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    --font-read:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 12% -8%, #172124 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.014) 47px 48px),
+      repeating-linear-gradient(90deg, transparent 0 47px, rgba(255,255,255,.014) 47px 48px),
+      var(--bench);
+    color:var(--ink);
+    font-family:var(--font-ui);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:13px}
+  .flask{width:30px;height:34px;flex:0 0 auto}
+  .brand h1{
+    font-family:var(--font-mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;
+    margin:0;font-weight:600;color:var(--ink);
+  }
+  .brand p{margin:3px 0 0;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
+  .masthead-meta{display:flex;gap:22px;font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+  .masthead-meta b{display:block;color:var(--sodium);font-weight:600;font-size:13px;margin-top:3px;letter-spacing:.06em}
+
+  /* ---------- requisition (start screen) ---------- */
+  .req{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--line);border-radius:3px;padding:0;overflow:hidden;
+    box-shadow:0 22px 50px -30px #000;
+  }
+  .req-head{
+    border-bottom:1px dashed var(--line);padding:16px 22px;display:flex;
+    justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(240,180,41,.028) 12px 24px);
+  }
+  .req-head h2{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--sodium)}
+  .req-body{padding:22px}
+  .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);margin-bottom:24px}
+  .spec{background:var(--panel);padding:13px 15px}
+  .spec span{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .spec b{display:block;font-family:var(--font-mono);font-size:15px;color:var(--ink);margin-top:6px;font-weight:600}
+  .req-body h3{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-3);margin:0 0 12px;
+  }
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px;margin-bottom:24px}
+  .mode{
+    text-align:left;cursor:pointer;background:var(--bench-2);border:1px solid var(--line);
+    border-radius:2px;padding:16px 17px;color:var(--ink);font-family:var(--font-ui);transition:.14s;
+  }
+  .mode:hover{border-color:var(--ink-3)}
+  .mode[aria-pressed="true"]{border-color:var(--sodium);background:rgba(240,180,41,.07);box-shadow:inset 3px 0 0 var(--sodium)}
+  .mode strong{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+  .mode span{display:block;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+  .areas{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
+  .area-chip{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;color:var(--ink-2);
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--bench-2);
+  }
+  .area-chip i{font-style:normal;color:var(--sodium)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    padding:12px 20px;border-radius:2px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--ink);cursor:pointer;transition:.14s;
+  }
+  .btn:hover:not(:disabled){border-color:var(--ink-3);background:#212c2e}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn-primary{background:var(--sodium);border-color:var(--sodium);color:#1a1405;font-weight:700}
+  .btn-primary:hover:not(:disabled){background:#ffc63f;border-color:#ffc63f}
+  .btn-ghost{background:transparent}
+  :focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
+
+  /* ---------- exam layout ---------- */
+  .lab{display:grid;grid-template-columns:132px 1fr;gap:24px;align-items:start}
+  @media(max-width:840px){.lab{grid-template-columns:1fr}}
+
+  /* ---------- tube rack ---------- */
+  .rack{
+    background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 10px 12px;
+    position:sticky;top:16px;
+  }
+  .rack-label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);text-align:center;margin-bottom:12px}
+  .rack-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 6px}
+  @media(max-width:840px){.rack{position:static}.rack-grid{grid-template-columns:repeat(10,1fr)}}
+  .tube{
+    position:relative;background:none;border:0;padding:0;cursor:pointer;display:flex;
+    flex-direction:column;align-items:center;gap:3px;
+  }
+  .tube-glass{
+    width:17px;height:36px;border:1px solid var(--line);border-top:0;
+    border-radius:2px 2px 9px 9px;background:rgba(255,255,255,.02);
+    position:relative;overflow:hidden;transition:.16s;
+  }
+  .tube-fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .22s ease,background .16s}
+  .tube-n{font-family:var(--font-mono);font-size:9px;color:var(--ink-3)}
+  .tube[data-state="answered"] .tube-fill{height:66%;background:linear-gradient(180deg,var(--sodium) 0%,var(--sodium-dim) 100%)}
+  .tube[data-state="correct"] .tube-fill{height:78%;background:linear-gradient(180deg,var(--reagent) 0%,var(--reagent-dim) 100%)}
+  .tube[data-state="wrong"] .tube-fill{height:78%;background:linear-gradient(180deg,var(--hazard) 0%,var(--hazard-dim) 100%)}
+  .tube[data-flagged="1"] .tube-glass{border-color:var(--violet);box-shadow:0 0 0 1px rgba(154,140,240,.4)}
+  .tube[aria-current="true"] .tube-glass{border-color:var(--ink);box-shadow:0 0 0 2px rgba(230,236,237,.22)}
+  .tube[aria-current="true"] .tube-n{color:var(--ink)}
+  .rack-key{margin-top:13px;border-top:1px solid var(--line-soft);padding-top:11px;display:flex;flex-direction:column;gap:6px}
+  .rack-key div{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.04em}
+  .swatch{width:9px;height:9px;border-radius:1px;flex:0 0 auto}
+
+  /* ---------- item card ---------- */
+  .bay{background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden;box-shadow:0 22px 50px -34px #000}
+  .bay-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bench-2);
+  }
+  .bay-id{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--sodium)}
+  .bay-id em{font-style:normal;color:var(--ink-3);margin-left:10px;letter-spacing:.08em}
+  .bay-tools{display:flex;gap:8px;align-items:center}
+  .chip-btn{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    border:1px solid var(--line);background:transparent;color:var(--ink-3);border-radius:2px;
+    padding:6px 10px;cursor:pointer;transition:.14s;
+  }
+  .chip-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+  .chip-btn[aria-pressed="true"]{color:var(--violet);border-color:var(--violet);background:rgba(154,140,240,.1)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}
+  .tag{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.07em;padding:4px 9px;border-radius:2px;
+    border:1px solid var(--line);color:var(--ink-3);background:var(--bench-2);
+  }
+  .tag.bp{color:var(--sodium);border-color:var(--sodium-dim)}
+  .tag.syn{color:var(--violet);border-color:#4a4180}
+  .stem{
+    font-family:var(--font-read);font-size:17px;line-height:1.66;color:var(--ink);
+    padding:16px 20px 20px;margin:0;
+  }
+  .opts{display:flex;flex-direction:column;gap:9px;padding:0 20px 18px}
+  .opt{
+    display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;
+    background:var(--bench-2);border:1px solid var(--line);border-radius:2px;
+    padding:13px 15px;cursor:pointer;color:var(--ink);transition:.13s;font-family:var(--font-ui);
+  }
+  .opt:hover:not(:disabled){border-color:var(--ink-3);background:#1c2527}
+  .opt:disabled{cursor:default}
+  .opt-l{
+    flex:0 0 auto;width:25px;height:25px;border-radius:2px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2);
+  }
+  .opt-t{font-size:14.5px;line-height:1.58;color:var(--ink-2);padding-top:3px}
+  .opt[data-sel="1"]{border-color:var(--sodium);background:rgba(240,180,41,.08)}
+  .opt[data-sel="1"] .opt-l{background:var(--sodium);color:#1a1405;border-color:var(--sodium);font-weight:700}
+  .opt[data-sel="1"] .opt-t{color:var(--ink)}
+  .opt[data-verdict="right"]{border-color:var(--reagent);background:rgba(63,193,173,.08)}
+  .opt[data-verdict="right"] .opt-l{background:var(--reagent);color:#04211d;border-color:var(--reagent);font-weight:700}
+  .opt[data-verdict="wrong"]{border-color:var(--hazard);background:rgba(224,87,76,.07)}
+  .opt[data-verdict="wrong"] .opt-l{background:var(--hazard);color:#2a0806;border-color:var(--hazard);font-weight:700}
+
+  /* ---------- rationale readout ---------- */
+  .readout{border-top:1px solid var(--line);background:var(--bench-2);padding:18px 20px}
+  .readout-head{
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-3);margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .readout-head:after{content:"";flex:1;height:1px;background:var(--line)}
+  .rat{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .rat:last-of-type{border-bottom:0}
+  .rat-l{
+    flex:0 0 auto;width:22px;height:22px;border-radius:2px;display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:11px;font-weight:700;
+  }
+  .rat.key .rat-l{background:var(--reagent);color:#04211d}
+  .rat.dis .rat-l{background:#26312e;color:var(--ink-3)}
+  .rat.chosen .rat-l{background:var(--hazard);color:#2a0806}
+  .rat-b{font-size:13.5px;line-height:1.62;color:var(--ink-2)}
+  .rat-b b{
+    display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    margin-bottom:5px;color:var(--ink-3);
+  }
+  .rat.key .rat-b b{color:var(--reagent)}
+  .rat.chosen .rat-b b{color:var(--hazard)}
+  .pearl{
+    margin-top:15px;border-left:2px solid var(--sodium);background:rgba(240,180,41,.05);
+    padding:12px 15px;font-family:var(--font-read);font-size:14.5px;line-height:1.6;color:var(--ink);
+  }
+  .pearl b{
+    display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--sodium);margin-bottom:6px;
+  }
+  .hidden{display:none !important}
+
+  /* ---------- footer nav ---------- */
+  .bay-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 20px;border-top:1px solid var(--line);background:var(--bench-2);
+  }
+  .progress-note{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+
+  /* ---------- report ---------- */
+  .report{background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden;box-shadow:0 22px 50px -34px #000}
+  .report-head{
+    padding:20px 24px;border-bottom:1px solid var(--line);
+    background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(240,180,41,.03) 12px 24px);
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  }
+  .report-head h2{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--sodium)}
+  .report-head p{margin:6px 0 0;font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+  .verdict{text-align:right}
+  .verdict .pct{font-family:var(--font-mono);font-size:40px;font-weight:700;line-height:1;color:var(--ink)}
+  .verdict .band{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-top:7px}
+  .band.pass{color:var(--reagent)}
+  .band.near{color:var(--sodium)}
+  .band.fail{color:var(--hazard)}
+  .report-body{padding:22px 24px}
+  .runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);margin-bottom:26px}
+  .run{background:var(--bench-2);padding:14px 16px}
+  .run span{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .run b{display:block;font-family:var(--font-mono);font-size:20px;color:var(--ink);margin-top:6px}
+  .assay{margin-bottom:12px}
+  .assay-top{display:flex;justify-content:space-between;gap:12px;font-family:var(--font-mono);font-size:11.5px;margin-bottom:6px;letter-spacing:.04em}
+  .assay-top span{color:var(--ink-2)}
+  .assay-top b{color:var(--ink);font-weight:600}
+  .bar{height:7px;background:#101617;border:1px solid var(--line-soft);border-radius:1px;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;transition:width .5s ease}
+  .bar:after{content:"";position:absolute;top:-2px;bottom:-2px;left:83%;width:1px;background:var(--ink-3);opacity:.6}
+  .sec-title{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+    margin:30px 0 14px;display:flex;align-items:center;gap:10px;
+  }
+  .sec-title:after{content:"";flex:1;height:1px;background:var(--line)}
+  .review-item{border:1px solid var(--line);border-radius:2px;margin-bottom:10px;overflow:hidden;background:var(--bench-2)}
+  .review-top{
+    width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 15px;
+    background:none;border:0;color:var(--ink);cursor:pointer;font-family:var(--font-ui);
+  }
+  .review-top:hover{background:#1c2527}
+  .rmark{
+    flex:0 0 auto;width:22px;height:22px;border-radius:2px;display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:11px;font-weight:700;
+  }
+  .rmark.ok{background:var(--reagent);color:#04211d}
+  .rmark.no{background:var(--hazard);color:#2a0806}
+  .rmark.skip{background:#2b3538;color:var(--ink-3)}
+  .review-sum{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+  .review-sum em{display:block;font-style:normal;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:4px}
+  .review-body{border-top:1px solid var(--line);padding:0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .footnote{
+    margin-top:30px;padding-top:16px;border-top:1px solid var(--line-soft);
+    font-family:var(--font-mono);font-size:10.5px;line-height:1.7;color:var(--ink-3);letter-spacing:.03em;
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="brand">
+      <svg class="flask" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+        <path d="M9 2h6M10 2v8.2L4.6 21.4A2.4 2.4 0 0 0 6.8 25h10.4a2.4 2.4 0 0 0 2.2-3.6L14 10.2V2"
+              stroke="#f0b429" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.2 17.6h9.6" stroke="#3fc1ad" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="10.4" cy="20.8" r="1.05" fill="#3fc1ad"/>
+        <circle cx="13.9" cy="22.2" r=".8" fill="#3fc1ad"/>
+      </svg>
+      <div>
+        <h1>CCRN Item Bank</h1>
+        <p>Adult Direct Care &middot; Bench Series</p>
+      </div>
+    </div>
+    <div class="masthead-meta">
+      <div>Section<b id="mh-section">—</b></div>
+      <div>Weight<b id="mh-weight">—</b></div>
+      <div>Items<b id="mh-count">—</b></div>
+    </div>
+  </header>
+
+  <!-- ============ START ============ -->
+  <section id="screen-start">
+    <div class="req">
+      <div class="req-head">
+        <h2>Specimen Requisition</h2>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:.1em" id="req-stamp"></span>
+      </div>
+      <div class="req-body">
+        <div class="spec-grid" id="spec-grid"></div>
+
+        <h3>Select run protocol</h3>
+        <div class="modes">
+          <button class="mode" id="mode-study" aria-pressed="true">
+            <strong>Study mode</strong>
+            <span>Rationales for all four options develop the moment you commit to an answer. Best for building the reasoning pattern.</span>
+          </button>
+          <button class="mode" id="mode-exam" aria-pressed="false">
+            <strong>Exam mode</strong>
+            <span>No feedback until the run is scored, exactly like the testing center. Best for calibration and stamina.</span>
+          </button>
+        </div>
+
+        <h3>Content distribution</h3>
+        <div class="areas" id="area-list"></div>
+
+        <button class="btn btn-primary" id="btn-begin">Begin run</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="screen-exam" class="hidden">
+    <div class="lab">
+      <nav class="rack" aria-label="Question navigator">
+        <div class="rack-label">Rack</div>
+        <div class="rack-grid" id="rack"></div>
+        <div class="rack-key">
+          <div><i class="swatch" style="background:#2a3639"></i> Unanswered</div>
+          <div><i class="swatch" style="background:var(--sodium)"></i> Answered</div>
+          <div><i class="swatch" style="background:var(--reagent)"></i> Correct</div>
+          <div><i class="swatch" style="background:var(--hazard)"></i> Missed</div>
+          <div><i class="swatch" style="background:var(--violet)"></i> Flagged</div>
+        </div>
+      </nav>
+
+      <div class="bay">
+        <div class="bay-head">
+          <div class="bay-id"><span id="item-id">—</span><em id="item-pos">—</em></div>
+          <div class="bay-tools">
+            <span class="progress-note" id="clock">00:00</span>
+            <button class="chip-btn" id="btn-flag" aria-pressed="false">Flag</button>
+          </div>
+        </div>
+
+        <div class="tags" id="item-tags"></div>
+        <p class="stem" id="item-stem"></p>
+        <div class="opts" id="item-opts"></div>
+
+        <div class="readout hidden" id="readout">
+          <div class="readout-head">Rationale readout</div>
+          <div id="rationales"></div>
+          <div class="pearl" id="pearl"></div>
+        </div>
+
+        <div class="bay-foot">
+          <button class="btn btn-ghost" id="btn-prev">&larr; Previous</button>
+          <span class="progress-note" id="answered-note"></span>
+          <div style="display:flex;gap:9px">
+            <button class="btn btn-ghost" id="btn-next">Next &rarr;</button>
+            <button class="btn btn-primary" id="btn-score">Score run</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section id="screen-report" class="hidden">
+    <div class="report">
+      <div class="report-head">
+        <div>
+          <h2>Laboratory Report</h2>
+          <p id="report-sub">—</p>
+        </div>
+        <div class="verdict">
+          <div class="pct" id="report-pct">—</div>
+          <div class="band" id="report-band">—</div>
+        </div>
+      </div>
+      <div class="report-body">
+        <div class="runs" id="report-runs"></div>
+
+        <div class="sec-title">Assay by content area</div>
+        <div id="report-areas"></div>
+
+        <div class="sec-title">Item-by-item review</div>
+        <div id="report-review"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-retake-missed">Repeat missed items</button>
+          <button class="btn" id="btn-retake-all">Run full set again</button>
+          <button class="btn btn-ghost" id="btn-home">Back to requisition</button>
+        </div>
+
+        <p class="footnote" id="footnote"></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+const META = {"section_label": "I.A Cardiovascular", "blueprint_ref": "I.A.1 – I.A.16", "weight": "13%", "difficulty": "High / misdirection", "stamp": "Adult CCRN · Test plan effective 11 Nov 2025 · Built 25 AUG 2026", "footnote": "Mapped to the AACN Adult CCRN (Direct Care) test plan, Section I. Clinical Judgment, A. Cardiovascular (13%), subsections I.A.1 through I.A.16, with Synergy Model tags per item. Practice content only — always follow institutional protocol and current AHA/AACN guidelines in clinical practice. Target band is set at 83% to sit above the historical CCRN passing range."};
+const ITEMS = [{"id": "CV-01", "area": "Acute Coronary Syndrome", "blueprint": "I.A.1 — Acute coronary syndrome", "synergy": "Clinical Judgment", "stem": "A 58-year-old man arrives in the CCU from the emergency department with ST-segment elevation in leads II, III, and aVF, with the elevation in lead III exceeding that in lead II. He received sublingual nitroglycerin x2 and 4 mg IV morphine before transfer. On arrival his blood pressure is 74/48 mm Hg, heart rate 52/min sinus bradycardia, lungs are clear to auscultation bilaterally, and the jugular veins are distended to the angle of the jaw. A nitroglycerin infusion is running at 10 mcg/min. He is diaphoretic and reports crushing substernal pain rated 8/10. Which action should the nurse take FIRST?", "options": [{"text": "Administer an additional 4 mg of IV morphine for the ongoing chest pain and place the patient in Trendelenburg position.", "correct": false, "rationale": "Morphine is venodilating and will further reduce the preload this patient is completely dependent on, deepening the hypotension that the first dose helped create. Morphine also slows gastric emptying and delays absorption of oral antiplatelet agents, and observational data have linked it to worse outcomes in acute coronary syndrome. Trendelenburg position does not reliably improve cardiac output and may worsen ventilation and intracranial pressure. Pain here is ischemic in origin and will improve with restored right ventricular filling and reperfusion, not with more opioid."}, {"text": "Begin a dopamine infusion at 5 mcg/kg/min to treat the symptomatic bradycardia and hypotension.", "correct": false, "rationale": "Reaching for a catecholamine before correcting preload treats the number rather than the physiology. The failing right ventricle in this setting is volume-dependent and stiff; its stroke volume responds far more to filling than to beta stimulation, and dopamine adds myocardial oxygen demand and dysrhythmia risk to an actively infarcting heart. Vasoactive support may eventually be needed if the patient does not respond to fluid, but starting it while a vasodilator is still infusing and the ventricle is underfilled is the wrong sequence."}, {"text": "Stop the nitroglycerin infusion and administer a 250–500 mL bolus of isotonic crystalloid while reassessing perfusion.", "correct": true, "rationale": "Elevation greater in lead III than lead II, hypotension, clear lung fields, and jugular venous distention is the classic signature of right ventricular infarction complicating an inferior STEMI. The infarcted right ventricle cannot generate adequate left-sided filling without a high preload, so nitrates, diuretics, and morphine are relatively contraindicated. Discontinuing the vasodilator and volume loading restores left ventricular preload and cardiac output within minutes and is both the diagnostic and therapeutic first move while reperfusion is arranged."}, {"text": "Obtain a 12-lead ECG using right-sided precordial leads to confirm right ventricular involvement before intervening.", "correct": false, "rationale": "A V4R tracing showing ST elevation of at least 1 mm is the confirmatory test for right ventricular infarction and absolutely should be obtained, which makes this option seductive. However, the patient is already hypotensive on an active vasodilator, and the bedside picture is diagnostic enough to act on. Delaying removal of the offending nitrate and delaying volume resuscitation while leads are repositioned prioritizes documentation over perfusion. Obtain right-sided leads immediately after the hemodynamic emergency is addressed, not before."}], "takeaway": "Inferior STEMI with hypotension, clear lungs, and JVD means right ventricular infarction until proven otherwise — stop the nitrate and fill the ventricle before you confirm with V4R."}, {"id": "CV-02", "area": "Acute Coronary Syndrome", "blueprint": "I.A.1 — Acute coronary syndrome", "synergy": "Advocacy / Moral Agency", "stem": "A 64-year-old woman is admitted with 3 hours of chest heaviness and nausea. Her 12-lead ECG shows horizontal ST-segment depression of 2 mm in V1 through V3 with tall, broad R waves and upright T waves in those same leads. The initial high-sensitivity troponin is mildly elevated. The admitting resident documents a non-ST-elevation myocardial infarction, orders heparin and serial troponins, and plans catheterization within 24 hours. The patient continues to report pain rated 6/10. Which action by the nurse is MOST appropriate?", "options": [{"text": "Obtain leads V7, V8, and V9 and report the findings to the provider as a possible posterior STEMI equivalent.", "correct": true, "rationale": "ST depression with tall R waves and upright T waves in the right precordial leads is the mirror image of posterior wall injury, most often from a circumflex or right posterolateral occlusion. Posterior leads placed across the left scapular line will reveal ST elevation of as little as 0.5 mm, which meets criteria for emergent reperfusion. Acquiring those leads and escalating converts a 24-hour plan into an immediate cath lab activation, and advocating for that change is squarely within the nurse's role as moral agent for the patient."}, {"text": "Document the ECG in the record as an anterior subendocardial injury pattern and continue heparin with serial troponins every 6 hours.", "correct": false, "rationale": "Accepting the NSTEMI label allows an occluded artery to keep infarcting for hours while troponins are drawn to confirm what the ECG already shows. Anterior ST depression is frequently read as demand ischemia or subendocardial injury, which is exactly the trap this pattern sets; the tall broad R wave and upright T wave are the discriminators. Serial biomarkers add nothing to the time-critical decision here and the delay translates directly into lost myocardium and higher mortality."}, {"text": "Request an urgent transthoracic echocardiogram to evaluate for anterior wall motion abnormalities before escalating.", "correct": false, "rationale": "Echocardiography can support the diagnosis by showing posterior or lateral hypokinesis, but obtaining and interpreting a study takes time the myocardium does not have, and a negative or equivocal study may falsely reassure the team. The ECG already provides an ST-elevation equivalent once posterior leads are applied, which is a faster, cheaper, and more definitive next step at the bedside. Echocardiography is appropriate for mechanical complications and for wall motion assessment after reperfusion, not as the gatekeeper to it."}, {"text": "Administer sublingual nitroglycerin and repeat the standard 12-lead ECG in 15 minutes to look for evolution.", "correct": false, "rationale": "Repeating an identical set of leads will keep producing the same mirror-image findings because the conventional 12-lead simply does not look directly at the posterior wall. Relief of pain with nitroglycerin has no diagnostic value and may falsely reassure the team while the vessel stays occluded. Serial ECGs are a reasonable adjunct in an evolving, nondiagnostic presentation, but this tracing is not nondiagnostic — it is diagnostic of a territory the standard lead set cannot display."}], "takeaway": "Tall R waves plus ST depression in V1–V3 is posterior STEMI in disguise; put on V7–V9 before anyone writes 'NSTEMI.'"}, {"id": "CV-03", "area": "Cardiac / Vascular Catheterization", "blueprint": "I.A.7 — Cardiac/vascular catheterization", "synergy": "Clinical Judgment", "stem": "Two hours after percutaneous coronary intervention through the right radial artery, a patient receiving an eptifibatide infusion reports escalating right forearm pain that is now 9/10 despite two doses of IV opioid. The forearm is tense and swollen to the antecubital fossa, pain increases sharply with passive finger extension, and the patient reports numbness of the thumb and index finger. The radial pulse is palpable, capillary refill is 2 seconds, and the hand is warm. The compression band remains in place at the puncture site. Which action should the nurse take NEXT?", "options": [{"text": "Fully release the radial compression band to relieve the pressure that is causing the distal symptoms.", "correct": false, "rationale": "Complete, abrupt release of the band in a patient on a glycoprotein IIb/IIIa inhibitor invites further arterial bleeding into a forearm compartment that is already tense, accelerating the exact process that is threatening the limb. Patent hemostasis technique calls for gradual, titrated deflation with the puncture site visualized, not wholesale removal. The compartment pressure is being generated by blood tracking into the fascial space proximal to the band, so removing the band does not decompress the compartment and may enlarge the hematoma."}, {"text": "Elevate the arm above heart level, apply an ice pack, administer additional analgesia, and reassess in 30 minutes.", "correct": false, "rationale": "Elevation above the heart reduces arterial inflow pressure and can lower perfusion pressure across an already compromised compartment, worsening ischemia; the limb should be kept at heart level. Ice and analgesia treat the symptom while the underlying pressure keeps climbing, and a 30-minute reassessment window is far longer than muscle and nerve tolerate. Escalating opioid requirements and pain out of proportion are the earliest reliable signs of compartment syndrome, and responding to them with more opioid masks the very finding that should trigger escalation."}, {"text": "Document that distal perfusion is intact based on the palpable radial pulse and continue routine post-procedure site checks.", "correct": false, "rationale": "A palpable pulse and warm hand are the single most dangerous piece of reassurance in this scenario. Compartment syndrome develops when interstitial pressure exceeds capillary perfusion pressure, which occurs long before arterial systolic pressure is overcome, so pulses and capillary refill typically remain normal until irreversible muscle necrosis has occurred. Pulselessness is a late and ominous finding, not a screening criterion. Routine site checks are inadequate surveillance once pain out of proportion, tense swelling, and paresthesia are present."}, {"text": "Notify the interventional cardiologist immediately for suspected forearm compartment syndrome, mark and measure the forearm circumference, and prepare for possible fasciotomy.", "correct": true, "rationale": "Pain out of proportion, pain with passive stretch, a tense compartment, and median nerve paresthesia after radial access on a potent antiplatelet agent describe acute forearm compartment syndrome, a time-dependent surgical emergency. Immediate escalation allows the antithrombotic to be reconsidered, imaging or pressure measurement to be obtained, and decompression to be performed within the roughly six-hour window before irreversible myonecrosis and Volkmann contracture. Serial marked circumference measurements give the team objective trend data while arrangements are made."}], "takeaway": "In compartment syndrome the pulse is the last thing to go — pain out of proportion and pain on passive stretch are the findings that force the call."}, {"id": "CV-04", "area": "Acute Coronary Syndrome", "blueprint": "I.A.1 — Acute coronary syndrome", "synergy": "Clinical Judgment", "stem": "A 55-year-old man was admitted overnight with intermittent chest pressure that has now completely resolved. He is pain free, hemodynamically stable, and hungry. Two high-sensitivity troponin values drawn 3 hours apart are within normal limits. His current 12-lead ECG shows deeply inverted, symmetric T waves in V2 and V3 with no ST-segment elevation and preserved R-wave progression. The hospitalist is considering discharge with an outpatient exercise stress test, and the patient asks to walk to the bathroom and order breakfast. Which action by the nurse is MOST appropriate?", "options": [{"text": "Allow ambulation to the bathroom on telemetry and order a regular diet, since biomarkers are negative and the patient is asymptomatic.", "correct": false, "rationale": "This response mistakes a pain-free interval for a resolved problem. The T-wave pattern described appears precisely when a critically stenosed vessel has temporarily reperfused, so normal troponins and absent pain are expected rather than reassuring. Exertion in this window can provoke re-occlusion and a large anterior infarct or arrest. Feeding the patient also removes the option of proceeding directly to the catheterization laboratory, adding a further delay to definitive care for a lesion that is anatomically critical."}, {"text": "Maintain bed rest and NPO status and communicate to the provider that the ECG pattern suggests critical proximal LAD stenosis requiring urgent catheterization rather than stress testing.", "correct": true, "rationale": "Deep symmetric anterior T-wave inversion in a pain-free patient with normal biomarkers and preserved R waves is Wellens syndrome, a preinfarction pattern with a high likelihood of critical proximal left anterior descending stenosis. These patients characteristically progress to extensive anterior infarction within days if managed conservatively, and provocative stress testing is specifically contraindicated because it can precipitate that infarction. Keeping the patient at rest and NPO preserves both myocardium and immediate access to the catheterization laboratory."}, {"text": "Reassure the patient that the T-wave changes represent resolved ischemia and reinforce teaching about lifestyle risk factor modification.", "correct": false, "rationale": "The inverted T waves do reflect a reperfused territory, which is why this distractor is tempting, but reperfusion of the muscle does not mean the culprit lesion has been treated. The vessel remains critically narrowed and the pattern is a warning, not a resolution. Risk factor education is valuable but is not the priority intervention when a preinfarction syndrome is on the monitor. Offering false reassurance may also reduce the patient's willingness to accept the urgent invasive care he needs."}, {"text": "Arrange an exercise treadmill stress test for the morning and hold antiplatelet therapy in case a procedure is needed.", "correct": false, "rationale": "Exercise stress testing in Wellens syndrome is the classic wrong answer because it deliberately increases myocardial oxygen demand across a subtotally occluded proximal vessel and has precipitated infarction and cardiac arrest in reported cases. Holding antiplatelet therapy compounds the error by removing the only medical protection against thrombotic progression while awaiting a test that should not be performed. Anatomic definition by catheterization, not functional testing, is the appropriate pathway."}], "takeaway": "Pain free with normal troponins and deep symmetric T-wave inversion in V2–V3 is Wellens syndrome — the cath lab, never the treadmill."}, {"id": "CV-05", "area": "Acute Coronary Syndrome", "blueprint": "I.A.1 / I.A.14 — ACS mechanical complication; structural heart", "synergy": "Clinical Judgment", "stem": "A 71-year-old woman presented 4 days ago with an inferior myocardial infarction after a 2-day delay in seeking care and did not receive reperfusion therapy. She now abruptly develops severe dyspnea, pink frothy sputum, and diffuse crackles. A new grade IV/VI holosystolic murmur is heard at the apex radiating to the axilla. Pulmonary artery catheter data show a pulmonary artery occlusion pressure tracing with tall v waves to 38 mm Hg, cardiac index 1.7 L/min/m2, and oxygen saturations of 62% in the right atrium and 63% in the pulmonary artery. Blood pressure is 88/60 mm Hg. Which interpretation should MOST directly guide the nurse's next actions?", "options": [{"text": "Acute mitral regurgitation from papillary muscle rupture; anticipate intra-aortic balloon pump support and emergent surgical consultation.", "correct": true, "rationale": "Sudden pulmonary edema with an apical holosystolic murmur radiating to the axilla several days after an inferior infarction is the classic presentation of posteromedial papillary muscle rupture, which has a single blood supply and is therefore vulnerable. Giant v waves in the occlusion pressure tracing reflect regurgitant volume transmitted into a noncompliant left atrium. The absence of an oxygen saturation step-up excludes a left-to-right shunt. Afterload reduction with balloon counterpulsation stabilizes forward flow until valve repair or replacement."}, {"text": "Post-infarction ventricular septal rupture; anticipate immediate transfer for surgical patch repair of the defect.", "correct": false, "rationale": "Septal rupture is the key competing diagnosis and also produces a new holosystolic murmur, cardiogenic shock, and prominent v waves, so the clinical picture overlaps substantially. The discriminator is oximetry: a left-to-right shunt causes an oxygen saturation step-up of at least 5% to 7% between the right atrium and the pulmonary artery, which is absent here at 62% and 63%. The murmur of septal rupture is also typically loudest at the left lower sternal border rather than radiating to the axilla."}, {"text": "Progressive left ventricular systolic failure; the v waves reflect volume overload and the priority is aggressive diuresis with an IV loop diuretic.", "correct": false, "rationale": "Attributing the tracing to ordinary volume overload misses a mechanical catastrophe that diuretics cannot fix. Tall v waves in this context are generated by regurgitant flow into a small, stiff left atrium, not by total body fluid excess, and the patient is already hypotensive with a cardiac index of 1.7. Diuresing her will drop preload and cardiac output further while the structural lesion continues unaddressed. Gradual pump failure also does not produce an abrupt new murmur and flash pulmonary edema."}, {"text": "Left ventricular free wall rupture with subacute tamponade; anticipate emergent pericardiocentesis at the bedside.", "correct": false, "rationale": "Free wall rupture is another late mechanical complication of unreperfused infarction, which makes it plausible on timing alone, but its hemodynamic signature is entirely different. Tamponade produces equalization of diastolic pressures with elevated right atrial pressure, blunted y descent, and pulsus paradoxus rather than isolated giant v waves with florid pulmonary edema. A new apical holosystolic murmur is not a feature, and pericardiocentesis would neither explain nor relieve this patient's pulmonary congestion."}], "takeaway": "New murmur plus flash pulmonary edema days after MI: giant v waves without an oxygen step-up equals papillary muscle rupture; an oxygen step-up equals VSD."}, {"id": "CV-06", "area": "Heart Failure & Cardiogenic Shock", "blueprint": "I.A.8 / I.A.11 — Cardiogenic shock; heart failure", "synergy": "Collaboration", "stem": "A 63-year-old man with an ejection fraction of 20% is admitted with decompensated heart failure. He is cool and mottled to the knees, mentation is dulled, and urine output has been 12 mL/hr for 3 hours. Hemodynamic data are: mean arterial pressure 70 mm Hg, cardiac index 1.7 L/min/m2, pulmonary artery occlusion pressure 26 mm Hg, central venous pressure 16 mm Hg, systemic vascular resistance 2,300 dynes/sec/cm-5, mixed venous oxygen saturation 44%, and lactate 4.2 mmol/L. He is receiving norepinephrine at 8 mcg/min. Serum creatinine has risen from 1.1 to 1.9 mg/dL. Which recommendation is MOST appropriate for the nurse to make during rounds?", "options": [{"text": "Administer a 500 mL isotonic fluid bolus to improve the cardiac index and restore urine output.", "correct": false, "rationale": "The rising creatinine and low urine output invite a reflexive fluid challenge, but this patient is not underfilled. An occlusion pressure of 26 and a central venous pressure of 16 indicate a ventricle already operating beyond the useful portion of its Starling curve, where added volume raises filling pressures and worsens pulmonary congestion without increasing stroke volume. His oliguria reflects renal venous congestion and low forward flow, both of which are made worse by additional volume."}, {"text": "Increase the norepinephrine infusion to raise the mean arterial pressure above 80 mm Hg and improve coronary perfusion.", "correct": false, "rationale": "The mean arterial pressure of 70 is already adequate and the systemic vascular resistance of 2,300 shows the patient is intensely vasoconstricted, not vasoplegic. Adding alpha agonism raises the wall stress and afterload the failing ventricle must eject against, which typically lowers stroke volume further and increases myocardial oxygen consumption. Chasing a higher pressure number in a cold, wet shock profile is a common and costly error; the deficit here is flow, not tone."}, {"text": "Add an inotrope such as dobutamine or milrinone to raise the cardiac index and reduce afterload, then reassess before escalating diuresis.", "correct": true, "rationale": "This patient is in the cold and wet profile of cardiogenic shock: low cardiac index, high filling pressures, high systemic vascular resistance, low mixed venous saturation, and rising lactate. Inodilator therapy directly addresses both defects by improving contractility and lowering the resistance the ventricle ejects against, which typically restores forward flow and renal perfusion. Once the cardiac index improves, congestion often decongests more readily and safely, and the response also informs candidacy for mechanical support."}, {"text": "Start nitroprusside alone for aggressive afterload reduction and hold all vasoactive support until filling pressures normalize.", "correct": false, "rationale": "Afterload reduction is a legitimate goal in the cold and wet profile, and nitroprusside is used in exactly this population, which makes this option credible. However, abruptly withdrawing all vasoactive support while adding a potent arterial and venous dilator in a patient with a mean pressure of 70 and a cardiac index of 1.7 risks profound hypotension and coronary hypoperfusion. Nitroprusside also requires careful thiocyanate monitoring with the rising creatinine described here."}], "takeaway": "Cold and wet with a high SVR needs flow, not more pressure — add inotropy before you add alpha."}, {"id": "CV-07", "area": "Heart Failure & Cardiogenic Shock", "blueprint": "I.A.8 — Cardiogenic shock (mechanical circulatory support)", "synergy": "Clinical Judgment", "stem": "A patient supported with a percutaneous transvalvular microaxial flow pump (Impella CP) at P-8 for cardiogenic shock begins to trigger repeated 'Suction' alarms. The placement signal has become dampened and flow drops intermittently from 3.4 to 2.1 L/min. Central venous pressure has fallen from 12 to 3 mm Hg over 2 hours, heart rate is 122/min, and 900 mL of straw-colored urine has been produced since the diuretic infusion was started. The purge pressure and purge flow are unchanged, plasma-free hemoglobin is 8 mg/dL, and the console shows no motor current abnormality. Which action should the nurse take FIRST?", "options": [{"text": "Increase the performance level to P-9 to overcome the flow reduction and restore the displayed cardiac output.", "correct": false, "rationale": "Raising the performance level in the setting of suction increases the rate at which the inlet draws from an already collapsing ventricle, worsening chamber wall entrainment, hemolysis risk, and dysrhythmias. The console is reporting a filling problem, not an insufficient support problem. Escalating support to chase a displayed flow number treats the monitor rather than the patient and can convert an easily reversible volume deficit into device malposition or ventricular injury."}, {"text": "Administer a fluid bolus per protocol and notify the provider, recognizing suction alarms as a sign of inadequate left ventricular filling.", "correct": true, "rationale": "Suction alarms with a dampened placement signal, a falling central venous pressure, tachycardia, and brisk diuresis point to hypovolemia causing the left ventricle to collapse around the inlet cannula. Restoring preload reestablishes ventricular volume, resolves the alarm, and returns flow without device manipulation. Normal purge parameters and a normal plasma-free hemoglobin argue against purge occlusion or hemolysis, and unchanged motor current argues against thrombus, leaving underfilling as the cause."}, {"text": "Flush the purge system and change the purge solution, since alarm activity most often reflects purge cassette occlusion.", "correct": false, "rationale": "Purge system troubleshooting is essential when purge pressure rises or falls outside the expected range, when purge flow drifts, or when motor current climbs, because those findings suggest occlusion or thrombus formation within the motor housing. None of those findings are present here, and the purge system must never be flushed manually in the way it might be for a hemodynamic line. Directing troubleshooting at a normally functioning subsystem delays correction of the actual volume problem."}, {"text": "Immediately decrease the device to P-2 and prepare for urgent explantation of the pump.", "correct": false, "rationale": "Dropping to a minimum performance level withdraws the circulatory support this patient in shock still depends on and risks a rapid fall in cardiac output, ventricular distention, and thrombus formation across a nearly static impeller. Explantation is indicated for irreparable device failure, severe refractory hemolysis, or recovery documented by weaning trials, none of which apply. The presenting problem is a correctable preload deficit that should be treated before any change in device support."}], "takeaway": "Suction alarms on a microaxial pump usually mean an empty ventricle — give volume and look for the cause before you touch the P-level."}, {"id": "CV-08", "area": "Heart Failure & Cardiogenic Shock", "blueprint": "I.A.11 / I.A.9 — Heart failure; cardiomyopathy (durable LVAD)", "synergy": "Systems Thinking", "stem": "A patient with a continuous-flow left ventricular assist device is admitted on hospital day 3 with recurrent low-flow alarms. Doppler mean arterial pressure is 66 mm Hg, central venous pressure is 22 mm Hg, and the pulsatility index has fallen from 5.1 to 2.6 with intermittent suction events. The patient has new jugular venous distention, tender hepatomegaly, and 3+ lower extremity edema, but the lungs are clear. Bedside echocardiography shows a small, underfilled left ventricle, a severely dilated right ventricle, and leftward septal shift. Which intervention should the nurse anticipate NEXT?", "options": [{"text": "Increasing the pump speed to overcome the low-flow alarms and restore adequate device output.", "correct": false, "rationale": "Increasing speed unloads the left ventricle further, pulls the interventricular septum even farther leftward, and worsens right ventricular geometry and tricuspid regurgitation. Because the septum contributes meaningfully to right ventricular ejection, this maneuver reduces the very filling the pump depends on and generates more suction events. It is the intuitive response to a low-flow alarm and the reason this complication is so frequently mismanaged at the bedside."}, {"text": "Administering an IV loop diuretic bolus to relieve the venous congestion reflected by the elevated central venous pressure.", "correct": false, "rationale": "Decongestion has a role in the longer-term management of right ventricular failure and this patient is clearly congested, which makes the option attractive. However, the failing right ventricle in this scenario is already unable to deliver enough volume across the pulmonary circulation to fill the left ventricle, and aggressive diuresis as the initial move can precipitate more suction events and hemodynamic collapse. Right ventricular contractility and afterload must be addressed before or alongside volume removal."}, {"text": "Rapidly infusing 1 liter of isotonic crystalloid to correct the underfilled left ventricle seen on echocardiography.", "correct": false, "rationale": "The left ventricle is small because blood is not being delivered to it, not because the patient is volume depleted. With a central venous pressure of 22, hepatomegaly, and peripheral edema, the right ventricle is already overdistended, and additional volume stretches it further, worsening tricuspid regurgitation and shifting the septum even more. Volume loading is appropriate for hypovolemic suction events, which present with a low rather than markedly elevated central venous pressure."}, {"text": "Reducing the pump speed while initiating inotropic support and pulmonary vasodilator therapy for right ventricular failure.", "correct": true, "rationale": "Elevated central venous pressure, clear lungs, systemic venous congestion, a dilated right ventricle, and leftward septal shift with a falling pulsatility index describe right ventricular failure after device implantation. Lowering speed restores a more neutral septal position and improves right ventricular mechanics, while inotropes support right ventricular contractility and inhaled pulmonary vasodilators reduce the afterload it must overcome. Together these interventions increase left ventricular filling and resolve the alarms at their source."}], "takeaway": "High CVP with clear lungs and a low pulsatility index after LVAD implant is RV failure — turn the speed down, not up."}, {"id": "CV-09", "area": "Heart Failure & Cardiogenic Shock", "blueprint": "I.A.8 — Cardiogenic shock (extracorporeal support)", "synergy": "Clinical Judgment", "stem": "A patient is on peripheral femoral venoarterial extracorporeal membrane oxygenation for fulminant myocarditis. Native cardiac ejection is returning, with a pulse pressure that has widened from 8 to 30 mm Hg. The right radial arterial line reads an oxygen saturation of 86% and an arterial blood gas from that site shows a PaO2 of 51 mm Hg, while the pulse oximeter on the left hand reads 99%. The post-oxygenator saturation is 100%, sweep gas and blood flow are unchanged, and the chest radiograph shows dense bilateral infiltrates. Ventilator settings were weaned to minimal support yesterday. Which interpretation is MOST accurate?", "options": [{"text": "Differential hypoxemia is occurring as poorly oxygenated native output perfuses the upper body; native lung ventilation must be optimized and conversion of the circuit configuration considered.", "correct": true, "rationale": "As left ventricular recovery increases native ejection, blood that has passed through severely diseased lungs competes with retrograde oxygenated circuit flow, and the mixing zone, or watershed, moves distally in the aorta. The coronary and cerebral circulations are then perfused by hypoxemic native output, producing the north-south phenomenon. Right radial sampling detects it first because it is preductal. Management includes restoring adequate ventilator support and considering a venoarteriovenous configuration or an upper body return cannula."}, {"text": "The circuit oxygenator is failing and the sweep gas should be increased to restore systemic oxygenation.", "correct": false, "rationale": "A post-oxygenator saturation of 100% confirms that the membrane is transferring oxygen normally, so oxygenator failure is excluded by the data given. Sweep gas primarily governs carbon dioxide removal rather than oxygenation, so increasing it would lower PaCO2 and risk alkalosis without addressing upper body hypoxemia. Attributing the finding to the circuit also delays the ventilator adjustments the patient's recovering lungs urgently require."}, {"text": "The right radial arterial line is damped and unreliable; the left-sided pulse oximetry value should be used to guide oxygenation management.", "correct": false, "rationale": "Discarding the discrepant value is exactly the error this presentation punishes. In peripheral venoarterial support the right radial site is deliberately chosen for monitoring because it reflects the blood reaching the brain and heart, whereas lower body or left-sided sites may be sampling well-oxygenated retrograde circuit flow. The blood gas confirms true hypoxemia rather than a waveform artifact, and treating the left-sided reading as truth allows cerebral and myocardial hypoxia to continue unrecognized."}, {"text": "Circuit flow is inadequate for the patient's metabolic demand; extracorporeal blood flow should be increased until the saturation normalizes.", "correct": false, "rationale": "Increasing flow can push the mixing zone more proximally and is sometimes used as a temporizing maneuver, which gives this option a kernel of truth. However, it does not correct the underlying problem of deoxygenated native ejection and may increase left ventricular afterload, impede the very recovery that is occurring, and promote ventricular distention and pulmonary edema. The primary corrections are lung recruitment and reconfiguration of the return circuit."}], "takeaway": "On femoral VA ECMO, monitor the right radial: an improving heart plus sick lungs equals Harlequin syndrome."}, {"id": "CV-10", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.9 — Cardiomyopathy (hypertrophic obstructive)", "synergy": "Clinical Judgment", "stem": "A 44-year-old woman with hypertrophic obstructive cardiomyopathy is admitted after an elective hysterectomy. Blood pressure is 82/54 mm Hg, heart rate 118/min sinus tachycardia. A harsh systolic murmur at the left sternal border becomes louder when she performs a Valsalva maneuver and softer when she squats. Dobutamine was started 30 minutes ago for presumed low cardiac output, and since then the blood pressure has fallen further and she has become lightheaded. She received 200 mL of crystalloid intraoperatively and had an estimated blood loss of 600 mL. Which action should the nurse take FIRST?", "options": [{"text": "Increase the dobutamine infusion rate to improve contractility and restore the blood pressure.", "correct": false, "rationale": "Beta agonism increases the vigor of septal contraction, narrows an already dynamic left ventricular outflow tract, and intensifies systolic anterior motion of the mitral valve, which worsens the gradient and the hypotension. The clinical clue is that the pressure fell after the infusion began. Titrating up in response to a fall that the drug itself caused creates a rapidly escalating spiral toward outflow tract obstruction and hemodynamic collapse."}, {"text": "Discontinue the dobutamine, administer a fluid bolus, and prepare to give phenylephrine to increase afterload.", "correct": true, "rationale": "Dynamic outflow tract obstruction worsens with anything that reduces preload or afterload or increases contractility. A murmur that intensifies with Valsalva and softens with squatting confirms the dynamic gradient. The correct strategy is the reverse of typical shock management: stop the inotrope, restore circulating volume after surgical blood loss, and use a pure alpha agonist to raise afterload and splint the outflow tract open without adding chronotropy or inotropy."}, {"text": "Administer sublingual nitroglycerin for suspected myocardial ischemia given the tachycardia and hypotension.", "correct": false, "rationale": "Patients with hypertrophic cardiomyopathy do develop supply-demand ischemia because of massive muscle mass and abnormal microvasculature, so chest discomfort is common and nitrates feel like a reasonable reflex. Nitrates are dangerous here because venodilation reduces ventricular volume, which increases the outflow gradient and can precipitate syncope or cardiac arrest. Ischemia in this population is treated by slowing the heart, restoring volume, and relieving obstruction."}, {"text": "Place the patient in high Fowler position and apply supplemental oxygen while continuing current infusions.", "correct": false, "rationale": "Sitting the patient upright pools blood in the dependent circulation and further reduces the ventricular filling that keeps the outflow tract open, so it works against the underlying physiology. Supplemental oxygen is harmless but does not address obstruction, hypovolemia, or the offending inotrope. Continuing the dobutamine unchanged leaves the primary insult in place, and positioning maneuvers alone waste time in a patient who is becoming symptomatic."}], "takeaway": "In obstructive HCM, do the opposite of your shock reflex: fill the ventricle, squeeze the vessels, and stop the inotrope."}, {"id": "CV-11", "area": "Heart Failure & Cardiogenic Shock", "blueprint": "I.A.11 — Heart failure (inotrope selection)", "synergy": "Clinical Inquiry", "stem": "A 59-year-old man with chronic systolic heart failure is admitted with a low-output state. He takes carvedilol 25 mg twice daily and took his morning dose before admission. Hemodynamics show a cardiac index of 1.8 L/min/m2, pulmonary artery occlusion pressure 24 mm Hg, systemic vascular resistance 1,900 dynes/sec/cm-5, and mean arterial pressure 74 mm Hg. Serum creatinine is 1.0 mg/dL and urine output is 40 mL/hr. The team asks the nurse's input on inotropic strategy. Which agent and rationale is MOST appropriate for the nurse to recommend?", "options": [{"text": "Dobutamine, because its beta-1 selectivity produces the most predictable increase in contractility regardless of concurrent medications.", "correct": false, "rationale": "Dobutamine is an excellent inodilator in most decompensated heart failure patients, but its entire effect depends on access to beta-1 receptors that are currently occupied by a high dose of a long-acting beta-blocker. Competitive antagonism blunts the hemodynamic response, and the doses required to overcome it increase tachycardia, myocardial oxygen demand, and dysrhythmia risk. Predictability is precisely what is lost when a receptor-dependent agent is used against sustained beta blockade."}, {"text": "Epinephrine, because combined alpha and beta stimulation supports both perfusion pressure and cardiac output in this setting.", "correct": false, "rationale": "Epinephrine has a role in refractory cardiogenic shock but is a poor initial choice for a patient whose mean arterial pressure of 74 is adequate and whose systemic vascular resistance is already elevated. Alpha-mediated vasoconstriction increases the afterload the failing ventricle must overcome, and epinephrine reliably raises lactate, glucose, and ventricular ectopy. It is also subject to the same beta-receptor competition from carvedilol that limits dobutamine."}, {"text": "Digoxin, because it improves contractility without increasing myocardial oxygen consumption and is unaffected by beta blockade.", "correct": false, "rationale": "Digoxin does work through sodium-potassium ATPase inhibition rather than adrenergic receptors, which is the grain of truth that makes this distractor attractive. Its inotropic effect is modest, its onset far too slow for an acute low-output state, and its therapeutic window narrow, particularly if renal function deteriorates. Its established role is rate control and symptom reduction in chronic heart failure, not rescue of an acutely failing cardiac index."}, {"text": "Milrinone, because phosphodiesterase-3 inhibition acts distal to the beta receptor and its inodilator effect persists despite beta blockade, with attention to hypotension and renal clearance.", "correct": true, "rationale": "Milrinone increases intracellular cyclic AMP by blocking its breakdown, bypassing the receptor that carvedilol occupies, so its inotropic and vasodilating effects remain intact in a beta-blocked patient. Lowering both pulmonary and systemic vascular resistance suits a profile with a high occlusion pressure and elevated systemic resistance. The trade-offs are hypotension and a long half-life with renal elimination, which are manageable here given the normal creatinine but require ongoing monitoring."}], "takeaway": "When the beta receptor is already blocked, choose the drug that works downstream of it."}, {"id": "CV-12", "area": "Dysrhythmias & Conduction", "blueprint": "I.A.10 — Dysrhythmias", "synergy": "Clinical Judgment", "stem": "A 68-year-old man with a prior anterior myocardial infarction and an ejection fraction of 30% develops a regular wide-complex tachycardia at 168/min. QRS duration is 0.16 second, the axis is markedly leftward, and there is a QRS complex in the precordial leads that is preceded by a nonconducted P wave. He is awake and conversant, blood pressure is 104/68 mm Hg, and he denies chest pain. A colleague suggests giving 6 mg of adenosine to distinguish supraventricular tachycardia with aberrancy from ventricular tachycardia, while another suggests IV diltiazem for rate control. Which action is MOST appropriate?", "options": [{"text": "Administer IV diltiazem 20 mg over 2 minutes for rate control of a presumed supraventricular rhythm with aberrant conduction.", "correct": false, "rationale": "Calcium channel blockade in ventricular tachycardia removes the vasomotor tone and residual inotropy that are sustaining a marginal blood pressure and has produced hemodynamic collapse and cardiac arrest in this exact clinical situation. In a patient with prior infarction and reduced ejection fraction, a wide-complex tachycardia is ventricular in origin more than nine times out of ten. Negative inotropy and vasodilation are the last things a scarred ventricle in tachycardia can tolerate."}, {"text": "Administer adenosine 6 mg by rapid IV push with a saline flush as a diagnostic maneuver to unmask the underlying rhythm.", "correct": false, "rationale": "Adenosine is used diagnostically in regular wide-complex tachycardia in some algorithms, which is why this option is credible, but it is a poor choice when the pretest probability of ventricular tachycardia is this high and structural clues are present. It can accelerate the rate, precipitate atrial fibrillation, and cause degeneration to ventricular fibrillation in preexcited or ischemic substrates. Independent evidence of atrioventricular dissociation already establishes the diagnosis without pharmacologic provocation."}, {"text": "Apply defibrillation pads, ensure IV access and airway equipment, and prepare an antiarrhythmic such as procainamide or amiodarone, treating the rhythm as ventricular tachycardia.", "correct": true, "rationale": "A nonconducted P wave marching through the tachycardia is atrioventricular dissociation, which is nearly pathognomonic for ventricular tachycardia; the wide QRS, extreme axis, prior infarction, and low ejection fraction all reinforce it. Any wide-complex tachycardia of uncertain origin should be managed as ventricular tachycardia. Because a stable patient can decompensate without warning, pads and rescue equipment are placed before antiarrhythmic therapy so that synchronized cardioversion is immediately available."}, {"text": "Coach the patient through a modified Valsalva maneuver and apply carotid sinus massage to attempt rhythm termination.", "correct": false, "rationale": "Vagal maneuvers act on the atrioventricular node and therefore have essentially no chance of terminating a ventricular reentrant circuit below the node. Carotid sinus massage additionally carries stroke risk in an older patient with established atherosclerotic disease and should not be performed without auscultating for bruits. Spending time on maneuvers that cannot work delays definitive therapy in a patient whose stability is fragile and rate-dependent."}], "takeaway": "Wide, fast, and a history of infarction equals VT until proven otherwise — pads on before drugs in."}, {"id": "CV-13", "area": "Dysrhythmias & Conduction", "blueprint": "I.A.13 — Myocardial conduction system defects (WPW)", "synergy": "Clinical Judgment", "stem": "A 27-year-old man presents with palpitations and near-syncope. The monitor shows an irregularly irregular wide-complex tachycardia with beat-to-beat variation in QRS width and rates between 180 and 260/min. Blood pressure is 82/50 mm Hg, he is pale and diaphoretic, and he is becoming difficult to arouse. An ECG from a clinic visit last year, available in the record, shows a short PR interval with a slurred upstroke of the QRS complex. Which intervention should the nurse prepare for FIRST?", "options": [{"text": "Immediate synchronized cardioversion following sedation, with defibrillation immediately available.", "correct": true, "rationale": "An irregularly irregular wide-complex tachycardia with varying QRS morphology and rates approaching 260 in a patient with a delta wave on a prior tracing is atrial fibrillation conducting antegrade down an accessory pathway. Because that pathway has no decremental properties, extremely rapid ventricular rates can degenerate into ventricular fibrillation. With hypotension and declining mentation, electrical therapy is the treatment of choice and should not wait for pharmacologic attempts."}, {"text": "Rapid IV push of adenosine 6 mg to slow conduction and clarify the underlying rhythm.", "correct": false, "rationale": "Adenosine blocks the atrioventricular node, which in preexcited atrial fibrillation shifts even more of the atrial impulse traffic down the accessory pathway and can accelerate the ventricular response to the point of ventricular fibrillation. Its very short half-life offers no protection once the rhythm degenerates. Adenosine is appropriate for regular, narrow, nodal-dependent reentrant tachycardias, which is a different rhythm than the irregular preexcited pattern described here."}, {"text": "IV diltiazem infusion for ventricular rate control, followed by anticoagulation for atrial fibrillation.", "correct": false, "rationale": "Calcium channel blockers are contraindicated in preexcited atrial fibrillation for the same reason as other nodal blocking agents: preferential accessory pathway conduction with acceleration of the ventricular rate, compounded here by vasodilation and negative inotropy in an already hypotensive patient. The presence of atrial fibrillation on the monitor makes rate control feel like the standard answer, which is exactly the trap. Anticoagulation is a downstream consideration, not an acute priority."}, {"text": "IV digoxin 0.5 mg to control the ventricular response while maintaining blood pressure.", "correct": false, "rationale": "Digoxin shortens the refractory period of accessory pathways and slows the atrioventricular node, a combination that can markedly increase conduction over the bypass tract and precipitate ventricular fibrillation. It is sometimes chosen because it is perceived as hemodynamically gentle in hypotension, which makes it a plausible distractor, but its onset is far too slow for a patient losing consciousness and its electrophysiologic effect is the opposite of what is needed."}], "takeaway": "Irregular, wide, and fast with a delta wave in the chart: no adenosine, no calcium channel blockers, no digoxin — electricity."}, {"id": "CV-14", "area": "Dysrhythmias & Conduction", "blueprint": "I.A.13 — Prolonged QT interval; torsades de pointes", "synergy": "Clinical Judgment", "stem": "A 72-year-old woman in the ICU for aspiration pneumonia has received IV levofloxacin, scheduled ondansetron, and several doses of IV haloperidol for agitation. The monitor shows a 12-beat run of polymorphic ventricular tachycardia with a twisting axis that terminates spontaneously. She is awake and reports feeling her heart flutter; blood pressure is 108/64 mm Hg. The corrected QT interval measures 560 milliseconds. Laboratory values: potassium 3.2 mEq/L, magnesium 1.4 mg/dL, calcium 8.4 mg/dL. Which intervention is the PRIORITY?", "options": [{"text": "Administer an amiodarone 150 mg IV bolus followed by an infusion to suppress the ventricular ectopy.", "correct": false, "rationale": "Amiodarone is the reflexive answer for ventricular tachycardia and is genuinely first-line for the monomorphic form, which is what makes this distractor so effective. In torsades de pointes it is harmful, because amiodarone blocks potassium channels and prolongs repolarization further, extending an already dangerous QT interval. Class III agents can perpetuate rather than terminate the arrhythmia and should be avoided whenever polymorphic ventricular tachycardia occurs with a long QT interval."}, {"text": "Administer lidocaine 1 mg/kg IV push as the antiarrhythmic of choice for polymorphic ventricular tachycardia.", "correct": false, "rationale": "Lidocaine has the advantage of shortening rather than lengthening repolarization, so it is not contraindicated, and it is occasionally used for polymorphic ventricular tachycardia associated with acute ischemia. It is not the priority in acquired long QT syndrome because it does not correct the underlying repolarization abnormality or the electrolyte deficits driving it. Reaching for a sodium channel blocker before magnesium and potassium repletion delays the definitive intervention."}, {"text": "Deliver an immediate unsynchronized defibrillation at 200 joules to terminate the polymorphic rhythm.", "correct": false, "rationale": "Defibrillation is the correct response when torsades is sustained and pulseless, and every patient with this rhythm needs a defibrillator at the bedside. This patient, however, has a perfusing rhythm, an adequate blood pressure, and self-terminating runs, so delivering an unsynchronized shock to a conscious patient is neither indicated nor humane. The priority is to abolish the substrate so that a sustained, pulseless episode never occurs."}, {"text": "Administer IV magnesium sulfate, replete potassium toward the high-normal range, and stop the QT-prolonging medications.", "correct": true, "rationale": "Magnesium sulfate suppresses the early afterdepolarizations that trigger torsades and works even when the serum magnesium level is normal, making it the definitive acute therapy. Repleting potassium toward 4.5 to 5.0 shortens repolarization, and removing the fluoroquinolone, antiemetic, and butyrophenone eliminates three additive QT-prolonging exposures. Correcting the substrate prevents recurrence, whereas antiarrhythmic therapy alone leaves the underlying repolarization abnormality untouched."}], "takeaway": "Polymorphic VT with a long QT is magnesium, potassium, and drug removal — never amiodarone."}, {"id": "CV-15", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.14 / I.A.13 — Valvular intervention; conduction defect", "synergy": "Clinical Judgment", "stem": "On postoperative day 2 after transcatheter aortic valve replacement, a patient develops a new left bundle branch block with progressive PR-interval prolongation, then abruptly converts to 2:1 atrioventricular block with a ventricular rate of 34/min. She becomes lightheaded and diaphoretic; blood pressure falls to 84/50 mm Hg. A temporary transvenous pacing lead is in place, set to demand mode at a backup rate of 40/min with an output of 3 mA, and the monitor shows pacing spikes that are not followed by QRS complexes. Which action should the nurse take FIRST?", "options": [{"text": "Administer atropine 1 mg IV push and repeat every 3 to 5 minutes to a maximum of 3 mg.", "correct": false, "rationale": "Atropine acts by withdrawing vagal tone at the atrioventricular node and is therefore useful for nodal, narrow-complex bradycardia. Conduction block after valve implantation is infranodal, caused by mechanical injury to the bundle of His and left bundle from the prosthesis, so atropine is unlikely to help and can worsen the situation by accelerating atrial rates that then conduct even less reliably. It is a listed bradycardia drug, which is what makes it a durable trap."}, {"text": "Verify and correct capture by increasing pacemaker output and rate, checking connections and lead position, and notify the electrophysiology service for permanent pacemaker evaluation.", "correct": true, "rationale": "Pacing spikes without subsequent QRS complexes indicate failure to capture, so the patient currently has no effective pacing support despite a functioning device. Increasing milliamperage above threshold, confirming secure connections and lead position, and raising the rate above the intrinsic ventricular rate restores perfusion immediately. New left bundle branch block progressing to high-grade block after valve implantation frequently does not resolve, so early electrophysiology involvement is appropriate."}, {"text": "Apply transcutaneous pacing pads and initiate pacing at 80/min at maximum output before touching the transvenous system.", "correct": false, "rationale": "Transcutaneous pacing is an essential backup and pads should absolutely be applied, but it is painful, frequently fails to capture through chest wall tissue, and requires sedation in a conscious patient. A functioning transvenous lead that simply needs its output increased above threshold will restore perfusion faster and more reliably. Bypassing a correctable transvenous problem in favor of external pacing is slower and less effective when the internal system is already in place."}, {"text": "Hold the scheduled beta-blocker dose, obtain a stat 12-lead ECG and electrolyte panel, and continue close observation.", "correct": false, "rationale": "Withholding atrioventricular nodal blocking agents and checking electrolytes are correct supportive steps and will be part of the plan, which is why this option reads as thorough and safe. It fails as the first action because the patient is symptomatic and hypotensive at a rate of 34 with a pacemaker that is not capturing. Observation while diagnostics are gathered leaves a potentially lethal bradycardia untreated for minutes that the patient may not tolerate."}], "takeaway": "New LBBB after TAVR is a warning shot; spikes without QRS means fix capture now, not after the ECG comes back."}, {"id": "CV-16", "area": "Cardiac Surgery & Postoperative Care", "blueprint": "I.A.4 — Cardiac surgery (epicardial pacing)", "synergy": "Clinical Judgment", "stem": "Six hours after coronary artery bypass grafting, a patient is being paced ventricularly at 80/min through epicardial wires. The pacing threshold, which was 2 mA at the end of surgery, now requires 12 mA to capture, and intermittent loss of capture is occurring. The underlying rhythm is a junctional escape at 42/min. The morning laboratory results show potassium 6.4 mEq/L, magnesium 2.0 mg/dL, pH 7.28, and creatinine 1.8 mg/dL. Urine output has been 15 mL/hr for the last 3 hours. Which action is MOST appropriate?", "options": [{"text": "Increase the output to the maximum available milliamperage and continue pacing without further intervention.", "correct": false, "rationale": "Turning the output up is a necessary temporizing step but is not sufficient as a final action, because the threshold will keep climbing as long as the underlying cause persists. Maximum output also accelerates battery depletion and can eventually fail to capture at any setting. Treating a rising threshold as a device-only problem ignores a metabolic emergency that is simultaneously threatening the patient with lethal ventricular dysrhythmias independent of pacing."}, {"text": "Reposition the patient onto the left side and reconnect the atrial wires in an attempt to restore atrioventricular synchrony.", "correct": false, "rationale": "Position changes can occasionally affect epicardial lead contact and atrioventricular pacing does improve cardiac output after cardiac surgery, so both maneuvers sound clinically reasonable. Neither addresses the reason the threshold has risen sixfold in six hours. Positioning also cannot overcome the depolarization abnormality created by a markedly elevated extracellular potassium concentration, and time spent on it delays recognition of a life-threatening laboratory value."}, {"text": "Recognize hyperkalemia as the cause of the rising capture threshold, increase the output as a temporizing measure, and initiate treatment of the potassium level.", "correct": true, "rationale": "Elevated extracellular potassium raises the resting membrane potential, inactivates sodium channels, and increases the stimulus strength required for myocardial depolarization, producing a rising pacing threshold and loss of capture. Acidosis and acute kidney injury explain the potassium level in this postoperative patient. Increasing output buys time, while calcium for membrane stabilization, insulin with dextrose, and definitive removal correct both the capture failure and the arrest risk."}, {"text": "Switch the pacemaker to asynchronous mode at a rate of 90/min to guarantee delivery of pacing stimuli.", "correct": false, "rationale": "Asynchronous pacing guarantees that stimuli are delivered but does nothing to guarantee that they capture, which is the actual failure here. It also removes sensing protection and allows stimuli to land during the vulnerable period of repolarization, risking an R-on-T phenomenon and ventricular fibrillation — a risk that is substantially amplified in the presence of hyperkalemia and acidosis. It converts one problem into a more dangerous one."}], "takeaway": "A pacing threshold that climbs is a lab result waiting to be read — think potassium and acid-base before you blame the wires."}, {"id": "CV-17", "area": "Cardiac Surgery & Postoperative Care", "blueprint": "I.A.4 / I.A.5 — Cardiac surgery; cardiac tamponade", "synergy": "Clinical Judgment", "stem": "Three hours after coronary artery bypass grafting, a patient's mediastinal chest tube drainage abruptly decreases from 180 mL/hr to 10 mL/hr. Over the next 20 minutes: heart rate rises from 88 to 126/min, blood pressure falls from 118/70 to 86/72 mm Hg, central venous pressure rises from 8 to 20 mm Hg, pulmonary artery diastolic pressure is 21 mm Hg, pulmonary artery occlusion pressure is 22 mm Hg, and cardiac index falls to 1.6 L/min/m2. Urine output has stopped and the extremities are cool. Which action should the nurse take FIRST?", "options": [{"text": "Notify the surgeon immediately of suspected cardiac tamponade and prepare the patient and room for emergency sternal re-exploration.", "correct": true, "rationale": "Sudden cessation of previously brisk chest tube output, equalization of diastolic filling pressures near 20 mm Hg, narrowing pulse pressure, tachycardia, and a falling cardiac index constitute postoperative cardiac tamponade from clot obstructing the drainage system. This is a surgical emergency with a very short window, and definitive treatment is evacuation of the clot through re-exploration, frequently performed at the bedside. Immediate surgeon notification and room preparation are the actions that change outcome."}, {"text": "Vigorously milk and strip the mediastinal chest tubes to dislodge the obstructing clot and restore drainage.", "correct": false, "rationale": "The abrupt drop in output makes clearing the tube feel like the obvious fix, and gentle manipulation per institutional protocol may be attempted, but aggressive stripping generates extreme negative intrathoracic pressure that can injure fresh suture lines, disrupt grafts, and worsen bleeding. It also frequently fails to clear organized clot within the mediastinum itself. Relying on tube manipulation as the primary strategy delays the surgical evacuation the patient needs."}, {"text": "Administer IV furosemide to reduce the elevated filling pressures and relieve the venous congestion.", "correct": false, "rationale": "The elevated central venous and occlusion pressures reflect external compression of the cardiac chambers, not intravascular volume overload, so the patient is functionally underfilled despite high numbers. Diuresis removes preload that a compressed ventricle desperately needs, dropping cardiac output further and accelerating collapse. Misreading equalized high filling pressures as hypervolemia is one of the most consequential errors in postoperative cardiac care."}, {"text": "Increase positive end-expiratory pressure to 12 cm H2O and place the patient in Trendelenburg position to support venous return.", "correct": false, "rationale": "Raising positive end-expiratory pressure increases intrathoracic pressure and further impedes venous return to chambers that are already being compressed, worsening the obstructive shock. Trendelenburg positioning provides no durable augmentation of cardiac output and can impair respiratory mechanics. Both maneuvers manipulate physiology around a mechanical obstruction that only evacuation will relieve, and both consume time in a condition measured in minutes."}], "takeaway": "Chest tube output that suddenly stops in a bleeding post-op heart is tamponade until the sternum is open."}, {"id": "CV-18", "area": "Cardiac Surgery & Postoperative Care", "blueprint": "I.A.8 — Cardiogenic shock (intra-aortic balloon counterpulsation)", "synergy": "Clinical Judgment", "stem": "A patient with cardiogenic shock is supported with an intra-aortic balloon pump at 1:2 assist. Reviewing the arterial waveform, the nurse observes that the augmentation wave begins before the dicrotic notch, producing a shortened systolic ejection period on the assisted beat. The assisted aortic end-diastolic pressure is 68 mm Hg while the unassisted end-diastolic pressure is 66 mm Hg, and the assisted systolic pressure is not lower than the unassisted systolic pressure. Cardiac index has fallen over the last hour and the patient has developed new dyspnea. Which interpretation and action are MOST appropriate?", "options": [{"text": "Late deflation is occurring; the balloon should be set to deflate earlier to reduce afterload.", "correct": false, "rationale": "Late deflation produces a distinctive picture in which the assisted aortic end-diastolic pressure is equal to or higher than the unassisted value and the assisted systolic pressure rises, because the balloon is still inflated when the ventricle attempts to eject. That timing error markedly increases afterload and myocardial oxygen demand. The described abnormality, however, occurs at the beginning of the augmentation wave relative to the dicrotic notch, which localizes the error to inflation rather than deflation."}, {"text": "Early deflation is occurring; the balloon should remain inflated longer to improve coronary perfusion.", "correct": false, "rationale": "Early deflation is recognized by a sharp drop in the augmentation wave with a suboptimal diastolic augmentation peak, a U-shaped appearance, and a return of the assisted end-diastolic pressure toward or above baseline without meaningful afterload reduction. It reduces coronary perfusion benefit and may allow retrograde coronary and carotid flow. The waveform described instead shows augmentation starting before the notch, which is an inflation timing problem."}, {"text": "Early inflation is occurring; the balloon must be adjusted to inflate at the dicrotic notch to avoid premature aortic valve closure and increased left ventricular workload.", "correct": true, "rationale": "Inflation before the dicrotic notch means the balloon expands while the aortic valve is still open, forcing premature valve closure, truncating ejection, and increasing left ventricular end-diastolic volume, wall stress, and myocardial oxygen demand. It can also worsen aortic regurgitation. The falling cardiac index and new dyspnea are consistent with that added workload. Correct timing places inflation precisely at the dicrotic notch, which represents aortic valve closure."}, {"text": "Timing is appropriate for a 1:2 assist ratio; the changes reflect worsening native cardiac function and support should be increased to 1:1.", "correct": false, "rationale": "The 1:2 ratio is chosen specifically because it displays assisted and unassisted beats side by side for timing assessment, and normal timing would show a lower assisted systolic pressure and a lower assisted end-diastolic pressure than the unassisted values. Neither is present here. Increasing the ratio to 1:1 without correcting inflation timing multiplies the number of beats subjected to premature valve closure and increased afterload, compounding the harm."}], "takeaway": "Inflate at the dicrotic notch: early inflation closes the aortic valve prematurely and makes the failing ventricle work harder."}, {"id": "CV-19", "area": "Aortic, Hypertensive & Vascular Emergencies", "blueprint": "I.A.16 — Vascular interventions (carotid endarterectomy)", "synergy": "Clinical Judgment", "stem": "On the first postoperative day after a left carotid endarterectomy for 90% stenosis, a patient reports a severe, throbbing headache behind the left eye that has worsened over 2 hours and is not relieved by acetaminophen. Blood pressure is 194/104 mm Hg despite a scheduled antihypertensive, and the ordered postoperative target is a systolic pressure of 120 to 140 mm Hg. The neck incision is flat and soft with no swelling, the trachea is midline, and the voice is normal. While the nurse is assessing him, the patient has a brief focal seizure of the right arm. Which action is MOST appropriate?", "options": [{"text": "Open the neck incision at the bedside for suspected expanding hematoma and call for emergency airway equipment.", "correct": false, "rationale": "Expanding neck hematoma is the feared early complication after this operation and does justify bedside incision opening when airway compromise is imminent, so the reflex is appropriate in the right patient. This patient has none of its features: the incision is flat and soft, the trachea is midline, and phonation is normal. Opening a surgical wound without evidence of hematoma introduces harm and diverts attention from an intracranial process that is actively progressing."}, {"text": "Treat the blood pressure aggressively to the prescribed target with a titratable IV agent, institute seizure precautions, and notify the surgeon of suspected cerebral hyperperfusion syndrome.", "correct": true, "rationale": "Severe ipsilateral headache, marked hypertension, and seizure activity within days of revascularizing a critically stenotic carotid artery describe cerebral hyperperfusion syndrome. Chronically hypoperfused vessels have lost autoregulatory capacity, so restored flow at a high pressure produces edema and can progress to intracerebral hemorrhage. Strict blood pressure control is the only intervention shown to interrupt that progression, and it must be paired with seizure precautions and urgent surgical and imaging evaluation."}, {"text": "Permit the elevated blood pressure to support cerebral perfusion, following the permissive hypertension approach used for acute ischemic stroke.", "correct": false, "rationale": "Permissive hypertension is a legitimate strategy for acute ischemic stroke, where collateral perfusion of a penumbra depends on driving pressure, which is precisely why this distractor is dangerous. After endarterectomy the physiology is reversed: the territory is now hyperperfused through a maximally dilated, unreactive vascular bed. Permitting hypertension in this setting accelerates cerebral edema and markedly increases the risk of intracranial hemorrhage and death."}, {"text": "Activate the stroke alert pathway for presumed carotid thrombosis and administer aspirin while awaiting imaging.", "correct": false, "rationale": "Acute thrombosis of the endarterectomy site is a real complication and typically produces contralateral motor or speech deficits rather than a severe unilateral headache with hypertension preceding a focal seizure. Emergent imaging is certainly warranted, but attributing the picture to thrombosis and treating with an antiplatelet agent leaves the blood pressure untreated, and antiplatelet therapy adds risk if hyperperfusion has already progressed to hemorrhage."}], "takeaway": "Headache plus hypertension plus seizure after carotid endarterectomy is hyperperfusion — drop the pressure, do not permit it."}, {"id": "CV-20", "area": "Cardiac / Vascular Catheterization", "blueprint": "I.A.7 — Cardiac/vascular catheterization", "synergy": "Clinical Judgment", "stem": "Ninety minutes after diagnostic catheterization through the right common femoral artery, a patient becomes restless and reports severe lower back and right flank pain that she attributes to lying flat. Heart rate is 118/min, blood pressure 84/54 mm Hg, and she is cool and diaphoretic. The groin site is flat with no hematoma, ecchymosis, or bruit, and the dressing is dry and intact. Distal pulses are 1+ bilaterally. Hemoglobin has fallen from 12.6 to 9.2 g/dL. She received heparin during the procedure and a dose of IV morphine 20 minutes ago with no relief. Which action should the nurse take NEXT?", "options": [{"text": "Administer additional IV morphine for positional back pain and reposition the patient with the head of the bed slightly elevated.", "correct": false, "rationale": "Back pain after lying flat for a sheath and bed rest protocol is so common that attributing it to position is the single most frequent reason retroperitoneal bleeding is recognized late. The combination of unrelieved pain, tachycardia, hypotension, diaphoresis, and a three-gram hemoglobin drop excludes a benign explanation. Sedating the patient further obscures the earliest clinical signs and allows ongoing concealed blood loss to progress toward hemorrhagic shock."}, {"text": "Apply firm manual pressure over the femoral puncture site and elevate the head of the bed to control apparent bleeding.", "correct": false, "rationale": "External compression only helps when bleeding is anterior to the inguinal ligament and expressible at the skin, and this site is flat, dry, and without hematoma. When the arteriotomy is above the inguinal ligament, blood dissects into the retroperitoneal space where no external pressure can reach it. Elevating the head of the bed further reduces preload in a hypotensive, actively bleeding patient and offers no hemostatic benefit."}, {"text": "Treat the presentation as a vasovagal reaction from sheath removal by administering atropine and a fluid bolus.", "correct": false, "rationale": "Vasovagal reactions do occur around sheath manipulation and cause hypotension with pallor and diaphoresis, which makes this option superficially plausible. The distinguishing feature is bradycardia, not the tachycardia of 118 seen here, and vasovagal episodes do not cause a three-gram hemoglobin decline or severe unrelieved flank pain. Anchoring on a benign diagnosis delays the transfusion and vascular imaging this patient requires."}, {"text": "Suspect retroperitoneal hemorrhage: notify the interventionalist immediately, begin volume resuscitation, hold anticoagulants, obtain type and crossmatch, and prepare for urgent CT or angiography.", "correct": true, "rationale": "Flank and back pain, hypotension with tachycardia, diaphoresis, and a falling hemoglobin after arterial access with a normal-appearing groin is the classic presentation of retroperitoneal hemorrhage from a high arterial puncture. Because the bleeding is concealed, diagnosis depends entirely on recognizing the pattern. Immediate escalation, volume and blood product resuscitation, reversal or cessation of anticoagulation, and definitive imaging or endovascular repair are the priorities."}], "takeaway": "A clean groin does not rule out a bleeding groin — back pain, tachycardia, and a falling hemoglobin equal retroperitoneal hemorrhage."}, {"id": "CV-21", "area": "Cardiac Surgery & Postoperative Care", "blueprint": "I.A.4 — Cardiac surgery (post-cardiopulmonary bypass vasoplegia)", "synergy": "Collaboration", "stem": "Four hours after mitral valve replacement with a prolonged cardiopulmonary bypass run, a patient is warm and well perfused peripherally but persistently hypotensive. Hemodynamics: mean arterial pressure 55 mm Hg, cardiac index 4.6 L/min/m2, systemic vascular resistance 480 dynes/sec/cm-5, central venous pressure 12 mm Hg, pulmonary artery occlusion pressure 14 mm Hg, mixed venous oxygen saturation 79%. Norepinephrine is infusing at 0.4 mcg/kg/min and has been increased three times in the past hour. Temperature is 37.0 C, hemoglobin 9.8 g/dL, lactate 3.0 mmol/L, and chest tube output is 40 mL/hr. He takes lisinopril at home. Which recommendation is MOST appropriate?", "options": [{"text": "Administer 2 liters of isotonic crystalloid rapidly, since the low systemic vascular resistance reflects inadequate intravascular volume.", "correct": false, "rationale": "Filling pressures are already adequate at a central venous pressure of 12 and an occlusion pressure of 14, and the cardiac index of 4.6 confirms that stroke volume is not preload limited. Large-volume crystalloid in a vasoplegic postoperative patient produces tissue edema, hemodilution of an already low hemoglobin, and coagulopathy without correcting vascular tone. Volume responsiveness should be assessed dynamically rather than assumed from a low resistance value."}, {"text": "Begin a dobutamine infusion to augment cardiac output and improve tissue perfusion.", "correct": false, "rationale": "A cardiac index of 4.6 with a mixed venous saturation of 79% indicates supranormal flow with impaired oxygen extraction, not pump failure, so there is no contractility deficit to treat. Dobutamine has beta-2 mediated vasodilating effects that would lower systemic vascular resistance further and deepen the hypotension. Adding an inodilator to distributive shock is a classic misapplication of an otherwise valuable postoperative drug."}, {"text": "Recommend adding vasopressin as a catecholamine-sparing vasoconstrictor for post-bypass vasoplegic syndrome, with methylene blue considered if hypotension remains refractory.", "correct": true, "rationale": "Warm extremities, a high cardiac index, a very low systemic vascular resistance, a high mixed venous saturation, and escalating catecholamine requirements after prolonged bypass define vasoplegic syndrome, and preoperative renin-angiotensin blockade is a recognized risk factor. Vasopressin acts through V1 receptors independent of adrenergic pathways, which are downregulated in this state, and restores tone while limiting norepinephrine dose. Methylene blue interrupts nitric oxide-mediated vasodilation in refractory cases."}, {"text": "Start an esmolol infusion to reduce the elevated cardiac index and myocardial oxygen demand.", "correct": false, "rationale": "The elevated cardiac index is a compensatory response to profoundly low afterload, not a primary problem to be suppressed. Beta blockade in this setting removes the compensation that is currently maintaining a marginal mean arterial pressure and can precipitate cardiovascular collapse, particularly in a fresh valve replacement patient. Treating a physiologic compensation as though it were the pathology is a recurring error in the interpretation of distributive shock profiles."}], "takeaway": "Warm, high output, and vanishing SVR after bypass is vasoplegia — reach for vasopressin, not more norepinephrine alone."}, {"id": "CV-22", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.6 — Cardiac trauma", "synergy": "Clinical Judgment", "stem": "A 34-year-old restrained driver is admitted after a high-speed frontal collision with a displaced sternal fracture and bilateral rib fractures. He is hemodynamically stable with a blood pressure of 122/74 mm Hg. Telemetry shows frequent multifocal premature ventricular contractions and two 6-beat runs of nonsustained ventricular tachycardia. High-sensitivity troponin is mildly elevated at 84 ng/L, the 12-lead ECG shows nonspecific ST-T changes without reciprocal changes, and echocardiography demonstrates normal wall motion with a trace pericardial effusion. Which action is MOST appropriate?", "options": [{"text": "Maintain continuous ECG monitoring for 24 to 48 hours, treat hemodynamically significant dysrhythmias, and continue serial hemodynamic assessment.", "correct": true, "rationale": "Blunt cardiac injury is fundamentally a monitoring diagnosis. The clinically important consequences are dysrhythmias, which occur within the first 24 to 48 hours, along with less common pump failure or structural injury. A patient with an abnormal ECG or dysrhythmias after significant blunt chest trauma warrants continuous monitoring in a critical care setting, with treatment directed at rhythms that compromise hemodynamics rather than at the biomarker value itself."}, {"text": "Activate the cardiac catheterization laboratory for emergent coronary angiography based on the elevated troponin and ECG changes.", "correct": false, "rationale": "Traumatic coronary dissection or thrombosis can occur and would demand angiography, so the option is not absurd, but nothing in this presentation supports it. There is no ST elevation, no reciprocal change, and no regional wall motion abnormality. Troponin elevation after direct myocardial contusion reflects bruised muscle rather than coronary occlusion, and unnecessary anticoagulation and contrast exposure in a multiply injured trauma patient carry real risk."}, {"text": "Initiate therapeutic anticoagulation for the ventricular ectopy to prevent thromboembolic complications of myocardial injury.", "correct": false, "rationale": "Ventricular ectopy is not an indication for anticoagulation under any circumstances, and full anticoagulation in a patient with a sternal fracture, rib fractures, and a pericardial effusion after high-energy trauma risks converting a trace effusion into tamponade and worsening occult solid organ or intracranial bleeding. This distractor conflates the atrial fibrillation anticoagulation pathway with a ventricular rhythm disturbance of entirely different origin."}, {"text": "Order serial troponin measurements every 6 hours to quantify the extent of myocardial damage and guide prognosis.", "correct": false, "rationale": "Troponin is useful as a screening adjunct alongside the ECG for identifying which blunt chest trauma patients need monitoring, but the absolute value and its trend correlate poorly with clinically significant cardiac injury and do not guide therapy or predict which patients develop dysrhythmias. Serial biomarker testing consumes attention and can create false reassurance or false alarm while the actual surveillance tool remains the cardiac monitor."}], "takeaway": "Blunt cardiac injury is managed with a monitor, not a number — the troponin tells you to watch, not what to do."}, {"id": "CV-23", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.3 — Cardiac infection and inflammatory disease", "synergy": "Systems Thinking", "stem": "A 41-year-old man with a history of injection drug use is admitted with 3 weeks of low-grade fevers, fatigue, and weight loss. Temperature is 37.9 C, heart rate 96/min, blood pressure 118/72 mm Hg, respiratory rate 18/min, and lactate 1.1 mmol/L. He has splinter hemorrhages, tender nodules on the fingertips, and a new holosystolic murmur at the lower left sternal border that increases with inspiration. No antibiotics have been given, and no cultures have been drawn. The admitting orders include vancomycin, blood cultures, and echocardiography. Which action should the nurse take FIRST?", "options": [{"text": "Administer the vancomycin immediately to meet the one-hour antibiotic administration metric, then draw cultures from the same IV site.", "correct": false, "rationale": "The one-hour antibiotic target applies to sepsis and septic shock, and this patient is hemodynamically stable with a normal lactate and a subacute three-week course, so that metric does not govern here. Giving vancomycin first can sterilize the blood within hours and produce culture-negative endocarditis, which forces prolonged empiric therapy without a pathogen or sensitivities. Drawing cultures through an IV that has just received antibiotic further compromises yield and increases contamination risk."}, {"text": "Obtain the transthoracic echocardiogram first, since visualization of vegetations is required before antimicrobial therapy can be selected.", "correct": false, "rationale": "Echocardiography is essential to the Duke criteria and to surgical decision-making, and it will be obtained promptly, but it does not need to precede either cultures or antibiotics. Transthoracic imaging is insensitive for small vegetations and a negative study does not exclude the diagnosis, so waiting on it delays both microbiologic diagnosis and treatment. Antimicrobial selection is driven by organism identification and local resistance patterns, not by imaging findings."}, {"text": "Administer acetaminophen for the low-grade fever and reassess in 4 hours before initiating the diagnostic workup.", "correct": false, "rationale": "Antipyretic therapy treats a symptom while an intracardiac infection continues to seed the bloodstream and embolize. Splinter hemorrhages, painful fingertip nodules, and a new tricuspid murmur in a person who injects drugs are strongly suggestive findings that warrant immediate workup, not deferral. Suppressing the fever also removes one of the few available markers for tracking the clinical course over the next several hours."}, {"text": "Obtain three sets of blood cultures from separate venipuncture sites spaced over approximately one hour, then administer the antibiotic.", "correct": true, "rationale": "Endocarditis produces continuous bacteremia, so three sets drawn from distinct peripheral sites over about an hour maximize pathogen recovery and allow contaminants to be distinguished from true positives. Identifying the organism and its susceptibilities determines regimen, duration, and the need for surgery. Because this patient is stable without sepsis physiology, the brief interval required to collect adequate cultures before the first antibiotic dose is both safe and essential."}], "takeaway": "In stable suspected endocarditis, cultures come before antibiotics — the sepsis clock is not running."}, {"id": "CV-24", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.3 — Cardiac infection and inflammatory disease (pericarditis)", "synergy": "Advocacy / Moral Agency", "stem": "A 33-year-old woman presents with sharp substernal chest pain that worsens when she lies flat and improves when she leans forward. She had a viral upper respiratory illness last week. A pericardial friction rub is audible at the left sternal border. The 12-lead ECG shows concave-upward ST-segment elevation in leads I, II, aVL, aVF, and V2 through V6, with PR-segment depression in lead II and PR-segment elevation in aVR. There are no reciprocal ST depressions. Troponin is mildly elevated. The covering provider is preparing to activate the catheterization laboratory and has ordered a heparin bolus. Which action by the nurse is MOST appropriate?", "options": [{"text": "Administer the heparin bolus as ordered and transport the patient to the catheterization laboratory without delay.", "correct": false, "rationale": "Anticoagulating a patient with acute pericarditis increases the risk of hemorrhagic pericardial effusion and tamponade, converting a self-limited inflammatory illness into a life-threatening one. The diffuse distribution of the ST elevation crosses multiple coronary territories, which no single occlusion produces, and the absence of reciprocal depression argues strongly against infarction. Executing an order that the available data contradict abandons the nurse's independent surveillance responsibility."}, {"text": "Report the PR-segment depression, diffuse concave ST elevation, friction rub, and positional pleuritic pain to the provider as findings consistent with acute pericarditis, and request reconsideration of anticoagulation while an echocardiogram is obtained.", "correct": true, "rationale": "PR depression with PR elevation in aVR is close to specific for pericarditis and is the finding that most reliably separates it from ST-elevation infarction, along with diffuse concave elevation crossing vascular territories, absent reciprocal change, positional pleuritic pain, and a rub. Communicating this clearly and advocating for a pause on anticoagulation prevents avoidable harm, and echocardiography assesses for effusion and regional wall motion abnormalities before committing to an invasive pathway."}, {"text": "Administer sublingual nitroglycerin to evaluate whether the chest pain is ischemic in origin before escalating concerns.", "correct": false, "rationale": "Response to nitroglycerin has repeatedly been shown to have no diagnostic value in distinguishing cardiac from noncardiac chest pain, so a positive or negative response would not change the interpretation. Using a therapeutic trial as a diagnostic test also consumes time while the heparin order stands. The diagnosis in this patient rests on the ECG morphology, the auscultatory findings, and the positional character of the pain, all of which are already available."}, {"text": "Prepare thrombolytic therapy in case the catheterization laboratory is unavailable within the recommended time window.", "correct": false, "rationale": "Fibrinolysis given for misdiagnosed pericarditis has caused fatal hemopericardium and tamponade, making this the most dangerous option presented. It is included because door-to-needle thinking becomes automatic once the words ST elevation appear on a report. Systematic waveform analysis rather than pattern recognition of the phrase ST elevation is what protects this patient, and no reperfusion therapy of any kind is indicated for pericardial inflammation."}], "takeaway": "Diffuse concave ST elevation with PR depression and no reciprocal changes is pericarditis — heparin and lytics are the harm."}, {"id": "CV-25", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.14 — Structural heart defects (severe aortic stenosis)", "synergy": "Clinical Judgment", "stem": "A 79-year-old woman with severe aortic stenosis (valve area 0.7 cm2, mean gradient 48 mm Hg) is intubated in the ICU for pneumonia. Shortly after a propofol bolus and initiation of a propofol infusion, her blood pressure falls from 128/70 to 72/50 mm Hg and her heart rate rises from 84 to 122/min in sinus tachycardia. Central venous pressure is 5 mm Hg. She is receiving positive-pressure ventilation with a positive end-expiratory pressure of 8 cm H2O, and she reports no pain. Which set of interventions is MOST appropriate?", "options": [{"text": "Begin a nitroglycerin infusion to reduce myocardial oxygen demand and relieve the strain of the tachycardia.", "correct": false, "rationale": "Nitrates reduce preload and systemic vascular resistance, and a hypertrophied, noncompliant ventricle facing a fixed obstruction depends on both. Falling preload reduces the pressure available to drive blood across the stenotic valve, and falling afterload drops coronary perfusion pressure to a muscle mass with limited subendocardial reserve. Nitrates in severe aortic stenosis have precipitated profound hypotension and cardiac arrest and should be used only with extreme caution."}, {"text": "Administer a fluid bolus and start dobutamine to improve contractility across the stenotic valve.", "correct": false, "rationale": "Volume is appropriate, which makes half of this option correct and the pairing tempting. Dobutamine, however, adds chronotropy to a patient already at 122/min, and shortened diastole reduces both ventricular filling time and coronary perfusion time in a hypertrophied ventricle that perfuses almost entirely during diastole. Its beta-2 vasodilating effect also lowers the systemic vascular resistance this physiology requires. Contractility is not the limiting factor here."}, {"text": "Reduce or hold the propofol, administer a fluid bolus, and give phenylephrine to restore afterload while maintaining a controlled rate and sinus rhythm.", "correct": true, "rationale": "Propofol causes both venodilation and arterial dilation, which is poorly tolerated in fixed obstruction, so removing the precipitant comes first. Restoring preload fills a stiff ventricle that depends on atrial contribution, and a pure alpha agonist raises systemic and coronary perfusion pressure without adding chronotropy. Controlling the rate lengthens diastolic filling and coronary perfusion time. Sinus rhythm should be protected, since atrial kick supplies a large share of filling in this population."}, {"text": "Start a milrinone infusion for inodilator support and titrate to a mean arterial pressure above 65 mm Hg.", "correct": false, "rationale": "Milrinone is a potent systemic and pulmonary vasodilator, so titrating it to raise mean arterial pressure works against its own pharmacology in this setting and will usually deepen the hypotension. In fixed outflow obstruction the ventricle cannot increase stroke volume enough to compensate for the drop in systemic vascular resistance. Its long half-life also makes the effect difficult to reverse quickly, which is particularly hazardous in an acutely hypotensive patient."}], "takeaway": "Severe aortic stenosis needs preload, afterload, a slower rate, and sinus rhythm — vasodilators are the enemy."}, {"id": "CV-26", "area": "Structural & Inflammatory Heart Disease", "blueprint": "I.A.5 — Cardiac tamponade", "synergy": "Clinical Judgment", "stem": "Ninety minutes after implantation of a dual-chamber permanent pacemaker, a patient becomes restless and dyspneic. Blood pressure is 82/66 mm Hg with a systolic variation of 18 mm Hg during quiet respiration, heart rate 128/min, and jugular veins are distended with the head of bed at 45 degrees. Heart sounds are muffled and the lungs are clear. The monitor shows beat-to-beat alternation in QRS amplitude. Bedside echocardiography demonstrates a moderate pericardial effusion with right atrial systolic collapse and right ventricular diastolic collapse. Which action should the nurse take FIRST?", "options": [{"text": "Notify the provider immediately, prepare for emergent pericardiocentesis, and give volume to support right-sided filling while equipment is assembled.", "correct": true, "rationale": "Hypotension, jugular venous distention, muffled tones, pulsus paradoxus, electrical alternans, and chamber collapse on echocardiography establish tamponade, most likely from lead perforation of the thin-walled right atrium or ventricle. Removal of even a small volume of pericardial fluid produces immediate hemodynamic improvement because the pressure-volume relationship of the acutely distended pericardium is steep. Volume loading is a temporizing measure that helps maintain a transmyocardial filling gradient until drainage occurs."}, {"text": "Intubate the patient for respiratory distress and apply a positive end-expiratory pressure of 10 cm H2O to improve oxygenation.", "correct": false, "rationale": "Dyspnea and restlessness are prominent, so intubation appears to address the presenting complaint, but the distress is a marker of shock rather than a primary respiratory failure, and the lungs are clear. Induction agents abolish sympathetic compensation and positive pressure raises intrathoracic pressure, both of which further impede venous return to compressed chambers. Induction in undrained tamponade has repeatedly precipitated cardiac arrest and should be avoided until the pericardium is decompressed."}, {"text": "Administer IV furosemide to relieve the elevated venous pressures reflected by the jugular venous distention.", "correct": false, "rationale": "Distended neck veins in this patient represent obstruction to right-sided filling, not intravascular volume excess, and the clear lung fields should immediately argue against volume overload. Diuresis lowers the filling pressure that is barely maintaining a gradient across the compressed right heart and can produce abrupt cardiovascular collapse. This misinterpretation of high venous pressure as hypervolemia is one of the most reliably fatal errors in obstructive shock."}, {"text": "Begin a nitroprusside infusion for afterload reduction to improve forward flow given the narrow pulse pressure.", "correct": false, "rationale": "Afterload reduction improves forward flow when the limiting problem is a failing ventricle ejecting against high resistance, which is not the case in tamponade. Here the ventricles cannot fill, and the elevated systemic vascular resistance is a compensatory response maintaining perfusion pressure. Vasodilating this patient removes that compensation and causes immediate hemodynamic deterioration without altering the pericardial pressure responsible for the narrow pulse pressure."}], "takeaway": "Tamponade is a plumbing problem: drain the pericardium and protect preload — do not diurese, dilate, or paralyze."}, {"id": "CV-27", "area": "Aortic, Hypertensive & Vascular Emergencies", "blueprint": "I.A.2 — Aortic aneurysm, dissection, rupture", "synergy": "Clinical Judgment", "stem": "A 61-year-old man is admitted with a type B aortic dissection extending from just distal to the left subclavian artery to the level of the renal arteries. Blood pressure is 198/106 mm Hg in the right arm, heart rate 104/min, and he reports tearing interscapular pain rated 9/10. The provider orders an esmolol infusion and a nitroprusside infusion, with targets of a heart rate below 60/min and a systolic pressure of 100 to 120 mm Hg. Both medications are available at the bedside. Which action is MOST appropriate?", "options": [{"text": "Start the nitroprusside first to bring the systolic pressure into the target range quickly, then add esmolol once the pressure is controlled.", "correct": false, "rationale": "Direct vasodilation without preceding rate control triggers a reflex sympathetic surge with tachycardia and a rise in the rate of pressure change during ejection. That increase in aortic wall shear stress is the precise force that propagates the dissection and can cause rupture, even while the displayed systolic pressure improves. The reassuring number on the monitor makes this the most seductive wrong answer in aortic emergency management."}, {"text": "Start the esmolol first and titrate to a heart rate below 60/min, then add nitroprusside for residual hypertension.", "correct": true, "rationale": "Reducing aortic wall stress requires lowering both the velocity of ventricular ejection and the pressure itself, and beta blockade is what controls the ejection velocity component. Establishing rate control first blunts the reflex tachycardia that vasodilators otherwise provoke, so the subsequent pressure reduction is achieved without increasing shear force. This sequence is a long-standing standard of care in acute aortic syndromes and directly reduces propagation and rupture risk."}, {"text": "Start both infusions simultaneously at maximum recommended rates to achieve the blood pressure and heart rate targets as rapidly as possible.", "correct": false, "rationale": "Simultaneous aggressive initiation of a beta-blocker and a potent arteriolar dilator risks precipitous hypotension with malperfusion of the renal, mesenteric, spinal, and coronary beds already jeopardized by the false lumen. It also makes it impossible to determine which agent produced a given hemodynamic response, eliminating the ability to titrate rationally. Speed of correction is not the goal; controlled, sequential reduction of wall stress is."}, {"text": "Hold both infusions and administer IV morphine for pain control first, since pain is driving the hypertensive response.", "correct": false, "rationale": "Analgesia is a genuine and important adjunct in aortic dissection because catecholamine release from severe pain worsens hypertension and tachycardia, which is why this option resonates. Opioids alone are insufficient to reach the wall stress targets required to prevent propagation, and withholding both infusions while awaiting an analgesic effect leaves a systolic pressure near 200 acting on a dissected aorta. Pain control accompanies definitive therapy rather than replacing it."}], "takeaway": "In dissection, slow the ejection before you drop the pressure — beta-blocker first, vasodilator second, every time."}, {"id": "CV-28", "area": "Aortic, Hypertensive & Vascular Emergencies", "blueprint": "I.A.2 / I.A.16 — Aortic rupture; vascular interventions (EVAR)", "synergy": "Systems Thinking", "stem": "Three days after endovascular repair of an infrarenal abdominal aortic aneurysm, a patient develops sudden severe back and abdominal pain, becomes diaphoretic, and is difficult to arouse. Heart rate is 126/min, blood pressure 84/52 mm Hg, and the abdomen is distended and firm. Hemoglobin has fallen from 12.4 to 8.9 g/dL over 4 hours, femoral pulses are diminished bilaterally, and lactate is 5.6 mmol/L. Urine output is 10 mL/hr. Which action should the nurse take FIRST?", "options": [{"text": "Administer IV opioid for the abdominal pain and reposition the patient to promote comfort while awaiting laboratory results.", "correct": false, "rationale": "The laboratory result that matters has already returned: a hemoglobin drop of three and a half grams in four hours in a hypotensive patient with a firm, distended abdomen. Treating this as a comfort problem sedates a patient whose mentation is a key perfusion marker and delays activation of surgical and transfusion resources. Waiting for further data in exsanguinating hemorrhage costs the minutes on which survival depends."}, {"text": "Begin intra-abdominal pressure monitoring every 4 hours via the urinary catheter and continue close observation of the trend.", "correct": false, "rationale": "Abdominal compartment syndrome is a genuine complication in this population and bladder pressure monitoring is the correct technique for detecting it, which makes this a well-constructed distractor. The problem is the interval and the intent: four-hourly measurement with observation is a surveillance strategy for a stable patient, not a response to active hemorrhagic shock. Here the compartment pressure is rising because the abdomen is filling with blood, and the bleeding is what must be addressed before any measured pressure trend becomes meaningful. Decompression without hemorrhage control does not rescue this patient."}, {"text": "Rapidly infuse crystalloid to achieve a mean arterial pressure above 90 mm Hg before contacting the surgical team.", "correct": false, "rationale": "Aggressive crystalloid resuscitation to a supranormal pressure target in uncontrolled hemorrhage dislodges early clot, dilutes clotting factors and platelets, worsens acidosis and hypothermia, and increases bleeding before definitive repair. Contemporary practice favors balanced blood product resuscitation with a lower permissive target until the source is controlled. Delaying surgical notification while attempting to normalize the pressure inverts the correct priorities, because only definitive repair stops the bleeding."}, {"text": "Activate the massive transfusion protocol and notify the vascular surgery team emergently for suspected rupture or endoleak, resuscitating with blood products to a permissive target while preparing for immediate intervention.", "correct": true, "rationale": "Sudden back and abdominal pain, hypotension with tachycardia, a firm distended abdomen, a rapidly falling hemoglobin, and rising lactate after endovascular repair indicate rupture or a high-flow endoleak with intraperitoneal or retroperitoneal hemorrhage. Survival depends on simultaneous activation of blood product resuscitation and definitive endovascular or open repair. Balanced product resuscitation to a permissive target supports perfusion without accelerating hemorrhage while the team mobilizes."}], "takeaway": "Pain, hypotension, and a falling hemoglobin after aortic repair is rupture — activate blood and the surgeon in the same breath."}, {"id": "CV-29", "area": "Aortic, Hypertensive & Vascular Emergencies", "blueprint": "I.A.12 — Hypertensive crisis", "synergy": "Facilitation of Learning", "stem": "A 68-year-old woman presents with a blood pressure of 232/128 mm Hg, severe dyspnea, diffuse crackles, and an oxygen saturation of 87% on a nonrebreather mask. Chest radiography confirms acute pulmonary edema. There is no chest or back pain, no neurologic deficit, and computed tomography of the chest excludes aortic dissection. A nicardipine infusion is initiated. A newly oriented nurse asks how quickly the blood pressure should be brought down and proposes titrating rapidly to a normal value. Which response by the preceptor is MOST accurate?", "options": [{"text": "Reduce the mean arterial pressure by no more than approximately 20% to 25% during the first hour, then toward 160/100 mm Hg over the next 2 to 6 hours, with further normalization over 24 to 48 hours.", "correct": true, "rationale": "Chronic hypertension shifts the cerebral autoregulatory curve rightward, so organs are perfused at pressures that would be normal for others and lose flow when pressure falls abruptly. Limiting the initial reduction to roughly a quarter of the mean arterial pressure preserves cerebral, coronary, and renal perfusion while relieving left ventricular afterload enough to improve pulmonary edema. Gradual normalization over one to two days completes treatment without provoking watershed ischemia."}, {"text": "Normalize the blood pressure to below 140/90 mm Hg within the first hour, since end-organ damage is already present.", "correct": false, "rationale": "The presence of end-organ injury is what makes this an emergency requiring parenteral therapy, but it does not justify rapid normalization. Precipitous correction in a chronically hypertensive patient causes cerebral hypoperfusion with ischemic stroke, myocardial ischemia, and acute kidney injury, effectively trading one form of organ damage for another. The urgency lies in initiating controlled titratable therapy, not in reaching a normal number quickly."}, {"text": "Reduce the systolic pressure to below 120 mm Hg within 20 minutes to minimize ongoing vascular injury.", "correct": false, "rationale": "This target and timeframe belong to acute aortic dissection, where aortic wall shear stress must be minimized immediately, and computed tomography has specifically excluded dissection in this patient. Applying the dissection target to hypertensive pulmonary edema produces a degree and speed of pressure reduction the cerebral and coronary circulations cannot tolerate. Matching the target to the specific end-organ syndrome is the essential teaching point."}, {"text": "Withhold antihypertensive therapy until symptoms resolve, since the elevated pressure is a compensatory response to hypoxemia.", "correct": false, "rationale": "The relationship runs in the opposite direction: the extreme afterload is driving diastolic dysfunction and flash pulmonary edema, and lowering it is the treatment that relieves the hypoxemia. Waiting for symptoms to resolve before treating the cause leaves the patient in respiratory failure and risks progression to intubation or arrest. Sympathetic activation from hypoxemia contributes to the pressure but does not make afterload reduction unsafe or optional."}], "takeaway": "Drop the MAP about 25% in the first hour — unless it is a dissection, where the target is SBP 100–120 immediately."}, {"id": "CV-30", "area": "Aortic, Hypertensive & Vascular Emergencies", "blueprint": "I.A.15 — Vascular disorders (acute limb ischemia)", "synergy": "Clinical Judgment", "stem": "A patient has an intra-aortic balloon pump inserted through the left femoral artery for cardiogenic shock after anterior myocardial infarction. Six hours after insertion, the left foot is cool and mottled to the mid-calf, the patient reports increasing calf pain and numbness of the toes, and the dorsalis pedis and posterior tibial signals are no longer audible by Doppler on the left. They were audible 2 hours ago. The right foot is warm with palpable pulses. The balloon is augmenting appropriately at 1:1 and the activated partial thromboplastin time is at goal. Which action should the nurse take FIRST?", "options": [{"text": "Apply warm blankets to the left leg, elevate it on pillows to reduce edema, and reassess Doppler signals in 1 hour.", "correct": false, "rationale": "Elevation reduces arterial inflow pressure to a limb whose perfusion is already critically marginal and makes the ischemia worse; a threatened limb should be kept at or slightly below heart level. External warming to the affected limb also raises metabolic demand in tissue that cannot increase supply. Most importantly, a one-hour reassessment window squanders a large fraction of the roughly six-hour period before irreversible muscle and nerve injury occurs."}, {"text": "Reposition the patient and flex the left hip and knee to relieve possible mechanical kinking of the catheter.", "correct": false, "rationale": "Maintaining the cannulated leg straight is a core nursing responsibility with counterpulsation because hip flexion can kink the catheter and displace the balloon, so the underlying concern about position is legitimate. The recommended action is exactly backward: flexing the hip and knee is the maneuver to prevent, not to perform. Deliberately flexing the limb risks balloon migration, catheter kinking, and worsening of the arterial obstruction."}, {"text": "Notify the provider immediately of acute limb ischemia, keep the cannulated leg straight, perform serial neurovascular assessments, and anticipate balloon removal or vascular consultation.", "correct": true, "rationale": "Progression from audible to absent Doppler signals with pain, pallor, coolness, and paresthesia in the cannulated limb signals acute limb ischemia from catheter-related obstruction or thromboembolism, a time-dependent emergency. Only the provider and vascular team can decide between device removal, downsizing, thrombectomy, or bypass, and the balloon may be supporting a patient in shock. Keeping the leg straight and documenting serial assessments preserves perfusion and provides the trend that drives the decision."}, {"text": "Increase the heparin infusion rate to improve distal perfusion, since thrombus formation around the catheter is the likely cause.", "correct": false, "rationale": "Anticoagulation limits propagation of thrombus but does not lyse existing clot or relieve mechanical obstruction created by a large-bore catheter in a small or diseased vessel, so perfusion will not be restored by titrating heparin. The activated partial thromboplastin time is already at goal, and escalating beyond it increases bleeding risk at the insertion site. Independently increasing an infusion also exceeds the scope of the nurse's action here."}], "takeaway": "A Doppler signal that disappears in the IABP leg is a limb emergency — call immediately, keep the leg straight, and never elevate it."}];
+const L = ["A","B","C","D"];
+
+const S = {
+  mode:"study",
+  order:[],          // indices into ITEMS for the active run
+  cursor:0,
+  answers:{},        // itemIndex -> chosen option index
+  flags:{},          // itemIndex -> bool
+  scored:false,
+  t0:0, timer:null
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const keyOf = it => it.options.findIndex(o => o.correct);
+
+/* ---------------- start screen ---------------- */
+function paintStart(){
+  $("mh-section").textContent = META.section_label;
+  $("mh-weight").textContent  = META.weight;
+  $("mh-count").textContent   = ITEMS.length;
+  $("req-stamp").textContent  = META.stamp;
+
+  $("spec-grid").innerHTML = [
+    ["Panel", META.section_label],
+    ["Blueprint", META.blueprint_ref],
+    ["Exam weight", META.weight],
+    ["Items", String(ITEMS.length)],
+    ["Format", "Single best answer"],
+    ["Difficulty", META.difficulty]
+  ].map(([k,v]) => `<div class="spec"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+
+  const counts = {};
+  ITEMS.forEach(it => counts[it.area] = (counts[it.area]||0)+1);
+  $("area-list").innerHTML = Object.keys(counts)
+    .map(a => `<span class="area-chip">${esc(a)} <i>${counts[a]}</i></span>`).join("");
+}
+
+function setMode(m){
+  S.mode = m;
+  $("mode-study").setAttribute("aria-pressed", String(m === "study"));
+  $("mode-exam").setAttribute("aria-pressed", String(m === "exam"));
+}
+
+/* ---------------- run control ---------------- */
+function startRun(order){
+  S.order = order;
+  S.cursor = 0;
+  S.answers = {};
+  S.flags = {};
+  S.scored = false;
+  S.t0 = Date.now();
+  clearInterval(S.timer);
+  S.timer = setInterval(tick, 1000);
+  show("exam");
+  buildRack();
+  paintItem();
+}
+
+function tick(){
+  const s = Math.floor((Date.now() - S.t0)/1000);
+  $("clock").textContent =
+    String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+
+function show(which){
+  $("screen-start").classList.toggle("hidden", which !== "start");
+  $("screen-exam").classList.toggle("hidden", which !== "exam");
+  $("screen-report").classList.toggle("hidden", which !== "report");
+}
+
+/* ---------------- rack ---------------- */
+function buildRack(){
+  $("rack").innerHTML = S.order.map((gi,pos) => `
+    <button class="tube" data-pos="${pos}" data-state="empty" data-flagged="0"
+            title="Item ${pos+1}" aria-label="Go to item ${pos+1}">
+      <span class="tube-glass"><span class="tube-fill"></span></span>
+      <span class="tube-n">${pos+1}</span>
+    </button>`).join("");
+  $("rack").querySelectorAll(".tube").forEach(b =>
+    b.addEventListener("click", () => { S.cursor = +b.dataset.pos; paintItem(); }));
+  refreshRack();
+}
+
+function refreshRack(){
+  S.order.forEach((gi,pos) => {
+    const t = $("rack").querySelector(`.tube[data-pos="${pos}"]`);
+    if(!t) return;
+    const chosen = S.answers[gi];
+    let state = "empty";
+    if(chosen !== undefined){
+      const reveal = S.scored || S.mode === "study";
+      state = !reveal ? "answered" : (chosen === keyOf(ITEMS[gi]) ? "correct" : "wrong");
+    }
+    t.dataset.state = state;
+    t.dataset.flagged = S.flags[gi] ? "1" : "0";
+    t.setAttribute("aria-current", String(pos === S.cursor));
+  });
+  const done = S.order.filter(gi => S.answers[gi] !== undefined).length;
+  $("answered-note").textContent = `${done} of ${S.order.length} answered`;
+}
+
+/* ---------------- item ---------------- */
+function paintItem(){
+  const gi = S.order[S.cursor];
+  const it = ITEMS[gi];
+
+  $("item-id").textContent  = it.id;
+  $("item-pos").textContent = `Item ${S.cursor+1} / ${S.order.length}`;
+  $("item-tags").innerHTML =
+    `<span class="tag">${esc(it.area)}</span>` +
+    `<span class="tag bp">${esc(it.blueprint)}</span>` +
+    `<span class="tag syn">Synergy: ${esc(it.synergy)}</span>`;
+  $("item-stem").textContent = it.stem;
+
+  const chosen = S.answers[gi];
+  const reveal = chosen !== undefined && S.mode === "study";
+  const k = keyOf(it);
+
+  $("item-opts").innerHTML = it.options.map((o,i) => {
+    let verdict = "";
+    if(reveal) verdict = (i === k) ? "right" : (i === chosen ? "wrong" : "");
+    return `<button class="opt" data-i="${i}" data-sel="${chosen===i?1:0}"
+              ${verdict?`data-verdict="${verdict}"`:""} ${reveal?"disabled":""}>
+              <span class="opt-l">${L[i]}</span><span class="opt-t">${esc(o.text)}</span></button>`;
+  }).join("");
+  $("item-opts").querySelectorAll(".opt").forEach(b =>
+    b.addEventListener("click", () => choose(+b.dataset.i)));
+
+  $("btn-flag").setAttribute("aria-pressed", S.flags[gi] ? "true" : "false");
+  $("btn-prev").disabled = S.cursor === 0;
+  $("btn-next").disabled = S.cursor === S.order.length - 1;
+
+  paintReadout(it, chosen, reveal);
+  refreshRack();
+}
+
+function paintReadout(it, chosen, reveal){
+  const box = $("readout");
+  if(!reveal){                      // exam mode withholds everything
+    box.classList.add("hidden");
+    $("rationales").innerHTML = "";
+    $("pearl").innerHTML = "";
+    return;
+  }
+  const k = keyOf(it);
+  box.classList.remove("hidden");
+  $("rationales").innerHTML = it.options.map((o,i) => {
+    const cls = i === k ? "key" : (i === chosen ? "chosen" : "dis");
+    const lab = i === k ? "Correct" : (i === chosen ? "Your answer" : "Distractor");
+    return `<div class="rat ${cls}"><span class="rat-l">${L[i]}</span>
+              <div class="rat-b"><b>${lab}</b>${esc(o.rationale)}</div></div>`;
+  }).join("");
+  $("pearl").innerHTML = `<b>Test-taking pearl</b>${esc(it.takeaway)}`;
+}
+
+function choose(i){
+  const gi = S.order[S.cursor];
+  if(S.mode === "study" && S.answers[gi] !== undefined) return;   // locked once committed
+  S.answers[gi] = i;
+  paintItem();
+}
+
+/* ---------------- scoring ---------------- */
+function scoreRun(){
+  clearInterval(S.timer);
+  S.scored = true;
+
+  let right = 0, wrong = 0, skipped = 0;
+  const byArea = {};
+  S.order.forEach(gi => {
+    const it = ITEMS[gi], k = keyOf(it), a = S.answers[gi];
+    byArea[it.area] = byArea[it.area] || {n:0, c:0};
+    byArea[it.area].n++;
+    if(a === undefined) skipped++;
+    else if(a === k){ right++; byArea[it.area].c++; }
+    else wrong++;
+  });
+
+  const pct = Math.round((right / S.order.length) * 100);
+  $("report-pct").textContent = pct + "%";
+  const band = $("report-band");
+  band.className = "band " + (pct >= 83 ? "pass" : pct >= 75 ? "near" : "fail");
+  band.textContent = pct >= 83 ? "At or above target" : pct >= 75 ? "Approaching target" : "Below target";
+  $("report-sub").textContent =
+    `${META.section_label} · ${S.order.length} items · ${S.mode === "study" ? "Study" : "Exam"} mode`;
+
+  const el = Math.floor((Date.now() - S.t0)/1000);
+  $("report-runs").innerHTML = [
+    ["Correct", right], ["Missed", wrong], ["Unanswered", skipped],
+    ["Elapsed", `${Math.floor(el/60)}m ${el%60}s`],
+    ["Per item", `${Math.round(el/Math.max(S.order.length,1))}s`]
+  ].map(([k2,v]) => `<div class="run"><span>${esc(k2)}</span><b>${esc(v)}</b></div>`).join("");
+
+  $("report-areas").innerHTML = Object.keys(byArea).map(a => {
+    const d = byArea[a], p = Math.round(d.c/d.n*100);
+    const col = p >= 83 ? "var(--reagent)" : p >= 75 ? "var(--sodium)" : "var(--hazard)";
+    return `<div class="assay">
+      <div class="assay-top"><span>${esc(a)}</span><b>${d.c}/${d.n} &middot; ${p}%</b></div>
+      <div class="bar"><i style="width:${p}%;background:${col}"></i></div></div>`;
+  }).join("");
+
+  $("report-review").innerHTML = S.order.map((gi,pos) => {
+    const it = ITEMS[gi], k = keyOf(it), a = S.answers[gi];
+    const ok = a === k, none = a === undefined;
+    const mark = none ? "skip" : ok ? "ok" : "no";
+    const glyph = none ? "–" : ok ? "✓" : "✕";
+    const line = none ? "No answer recorded" : `Your answer ${L[a]} · Key ${L[k]}`;
+    return `<div class="review-item">
+      <button class="review-top" data-pos="${pos}">
+        <span class="rmark ${mark}">${glyph}</span>
+        <span class="review-sum"><em>${esc(it.id)} · ${esc(it.area)} · ${esc(line)}</em>${esc(it.stem.slice(0,150))}…</span>
+      </button>
+      <div class="review-body hidden" data-body="${pos}"></div></div>`;
+  }).join("");
+
+  $("report-review").querySelectorAll(".review-top").forEach(b => {
+    b.addEventListener("click", () => {
+      const pos = +b.dataset.pos;
+      const body = $("report-review").querySelector(`[data-body="${pos}"]`);
+      if(!body.dataset.built){
+        const it = ITEMS[S.order[pos]], k = keyOf(it), a = S.answers[S.order[pos]];
+        body.innerHTML = `<div class="readout" style="border-top:0">
+          <p class="stem" style="padding:0 0 14px">${esc(it.stem)}</p>
+          <div class="readout-head">Rationale readout</div>` +
+          it.options.map((o,i) => {
+            const cls = i === k ? "key" : (i === a ? "chosen" : "dis");
+            const lab = i === k ? "Correct" : (i === a ? "Your answer" : "Distractor");
+            return `<div class="rat ${cls}"><span class="rat-l">${L[i]}</span>
+              <div class="rat-b"><b>${lab} — ${esc(o.text)}</b>${esc(o.rationale)}</div></div>`;
+          }).join("") +
+          `<div class="pearl"><b>Test-taking pearl</b>${esc(it.takeaway)}</div></div>`;
+        body.dataset.built = "1";
+      }
+      body.classList.toggle("hidden");
+    });
+  });
+
+  const missed = S.order.filter(gi => S.answers[gi] !== keyOf(ITEMS[gi]));
+  $("btn-retake-missed").disabled = missed.length === 0;
+  $("btn-retake-missed").textContent =
+    missed.length ? `Repeat ${missed.length} missed item${missed.length>1?"s":""}` : "Nothing missed";
+
+  $("footnote").textContent = META.footnote;
+  show("report");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- wiring ---------------- */
+$("mode-study").addEventListener("click", () => setMode("study"));
+$("mode-exam").addEventListener("click", () => setMode("exam"));
+$("btn-begin").addEventListener("click", () => startRun(ITEMS.map((_,i) => i)));
+$("btn-prev").addEventListener("click", () => { if(S.cursor>0){ S.cursor--; paintItem(); } });
+$("btn-next").addEventListener("click", () => { if(S.cursor<S.order.length-1){ S.cursor++; paintItem(); } });
+$("btn-score").addEventListener("click", scoreRun);
+$("btn-flag").addEventListener("click", () => {
+  const gi = S.order[S.cursor];
+  S.flags[gi] = !S.flags[gi];
+  $("btn-flag").setAttribute("aria-pressed", S.flags[gi] ? "true" : "false");
+  refreshRack();
+});
+$("btn-retake-missed").addEventListener("click", () => {
+  const missed = S.order.filter(gi => S.answers[gi] !== keyOf(ITEMS[gi]));
+  if(missed.length) startRun(missed);
+});
+$("btn-retake-all").addEventListener("click", () => startRun(ITEMS.map((_,i) => i)));
+$("btn-home").addEventListener("click", () => { clearInterval(S.timer); show("start"); });
+
+document.addEventListener("keydown", e => {
+  if($("screen-exam").classList.contains("hidden")) return;
+  if(e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if(["1","2","3","4"].includes(e.key)) choose(+e.key - 1);
+  else if(e.key === "ArrowRight" && S.cursor < S.order.length-1){ S.cursor++; paintItem(); }
+  else if(e.key === "ArrowLeft" && S.cursor > 0){ S.cursor--; paintItem(); }
+  else if(e.key.toLowerCase() === "f") $("btn-flag").click();
+});
+
+paintStart();
+setMode("study");
+
+/* test hooks */
+window.__shell = { S, ITEMS, META, startRun, choose, scoreRun, keyOf, setMode,
+                   goto:p => { S.cursor = p; paintItem(); } };
+</script>
+
+<footer class="icu-ftr tb-ftr">
+  <div class="icu-ftr-in" data-icu-footer>
+    <div class="tb-about">
+      <p><b>About this set.</b> Original practice questions written for ICU Training and mapped to the published Adult CCRN test plan (I.A Cardiovascular). They are not taken from the CCRN exam, exam recall, a question bank or a review book.</p>
+      <p>Answers reflect commonly cited critical care guidelines; follow your institution's protocols. <a href="index.html#src-cardiovascular">References for this set</a> · <a href="index.html">All practice sets</a></p>
+    </div>
+    <div data-icu-feedback-slot></div>
+  </div>
+</footer>
+<script>window.TB_PAGE = {"name":"cardiovascular","title":"CCRN Cardiovascular Practice Questions","area":"I.A Cardiovascular","area_id":"cardiovascular","results":"#screen-report","drop":["#report-review"]};</script>
+<script src="../assets/site/curriculum.js"></script>
+<script src="../assets/site/site.js"></script>
+<script src="../assets/testbank/testbank.js"></script>
+</body>
+</html>
