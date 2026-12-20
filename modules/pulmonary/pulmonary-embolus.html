@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acute Pulmonary Embolism (PE) · ICU Training</title>
+  <meta name="description" content="Interactive acute pulmonary embolism lesson for ICU nurses (CCRN): 3D journey, bedside patient and monitor, 3D lungs clot explorer (saddle, main, lobar, segmental), RV failure spiral lab, Wells, PERC, sPESI and age-adjusted D-dimer calculators, ECG explorer, ESC risk classes, lysis screen, anticoagulant drug cards, VTE prevention, guided PE simulator and exam-style quiz.">
+  <meta name="theme-color" content="#0b2545">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <link rel="canonical" href="https://icutraining.org/modules/pulmonary/pulmonary-embolus.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="Acute pulmonary embolism — CCRN review">
+  <meta property="og:description" content="Pulmonary embolism for the CCRN — Wells, PERC &amp; age-adjusted D-dimer, RV strain, risk classes, heparin vs alteplase, guided PE simulator &amp; 3D journey. Free interactive review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/pulmonary/pulmonary-embolus.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/pulmonary-embolus.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Acute pulmonary embolism lesson: Wells and D-dimer, 3D clot explorer, RV failure spiral, risk classes, thrombolysis, guided simulator and 3D journey. Respiratory.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
+  <link rel="stylesheet" href="../../assets/site/site.css">
+  <link rel="stylesheet" href="../../assets/shock/shock.css">
+  <link rel="stylesheet" href="../../assets/cardio/cardio.css">
+  <link rel="stylesheet" href="../../assets/pulm/pulm.css">
+  <!-- three.js for the 3D lungs (assets/cardio/lungs3d.js): "Where is the clot?" -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../assets/vendor/three/build/three.module.min.js",
+        "three/addons/": "../../assets/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="shock cardio pulm">
+  <!-- Built from data: ShockUI components (assets/shock/shock.js) + CardioUI add-ons (assets/cardio/cardio.js)
+       + PulmUI add-ons (assets/pulm/pulm.js, part 3: score, pecg, rvspiral, vis 'pa'). Content lives in assets/pulm/pulmonary-embolus-data.js. -->
+  <a class="skip" href="#main">Skip to content</a>
+  <div data-shock="page"><noscript><p style="padding:20px">This interactive module needs JavaScript.</p></noscript></div>
+  <script src="../../assets/site/curriculum.js"></script>
+  <script src="../../assets/site/site.js"></script>
+  <script src="../../assets/shock/shock.js"></script>
+  <script src="../../assets/cardio/cardio.js"></script>
+  <script src="../../assets/pulm/pulm.js"></script>
+  <script src="../../assets/pulm/pulmonary-embolus-data.js"></script>
+  <script>ShockUI.mount(window.SHOCK_DATA);</script>
+</body>
+</html>

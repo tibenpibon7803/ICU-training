@@ -34,6 +34,9 @@
  *               slice (flat fallback for the 3D lungs; anterior up, patient's right on screen left).
  *   --- added for acute pulmonary edema (generic): edema (Starling forces lab + schematic chest X-ray + lung ultrasound),
  *       classify picture type vis:{type:'cxr'}: formats in the "part 2" block near the END of this file.
+ *   --- added for acute pulmonary embolism (generic): score (point-score calculators: Wells, PERC, sPESI + age-adjusted
+ *       D-dimer), pecg (ECG findings explorer), rvspiral (clot burden → RV failure spiral lab), classify picture type
+ *       vis:{type:'pa'}: formats in the "part 3" block at the END of this file.
  */
 (function () {
   'use strict';
@@ -559,4 +562,265 @@
   S.register('prone', Prone, 'prone');
   S.register('edema', Edema, 'edema');
   window.PulmUI = { shuntPaO2: shuntPaO2, pbw: pbw, ctSVG: ctSVG, edemaModel: edemaModel, cxrSVG: cxrSVG, usSVG: usSVG };
+})();
+
+/* ==========================================================================================================
+ * PulmUI part 3 (added for acute pulmonary embolism; generic, backward-compatible). Same loading rules as above
+ * (needs assets/cardio/cardio.js for CardioUI.lead / CardioUI.rhythm, used by `pecg`).
+ * DATA FORMAT  (? = optional)
+ *   score     { intro? (html), note? (html), start? (tab id),
+ *               tabs:[{id, label, sub?, icon?, kind?:'sum' (default) | 'ddimer', title? (html), use? (html: when to use it),
+ *                 sum: items:[{id, label, sub?, pts}], bands:[{max? (total below this), sev, label, text (html)}] (ascending;
+ *                   the first band whose max > total wins; the last has no max), presets?:[{label, on:[item ids]}],
+ *                   unit? (default 'points'), dec? (decimals of the total, default 1 when any item has half points),
+ *                 ddimer: age:{min, max, value}, dd:{min, max, step, value} (µg/L FEU), base (cut-off up to ageFrom, e.g. 500),
+ *                   ageFrom (e.g. 50: above it the cut-off = age × perYear), perYear (e.g. 10), unit?, texts:{neg, pos} (html),
+ *                   presets?:[{label, age, dd}] }],
+ *               labels?:{total, reset} }
+ *               Point-score calculators (e.g. Wells, PERC, sPESI): tap the findings → running total, band, meter. The 'ddimer'
+ *               tab is an age-adjusted D-dimer cut-off: age + D-dimer sliders → cut-off (with the math) → negative / positive.
+ *   pecg      { intro? (html), note? (html), start? (item id), rr? (s, default 0.6: lead snippets drawn at ~100/min),
+ *               items:[{id, label, short, sub?, sev, freq? (text, e.g. 'most common'), text (html), look?:[html],
+ *                 strip?:{rhythm (CardioUI.rhythm id), rate?, label?},
+ *                 leads?:[{label, shape (CardioUI.leads id) | {comps:[[amp mm, centre s, sigma L, sigma R?]]}, note? (text)}]}] }
+ *               ECG explorer: chips → lead snippets (and/or a rhythm strip) + what to look for (e.g. PE: sinus tachycardia,
+ *               S1Q3T3, RV-strain T inversion V1–V4, new RBBB).
+ *   rvspiral  { intro? (html), note? (html), start? (clot burden 0–100, default 0),
+ *               chain:[{id:'clot'|'pvr'|'rv'|'septum'|'lv'|'co'|'bp'|'isch', label, sub?}] (the order shown),
+ *               moves:[{id, label, icon?, sev?, set?:{fluid?: mL added, ppv?: true, ne?: true, ino?: true, lysis?: true},
+ *                 text (html)}],
+ *               presets?:[{label, burden}], labels?:{burden, reset, chain, moves} }
+ *               RV failure spiral lab: a clot-burden slider drives a teaching model (not physiology): PA pressure, RV size,
+ *               septal shift (short-axis echo-style picture: RV grows, LV turns into a "D"), LV filling, CO, MAP and RV
+ *               perfusion; each link of the chain lights up when it is reached. Moves (fluid, intubation, norepinephrine,
+ *               dobutamine, lysis) change the model and say why.
+ *               Model: o = burden/100 (× 0.35 after lysis); afterload a = o + 0.18·ppv; rv = clamp(1.25·(a − 0.25) +
+ *               fluid/1000 · 0.22 · (a > 0.35), 0, 1); septum = clamp((rv − 0.3)/0.6, 0, 1); lvFill = 1 − 0.55·septum;
+ *               CO = 5.2 · lvFill · (1 − 0.3·rv) (+0.5 dobutamine when rv > 0.3; small fluid gain only while rv < 0.3);
+ *               MAP = 18 + 11·CO (+ 14 norepinephrine, − 8 ppv); RV perfusion = MAP − (6 + 16·rv).
+ *   classify picture type vis:{type:'pa', clot:'none'|'saddle'|'rpa'|'lobar'|'seg', rv?: 0–1, note?} — a flat front view of
+ *               the pulmonary arteries in both lungs (patient's right on screen left): the clot, the grey (unperfused,
+ *               dead-space) lung downstream and the RV size. Fallback picture for the 3D lungs.
+ * PUBLIC: PulmUI.paSVG(v), PulmUI.rvModel(state)
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  /* ------------------------------------------------------------ vis 'pa': pulmonary arteries + clot + dead space */
+  function paSVG(v) {
+    v = v || {};
+    var c = v.clot || 'none', P = uid('pa'), rv = clamp(v.rv == null ? (c === 'saddle' ? 1 : c === 'rpa' ? 0.6 : 0) : v.rv, 0, 1);
+    var RL = 'M104 22C78 16 46 30 32 62C20 92 18 124 24 146C44 152 78 150 104 140C110 104 110 58 104 22Z';
+    var LL = 'M136 22C162 16 194 30 208 62C220 92 222 124 216 146C206 150 186 148 168 142L150 132C138 110 132 60 136 22Z';
+    var k = ['<defs><clipPath id="' + P + 'r"><path d="' + RL + '"/></clipPath><clipPath id="' + P + 'l"><path d="' + LL + '"/></clipPath></defs>'];
+    k.push('<path class="pa-lung" d="' + RL + '"/><path class="pa-lung" d="' + LL + '"/>');
+    // dead space (ventilated, not perfused): grey
+    var poor = [];
+    if (c === 'saddle') poor = ['<rect x="0" y="0" width="240" height="170" clip-path="url(#' + P + 'r)"/>', '<rect x="0" y="0" width="240" height="170" clip-path="url(#' + P + 'l)"/>'];
+    else if (c === 'rpa') poor = ['<rect x="0" y="0" width="240" height="170" clip-path="url(#' + P + 'r)"/>'];
+    else if (c === 'lobar') poor = ['<path d="M20 100 L108 96 L108 160 L20 160Z" clip-path="url(#' + P + 'r)"/>'];
+    else if (c === 'seg') poor = ['<path d="M22 150 L48 112 L70 150Z" clip-path="url(#' + P + 'r)"/>'];
+    if (poor.length) k.push('<g class="pa-poor">' + poor.join('') + '</g>');
+    // arteries (trunk from the RV, then right / left, lobar and segmental branches)
+    var dimR = c === 'saddle' || c === 'rpa', dimL = c === 'saddle', dimLo = dimR || c === 'lobar';
+    function art(d, w, dim) { return '<path class="pa-art' + (dim ? ' pa-dim' : '') + '" d="' + d + '" style="stroke-width:' + w + '"/>'; }
+    k.push(art('M120 132V92', 11, false));
+    k.push(art('M120 94C108 84 96 80 84 80', 8, dimR), art('M120 94C132 84 144 80 156 80', 8, dimL));
+    k.push(art('M86 80C74 66 66 54 58 40', 5, dimR), art('M84 82C76 92 70 98 62 104', 4, dimR), art('M86 82C82 104 76 118 64 132', 5, dimLo));
+    k.push(art('M66 128C60 134 54 140 46 146', 3, dimLo || c === 'seg'), art('M68 128C70 136 72 142 74 150', 3, dimLo));
+    k.push(art('M154 80C166 66 174 54 182 40', 5, dimL), art('M156 82C162 102 170 118 180 132', 5, dimL));
+    // heart (RV below the trunk; dilates)
+    var r = 15 + rv * 9;
+    k.push('<ellipse class="pa-lv" cx="138" cy="150" rx="15" ry="' + (13 - rv * 3).toFixed(1) + '"/>');
+    k.push('<ellipse class="pa-rv' + (rv > 0.4 ? ' pa-rvbig' : '') + '" cx="' + (112 - rv * 4).toFixed(1) + '" cy="148" rx="' + r.toFixed(1) + '" ry="' + (14 + rv * 4).toFixed(1) + '"/>');
+    k.push('<text class="pa-tx" x="' + (112 - rv * 4).toFixed(1) + '" y="152" text-anchor="middle">RV</text>');
+    // clot
+    var clot = { saddle: 'M106 90C112 84 128 84 134 90L132 98C126 94 114 94 108 98Z', rpa: 'M98 80C104 76 112 80 112 86C108 90 100 88 98 84Z', lobar: 'M80 104C84 100 88 104 86 112C84 118 78 118 78 112Z', seg: 'M50 140C54 138 57 142 54 146C51 148 48 146 50 140Z' }[c];
+    if (clot) k.push('<path class="pa-clot" d="' + clot + '"/>');
+    var lab = { none: 'Open arteries: every perfused alveolus is ventilated', saddle: 'Saddle clot at the bifurcation: both lungs grey (no flow), RV dilated', rpa: 'Clot in the right pulmonary artery: right lung grey', lobar: 'Lobar clot: the right lower lobe is grey', seg: 'Small segmental clot: a small grey wedge' }[c] || '';
+    return '<svg class="pa-svg cl-svg" viewBox="0 0 240 170" role="img" aria-label="' + esc(lab) + '">' + k.join('') +
+      '<text class="pa-tx pa-side" x="10" y="12">R</text><text class="pa-tx pa-side" x="224" y="12">L</text></svg>';
+  }
+  if (CU && CU.addVis) CU.addVis('pa', paSVG);
+
+  /* ------------------------------------------------------------ score: point-score calculators + age-adjusted D-dimer */
+  function Score(host, data) {
+    var C = data.score, ti = 0, on = {}, dd = {}, P = uid('sc');
+    if (C.start) C.tabs.forEach(function (t, i) { if (t.id === C.start) ti = i; });
+    var Lb = Object.assign({ total: 'Total', reset: 'Clear' }, C.labels || {});
+    host.classList.add('sc');
+    host.innerHTML = (C.intro ? '<p class="sc-intro">' + C.intro + '</p>' : '') +
+      (C.tabs.length > 1 ? '<div class="seg seg-sm sc-tabs" role="group" aria-label="Calculators">' + C.tabs.map(function (t, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '">' + (t.icon ? icon(t.icon) : '') + '<b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' : '') + '<div class="card sc-card"></div>' + (C.note ? '<p class="fine sc-note">' + C.note + '</p>' : '');
+    var card = $('.sc-card', host);
+    function bandOf(t, x) { for (var i = 0; i < t.bands.length; i++) { var b = t.bands[i]; if (b.max == null || x < b.max) return b; } return t.bands[t.bands.length - 1]; }
+    function sumTab(t) {
+      var o = on[t.id] || (on[t.id] = {}), half = t.items.some(function (it) { return it.pts % 1; }), dec = t.dec != null ? t.dec : half ? 1 : 0;
+      var tot = 0; t.items.forEach(function (it) { if (o[it.id]) tot += it.pts; });
+      var b = bandOf(t, tot), max = 0; t.items.forEach(function (it) { max += Math.max(0, it.pts); });
+      card.setAttribute('style', sevVars(b.sev));
+      card.innerHTML = (t.title ? '<h3 class="sc-h">' + t.title + '</h3>' : '') + (t.use ? '<p class="sc-use">' + t.use + '</p>' : '') +
+        (t.presets ? '<div class="sc-pre"><span class="eyebrow">Try a patient</span>' + t.presets.map(function (p, i) { return '<button type="button" class="chip-b sc-p" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="sc-grid"><ul class="sc-list" role="list">' + t.items.map(function (it) {
+          return '<li><button type="button" class="sc-it" data-id="' + esc(it.id) + '" aria-pressed="' + !!o[it.id] + '"><span class="sc-box" aria-hidden="true">' + icon('check') + '</span><span class="sc-lb"><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><span class="sc-pts">' + (it.pts > 0 ? '+' : '') + it.pts.toFixed(it.pts % 1 ? 1 : 0) + '</span></button></li>';
+        }).join('') + '</ul>' +
+        '<div class="sc-out" aria-live="polite"><div class="sc-tot"><span>' + esc(Lb.total) + '</span><b>' + tot.toFixed(dec) + '</b><small>' + esc(t.unit || 'points') + '</small></div>' +
+        '<div class="sc-meter" aria-hidden="true"><i style="width:' + (max ? clamp(tot / max, 0, 1) * 100 : 0).toFixed(1) + '%"></i></div>' +
+        '<p class="sc-band"><span class="ed-badge">' + esc(b.label) + '</span></p><p class="sc-tx">' + b.text + '</p>' +
+        '<button type="button" class="chip-b sc-clr">' + icon('refresh') + esc(Lb.reset) + '</button></div></div>';
+      $$('.sc-it', card).forEach(function (bt) { bt.addEventListener('click', function () { o[bt.dataset.id] = !o[bt.dataset.id]; render(); var x = $('.sc-it[data-id="' + bt.dataset.id + '"]', card); if (x) x.focus({ preventScroll: true }); }); });
+      $$('.sc-p', card).forEach(function (bt) { bt.addEventListener('click', function () { var p = t.presets[+bt.dataset.i]; on[t.id] = {}; p.on.forEach(function (id) { on[t.id][id] = true; }); render(); }); });
+      $('.sc-clr', card).addEventListener('click', function () { on[t.id] = {}; render(); });
+    }
+    function ddTab(t) {
+      var s = dd[t.id] || (dd[t.id] = { age: t.age.value, v: t.dd.value }), unit = t.unit || 'µg/L';
+      card.innerHTML = (t.title ? '<h3 class="sc-h">' + t.title + '</h3>' : '') + (t.use ? '<p class="sc-use">' + t.use + '</p>' : '') +
+        (t.presets ? '<div class="sc-pre"><span class="eyebrow">Try a patient</span>' + t.presets.map(function (p, i) { return '<button type="button" class="chip-b sc-p" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="sc-grid"><div class="sc-sl"><div class="hc-row"><label for="' + P + 'a"><b>Age</b> <small>years</small></label><output class="sc-av" for="' + P + 'a"></output>' +
+        '<input type="range" id="' + P + 'a" class="sc-a" min="' + t.age.min + '" max="' + t.age.max + '" step="1" value="' + s.age + '"></div>' +
+        '<div class="hc-row"><label for="' + P + 'd"><b>D-dimer</b> <small>' + esc(unit) + '</small></label><output class="sc-dv" for="' + P + 'd"></output>' +
+        '<input type="range" id="' + P + 'd" class="sc-d" min="' + t.dd.min + '" max="' + t.dd.max + '" step="' + (t.dd.step || 10) + '" value="' + s.v + '"></div></div>' +
+        '<div class="sc-out" aria-live="polite"></div></div>';
+      var a = $('.sc-a', card), d = $('.sc-d', card);
+      function out() {
+        var cut = s.age > t.ageFrom ? s.age * t.perYear : t.base, pos = s.v >= cut, fixedPos = s.v >= t.base;
+        a.value = s.age; d.value = s.v;
+        $('.sc-av', card).textContent = s.age; $('.sc-dv', card).textContent = s.v;
+        a.setAttribute('aria-valuetext', s.age + ' years'); d.setAttribute('aria-valuetext', s.v + ' ' + unit);
+        card.setAttribute('style', sevVars(pos ? 'severe' : 'normal'));
+        $('.sc-out', card).innerHTML = '<div class="sc-tot"><span>Cut-off</span><b>' + cut + '</b><small>' + esc(unit) + '</small></div>' +
+          '<p class="sc-math">' + (s.age > t.ageFrom ? 'Age ' + s.age + ' &gt; ' + t.ageFrom + ': ' + s.age + ' × ' + t.perYear + ' = <b>' + cut + '</b>' : 'Age ≤ ' + t.ageFrom + ': standard cut-off <b>' + t.base + '</b>') + '</p>' +
+          '<p class="sc-band"><span class="ed-badge">' + (pos ? 'Positive: image (CTPA)' : 'Negative: PE excluded') + '</span></p><p class="sc-tx">' + (pos ? t.texts.pos : t.texts.neg) +
+          (!pos && fixedPos ? ' <b>With the fixed ' + t.base + ' cut-off this patient would have gone to CT.</b>' : '') + '</p>';
+      }
+      a.addEventListener('input', function () { s.age = +a.value; out(); });
+      d.addEventListener('input', function () { s.v = +d.value; out(); });
+      $$('.sc-p', card).forEach(function (bt) { bt.addEventListener('click', function () { var p = t.presets[+bt.dataset.i]; s.age = p.age; s.v = p.dd; out(); }); });
+      out();
+    }
+    function render() {
+      var t = C.tabs[ti];
+      pressed($$('.sc-tabs .seg-b', host), function (b) { return +b.dataset.i === ti; });
+      if (t.kind === 'ddimer') ddTab(t); else sumTab(t);
+    }
+    $$('.sc-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = +b.dataset.i; render(); }); });
+    render();
+    host.scTest = { tab: function (id) { C.tabs.forEach(function (t, i) { if (t.id === id) ti = i; }); render(); }, set: function (id, ids) { on[id] = {}; ids.forEach(function (x) { on[id][x] = true; }); render(); } };
+  }
+
+  /* ------------------------------------------------------------ pecg: ECG findings explorer (lead snippets + strip) */
+  function Pecg(host, data) {
+    var E = data.pecg, cur = E.start || E.items[0].id;
+    host.classList.add('pecg');
+    host.innerHTML = (E.intro ? '<p class="pecg-intro">' + E.intro + '</p>' : '') +
+      '<div class="seg seg-sm pecg-items" role="group" aria-label="ECG findings">' + E.items.map(function (it) {
+        return '<button type="button" class="seg-b" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '"><b>' + esc(it.short) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div><div class="card pecg-card"></div>' + (E.note ? '<p class="fine">' + E.note + '</p>' : '');
+    var card = $('.pecg-card', host);
+    function render() {
+      var it = find(E.items, cur);
+      pressed($$('.pecg-items .seg-b', host), function (b) { return b.dataset.id === cur; });
+      card.setAttribute('style', sevVars(it.sev));
+      var figs = '';
+      if (it.strip && CU && CU.rhythm) figs += '<figure class="pecg-strip">' + CU.rhythm.strip(it.strip.rhythm, { rate: it.strip.rate, sec: 4, label: it.strip.label || it.label }) + '<figcaption>' + esc(it.strip.label || 'Lead II rhythm strip') + '</figcaption></figure>';
+      if (it.leads && CU && CU.lead) figs += '<div class="pecg-leads">' + it.leads.map(function (l) {
+        return '<figure class="pecg-ld">' + CU.lead(l.shape, { label: l.label, rr: l.rr || E.rr || 0.6, beats: 2, h: 30, aria: 'Lead ' + l.label + (l.note ? ': ' + l.note : '') }) + (l.note ? '<figcaption>' + esc(l.note) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+      card.innerHTML = '<div class="pecg-head"><h3 class="cls-h">' + esc(it.label) + '</h3>' + (it.freq ? '<span class="ed-badge">' + esc(it.freq) + '</span>' : '') + '</div>' + figs +
+        '<p class="pecg-tx">' + it.text + '</p>' + (it.look ? '<ul class="pecg-ul">' + it.look.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '');
+    }
+    $$('.pecg-items .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.id; render(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ rvspiral: clot burden → RV failure spiral */
+  function rvModel(s) {
+    var o = clamp((s.burden || 0) / 100, 0, 1) * (s.lysis ? 0.35 : 1), a = o + (s.ppv ? 0.18 : 0);
+    var rv = clamp(1.25 * (a - 0.25) + (a > 0.35 ? (s.fluid || 0) / 1000 * 0.22 : 0), 0, 1);
+    var sep = clamp((rv - 0.3) / 0.6, 0, 1), lv = 1 - 0.55 * sep;
+    var co = 5.2 * lv * (1 - 0.3 * rv) + (s.ino && rv > 0.3 ? 0.5 : 0) + (rv < 0.3 ? Math.min(0.3, (s.fluid || 0) / 1000 * 0.3) : 0);
+    var map = clamp(18 + 11 * co + (s.ne ? 14 : 0) - (s.ppv ? 8 : 0), 30, 105);
+    var pap = Math.round(14 + 26 * Math.min(1, a) - (rv > 0.85 ? 6 * (rv - 0.85) / 0.15 : 0));
+    var rvedp = 6 + 16 * rv, perf = map - rvedp;
+    return { o: o, a: a, rv: rv, sep: sep, lv: lv, co: co, map: Math.round(map), pap: pap, rvedp: Math.round(rvedp), perf: Math.round(perf),
+      on: { clot: o > 0.02, pvr: a > 0.3, rv: rv > 0.3, septum: sep > 0.25, lv: lv < 0.88, co: co < 4, bp: map < 65, isch: perf < 50 } };
+  }
+  function saxSVG(m) {
+    // short-axis view (echo style): RV on screen left, LV on the right; the septum flattens into a "D" as the RV grows
+    var cx = 150, cy = 92, r = 34 * (0.75 + 0.25 * m.lv), fl = r * (1 - 0.62 * m.sep), pts = [], pto = [], i, a, x, y;
+    for (i = 0; i <= 48; i++) {
+      a = i / 48 * Math.PI * 2; x = cx + r * Math.cos(a); y = cy + r * Math.sin(a); if (x < cx - fl) x = cx - fl; pts.push(x.toFixed(1) + ' ' + y.toFixed(1));
+      x = cx + (r + 13) * Math.cos(a); y = cy + (r + 13) * Math.sin(a); if (x < cx - fl - 11) x = cx - fl - 11; pto.push(x.toFixed(1) + ' ' + y.toFixed(1));
+    }
+    var rvx = cx - fl - 10 - 18 * m.rv, rvrx = 30 + 34 * m.rv, rvry = 40 + 16 * m.rv;
+    var aria = 'Short-axis view of the ventricles: RV ' + (m.rv > 0.6 ? 'severely dilated' : m.rv > 0.3 ? 'dilated' : 'normal size') + ', septum ' + (m.sep > 0.5 ? 'flattened, LV D-shaped and under-filled' : m.sep > 0.15 ? 'starting to flatten' : 'round') + '.';
+    return '<svg class="rvs-svg" viewBox="0 0 240 184" role="img" aria-label="' + esc(aria) + '">' +
+      '<ellipse class="rvs-rvw" cx="' + rvx.toFixed(1) + '" cy="' + cy + '" rx="' + (rvrx + 5).toFixed(1) + '" ry="' + (rvry + 5).toFixed(1) + '"/>' +
+      '<ellipse class="rvs-rv" style="opacity:' + (0.55 + 0.4 * m.rv).toFixed(2) + '" cx="' + rvx.toFixed(1) + '" cy="' + cy + '" rx="' + rvrx.toFixed(1) + '" ry="' + rvry.toFixed(1) + '"/>' +
+      '<path class="rvs-myo" fill-rule="evenodd" d="M' + pto.join('L') + 'ZM' + pts.join('L') + 'Z"/>' +
+      '<path class="rvs-lv" d="M' + pts.join('L') + 'Z"/>' +
+      '<text class="rvs-t" x="' + rvx.toFixed(1) + '" y="' + (cy + 4) + '" text-anchor="middle">RV</text><text class="rvs-t rvs-tl" x="' + (cx + 4) + '" y="' + (cy + 4) + '" text-anchor="middle">LV</text>' +
+      (m.sep > 0.25 ? '<path class="rvs-arr" d="M' + (cx - fl - 34).toFixed(1) + ' ' + (cy - 46) + 'L' + (cx - fl - 4).toFixed(1) + ' ' + (cy - 22) + '"/><text class="rvs-lab" x="' + (cx - fl - 36).toFixed(1) + '" y="' + (cy - 50) + '" text-anchor="middle">septum bows</text>' : '') +
+      '<text class="rvs-cap" x="120" y="178" text-anchor="middle">' + (m.sep > 0.5 ? '"D" sign: LV squeezed by the RV' : 'short-axis view') + '</text></svg>';
+  }
+  function RvSpiral(host, data) {
+    var R = data.rvspiral, P = uid('rvs');
+    var Lb = Object.assign({ burden: 'Clot burden', reset: 'Start over', chain: 'The spiral', moves: 'What if you…' }, R.labels || {});
+    var st = { burden: R.start || 0, fluid: 0, ppv: false, ne: false, ino: false, lysis: false }, last = null;
+    host.classList.add('rvs');
+    host.innerHTML = (R.intro ? '<p class="rvs-intro">' + R.intro + '</p>' : '') +
+      '<div class="card rvs-card"><div class="hc-row"><label for="' + P + 'b"><b>' + esc(Lb.burden) + '</b> <small>% of the pulmonary arterial bed</small></label><output class="rvs-bv"></output>' +
+      '<input type="range" id="' + P + 'b" class="rvs-b" min="0" max="100" step="5" value="' + st.burden + '"></div>' +
+      (R.presets ? '<div class="rvs-pre">' + R.presets.map(function (p, i) { return '<button type="button" class="chip-b rvs-p" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="rvs-grid"><figure class="rvs-fig"></figure><div class="rvs-side"><div class="rvs-nums"></div><span class="eyebrow">' + esc(Lb.chain) + '</span><ol class="rvs-chain"></ol></div></div>' +
+      '<div class="rvs-mv"><span class="eyebrow">' + esc(Lb.moves) + '</span><div class="rvs-mvb">' + R.moves.map(function (m) {
+        return '<button type="button" class="chip-b rvs-m" data-id="' + esc(m.id) + '" style="' + sevVars(m.sev || 'info') + '">' + (m.icon ? icon(m.icon) : '') + esc(m.label) + '</button>';
+      }).join('') + '<button type="button" class="chip-b rvs-r">' + icon('refresh') + esc(Lb.reset) + '</button></div><div class="rvs-out" aria-live="polite"></div></div>' +
+      (R.note ? '<p class="fine">' + R.note + '</p>' : '') + '</div>';
+    var br = $('.rvs-b', host);
+    function render() {
+      var m = rvModel(st);
+      br.value = st.burden; br.setAttribute('aria-valuetext', st.burden + '%' + (st.lysis ? ' (lysed)' : ''));
+      $('.rvs-bv', host).innerHTML = '<b>' + st.burden + '%</b>' + (st.lysis ? ' <small>→ ' + Math.round(m.o * 100) + '% after lysis</small>' : '');
+      $('.rvs-fig', host).innerHTML = saxSVG(m);
+      function tile(lbl, val, sev) { return '<div style="' + sevVars(sev) + '"><span>' + lbl + '</span><b>' + val + '</b></div>'; }
+      $('.rvs-nums', host).innerHTML = tile('mean PAP', m.pap, m.pap > 30 ? 'severe' : m.pap > 22 ? 'moderate' : 'normal') + tile('CO L/min', m.co.toFixed(1), m.co < 3 ? 'critical' : m.co < 4 ? 'severe' : 'normal') +
+        tile('MAP', m.map, m.map < 65 ? 'critical' : 'normal') + tile('RV perf.', m.perf, m.perf < 45 ? 'critical' : m.perf < 55 ? 'moderate' : 'normal');
+      $('.rvs-chain', host).innerHTML = R.chain.map(function (c, i) {
+        var hit = m.on[c.id];
+        return '<li class="rvs-n' + (hit ? ' on' : '') + '"><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + (hit ? '<span class="sr-only"> (happening)</span>' : '') + '</li>';
+      }).join('') + (m.on.isch ? '<li class="rvs-n rvs-loop on"><b>↻ RV ischemia weakens the RV further</b><small>the spiral feeds itself</small></li>' : '');
+      pressed($$('.rvs-m', host), function (b) { var mv = find(R.moves, b.dataset.id), s = mv.set || {}; return (s.ppv && st.ppv) || (s.ne && st.ne) || (s.ino && st.ino) || (s.lysis && st.lysis); });
+      host.rvsTest = { model: m, state: st };
+    }
+    function say(mv, before, after) {
+      var d = function (a, b) { return a === b ? '' : (b > a ? '↑' : '↓'); };
+      $('.rvs-out', host).setAttribute('style', sevVars(mv.sev || 'info'));
+      $('.rvs-out', host).innerHTML = '<p><b>' + esc(mv.label) + ':</b> MAP ' + before.map + ' → <b>' + after.map + '</b> ' + d(before.map, after.map) + ' · CO ' + before.co.toFixed(1) + ' → <b>' + after.co.toFixed(1) + '</b> · RV ' + (after.rv > before.rv + 0.02 ? 'bigger' : after.rv < before.rv - 0.02 ? 'smaller' : 'same') + '</p><p>' + mv.text + '</p>';
+    }
+    br.addEventListener('input', function () { st.burden = +br.value; render(); });
+    $$('.rvs-p', host).forEach(function (b) { b.addEventListener('click', function () { st = { burden: R.presets[+b.dataset.i].burden, fluid: 0, ppv: false, ne: false, ino: false, lysis: false }; $('.rvs-out', host).innerHTML = ''; render(); }); });
+    $$('.rvs-m', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mv = find(R.moves, b.dataset.id), s = mv.set || {}, before = rvModel(st);
+        if (s.fluid) st.fluid += s.fluid;
+        if (s.ppv) st.ppv = true; if (s.ne) st.ne = true; if (s.ino) st.ino = true; if (s.lysis) st.lysis = true;
+        render(); say(mv, before, rvModel(st));
+      });
+    });
+    $('.rvs-r', host).addEventListener('click', function () { st = { burden: st.burden, fluid: 0, ppv: false, ne: false, ino: false, lysis: false }; $('.rvs-out', host).innerHTML = ''; render(); });
+    render();
+  }
+
+  S.register('score', Score, 'score');
+  S.register('pecg', Pecg, 'pecg');
+  S.register('rvspiral', RvSpiral, 'rvspiral');
+  if (window.PulmUI) { window.PulmUI.paSVG = paSVG; window.PulmUI.rvModel = rvModel; }
 })();

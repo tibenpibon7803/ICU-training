@@ -14,7 +14,8 @@
  *                leak (protein-rich fluid crossing into the alveoli), flood (alveolar fluid, dependent sacs first),
  *                surf (surfactant film 0..1), hyaline (hyaline membranes 0..1), collapse (0..1 share of sacs collapsed,
  *                dependent sacs first), breath (0..1 ventilator breaths), vt (0..1 breath size: 1 = large tidal volume),
- *                strain (0..1 overdistension glow + micro-tears on the open sacs), peep (0..1: open sacs stay a bit fuller at end-expiration), rate (breaths/min)
+ *                strain (0..1 overdistension glow + micro-tears on the open sacs), peep (0..1: open sacs stay a bit fuller at end-expiration), rate (breaths/min),
+ *                perf (0..1 capillary perfusion, default 1; < 1 = grey, empty capillaries and O₂ that stays in the sac: PE dead space)
  *                anchors: center, cap, wall, fluid, hyaline, surf, collapsed, open, neutro, shunt, o2
  *   proneLungs   patient (translucent torso, spine, heart) with both lungs; the dependent region is dense (consolidated,
  *                gravity-driven). Turning prone moves the dense region: the large dorsal region reopens.
@@ -151,7 +152,7 @@ registerActor('airway', (c, x) => new Airway(c, x));
 const SAC_VS = 'varying vec3 vObj;';
 class ArdsAlv extends BaseActor {
   constructor(cfg, ctx) {
-    super(cfg, ctx, { o2: 1, flow: 1, inflame: 0, leak: 0, flood: 0, surf: 1, hyaline: 0, collapse: 0, breath: 0, vt: 0.3, strain: 0, peep: 0, rate: 14, glow: 1 });
+    super(cfg, ctx, { o2: 1, flow: 1, inflame: 0, leak: 0, flood: 0, surf: 1, hyaline: 0, collapse: 0, breath: 0, vt: 0.3, strain: 0, peep: 0, rate: 14, glow: 1, perf: 1 });
     const r = this.r = rng(97);
     const S = this.S = [
       { c: [0, 0, 0], r: 2.1 }, { c: [3.4, 0.6, 0.8], r: 1.85 }, { c: [-3.3, 0.4, 1.0], r: 1.9 }, { c: [0.6, 1.0, -3.3], r: 1.95 },
@@ -256,6 +257,10 @@ class ArdsAlv extends BaseActor {
     const infl = clamp(p.inflame), strain = clamp(p.strain);
     // capillaries: inflamed = hot orange, swollen
     this.capMat.emissive.set('#ff2a20').lerp(_c1.set('#ffa030'), infl * 0.7); this.capMat.emissiveIntensity = 0.12 + 0.55 * infl;
+    // perf < 1 (pulmonary embolism): capillaries empty and grey = ventilated but not perfused (dead space)
+    const perf = clamp(p.perf);
+    if (perf < 1) { this.capMat.emissive.lerp(_c1.set('#40465a'), 1 - perf); this.capMat.emissiveIntensity *= 0.3 + 0.7 * perf; this.capMat.color.set('#5a0a16').lerp(_c1.set('#3a3e4a'), 1 - perf); }
+    else this.capMat.color.set('#5a0a16');
     // per-sac state
     this.sacs.forEach((s, k) => {
       const col = clamp(p.collapse * n - this.rank[k]);
@@ -280,14 +285,14 @@ class ArdsAlv extends BaseActor {
       s.ox = clamp(s.open * (1 - 0.85 * smooth(fl)) * (1 - 0.35 * clamp(p.hyaline)) * clamp(p.o2 * 1.2));
     });
     // red cells: colour by oxygenation (dark = shunted blood)
-    const sp = 0.22 * p.flow;
+    const sp = 0.22 * p.flow * (0.15 + 0.85 * perf);
     for (let i = 0; i < this.nR; i++) {
       this.rU[i] += dt * sp * this.rS[i]; if (this.rU[i] > 1) { this.rU[i] -= 1; this.rC[i] = Math.floor(r() * this.capCurves.length); }
       const pts = this.capPts[this.rC[i]], f = this.rU[i] * 40, j = Math.min(39, f | 0);
       this._v.lerpVectors(pts[j], pts[j + 1], f - j); this.rbc.setPos(i, this._v);
       const ox = this.sacs[this.capSac[this.rC[i]]].ox * smooth(this.rU[i] * 1.6);
       _c1.set('#5a48ff').lerp(_c2.set('#ff2a1a'), ox); this.rbc.setColor(i, _c1);
-      this.rbc.alpha[i] = 0.9 * Math.min(1, this.rU[i] * 8) * Math.min(1, (1 - this.rU[i]) * 8); this.rbc.size[i] = 0.32 + 0.08 * hash(i);
+      this.rbc.alpha[i] = 0.9 * Math.min(1, this.rU[i] * 8) * Math.min(1, (1 - this.rU[i]) * 8) * (hash(i + 5) < perf ? 1 : 0); this.rbc.size[i] = 0.32 + 0.08 * hash(i);
     }
     this.rbc.commit(this.nR);
     // neutrophils
@@ -347,6 +352,7 @@ class ArdsAlv extends BaseActor {
       if (this.oL[i] < 0) continue; this.oL[i] += dt; const L = this.oL[i]; if (L > 1.9) { this.oL[i] = -1; continue; }
       this.oP[i].addScaledVector(this.oV[i], dt);
       const k = this.oK[i], d = this._w.copy(this.oP[i]).sub(S[k].c).length() / (S[k].r * this.sacs[k].size);
+      if (d > 0.9 && hash(i + 13) > perf && this._w.dot(this.oV[i]) > 0) this.oV[i].multiplyScalar(-0.8);   // dead space: no blood to take the O₂, it stays in the sac
       if (d > 1.1) { this.oL[i] = -1; continue; }
       this.o2.setPos(no, this.oP[i]); this.o2.alpha[no] = 0.95 * Math.min(1, L / 0.3) * (1 - smooth((d - 0.92) / 0.18)); this.o2.size[no] = 0.22 + 0.08 * hash(i); no++;
     }

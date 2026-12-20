@@ -53,12 +53,15 @@ done < "$WORK/lines-$JOURNEY.tsv"
 echo "total speech: ${total}s   total size: $(du -ch "$OUT"/*.mp3 | tail -1 | cut -f1)"
 sed -i "s/audio: { enabled: false,/audio: { enabled: true,/" "$DATA"
 LIC=$(grep -i license "$WORK/$VOICE.MODEL_CARD" | sed 's/^[* ]*//')
+# keep any other credits (e.g. lung sound recordings) that follow the narration block
+REST=$(awk 'f{print} /^Narration scripts:/{f=1}' assets/audio/CREDITS.txt 2>/dev/null || true)
 {
   echo "Narration audio (3D journeys)"
   for dir in assets/audio/*/; do
     j=$(basename "$dir"); ls "$dir"*.mp3 >/dev/null 2>&1 || continue
     df=$(ls assets/*/journey-"$j"-data.js 2>/dev/null | head -1 || true)
-    echo "- assets/audio/$j/*.mp3  (narration script: ${df:-see the journey data file})"
+    [ -n "$df" ] || continue   # not a journey (e.g. heart-sounds, lung-sounds: credited further down)
+    echo "- assets/audio/$j/*.mp3  (narration script: $df)"
   done
   echo
   echo "Synthesised offline with Piper neural text-to-speech (https://github.com/OHF-Voice/piper1-gpl)."
@@ -66,5 +69,6 @@ LIC=$(grep -i license "$WORK/$VOICE.MODEL_CARD" | sed 's/^[* ]*//')
   echo "Voice model license, per its MODEL_CARD retrieved $(date +%F): $LIC"
   echo "Engine: Piper (GPL-3.0), used offline as a tool; not distributed with this site. The narration is a synthetic voice."
   echo "Narration scripts: ICU Training. Regenerate with: bash assets/audio/generate_narration.sh <voice> <journey>"
+  [ -n "$REST" ] && printf '%s\n' "$REST"
 } > assets/audio/CREDITS.txt
 echo "Done. narrator.audio.enabled set to true in $DATA"

@@ -12,8 +12,10 @@
  *   L.collapse('r', 1)                        collapse a lung toward its hilum (0..1); the air in that pleural space shows
  *   L.shiftMediastinum('l', 1)                push the heart, great vessels, carina and trachea toward a side (0..1);
  *                                             the trachea deviates most at the top; the other lung is squeezed medially
- *   L.setClot('saddle' | 'trunk' | 'rpa' | 'lpa' | lobe id | null)   clot in the pulmonary arteries; the lung downstream turns
- *                                             grey-blue (poorly perfused) and its arteries dim
+ *   L.setClot('saddle' | 'trunk' | 'rpa' | 'lpa' | lobe id | 'seg_' + lobe id | null)   clot in the pulmonary arteries; the lung
+ *                                             downstream turns grey-blue (poorly perfused) and its arteries dim. 'seg_rll' etc. = a
+ *                                             small segmental clot in the distal part of that lobe's artery (the lobe is only partly
+ *                                             tinted: a wedge, not the whole lobe)
  *   L.setHeart(null | 'rv' | 'effusion')      heart ghost: 'rv' = dilated right ventricle (RV strain, LV under-filled);
  *                                             'effusion' = pericardial fluid shell, heart squeezed
  *   L.setPins([{ id: 'ics2_r' | 'ics4_r' | 'ics5_r' | ..._l, kind?: 'needle' | 'tube', label? }])   chest-wall sites
@@ -24,7 +26,7 @@
  *                                             (gravity-dependent) lung is airless, the top is the open "baby lung"; supine =
  *                                             the back, prone = the front (less, more even); a gravity arrow shows the side.
  *                                             'hilar' = cardiogenic edema around the hila (bat wing); 'diffuse' = patchy, both lungs
- *   L.focus('front' | 'right' | 'left' | 'back' | 'top' | 'rao' | 'lao' | 'heart' | 'hilum' | 'side' (straight from the
+ *   L.focus('front' | 'right' | 'left' | 'back' | 'top' | 'rao' | 'lao' | 'heart' | 'hilum' | 'rll' (right lower lobe, from behind) | 'side' (straight from the
  *                                             patient's right: front of the chest on screen right, back on screen left))
  *   L.setCase({ lobes?, collapse?: {side, amount}, shift?: {toward, amount}, clot?, heart?, pins?, fluid?, focus? })  all at once
  *                                             (anything left out goes back to normal); the same case again keeps the view
@@ -54,16 +56,17 @@ const NAMES = {
   gv_pv: 'Pulmonary veins', fluid: 'Pericardial fluid', pleura_r: 'Right pleural space', pleura_l: 'Left pleural space', diaphragm: 'Diaphragm'
 };
 const LBL = { dep: 'airless, fluid-filled (dependent)', baby: 'open "baby lung"', reopen: 'back reopens', front: 'front: now dependent (less)',
-  gravity: 'gravity', hilar: 'fluid around the hila', patchy: 'patchy fluid, both lungs', air: 'air in the pleural space', trachea: 'trachea deviates', clot: { saddle: 'saddle clot', trunk: 'clot: pulmonary trunk', rpa: 'clot: right PA', lpa: 'clot: left PA', lobe: 'lobar clot' },
+  gravity: 'gravity', hilar: 'fluid around the hila', patchy: 'patchy fluid, both lungs', air: 'air in the pleural space', trachea: 'trachea deviates', clot: { saddle: 'saddle clot', trunk: 'clot: pulmonary trunk', rpa: 'clot: right PA', lpa: 'clot: left PA', lobe: 'lobar clot', seg: 'segmental clot' },
   poor: 'poorly perfused', rv: 'RV dilates', fluid: 'pericardial fluid',
   ics2: 'Needle: 2nd ICS, MCL', ics4: 'Needle: 4th–5th ICS, just anterior to MAL', ics5: 'Chest tube: 5th ICS, anterior to MAL' };
 // what a tap on the clot names (by clot location)
 const CLOTNAME = { saddle: 'Saddle pulmonary embolus', trunk: 'Clot in the pulmonary trunk', rpa: 'Clot in the right pulmonary artery',
-  lpa: 'Clot in the left pulmonary artery', lobe: 'Clot in a lobar pulmonary artery' };
+  lpa: 'Clot in the left pulmonary artery', lobe: 'Clot in a lobar pulmonary artery', seg: 'Clot in a segmental pulmonary artery' };
+const segOf = c => (/^seg_(rul|rml|rll|lul|lll)$/.exec(c || '') || [])[1] || null;   // 'seg_rll' -> 'rll'
 // camera directions (glTF / scene frame: +x patient-left, +y cranial, +z anterior). Front views keep the patient's
 // right on screen left, as in the flat drawings.
 const VIEW = { front: [0, 0.08, 1], right: [-1, 0.12, 0.5], left: [1, 0.12, 0.5], back: [0, 0.1, -1], top: [0, 1, 0.3],
-  rao: [-0.4, 0.1, 1], lao: [0.4, 0.1, 1], heart: [0.2, 0.1, 1], hilum: [0, 0.05, 1], side: [-1, 0.06, 0.02] };
+  rao: [-0.4, 0.1, 1], lao: [0.4, 0.1, 1], heart: [0.2, 0.1, 1], hilum: [0, 0.05, 1], side: [-1, 0.06, 0.02], rll: [-0.6, 0.1, -0.8] };
 const SHIFT = 0.22, TWEEN = 900;                    // full mediastinal shift: 22 mm; state changes ease over 0.9 s
 
 let shared = null;
@@ -97,7 +100,7 @@ export function mount(el, opts = {}) {
   const cur = { cr: 0, cl: 0, sh: 0, rv: 0, eff: 0, fade: 0, fk: 1 }, from = Object.assign({}, cur), goal = Object.assign({}, cur);
   let bounds = null, arrow = null, fluidKey = 'null';
   let tw0 = -1e9, pts = null, parts = {}, deform = [], hil = {}, latX = {}, labels = [], tip = null, tipT = 0, lastKey = '';
-  let clotMesh = null, clotT0 = 0, fluid = null, pinObjs = [], guide = [], H = 3, W = 3, caseKey = null;
+  let clotMesh = null, clotHalo = null, clotT0 = 0, fluid = null, pinObjs = [], guide = [], H = 3, W = 3, caseKey = null;
   const ray = new THREE.Raycaster(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const v = createView(el, {
     what: 'lungs3d', label: opts.label || 'Rotatable 3D lungs', loadText: 'Loading 3D lungs…',
@@ -215,6 +218,8 @@ export function mount(el, opts = {}) {
     LOBES.forEach(k => {
       const m = parts['lobe_' + k], u = m.userData, mat = m.material;
       const on = !!(want.fluid || (u.fw0 && cur.fk < 1));
+      if (on) u.wedgeFor = null;                     // fluid repaints the colours: rebuild the wedge next time
+      if (!on && wedgeLobe() === k) return;          // segmental wedge: wedgePaint owns this lobe's vertex colours
       if (mat.vertexColors !== on) { mat.vertexColors = on; mat.needsUpdate = true; }
       if (!on || !u.fw1) return;
       const c = m.geometry.attributes.color, a = c.array, n = u.fw1.length, kk = cur.fk;
@@ -224,6 +229,28 @@ export function mount(el, opts = {}) {
       }
       c.needsUpdate = true;
     });
+  }
+  // segmental clot: grey only the wedge downstream of the clot (apex at its distal end, widening toward the pleura)
+  function wedgeLobe() { return want.fluid ? null : segOf(want.clot); }
+  const POORC = new THREE.Color(COL.poor);
+  function wedgePaint() {
+    const k = wedgeLobe(); if (!k) return;
+    const m = parts['lobe_' + k], u = m.userData, mat = m.material, p0 = u.pos0, n = p0.length / 3;
+    if (!m.geometry.attributes.color) m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4));
+    if (u.wedgeFor !== want.clot) {
+      u.wedgeFor = want.clot;
+      const line = pts.lines[k], A = toScene(line[line.length - 1]), B = toScene(line[Math.max(0, line.length - 6)]);
+      const dir = A.clone().sub(B).normalize(), apex = A.clone().addScaledVector(dir, -0.12);
+      const r = POORC.r / LOBEC.r, g = POORC.g / LOBEC.g, b = POORC.b / LOBEC.b, a = m.geometry.attributes.color.array, d = new THREE.Vector3();
+      for (let i = 0; i < n; i++) {
+        d.set(p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2]).sub(apex);
+        const along = d.dot(dir), lat = Math.sqrt(Math.max(0, d.lengthSq() - along * along));
+        const w = along <= 0 ? 0 : (1 - smooth(0.12 + along * 0.55, 0.22 + along * 0.7, lat)) * (1 - smooth(1.1, 1.5, along)), j = i * 4;
+        a[j] = 1 + (r - 1) * w; a[j + 1] = 1 + (g - 1) * w; a[j + 2] = 1 + (b - 1) * w; a[j + 3] = (1 + 0.35 * w) / 1.4;   // paint() lifts opacity ×1.4 with vertex colours
+      }
+      m.geometry.attributes.color.needsUpdate = true;
+    }
+    if (!mat.vertexColors) { mat.vertexColors = true; mat.needsUpdate = true; lastKey = ''; }   // repaint: opacity follows vertexColors
   }
   function kindOf(id) {
     if (/^lobe_|^air_(r|l)(ul|ml|ll)$|^pa_(r|l)(ul|ml|ll)$/.test(id)) return 'lung';
@@ -279,6 +306,7 @@ export function mount(el, opts = {}) {
     });
     if (fluid) fluid.position.copy(toScene(pts.heart_c)).add(tmp.set(sh, 0, 0));
     if (clotMesh) clotMesh.position.set(sh, 0, 0);
+    if (clotHalo && clotMesh) clotHalo.position.copy(clotMesh.userData.halo).setX(clotMesh.userData.halo.x + sh);
   }
 
   /* ---------- colours (per part material) */
@@ -287,19 +315,20 @@ export function mount(el, opts = {}) {
     if (c === 'saddle' || c === 'trunk') return LOBES.slice();
     if (c === 'rpa') return LOBES.filter(k => SIDE[k] === 'r');
     if (c === 'lpa') return LOBES.filter(k => SIDE[k] === 'l');
+    if (segOf(c)) return [segOf(c)];                // segmental: the same lobe, tinted only part-way (paint)
     return LOBES.indexOf(c) >= 0 ? [c] : [];
   }
   function dimPA(id) {
     const c = want.clot; if (!c) return false;
     const lobe = (/^pa_(rul|rml|rll|lul|lll)$/.exec(id) || [])[1];
-    if (lobe) return poorLobes().indexOf(lobe) >= 0;
+    if (lobe) return !segOf(c) && poorLobes().indexOf(lobe) >= 0;
     if (id === 'pa_r') return c === 'saddle' || c === 'rpa';
     if (id === 'pa_l') return c === 'saddle' || c === 'lpa';
     return false;
   }
   function paint(t) {
     const anim = v.isAnim(t), pulse = anim ? 0.5 + 0.5 * Math.sin(t / 260) : 0.35, poor = poorLobes();
-    const key = want.lobes.join() + '|' + poor.join() + '|' + want.hover + '|' + cur.cr.toFixed(2) + cur.cl.toFixed(2) + cur.rv.toFixed(2) + cur.eff.toFixed(2) + '|' + fluidKey + cur.fk.toFixed(3) + '|' + (anim ? pulse.toFixed(2) : 's');
+    const key = want.lobes.join() + '|' + poor.join() + '|' + want.clot + '|' + want.hover + '|' + cur.cr.toFixed(2) + cur.cl.toFixed(2) + cur.rv.toFixed(2) + cur.eff.toFixed(2) + '|' + fluidKey + cur.fk.toFixed(3) + '|' + (anim ? pulse.toFixed(2) : 's');
     if (key === lastKey) return false;
     lastKey = key;
     Object.keys(parts).forEach(id => {
@@ -307,7 +336,7 @@ export function mount(el, opts = {}) {
       if (/^lobe_/.test(id)) {
         const k = id.slice(5), col = SIDE[k] === 'r' ? cur.cr : cur.cl;
         mat.color.set(COL.lobe);
-        if (poor.indexOf(k) >= 0) mat.color.set(COL.poor);
+        if (poor.indexOf(k) >= 0 && !(segOf(want.clot) && wedgeLobe() === k)) mat.color.set(COL.poor);   // segmental: only a wedge (wedgePaint)
         if (want.lobes.indexOf(k) >= 0) mat.color.set(COL.lit).lerp(tmpC.set('#ffe066'), pulse * 0.4);
         if (col > 0) mat.color.lerp(tmpC.set(COL.atel), col * 0.85);
         const lit = want.lobes.indexOf(k) >= 0, dim = want.lobes.length && !lit;   // a highlight: the lit lobe stands out, the rest dim
@@ -332,7 +361,7 @@ export function mount(el, opts = {}) {
       if (id === want.hover && !/^lobe_/.test(id) && mat.emissive) mat.emissive.set('#0b3a75');
       else if (!/^lobe_|^pleura_/.test(id) && mat.emissive) mat.emissive.set('#000000');
     });
-    if (bounds) fluidPaint();
+    if (bounds) { fluidPaint(); wedgePaint(); }
     if (arrow) arrow.visible = !!(want.fluid && want.fluid.pattern === 'dependent');
     if (fluid) { fluid.visible = cur.eff > 0.01; fluid.material.opacity = cur.eff * (0.4 + (anim ? 0.08 * pulse : 0)); }
     return true;
@@ -342,15 +371,29 @@ export function mount(el, opts = {}) {
   /* ---------- clot: a dark tube along the centre line of the blocked artery */
   function makeClot() {
     if (clotMesh) { v.scene.remove(clotMesh); clotMesh.geometry.dispose(); clotMesh.material.dispose(); clotMesh = null; }
+    if (clotHalo) { v.scene.remove(clotHalo); clotHalo.geometry.dispose(); clotHalo.material.dispose(); clotHalo = null; }
     const c = want.clot; if (!c) return;
-    const line = pts.lines[c === 'trunk' ? 'trunk' : c]; if (!line || line.length < 2) return;
-    let r = 0; line.forEach(q => { r += q[3]; }); r = r / line.length * S;
+    const sg = segOf(c);
+    // saddle: right arm out past the SVC (x ≤ −0.02 m) + the first half of the left PA, so both arms show beside the aorta
+    const saddle = c === 'saddle' && pts.lines.rpa && pts.lines.lpa;
+    const all = saddle ? (() => { const rp = pts.lines.rpa, ri = Math.max(2, rp.findIndex(q => q[0] <= -0.02)); return rp.slice(0, ri + 1).reverse().concat(pts.lines.lpa.slice(0, Math.ceil(pts.lines.lpa.length * 0.5))); })()
+      : pts.lines[sg || (c === 'trunk' ? 'trunk' : c)];
+    if (!all || all.length < 2) return;
+    // segmental: only the distal part of the lobar artery, a little thinner
+    const line = sg ? all.slice(Math.max(0, Math.floor(all.length * 0.55))) : all; if (line.length < 2) return;
+    let r = 0; line.forEach(q => { r += q[3]; }); r = r / line.length * S * (sg ? 0.8 : 1);
     const curve = new THREE.CatmullRomCurve3(line.map(toScene));
     const geo = new THREE.TubeGeometry(curve, Math.max(16, line.length * 2), r * 0.9, 12, false);     // fills the lumen; the artery wall turns see-through
     // drawn after the translucent lungs (transparent pass, renderOrder 10) so the lung tint does not wash it out
     clotMesh = new THREE.Mesh(geo, solid(COL.clot, { roughness: .55, emissive: new THREE.Color('#4a0008'), transparent: true, opacity: 1, depthWrite: true }));
-    clotMesh.renderOrder = 10; clotMesh.name = 'clot'; clotMesh.userData = { total: geo.index.count, mid: curve.getPoint(0.5) };
+    const mid = curve.getPoint(0.5), fork = saddle ? toScene(pts.lines.rpa[0]) : null;
+    // label point: a saddle's sits above the fork so it does not cover the left arm
+    clotMesh.renderOrder = 10; clotMesh.name = 'clot'; clotMesh.userData = { total: geo.index.count, mid, halo: curve.getPoint(0.7), lbl: fork ? fork.add(new THREE.Vector3(0, 0.2, 0)) : mid };
     v.scene.add(clotMesh); clotT0 = reduced() ? -1e9 : performance.now();
+    if (sg) {   // a small clot: a soft pulsing halo keeps it findable on a phone
+      clotHalo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: '#ff1744', transparent: true, opacity: 0.45, depthTest: false, depthWrite: false }));
+      clotHalo.position.copy(clotMesh.userData.halo).setX(clotMesh.userData.halo.x + cur.sh); clotHalo.scale.setScalar(0.12); clotHalo.renderOrder = 12; clotHalo.name = 'clotHalo'; v.scene.add(clotHalo);
+    }
   }
 
   /* ---------- chest-wall pins: needle / chest tube + label, MCL / MAL guides */
@@ -390,8 +433,8 @@ export function mount(el, opts = {}) {
     });
     if (Math.abs(want.sh) > 0.01) lbl(L.trachea, toScene(pts.trachea_top), 'trach', 'trachea');
     if (want.clot && clotMesh) {
-      const ct = L.clot[want.clot] || L.clot.lobe;
-      lbl(ct, clotMesh.userData.mid, 'clot', 'clot');
+      const ct = L.clot[want.clot] || (segOf(want.clot) ? L.clot.seg : L.clot.lobe);
+      lbl(ct, clotMesh.userData.lbl, 'clot', 'clot');
       const poor = poorLobes(), k = poor.indexOf('rll') >= 0 ? 'rll' : poor[0];
       if (k) { const c = toScene(pts.lobe[k]), sg = SIDE[k] === 'l' ? 1 : -1; lbl(L.poor, new THREE.Vector3(sg * latX[SIDE[k]] * 0.6, c.y - 0.15, c.z + 0.3), 'poor'); }
     }
@@ -470,12 +513,17 @@ export function mount(el, opts = {}) {
       const k = Math.min(1, (t - clotT0) / 1100), n = Math.floor(clotMesh.userData.total / 3 * (1 - Math.pow(1 - k, 2))) * 3;
       if (clotMesh.geometry.drawRange.count !== n) { clotMesh.geometry.setDrawRange(0, Math.max(n, 3)); need = true; }
     }
+    if (clotHalo) {   // pulse (static at 0.35 when motion is reduced)
+      const a = reduced() ? 0.35 : 0.5 + 0.5 * Math.sin(t / 320);
+      clotHalo.scale.setScalar(0.1 + 0.07 * a); clotHalo.material.opacity = 0.3 + 0.3 * (1 - a); need = need || !reduced();
+    }
     return need;
   }
   function focusView(k, instant) {
     if (!st.ready) return;
     k = k || 'front';
     if (k === 'heart') { const c = toScene(pts.heart_c); v.focus(new THREE.Vector3(...VIEW.heart), instant, { aim: [c.x * 0.6 + goal.sh, c.y, c.z * 0.5], dist: 0.78 }); return; }
+    if (k === 'rll') { const c = toScene(pts.lobe.rll); v.focus(new THREE.Vector3(...VIEW.rll), instant, { aim: [c.x * 0.7 + goal.sh, c.y, c.z * 0.7], dist: 0.85 }); return; }   // right lower lobe from behind
     if (k === 'hilum') { const c = toScene(pts.hilum.r).add(toScene(pts.hilum.l)).multiplyScalar(0.5); v.focus(new THREE.Vector3(...VIEW.hilum), instant, { aim: [c.x, c.y - 0.03, 0], dist: 0.8 }); return; }
     v.focus(new THREE.Vector3(...(VIEW[k] || VIEW.front)), instant, { aim: [0, 0, 0], dist: 1 });
   }
@@ -494,7 +542,7 @@ export function mount(el, opts = {}) {
     const h = hits.find(x => !/^lobe_/.test(x.object.name)) || hits[0];
     return h.object.name;
   }
-  function nameOf(k) { return k === 'clot' ? CLOTNAME[want.clot] || CLOTNAME.lobe : names[k]; }
+  function nameOf(k) { return k === 'clot' ? CLOTNAME[want.clot] || (segOf(want.clot) ? CLOTNAME.seg : CLOTNAME.lobe) : names[k]; }
   function showTip(text, e) {
     const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     tip.textContent = text; tip.hidden = false;
@@ -523,7 +571,7 @@ export function mount(el, opts = {}) {
     highlightLobes(ids) { want.lobes = (ids || []).filter(k => LOBES.indexOf(k) >= 0); caseKey = null; apply(false); return api; },
     collapse(s, amount = 1) { want.col[side(s)] = clamp01(+amount || 0); caseKey = null; apply(false); return api; },
     shiftMediastinum(toward, amount = 1) { want.sh = (side(toward) === 'l' ? 1 : -1) * clamp01(+amount || 0); caseKey = null; apply(false); return api; },
-    setClot(loc) { want.clot = loc || null; caseKey = null; apply(false); return api; },     // saddle | rpa | lpa | trunk | lobe id
+    setClot(loc) { want.clot = loc || null; caseKey = null; apply(false); return api; },     // saddle | rpa | lpa | trunk | lobe id | seg_<lobe>
     setHeart(mode) { want.heart = mode === 'rv' || mode === 'effusion' ? mode : null; caseKey = null; apply(false); return api; },
     setFluid(f) { want.fluid = f ? Object.assign({}, f) : null; caseKey = null; apply(false); return api; },
     setPins(list) { want.pins = (list || []).map(p => typeof p === 'string' ? { id: p } : p); caseKey = null; apply(false); return api; },
