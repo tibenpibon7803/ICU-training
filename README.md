@@ -133,6 +133,10 @@ Link previews (WhatsApp, iMessage, Slack, Facebook, LinkedIn, X) read **static**
 GitHub: Settings → Pages → Source “Deploy from a branch” → `main`, folder `/ (root)`. Custom domain: `icutraining.org` (from `CNAME`;
 keep “Enforce HTTPS” on).
 
+Search: `robots.txt` points crawlers to `sitemap.xml`, which lists every page that has a canonical link and no `noindex`.
+After adding or removing a page, run `node tools/sitemap/build.js` and commit `sitemap.xml` with it (the Test bank
+build script runs it for you). Google Search Console is verified by `google3f8162e06cb1d0ae.html`: keep that file.
+
 ## Content rules
 Use only fictional or fully de-identified patient cases. Never commit real patient data.
 Write all questions and text originally: never paste text or questions from question banks, review books, the CCRN exam or exam recall. Cite guidelines rather than quoting them.
