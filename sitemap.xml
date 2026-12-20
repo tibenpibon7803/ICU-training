@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://icutraining.org/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://icutraining.org/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://icutraining.org/testbank/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://icutraining.org/legal.html</loc><lastmod>2026-12-19</lastmod></url>
@@ -14,8 +14,8 @@
   <url><loc>https://icutraining.org/modules/cardiovascular/cardiomyopathy.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/conduction-defects.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/dysrhythmias.html</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://icutraining.org/modules/cardiovascular/heart-assessment.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/ekg.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://icutraining.org/modules/cardiovascular/heart-assessment.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/heart-failure.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/hypertensive-crisis.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/journey-acs.html</loc><lastmod>2026-12-19</lastmod></url>
@@ -25,10 +25,16 @@
   <url><loc>https://icutraining.org/modules/cardiovascular/vascular-disorders.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://icutraining.org/modules/cardiovascular/vascular-interventions.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/acute-pulmonary-edema.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/acute-respiratory-failure.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/acute-respiratory-infection.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/ards.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/chronic-respiratory-conditions.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/journey-ards.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/journey-arf.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/journey-mvc.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/journey-pe.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/lung-assessment.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/mechanical-ventilation-complications.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/pulmonary-embolus.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/cardiogenic.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/distributive.html</loc><lastmod>2026-12-18</lastmod></url>

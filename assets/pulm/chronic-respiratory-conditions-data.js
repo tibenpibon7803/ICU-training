@@ -41,6 +41,7 @@
     endLinks: [
       { label: 'Related: Acute respiratory failure (ABG lab, oxygen ladder, BiPAP lab, CO₂ narcosis)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
       { label: 'Related: Pneumonia (the infection behind many flares)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
+      { label: 'Related: Mechanical ventilation complications (auto-PEEP and breath stacking on the vent)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
       { label: 'Skill: Lung assessment (wheeze, diminished sounds, silent chest)', href: 'lung-assessment.html#ls-wheeze', icon: 'steth' }
     ]

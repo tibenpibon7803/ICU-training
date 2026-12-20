@@ -31,6 +31,7 @@
       { label: 'Related: Pneumonia (the #1 lung cause of ARDS: CAP, VAP, aspiration)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary edema (cardiogenic vs non-cardiogenic, TRALI)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (dead space, RV strain, intubation risk)', href: 'pulmonary-embolus.html', icon: 'clot' },
+      { label: 'Related: Mechanical ventilation complications (peak vs plateau, DOPES, VILI, weaning)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
       { label: 'Related: Acute respiratory failure (type 1 vs 2, ABGs, high-flow, BiPAP, RSI)', href: 'acute-respiratory-failure.html', icon: 'lungs' }]
   };
 

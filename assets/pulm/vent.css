@@ -1,0 +1,89 @@
+/* PulmUI part 6 (assets/pulm/vent.js): vlab ventilator waveform lab + vcomp complication map. Reuses .wv-* / .wav-nums from pulm.css. */
+.vl-intro, .vc-intro { margin: 0 0 10px; }
+.vl-pre { margin-bottom: 10px; }
+.vl-card { padding: 12px; }
+.vl-scr { background: #0f1b2b; border-radius: 14px; padding: 8px 8px 10px; color: #dbe4ee; }
+.vl-hd { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: .74rem; font-weight: 800; letter-spacing: .02em; color: #9fb3c8; padding: 0 2px; }
+.vl-hd .ico { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; color: #38d9f5; }
+.vl-set { font-variant-numeric: tabular-nums; text-align: right; }
+.vl-al { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; min-height: 26px; }
+.vl-a { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--sev); color: var(--sev-ink, #fff); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.vl-a .ico { width: 14px; height: 14px; }
+.vl-a:not(.vl-ok) { animation: vl-blink 1.1s steps(2, start) infinite; }
+.vl-ok { background: #20374f; color: #8ce99a; }
+@keyframes vl-blink { 50% { opacity: .55; } }
+.vl-svg { margin: 4px 0 6px; background: transparent; }
+.vl-v { fill: none; stroke: #b197fc; stroke-width: 1.6; }
+.vl-lab { font-weight: 800; }
+.vl-zero { stroke: #3d5a7a; }
+.vl-cur { fill: #0f1b2b; }
+.vl-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-btns .chip-b { background: #20374f; color: #e9f1f8; border-color: #3d5a7a; font-size: .84rem; min-height: 42px; padding: 6px 12px; }
+.vl-btns .chip-b .ico { color: #ffd43b; }
+.vl-btns .chip-b[aria-pressed="true"] { background: #ffd43b; color: #10233a; border-color: #ffd43b; }
+.vl-btns .chip-b[aria-pressed="true"] .ico { color: #10233a; }
+.vl-nums { margin: 10px 0 8px; }
+.vl-fx { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.vl-f { border: 1px solid var(--line); border-left: 5px solid var(--sev); border-radius: 10px; padding: 6px 8px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.vl-f b { color: var(--sev-t); }
+.vl-f small { display: block; font-size: .72rem; color: var(--muted); }
+.vl-f.off { opacity: .7; }
+.vl-csl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .9rem; }
+.chip-sm { min-height: 38px; padding: 5px 11px; font-size: .84rem; }
+.vl-tx { margin-bottom: 8px; }
+.vl-pt { display: flex; gap: 6px; align-items: flex-start; }
+.vl-pt .ico { flex: none; width: 18px; height: 18px; color: var(--brand); margin-top: 2px; }
+.vl-hint { color: var(--muted); font-size: .86rem; }
+.vl-fix .ico { width: 18px; height: 18px; }
+@media (max-width: 560px) {
+  .vl-card { padding: 8px; }
+  .vl-scr { margin: 0 -2px; padding: 6px 4px 8px; }
+  .vl-hd { font-size: .68rem; }
+  .vl-nums { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .vl-nums div { padding: 5px 2px; }
+  .vl-nums span { font-size: .6rem; }
+  .vl-nums b { font-size: 1.05rem; }
+  .vl-nums small { font-size: .58rem; }
+  .vl-fx { grid-template-columns: 1fr; }
+  .vl-pre { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vl-pre .seg-b small { font-size: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vl-a:not(.vl-ok) { animation: none; } }
+
+/* vcomp: complication map */
+.vc-grid { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 14px; align-items: start; }
+.vc-fig { margin: 0; padding: 10px; position: sticky; top: 64px; }
+.vc-pic { position: relative; max-width: 260px; margin: 0 auto; }
+.vc-svg { width: 100%; height: auto; display: block; }
+.vc-body path, .vc-body ellipse { fill: #f3e1d3; stroke: #b08968; stroke-width: 1.5; }
+.vc-lung { fill: #ffe3e3; stroke: #c9898a; stroke-width: 1.2; }
+.vc-heart { fill: #e03131; opacity: .75; }
+.vc-gut { fill: #ffe8cc; stroke: #d9a066; }
+.vc-ett { stroke: #74c0fc; stroke-width: 4; stroke-linecap: round; fill: none; }
+.vc-tube { stroke: #c9898a; stroke-width: 3; fill: none; stroke-linecap: round; }
+.vc-cuff { fill: #a5d8ff; stroke: #1971c2; }
+.vc-circ { stroke: #4dabf7; stroke-width: 3; fill: none; stroke-dasharray: 2 3; }
+.vc-eye { fill: #6b4f3a; }
+.vc-z > * { fill: #1971c2; fill-opacity: 0; stroke: none; cursor: pointer; transition: fill-opacity .2s; }
+.vc-z.on > * { fill-opacity: .22; }
+.vc-badge { position: absolute; transform: translate(-50%, -50%); min-width: 32px; height: 32px; border-radius: 999px; border: 2px solid #fff; background: #c92a2a; color: #fff; font-weight: 800; font-size: .9rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); padding: 0 6px; }
+.vc-badge.dim { opacity: .45; }
+.vc-badge.on { background: #0b2545; transform: translate(-50%, -50%) scale(1.15); }
+.vc-badge:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+.vc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.vc-chips .ico { width: 16px; height: 16px; }
+.vc-chips small { opacity: .75; font-weight: 700; }
+.vc-list { display: grid; gap: 8px; }
+.vc-card { padding: 0; }
+@media (max-width: 720px) {
+  .vc-grid { grid-template-columns: minmax(0, 1fr); }
+  .vc-side, .vc-fig { min-width: 0; }
+  .vc-fig { position: static; padding: 6px; }
+  .vc-pic { max-width: 200px; }
+  .vc-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .vc-chips .chip-b { flex: none; }
+}
+/* review fixes: [hidden] must win over .btn display; cap the screen on wide layouts */
+.vl-fix[hidden] { display: none !important; }
+.vl-scr .vl-svg { max-width: 580px; margin-inline: auto; display: block; }
+.vl-scr { max-width: 600px; margin-inline: auto; }

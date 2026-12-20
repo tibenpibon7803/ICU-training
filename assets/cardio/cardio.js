@@ -1483,6 +1483,7 @@
  *                 formula (html), inputs:[{key, label, unit?, min, max, step, value}],
  *                 calc(v) -> number (v = {<input key>: value}), show?(v, r) -> html (worked substitution line),
  *                 bands:[{max?, sev, label, text (html)}] (ascending; the first band with r < max wins; last has no max),
+ *                 band?(v, r) -> {sev, label, text} | null (optional override of the band, e.g. a stop criterion on an input),
  *                 scale?:{min, max} (meter range; default = band edges), presets?:[{label, vals:{<key>: value}}] }] }
  *               Bedside calculators (e.g. cardiac power output, PAPi). Sliders + presets → result, band and meter.
  *   iabp      { intro? (html), modes:[{id, label, sev, inflate:'ok'|'early'|'late', deflate:'ok'|'early'|'late',
@@ -1555,7 +1556,7 @@
       paint();
       function paint() {
         t.inputs.forEach(function (i) { var o = $('output[data-k="' + i.key + '"]', card); o.textContent = fmt(v[i.key], (String(i.step).split('.')[1] || '').length); });
-        var r = t.calc(v), ok = isFinite(r), b = ok ? band(t, r) : null;
+        var r = t.calc(v), ok = isFinite(r), b = ok ? ((t.band && t.band(v, r)) || band(t, r)) : null;
         $('.hc-num', card).textContent = ok ? fmt(r, t.dec) : '--';
         var be = $('.hc-band', card);
         be.setAttribute('style', b ? sevVars(b.sev) : ''); be.textContent = b ? b.label : '';

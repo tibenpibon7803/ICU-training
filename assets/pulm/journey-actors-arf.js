@@ -406,3 +406,4 @@ class ArfChest extends BaseActor {
   }
 }
 registerActor('arfChest', (c, x) => new ArfChest(c, x));
+export { ArfAlv, ArfChest };   // reused by assets/pulm/journey-actors-mvc.js (mvcAlv, mvcChest extend them)

@@ -31,7 +31,7 @@
  *       id, title, duration (s), cut:true (fade through black), hold:true (stay, e.g. end card),
  *       caption: 'text' | [{ at: seconds, text }],
  *       chips:   [{ text, help, tone:'good'|'bad'|'warn'|'info', at: seconds }],
- *       labels:  [{ at:'<actor>.<anchor>', text, tone, from: seconds, to?: seconds (hide again) }],
+ *       labels:  [{ at:'<actor>.<anchor>', text, tone, from: seconds, to?: seconds (hide again), portrait?: false (landscape only) }],
  *       hudShow: ['hr','bp','map', ...],       // monitor rows visible in this scene (carried over if omitted)
  *       camera:  { relativeTo:'<actor>.<anchor>',
  *                  pos:[[x,y,z],...], look:[[x,y,z],...]            // keyframes spread over the scene
@@ -1318,7 +1318,7 @@ export function mount(container, data, opts = {}) {
     const hudL = hr.left - cr.left - 8, hudB = hr.bottom - cr.top + 34;
     const tr = top.getBoundingClientRect(), topB = tr.bottom - cr.top + 34, topR = tr.right - cr.left;
     for (const L of labelEls) {
-      const show = (t >= (L.l.from || 0) && (L.l.to == null || t < L.l.to)) || (reduced && L.l.to == null);
+      const show = ((t >= (L.l.from || 0) && (L.l.to == null || t < L.l.to)) || (reduced && L.l.to == null)) && !(L.l.portrait === false && W / H < 1);
       anchorPos(L.l.at, _a);
       _a.project(camera);
       const vis = show && _a.z < 1 && Math.abs(_a.x) < 1.15 && Math.abs(_a.y) < 1.15;
