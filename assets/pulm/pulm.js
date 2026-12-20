@@ -1597,3 +1597,201 @@
   S.register('bundle', Bundle, 'bundle');
   if (window.PulmUI) window.PulmUI.pnaSVG = pnaSVG;
 })();
+
+/* ==========================================================================================================
+ * PulmUI part 6 (added for chronic respiratory conditions; generic, backward-compatible). Same loading rules as above.
+ * The breath-sound button in `airways` needs assets/pulm/lung-sounds.js (LungSounds) + data.lsAudio; without it the
+ * sound row shows its text only.
+ * DATA FORMAT  (? = optional)
+ *   airways   { intro? (html), note? (html), start? (type id), scale? (litres at full bar width, default 4.6),
+ *               types:[{id, label, sub?, sev, what (html: one line), nick? (html: old nickname line),
+ *                 pic:{wall (0–1 thickening), mucus (0–1), spasm (0–1 smooth-muscle squeeze), red (0–1 inflammation),
+ *                   alv:'normal'|'destroyed', trap? (0–1 air trapping), chest:'normal'|'barrel', label? (airway caption),
+ *                   chestCap? ([line 1, line 2?]: replaces the chest caption, e.g. ['Hyperinflated', 'normal between attacks'])},
+ *                 spiro:{fvc, fev1 (litres)}, post?:{fvc, fev1} (after a bronchodilator), postText? (html),
+ *                 postPic? (pic fields that change after the bronchodilator, e.g. {spasm: 0}),
+ *                 sound:{clip?, label, text (html)}, abg:{ph, paco2, hco3, pao2, sev?, text (html)} |
+ *                 abgs:[{id, label, ph, paco2, hco3, pao2, sev, text (html)}] (stage chips, e.g. an asthma attack),
+ *                 points?:[html]}], labels?:{bd, bdOff, abg, sound, exhale} }
+ *               Key picture for obstructive lung disease: type chips → airway cross-section (wall, mucus, smooth muscle),
+ *               alveoli (normal grapes vs destroyed, merged sacs with trapped air), chest cross-section (normal vs barrel),
+ *               a "breath out" bar (FEV₁ inside FVC, the 0.70 line; a bronchodilator toggle shows reversibility), the
+ *               breath-sound recording and a typical ABG (optionally in stages).
+ *   peakflow  { intro? (html), note? (html), best (personal best, L/min), start (% of best), min? (default 10),
+ *               zones:[{min (% of best, the zone starts here; descending order), label, short? (scale label), sub?, sev, signs:[html],
+ *                 do:[html]}], (the slider track runs red → green, low to high)
+ *               danger?:{label, items:[{id, label}], title, text (html), do:[html]} }
+ *               Peak-flow slider (% of personal best + L/min) → zone card (signs + nursing actions). Danger chips
+ *               (e.g. silent chest, drowsy) override the zone: any one on = the life-threatening card.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function f1(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+
+  /* ------------------------------------------------------------ airway + alveoli + chest picture */
+  function airwaySVG(p) {
+    p = p || {};
+    var id = uid('aw'), k = [], wall = clamp(p.wall || 0, 0, 1), mucus = clamp(p.mucus || 0, 0, 1), sp = clamp(p.spasm || 0, 0, 1), red = clamp(p.red || 0, 0, 1);
+    var cx = 70, cy = 78, R = 52, ri = R - 9 - wall * 13 - sp * 10, lumen = Math.max(8, ri - mucus * 6);
+    // airway cross-section
+    k.push('<text class="aw-t" x="' + cx + '" y="14" text-anchor="middle">Airway (cut across)</text>');
+    k.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="aw-cart"/>');
+    k.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (R - 5) + '" class="aw-wall" style="fill:' + (red > 0.3 ? 'rgb(255,' + Math.round(200 - red * 90) + ',' + Math.round(200 - red * 100) + ')' : '#ffd8cc') + '"/>');
+    // smooth muscle ring: thicker + darker when in spasm
+    k.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (ri + 4) + '" class="aw-sm" style="stroke-width:' + (3 + sp * 7).toFixed(1) + ';opacity:' + (0.45 + sp * 0.5).toFixed(2) + '"/>');
+    k.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + lumen.toFixed(1) + '" class="aw-lumen"/>');
+    if (mucus > 0) {
+      var n = Math.round(3 + mucus * 5);
+      for (var i = 0; i < n; i++) {
+        var a = i / n * Math.PI * 2 + 0.4, rr = lumen - 2;
+        k.push('<ellipse class="aw-muc" cx="' + (cx + Math.cos(a) * rr).toFixed(1) + '" cy="' + (cy + Math.sin(a) * rr).toFixed(1) + '" rx="' + (4 + mucus * 5).toFixed(1) + '" ry="' + (3 + mucus * 3).toFixed(1) + '"/>');
+      }
+      if (mucus > 0.6) k.push('<ellipse class="aw-muc" cx="' + (cx + 3) + '" cy="' + (cy - 2) + '" rx="' + (lumen * 0.45).toFixed(1) + '" ry="' + (lumen * 0.3).toFixed(1) + '"/>');
+    }
+    var lab = p.label ? p.label : sp > 0.4 ? 'Squeezed by muscle' : mucus > 0.5 ? 'Thick wall + mucus' : wall > 0.2 ? 'Thick wall' : 'Wide open';
+    k.push('<text class="aw-s" x="' + cx + '" y="146" text-anchor="middle">' + esc(lab) + '</text>');
+    // alveoli
+    var ax = 210, ay = 74;
+    k.push('<text class="aw-t" x="' + ax + '" y="14" text-anchor="middle">Air sacs (alveoli)</text>');
+    k.push('<path class="aw-br" d="M' + ax + ' 26 V48"/>');
+    if (p.alv === 'destroyed') {
+      k.push('<path class="aw-sac big" d="M' + (ax - 52) + ' 80 C' + (ax - 60) + ' 46 ' + (ax - 20) + ' 40 ' + ax + ' 50 C' + (ax + 22) + ' 38 ' + (ax + 62) + ' 50 ' + (ax + 54) + ' 86 C' + (ax + 52) + ' 124 ' + (ax + 10) + ' 132 ' + (ax - 8) + ' 122 C' + (ax - 34) + ' 132 ' + (ax - 58) + ' 116 ' + (ax - 52) + ' 80Z"/>');
+      // broken wall remnants
+      k.push('<path class="aw-rem" d="M' + (ax - 30) + ' 70 l8 10 M' + (ax + 6) + ' 62 l-4 14 M' + (ax + 28) + ' 92 l-12 4 M' + (ax - 14) + ' 104 l6 8"/>');
+      k.push('<text class="aw-trap" x="' + ax + '" y="92" text-anchor="middle">trapped air</text>');
+      k.push('<text class="aw-s" x="' + ax + '" y="146" text-anchor="middle">Walls gone, no recoil</text>');
+    } else {
+      var pts = [[-30, 62], [-10, 56], [12, 56], [32, 64], [-38, 84], [-16, 80], [6, 78], [28, 84], [44, 88], [-28, 106], [-6, 102], [16, 104], [36, 108], [-14, 124], [10, 124]];
+      pts.forEach(function (q) { k.push('<circle class="aw-sac" cx="' + (ax + q[0]) + '" cy="' + (q[1] - 4) + '" r="10.5"/>'); });
+      k.push('<text class="aw-s" x="' + ax + '" y="146" text-anchor="middle">' + (p.trap ? 'Air trapped behind plugs' : 'Small elastic sacs') + '</text>');
+    }
+    // chest cross-section
+    var bx = 312, by = 78, barrel = p.chest === 'barrel';
+    k.push('<text class="aw-t" x="' + bx + '" y="14" text-anchor="middle">Chest</text>');
+    k.push('<ellipse class="aw-chest" cx="' + bx + '" cy="' + by + '" rx="' + (barrel ? 26 : 30) + '" ry="' + (barrel ? 26 : 15) + '"/>');
+    k.push('<path class="aw-ap" d="M' + bx + ' ' + (by - (barrel ? 26 : 15)) + ' V' + (by + (barrel ? 26 : 15)) + '"/>');
+    var cc = p.chestCap && p.chestCap.length ? p.chestCap : [barrel ? 'Barrel' : 'Normal', barrel ? 'AP ≈ side' : 'AP : side 1:2'];
+    k.push('<text class="aw-s" x="' + bx + '" y="132" text-anchor="middle">' + esc(cc[0]) + '</text>');
+    if (cc[1]) k.push('<text class="aw-s" x="' + bx + '" y="146" text-anchor="middle">' + esc(cc[1]) + '</text>');
+    var aria = 'Airway: ' + lab + '. Alveoli: ' + (p.alv === 'destroyed' ? 'destroyed walls, large sacs with trapped air' : 'normal small sacs') + '. Chest: ' + (p.chestCap && p.chestCap.length ? p.chestCap.join(', ') : (barrel ? 'barrel shaped' : 'normal shape')) + '.';
+    return '<svg class="aw-svg" viewBox="0 0 350 152" role="img" aria-label="' + esc(aria) + '" data-id="' + id + '">' + k.join('') + '</svg>';
+  }
+
+  function abgHTML(g) {
+    function cell(l, v, u, bad) { return '<div class="aw-g' + (bad ? ' bad' : '') + '"><small>' + l + '</small><b>' + v + '</b>' + (u ? '<small>' + u + '</small>' : '') + '</div>'; }
+    return '<div class="aw-abg">' + cell('pH', g.ph.toFixed(2), '', g.ph < 7.35 || g.ph > 7.45) + cell('PaCO₂', g.paco2, 'mmHg', g.paco2 > 45 || g.paco2 < 35) +
+      cell('HCO₃⁻', g.hco3, 'mEq/L', g.hco3 > 26 || g.hco3 < 22) + cell('PaO₂', g.pao2, 'mmHg', g.pao2 < 80) + '</div><p class="aw-abgt" style="' + sevVars(g.sev || 'info') + '">' + g.text + '</p>';
+  }
+
+  /* ------------------------------------------------------------ airways: three airways key picture */
+  function Airways(host, data) {
+    var A = data.airways, ti = 0, bd = false, gi = 0, scale = A.scale || 4.6, owner = null;
+    var Lb = Object.assign({ bd: 'Give albuterol', bdOff: 'Before albuterol', abg: 'Typical ABG', sound: 'Listen', exhale: 'Blow out hard: FEV₁ inside FVC' }, A.labels || {});
+    if (A.start) A.types.forEach(function (t, i) { if (t.id === A.start) ti = i; });
+    var LS = window.LungSounds, canPlay = !!(LS && LS.play && data.lsAudio);
+    host.classList.add('aw');
+    host.innerHTML = (A.intro ? '<p class="aw-intro">' + A.intro + '</p>' : '') +
+      '<div class="card aw-card"><div class="seg seg-sm aw-set" role="group" aria-label="Pick an airway">' + A.types.map(function (t, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(t.sev) + '"><b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div><p class="aw-what" aria-live="polite"></p>' +
+      '<div class="aw-grid"><figure class="aw-fig"><div class="aw-pic"></div><figcaption class="aw-nick"></figcaption></figure>' +
+      '<div class="aw-info">' +
+      '<div class="aw-blk"><p class="eyebrow">' + icon('lungs') + esc(Lb.exhale) + '</p><div class="aw-spiro"></div>' +
+      '<button type="button" class="chip-b aw-bd" aria-pressed="false">' + icon('lungs') + '<span>' + esc(Lb.bd) + '</span></button><p class="aw-bdt" aria-live="polite"></p></div>' +
+      '<div class="aw-blk aw-snd"><p class="eyebrow">' + icon('steth') + esc(Lb.sound) + '</p><div class="aw-sr"></div><p class="ls-cr aw-cr" hidden></p></div>' +
+      '<div class="aw-blk"><p class="eyebrow">' + icon('flask') + esc(Lb.abg) + '</p><div class="aw-stg" role="group" aria-label="Stage of the attack"></div><div class="aw-gas" aria-live="polite"></div></div>' +
+      '<ul class="aw-pts"></ul></div></div></div>' + (A.note ? '<p class="fine">' + A.note + '</p>' : '');
+    if (canPlay) LS.base(data);
+    function spiro() {
+      var t = A.types[ti], s = bd && t.post ? t.post : t.spiro, r = s.fev1 / s.fvc, obs = r < 0.7;
+      var w = clamp(s.fvc / scale, 0.1, 1) * 100, f = clamp(s.fev1 / scale, 0, 1) * 100, m = clamp(0.7 * s.fvc / scale, 0, 1) * 100;
+      $('.aw-spiro', host).innerHTML = '<div class="aw-bar" aria-hidden="true"><i class="aw-fvc" style="width:' + w.toFixed(1) + '%"></i><i class="aw-fev" style="width:' + f.toFixed(1) + '%;' + sevVars(obs ? 'severe' : 'normal') + '"></i>' +
+        '<i class="aw-70" style="left:' + m.toFixed(1) + '%"><span>0.70</span></i></div>' +
+        '<p class="aw-ratio"><span>FEV₁ <b>' + s.fev1.toFixed(1) + ' L</b> · FVC <b>' + s.fvc.toFixed(1) + ' L</b></span><span class="aw-r' + (obs ? ' bad' : '') + '">FEV₁/FVC <b>' + f1(r) + '</b> ' + (obs ? '&lt; 0.70: obstruction' : 'normal') + '</span></p>';
+      var b = $('.aw-bd', host);
+      b.hidden = !t.post; b.setAttribute('aria-pressed', bd ? 'true' : 'false');
+      $('span', b).textContent = bd ? Lb.bdOff : Lb.bd;
+      $('.aw-bdt', host).innerHTML = bd && t.postText ? t.postText : '';
+    }
+    function gas() {
+      var t = A.types[ti], g = t.abgs ? t.abgs[gi] : t.abg;
+      $('.aw-stg', host).innerHTML = t.abgs ? t.abgs.map(function (x, i) { return '<button type="button" class="chip-b" data-i="' + i + '" aria-pressed="' + (i === gi) + '" style="' + sevVars(x.sev) + '">' + esc(x.label) + '</button>'; }).join('') : '';
+      $('.aw-stg', host).hidden = !t.abgs;
+      $$('.aw-stg .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { gi = +b.dataset.i; gas(); var n = $('.aw-stg .chip-b[data-i="' + gi + '"]', host); if (n) n.focus({ preventScroll: true }); }); });
+      $('.aw-gas', host).innerHTML = abgHTML(g);
+    }
+    function sound() {
+      var t = A.types[ti], s = t.sound || {}, box = $('.aw-sr', host), cr = $('.aw-cr', host);
+      if (owner && LS && LS.stop && LS.current && LS.current() && LS.current().owner === owner) LS.stop();
+      owner = null;
+      box.innerHTML = (s.clip && canPlay ? LS.playBtnHTML(s.label, 'aw-play') : '') + '<p class="aw-st"><b>' + esc(s.label || '') + ':</b> ' + (s.text || '') + '</p>';
+      cr.hidden = true; cr.innerHTML = '';
+      if (s.clip && canPlay) {
+        var btn = $('.aw-play', box);
+        owner = LS.makeOwner(btn, null, s.label, cr);
+        btn.addEventListener('click', function () { LS.play(owner, s.clip); });
+        LS.fillCredit(cr, s.clip);
+      }
+    }
+    function render() {
+      var t = A.types[ti];
+      pressed($$('.aw-set .seg-b', host), function (b) { return +b.dataset.i === ti; });
+      $('.aw-card', host).setAttribute('style', sevVars(t.sev));
+      $('.aw-what', host).innerHTML = t.what;
+      $('.aw-pic', host).innerHTML = airwaySVG(Object.assign({}, t.pic, bd && t.postPic ? t.postPic : {}));
+      $('.aw-nick', host).innerHTML = t.nick || '';
+      $('.aw-pts', host).innerHTML = (t.points || []).map(function (x) { return '<li>' + icon('right') + '<span>' + x + '</span></li>'; }).join('');
+      spiro(); gas(); sound();
+    }
+    $$('.aw-set .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = +b.dataset.i; bd = false; gi = 0; render(); }); });
+    $('.aw-bd', host).addEventListener('click', function () {
+      bd = !bd;
+      var t = A.types[ti];
+      $('.aw-pic', host).innerHTML = airwaySVG(Object.assign({}, t.pic, bd && t.post && t.postPic ? t.postPic : {}));
+      spiro();
+    });
+    render();
+  }
+
+  /* ------------------------------------------------------------ peakflow: % of personal best → zone */
+  function PeakFlow(host, data) {
+    var P = data.peakflow, v = P.start, on = {}, sid = uid('pf');
+    var zones = P.zones.slice().sort(function (a, b) { return b.min - a.min; });
+    host.classList.add('pf');
+    host.innerHTML = (P.intro ? '<p class="pf-intro">' + P.intro + '</p>' : '') +
+      '<div class="card pf-card"><div class="pf-top"><label for="' + sid + '" class="pf-l">Peak flow</label><span class="pf-v" aria-live="polite"></span></div>' +
+      '<input type="range" id="' + sid + '" min="' + (P.min || 10) + '" max="100" step="5" value="' + v + '" aria-describedby="' + sid + 'z">' +
+      '<div class="pf-scale" aria-hidden="true">' + zones.map(function (z, i) {
+        var hi = i ? zones[i - 1].min : 100, lo = z.min;
+        return '<i style="flex:' + Math.max(1, hi - Math.max(lo, P.min || 10)) + ';' + sevVars(z.sev) + '"><span>' + esc(z.short || z.label) + '</span></i>';
+      }).reverse().join('') + '</div>' +
+      (P.danger ? '<p class="eyebrow pf-dl">' + icon('warn') + esc(P.danger.label) + '</p><div class="pf-dg">' + P.danger.items.map(function (d) {
+        return '<button type="button" class="chip-b" data-id="' + esc(d.id) + '" aria-pressed="false">' + esc(d.label) + '</button>';
+      }).join('') + '</div>' : '') +
+      '<div class="pf-zone" id="' + sid + 'z" aria-live="polite"></div></div>' + (P.note ? '<p class="fine">' + P.note + '</p>' : '');
+    function zone() { for (var i = 0; i < zones.length; i++) if (v >= zones[i].min) return zones[i]; return zones[zones.length - 1]; }
+    function paint() {
+      var z = zone(), dg = P.danger && Object.keys(on).some(function (k) { return on[k]; });
+      $('.pf-v', host).innerHTML = '<b>' + v + '%</b> of best · ' + Math.round(P.best * v / 100) + ' L/min';
+      var card = dg ? { label: P.danger.title, sev: 'critical', signs: P.danger.items.filter(function (d) { return on[d.id]; }).map(function (d) { return d.label; }), do: P.danger.do, text: P.danger.text } : z;
+      $('.pf-zone', host).setAttribute('style', sevVars(card.sev));
+      $('.pf-zone', host).innerHTML = '<p class="pf-zt">' + icon(dg || card.sev === 'critical' ? 'warn' : card.sev === 'normal' ? 'check' : 'info') + '<b>' + esc(card.label) + '</b>' + (card.sub && !dg ? '<small>' + esc(card.sub) + '</small>' : '') + '</p>' +
+        (card.text ? '<p class="pf-tx">' + card.text + '</p>' : '') +
+        '<div class="pf-cols"><div><p class="eyebrow">' + icon('eye') + 'You see</p><ul>' + card.signs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+        '<div><p class="eyebrow">' + icon('check') + 'You do</p><ul>' + card.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
+      pressed($$('.pf-dg .chip-b', host), function (b) { return !!on[b.dataset.id]; });
+    }
+    $('input', host).addEventListener('input', function (e) { v = +e.target.value; paint(); });
+    $$('.pf-dg .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { on[b.dataset.id] = !on[b.dataset.id]; paint(); }); });
+    paint();
+  }
+
+  S.register('airways', Airways, 'airways');
+  S.register('peakflow', PeakFlow, 'peakflow');
+  if (window.PulmUI) window.PulmUI.airwaySVG = airwaySVG;
+})();

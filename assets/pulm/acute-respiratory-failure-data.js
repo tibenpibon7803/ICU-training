@@ -41,6 +41,7 @@
       { label: 'Related: Pneumonia (CAP vs VAP, severe CAP criteria, VAP bundle)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary edema (CPAP / BiPAP + nitro)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (hypoxemia with clear lungs)', href: 'pulmonary-embolus.html', icon: 'clot' },
+      { label: 'Related: COPD and asthma (flare care, inhalers, the tiring asthma patient)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
       { label: 'Skill: Lung assessment (wheeze, crackles, silent chest)', href: 'lung-assessment.html', icon: 'steth' }]
   };
 

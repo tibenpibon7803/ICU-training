@@ -59,6 +59,7 @@
     endLinks: [
       { label: 'Related: Acute respiratory failure (ABGs, oxygen ladder, high-flow, BiPAP, intubation)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
       { label: 'Related: ARDS (when pneumonia floods both lungs)', href: 'ards.html', icon: 'lungs' },
+      { label: 'Related: COPD and asthma (infection is the top trigger of a flare)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
       { label: 'Related: Distributive shock (septic shock: fluids, norepinephrine, hour-1)', href: '../shock/distributive.html#septic', icon: 'drop' },
       { label: 'Skill: Lung assessment (coarse crackles, bronchial breath sounds, egophony)', href: 'lung-assessment.html#together', icon: 'steth' }
     ]

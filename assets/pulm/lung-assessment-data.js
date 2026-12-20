@@ -31,6 +31,7 @@
       { label: 'Related: Acute pulmonary edema (crackles to the apices, pink frothy sputum)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (hypoxemia with clear lungs, pleural rub)', href: 'pulmonary-embolus.html', icon: 'clot' },
       { label: 'Related: Acute respiratory failure (silent chest, wheeze, tiring patient)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
+      { label: 'Related: COPD and asthma (wheeze, diminished sounds, silent chest)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
       { label: 'Related: Heart failure (crackles at the bases, pulmonary edema)', href: '../cardiovascular/heart-failure.html', icon: 'heart' },
       { label: 'Skill: Heart assessment (heart sounds and murmurs)', href: '../cardiovascular/heart-assessment.html', icon: 'steth' }
     ]
