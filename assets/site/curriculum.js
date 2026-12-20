@@ -89,7 +89,9 @@
           live('modules/cardiovascular/vascular-interventions.html')),
         // supplementary skill (not a numbered test-plan item): supports the Cardiovascular topics above
         T(null, 'Heart assessment: heart sounds and murmurs', 'standard', 'heart-assessment', ['heart sounds', 'S1', 'S2', 'S3', 'S4', 'gallop', 'ventricular gallop', 'atrial gallop', 'murmur', 'heart murmur', 'holosystolic', 'pansystolic', 'systolic murmur', 'diastolic murmur', 'diastolic rumble', 'opening snap', 'ejection click', 'split S2', 'split S1', 'auscultation', "Erb's point", 'Erbs point', 'apex', 'PMI', 'point of maximal impulse', 'aortic area', 'pulmonic area', 'tricuspid area', 'mitral area', 'pericardial friction rub', 'murmur grade', 'bell', 'diaphragm', 'stethoscope', 'cardiac exam', 'Kentucky', 'Tennessee'],
-          { skill: true, href: 'modules/cardiovascular/heart-assessment.html', status: 'live' })
+          { skill: true, href: 'modules/cardiovascular/heart-assessment.html', status: 'live' }),
+        T(null, 'EKG for nurses: read the strip, act fast', 'standard', 'ekg', ['EKG', 'ECG', 'rhythm strip', 'telemetry', 'read EKG', 'read ECG', 'how to read an EKG', 'arrhythmia', 'dysrhythmia', 'VF', 'ventricular fibrillation', 'VT', 'ventricular tachycardia', 'torsades', 'torsades de pointes', 'asystole', 'PEA', 'heart block', 'complete heart block', 'Mobitz', 'Wenckebach', 'AFib', 'atrial fibrillation', 'flutter', 'atrial flutter', 'SVT', 'PVC', 'peaked T waves', 'U wave', 'hyperkalemia EKG', 'hypokalemia EKG', 'hypocalcemia EKG', 'hypercalcemia EKG', 'hypomagnesemia', 'sine wave', 'QT', 'QTc', 'long QT', 'ST elevation', 'lead placement', 'electrode placement', 'artifact', 'calipers', '6-second strip', 'alarm fatigue', 'digoxin toxicity'],
+          { skill: true, href: 'modules/cardiovascular/ekg.html', status: 'live' })
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',

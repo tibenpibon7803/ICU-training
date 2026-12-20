@@ -1881,3 +1881,125 @@ button.h3d-pin { position: absolute; transform: translate(-50%, -50%); width: 30
 }
 @media (prefers-reduced-motion: reduce) { .vv-fl, .vv-jet { animation: none; } }
 @media (min-width: 761px) { .vv-pcg { max-width: 520px; } }
+
+/* ===================== part 12: EKG for nurses (ekgpaper, ekgread, ekgleads, danger, lytes; strips extras) ===================== */
+.rsx-dg { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--sev); color: var(--sev-ink); font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.rsx-dg .ico { width: 15px; height: 15px; color: inherit; }
+.rsx-h { flex-wrap: wrap; }
+.rsx-k { display: flex; align-items: center; gap: 6px; margin: 10px 0 0 !important; font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.rsx-k .ico { width: 16px; height: 16px; color: var(--sev-t, var(--brand)); }
+.rsx-see { margin: 6px 0 8px; font-size: .93rem; gap: 5px; }
+.rsx-first { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px !important; padding: 8px 10px; border-radius: 10px; background: #f3f6fa; border-left: 5px solid var(--sev); font-size: .92rem; }
+.rsx-first .ico { color: var(--sev-t); margin-top: 2px; flex: none; }
+
+.ekp-intro, .ekr-intro, .ekl-intro, .dgx-intro, .lyx-intro { color: var(--muted); margin-bottom: 10px !important; }
+.ekp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ekp-c .eyebrow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ekp-big { fill: rgba(25, 113, 194, .16); stroke: #1971c2; stroke-width: .35; }
+.ekp-sm { fill: rgba(201, 42, 42, .35); stroke: #c92a2a; stroke-width: .25; }
+.ekp-cal, .ekp-br { stroke: #12202f; stroke-width: .25; fill: none; }
+.ekp-t { font-size: 2.1px; font-weight: 700; text-anchor: middle; fill: #12202f; }
+.ekp-tb { font-size: 2.4px; font-weight: 800; fill: #1864ab; }
+.ekp-ts { font-size: 1.9px; fill: #5b6b7d; }
+.ekp-bt { font-size: 2px; font-weight: 800; text-anchor: middle; fill: #12202f; }
+.ekp-ch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ekp-ch .chip-b { min-width: 44px; justify-content: center; }
+.ekp-out { margin-top: 6px !important; font-size: .93rem; }
+.ekp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.ekp-facts div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.ekp-facts dt { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.ekp-facts dd { margin: 2px 0 0; } .ekp-facts dd > b { display: block; font-size: 1.02rem; }
+.ekp-facts dd small { display: block; font-size: .8rem; color: var(--muted); line-height: 1.3; }
+
+.ekr-ch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ekr-ch .chip-b { border-left: 5px solid var(--sev); }
+.ekr-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.ekr-state { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ekr-strip { position: relative; margin-bottom: 8px; touch-action: manipulation; }
+.ekr-strip svg.rs { border: 1px solid #f1c6bf; }
+.ekr-strip.ekr-on svg.rs { cursor: crosshair; outline: 3px solid #1971c2; outline-offset: -3px; }
+.ekr-pin { stroke: #1971c2; stroke-width: .4; stroke-dasharray: 1 .6; }
+.ekr-span { stroke: #1971c2; stroke-width: .8; }
+.ekr-out { font-size: .95rem; min-height: 1.4em; }
+.ekr-calo { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; margin-top: 6px !important; color: #1864ab; }
+.ekr-calo:empty { display: none; }
+.ekr-calo .ico { flex: none; margin-top: 2px; }
+
+.ekl-grid { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ekl-fig { margin: 0; }
+.ekl-svg { display: block; width: 100%; max-width: 260px; margin: 0 auto; }
+.ekl-body { fill: #f8e6d9; stroke: #b07d62; stroke-width: 1.4; }
+.ekl-neck { fill: #f8e6d9; stroke: #b07d62; stroke-width: 1.4; }
+.ekl-st { stroke: #c9a18a; stroke-width: 3; stroke-linecap: round; }
+.ekl-rib { fill: none; stroke: #dcb9a3; stroke-width: 1; }
+.ekl-side { font-size: 9px; font-weight: 700; fill: #6b4a38; }
+.ekl-e { cursor: pointer; outline: none; }
+.ekl-e circle { stroke: #12202f; stroke-width: 1.4; transition: r .15s; }
+.ekl-e text { font-size: 9px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.ekl-e.on circle, .ekl-e:focus-visible circle { stroke: #1971c2; stroke-width: 3.5; }
+.ekl-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ekl-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #12202f; }
+.ekl-info { background: #f3f6fa; border-radius: 12px; padding: 10px 12px; font-size: .94rem; min-height: 4em; }
+.ekl-info p { margin: 0 0 4px !important; }
+.ekl-tips { font-size: .92rem; }
+
+.dgx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dgx-t { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 6px 8px; border-radius: 12px; border: 1px solid var(--line); border-top: 5px solid var(--sev); background: #fff; cursor: pointer; text-align: left; color: var(--ink); min-width: 0; }
+.dgx-t svg.rs { border-radius: 6px; }
+.dgx-t b { font-size: .9rem; line-height: 1.2; }
+.dgx-t small { font-size: .74rem; color: var(--sev-t); font-weight: 700; }
+.dgx-t[aria-pressed="true"] { outline: 3px solid var(--sev); outline-offset: 1px; background: #fffafa; }
+.dgx-n { position: absolute; top: 8px; left: 9px; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sev); color: var(--sev-ink); font-size: .72rem; font-weight: 800; }
+.dgx-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.dgx-l { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; border: 1px dashed #c92a2a; color: var(--ink); text-decoration: none; background: #fff5f5; font-size: .9rem; }
+.dgx-l .ico { color: #c92a2a; flex: none; margin-top: 2px; }
+.dgx-l small { display: block; color: var(--muted); font-size: .8rem; }
+.dgx-card { border-top: 5px solid var(--sev); scroll-margin-top: 70px; }
+.dgx-do { margin: 6px 0 0; padding-left: 0; list-style: none; counter-reset: dg; display: grid; gap: 6px; font-size: .95rem; }
+.dgx-do li { counter-increment: dg; position: relative; padding: 6px 8px 6px 38px; background: #f8f9fb; border-radius: 10px; }
+.dgx-do li::before { content: counter(dg); position: absolute; left: 8px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sev); color: var(--sev-ink); font-size: .78rem; font-weight: 800; }
+.dgx-more { margin-top: 10px !important; font-weight: 700; }
+
+.lyx-tabs { margin-bottom: 10px; }
+.lyx-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.lyx-lab { font-size: 1.05rem; } .lyx-val { font-size: 1.5rem; } .lyx-unit { color: var(--muted); font-size: .9rem; }
+.shock input[type=range].lyx-rng { width: 100%; height: 44px; margin: 4px 0 0; -webkit-appearance: none; appearance: none; background: transparent; touch-action: pan-y; }
+.shock input[type=range].lyx-rng::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #c92a2a 0%, #f08c00 calc(var(--lyx-lo) - 6%), #2f9e44 var(--lyx-lo), #2f9e44 var(--lyx-hi), #f08c00 calc(var(--lyx-hi) + 6%), #c92a2a 100%); }
+.shock input[type=range].lyx-rng::-moz-range-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #c92a2a 0%, #f08c00 calc(var(--lyx-lo) - 6%), #2f9e44 var(--lyx-lo), #2f9e44 var(--lyx-hi), #f08c00 calc(var(--lyx-hi) + 6%), #c92a2a 100%); }
+.shock input[type=range].lyx-rng::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 3px solid #12202f; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.shock input[type=range].lyx-rng::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #12202f; }
+.lyx-rng:focus-visible { outline: 3px solid #1971c2; outline-offset: 2px; border-radius: 8px; }
+.lyx-scale { display: flex; justify-content: space-between; font-size: .76rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.lyx-pre { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.lyx-strip svg.rs { border: 1px solid #f1c6bf; }
+.lyx-meas { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lyx-m { display: inline-flex; flex-direction: column; padding: 4px 10px; border-radius: 10px; background: #f3f6fa; min-width: 0; }
+.lyx-m small { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.lyx-m b { font-size: .88rem; }
+.lyx-info { border-top: 5px solid var(--sev); border-radius: 12px; background: #fbfcfd; padding: 4px 12px 12px; }
+.lyx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+.lyx-info .ticks { font-size: .93rem; gap: 5px; margin-top: 6px; }
+.lyx-when { font-size: .93rem; margin: 4px 0 0 !important; }
+.lyx-do { background: #fff; border-radius: 10px; }
+
+@media (max-width: 760px) {
+  .ekp-grid, .lyx-cols { grid-template-columns: minmax(0, 1fr); }
+  .ekp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ekl-grid { grid-template-columns: minmax(0, 1fr); }
+  .ekl-svg { max-width: 220px; }
+  .dgx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dgx-links { grid-template-columns: minmax(0, 1fr); }
+  .ekr-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ekr-strip { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .ekr-strip svg.rs { min-width: 600px; }
+}
+.ekr-swipe { display: none; font-size: .74rem; font-weight: 700; color: var(--muted); margin: -4px 0 6px !important; }
+@media (max-width: 760px) { .ekr-swipe { display: block; } }
+.ekq-st { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ekq-st span { padding: 5px 11px; border-radius: 999px; background: #fff; border: 2px solid var(--ekq, #5c6f82); color: #12202f; font-size: .86rem; font-weight: 700; }
+.qz-fig svg.rs { border: 1px solid #f1c6bf; }
+.ekr-pz { display: inline-block; width: 12px; height: 14px; border-left: 4px solid var(--brand); border-right: 4px solid var(--brand); }
+svg.rs.rs-lyte { max-width: 760px; margin-left: auto; margin-right: auto; }
+/* EKG for nurses: Tips tiles stack in one readable column on phones (page-scoped: #tips exists only on ekg.html) */
+@media (max-width: 520px) { body.cardio #tips .tiles { grid-template-columns: 1fr; } }
+.ekr-sw { color: var(--muted); font-weight: 700; }

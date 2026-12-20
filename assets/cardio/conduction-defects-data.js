@@ -37,7 +37,8 @@
     endLinks: [
       { label: 'Related: Dysrhythmias (ACLS, heart blocks, pacing, ICD)', href: 'dysrhythmias.html', icon: 'ecg' },
       { label: 'Related: Acute coronary syndrome (12-lead, LBBB)', href: 'acs.html', icon: 'heart' },
-      { label: 'Related: Cardiomyopathy', href: 'cardiomyopathy.html', icon: 'heart' }
+      { label: 'Related: Cardiomyopathy', href: 'cardiomyopathy.html', icon: 'heart' },
+      { label: 'Skill: EKG for nurses (read the strip, act fast)', href: 'ekg.html', icon: 'ecg' }
     ]
   };
 

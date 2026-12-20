@@ -104,6 +104,10 @@
  *       Takotsubo ...), obstruct (dynamic LV outflow obstruction lab: maneuvers → gradient + murmur): formats in the "part 9" block.
  *   --- added for structural heart defects (generic): valves (four-valve beating heart + murmur timing strip + chest
  *       listening map + maneuver chips): format in the "part 11" block at the END of this file.
+ *   --- added for the EKG for nurses skill page (generic): ekgpaper (paper boxes + 300 rule), ekgread (live strip, 5 steps,
+ *       calipers), ekgleads (electrode placement), danger ("never miss" rhythms → priority actions), lytes (electrolyte lab:
+ *       the strip morphs with K / Ca / Mg); also rhythm 'artif', rhythm.morph / morphAt and optional strips fields (only,
+ *       see, danger, weight, first): formats in the "part 12" block at the END of this file.
  *   (Generic Standard / Quick format components (titrate, case, flashcards, points, redflags) live in assets/lesson/lesson.js.)
  *
  * PUBLIC: window.CardioUI = { beat (ECG one-beat generator), ecgPath }
@@ -1956,7 +1960,7 @@
 
   /* ------------------------------------------------------------ spot: "which one is it?" case game */
   function Spot(host, data) {
-    var Q = data.spot, Lb = Object.assign({ next: 'Next patient', again: 'Play again', done: 'Done', perfect: 'perfect: you can spot every obstruction.', retry: 'right. Replay to lock it in.' }, Q.labels || {}), order = [], k = 0, score = 0, n = 0;
+    var Q = data.spot, Lb = Object.assign({ it: 'It\'s ', right: 'Right: ', next: 'Next patient', again: 'Play again', done: 'Done', perfect: 'perfect: you can spot every obstruction.', retry: 'right. Replay to lock it in.' }, Q.labels || {}), order = [], k = 0, score = 0, n = 0;
     host.classList.add('spt', 'card');
     function start() { order = shuffle(Q.cases.map(function (c, i) { return i; })); k = 0; score = 0; n = 0; show(false); }
     function show(focus) {
@@ -1978,7 +1982,7 @@
           var ok = b.dataset.id === c.answer, ans = find(Q.options, c.answer); n++; if (ok) score++;
           $$('.spt-o', host).forEach(function (x) { x.disabled = true; x.classList.add('done'); if (x.dataset.id === c.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
           $('.qz-score', host).innerHTML = '<span class="sr-only">Score </span>' + score + ' / ' + n;
-          $('.qz-fb', host).innerHTML = '<p class="fb ' + (ok ? 'fb-ok' : 'fb-no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? 'Right: ' : 'It\'s ') + esc(ans.label) + '.</b> ' + c.why + '</span></p>';
+          $('.qz-fb', host).innerHTML = '<p class="fb ' + (ok ? 'fb-ok' : 'fb-no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? Lb.right : Lb.it) + esc(ans.label) + '.</b> ' + c.why + '</span></p>';
           $('.qz-nav', host).innerHTML = '<button type="button" class="btn spt-next">' + esc(k + 1 >= order.length ? Lb.done : Lb.next) + icon('right') + '</button>';
           var nb = $('.spt-next', host); nb.addEventListener('click', function () { k++; show(true); }); nb.focus({ preventScroll: true });
         });
@@ -2171,6 +2175,7 @@
  *   ids: nsr, sbrady, stach, sarr, pac, afib, flutter, svt, mat, wap, junc, ajunc, avb1, wenck, mobitz2, chb3, pvc,
  *        bigem, idio, aivr, vtm, tdp, vfib, asystole, pea, apace, vpace, dpace, ftc, fts (undersensing),
  *        ovs (oversensing / failure to pace), tcp (transcutaneous, capture), tcpnc (transcutaneous, no capture),
+ *        (added for EKG for nurses, part 12) artif (sinus with motion / tremor artifact that can mimic VF),
  *        (added for conduction defects) lqt (sinus with a long QT; strip opts.qt / sched qt = QT in s), wpw (short PR + delta
  *        wave), pafib (pre-excited AF: irregular, wide, very fast), tdprun (long QT, short–long–short, R-on-T PVC → self-
  *        terminating torsades), brug (Brugada type 1 pattern as seen in V1).
@@ -2178,6 +2183,7 @@
  *        rhythm.strip(id | sched, opts?) -> svg html  (opts: {rate, sec (6), h (mm, 30), anim (scroll), marks (sync
  *          triangles on R waves), cls, label (aria), over (extra svg in mm units), from (start s), qt (s, for 'lqt')}),
  *        rhythm.qrs(sched) -> [{t, perf, k}] (QRS onsets), rhythm.ps(sched) -> [{t}] (P onsets),
+ *        rhythm.morph(m) -> sched and rhythm.morphAt(anchors, value) -> m (part 12: shape-parameter strips, e.g. electrolytes),
  *        rhythm.pacer(o) -> sched (VVI pacing model: {rate, output, thr, sens, rAmp?, tAmp?, noise?, miss?, off?,
  *          under:'mobitz'|'chb'|'sinus'})
  *   Every library rhythm is also registered as a bedside-monitor rhythm (ShockUI.addRhythm): vitals.rhythm = id
@@ -2188,7 +2194,10 @@
  *                 crit:{rate, reg, p, pr, qrs} (criteria chips), look (html), stable:[html], unstable:[html],
  *                 stableLabel?, unstableLabel? (e.g. 'Pulse' / 'No pulse'), meds?:[text], note? (html), game? (false = not
  *                 in the game)}],
- *               game?:{title?, prompt?, rounds? (default 10)}, labels?:{...} }
+ *               game?:{title?, prompt?, rounds? (default 10)}, labels?:{...},
+ *               (part 12, optional) only?:'game' (just the game card), items[].see?:[html] ("What you see" bullets),
+ *               items[].danger?:{label, sev} (badge), items[].weight? (game frequency, default 1), items[].first? (html: shown
+ *               after each game answer, e.g. the nurse's first action) }
  *               Rhythm-strip explorer: group chips → rhythm chips → animated 6-s strip + criteria + stable/unstable
  *               actions + meds; "Name that rhythm" game (random strip, 4 choices, streak).
  *   conduction { intro? (html), waves:[{id:'p'|'pr'|'qrs'|'st'|'t'|'qt', label, norm, text (html), parts:[part ids]}],
@@ -2427,6 +2436,54 @@
   });
   def('brug', 'Brugada type 1 pattern (V1)', 80, function (r) { return sinusLike(r, 0.16, 'br'); });
 
+  // --- added for EKG for nurses (part 12; generic): motion / tremor artifact over sinus rhythm (QRS complexes keep marching through)
+  def('artif', 'Sinus rhythm with motion artifact', 80, function (r) {
+    var s = sinusLike(r, 0.16);
+    s.cont = function (t) {
+      if (t < 0.9 || t > 4.9) return 0;
+      var env = Math.min(1, (t - 0.9) / 0.25) * Math.min(1, (4.9 - t) / 0.25);
+      return env * (0.42 * Math.sin(TAU * 5.3 * t) + 0.3 * Math.sin(TAU * 7.9 * t + 1.1) + 0.2 * Math.sin(TAU * 3.1 * t + 2.3) + 0.12 * Math.sin(TAU * 11.7 * t + 0.5));
+    };
+    return s;
+  });
+
+  /* MORPH (part 12, generic): a sinus-based schedule from a few shape parameters, for strips that change shape with a slider
+   * (e.g. potassium, calcium, magnesium). m = {rate (bpm), pa (P amp, mV), pw (P width ×), pr (s), qw (QRS width ×),
+   *   ta (T amp, mV; − = inverted), tpk (T peak, s from QRS onset), tl, tr (T sigma left / right, s), ua (U wave amp, mV),
+   *   st (ST shift, mV; − = depression), sine (0–1: blend into a sine wave), pvc (> 0.5: one PVC), tdp (> 0.5: a run of torsades)}.
+   * morphAt(anchors:[{v, m}], value) interpolates m between anchors (sorted by v); missing keys take MORPH0 (normal sinus 75). */
+  var MORPH0 = { rate: 75, pa: 0.15, pw: 1, pr: 0.16, qw: 1, ta: 0.28, tpk: 0.27, tl: 0.05, tr: 0.036, ua: 0, st: 0, sine: 0, pvc: 0, tdp: 0 };
+  function morphAt(anchors, x) {
+    var A = anchors.slice().sort(function (p, q) { return p.v - q.v; }), out = {};
+    function full(m) { return Object.assign({}, MORPH0, m); }
+    if (x <= A[0].v) return full(A[0].m);
+    if (x >= A[A.length - 1].v) return full(A[A.length - 1].m);
+    for (var i = 1; i < A.length; i++) if (x <= A[i].v) {
+      var a = full(A[i - 1].m), b = full(A[i].m), f = (x - A[i - 1].v) / (A[i].v - A[i - 1].v);
+      Object.keys(MORPH0).forEach(function (k) { out[k] = a[k] + (b[k] - a[k]) * f; });
+      return out;
+    }
+    return full(A[A.length - 1].m);
+  }
+  function morph(m0) {
+    var m = Object.assign({}, MORPH0, m0 || {}), rate = Math.max(20, m.rate), RR = 60 / rate, N = Math.max(2, Math.round(rate * 6 / 60)), P = N * RR, ev = [];
+    var k = 1 - clamp(m.sine, 0, 1), qEnd = 0.085 * m.qw, tdp = m.tdp > 0.5, i;
+    for (i = 0; i < N; i++) {
+      var t = 0.3 + i * RR;
+      if (tdp && t > 2.3 && t < 4.4) continue;                       // replaced by the torsades run
+      if (m.pa > 0.005) P_(ev, t - m.pr, m.pa * k, m.pw);
+      if (m.pvc > 0.5 && i === 2) { Q_(ev, t - RR * 0.42, 'v', { rr: RR * 0.6, pvc: true, a: k }); continue; }   // early PVC, then a pause
+      Q_(ev, t, 'n', { rr: RR, a: k, qw: m.qw, tc: [m.ta * k, m.tpk, m.tl, m.tr], uw: m.ua ? [m.ua * k, m.tpk + 0.17, 0.045] : null, st: m.st ? [m.st * k, qEnd, m.tpk - 1.2 * m.tl] : null });
+    }
+    var sw = clamp(m.sine, 0, 1);
+    return { P: P, ev: ev, morph: m, cont: function (t) {
+      var v = 0;
+      if (sw > 0) { var x = TAU * ((t - 0.3) / RR); v += sw * (0.6 * Math.sin(x) + 0.16 * Math.sin(2 * x + 0.6)); }
+      if (tdp && t > 2.35 && t < 4.35) { var y = t - 2.35, env = Math.min(1, y / 0.12) * Math.min(1, (4.35 - t) / 0.15); v += env * (0.55 + 0.45 * Math.cos(TAU * y / 1.0)) * Math.sin(TAU * 4.4 * y) * 1.05; }
+      return v;
+    } };
+  }
+
   /* VVI pacing model (temporary transvenous pacer teaching model).
    *   o.rate (ppm), o.output (mA), o.thr (capture threshold mA), o.sens (mV; LOWER number = MORE sensitive),
    *   o.off (true = no output at all: battery / connection failure),
@@ -2495,9 +2552,14 @@
       if (d < -0.2 || d > 0.75) continue;
       if (e.k === 'p') v += e.a * G(d, 0, 0.021 * e.w);
       else if (e.k === 'q') {
-        var u = d, f = QRS[e.m] || QRS.n, tw = TW[e.m] || TW.n;
+        var u = e.qw ? d / e.qw : d, f = QRS[e.m] || QRS.n, tw = TW[e.m] || TW.n;   // e.qw: QRS widened (× time; part 12)
         v += e.a * f(u);
         var ta = e.ta != null ? e.ta : tw[0];
+        // part 12 (generic morphing, e.g. electrolytes): e.tc = [amp, peak (s from QRS onset), sigma L, sigma R] replaces the T rule;
+        // e.uw = [amp, peak, sigma] adds a U wave; e.st = [mV, from, to] (s from QRS onset) shifts the ST segment
+        if (e.tc) { v += e.tc[0] * AG(d, e.tc[1], e.tc[2], e.tc[3]); ta = 0; }
+        if (e.uw) v += e.uw[0] * G(d, e.uw[1], e.uw[2]);
+        if (e.st) v += e.st[0] / ((1 + Math.exp(-(d - e.st[1]) / 0.008)) * (1 + Math.exp((d - e.st[2]) / 0.02)));
         if (ta && e.qt) {          // explicit QT (s, QRS onset → T end): long, broad T wave (generic; e.g. long QT)
           var sr = 0.036 * Math.max(1, e.qt / 0.4), sl = 0.05 * Math.pow(Math.max(1, e.qt / 0.4), 1.6);   // long QT: broader, flatter-topped T
           v += ta * e.a * Math.min(1.35, Math.max(1, e.qt / 0.4)) * AG(u, e.qt - 2.4 * sr, sl, sr);   // broad T drawn a bit taller so it reads on a phone
@@ -2546,7 +2608,7 @@
       '<g clip-path="url(#' + cid + ')"><g class="rs-tr' + (anim ? ' rs-run' : '') + '"' + (anim ? ' style="--dx:-' + (s.P * 25).toFixed(2) + 'px;animation-duration:' + dur + 's"' : '') + '>' + marks + '<path class="rs-ln" d="' + d + '"/></g></g>' +
       (o.over || '') + '</svg>';
   }
-  CU.rhythm = { lib: LIB, sched: sched, sample: sample, strip: stripSVG, qrs: qrsList, ps: pList, pacer: pacer };
+  CU.rhythm = { lib: LIB, sched: sched, sample: sample, strip: stripSVG, qrs: qrsList, ps: pList, pacer: pacer, morph: morph, morphAt: morphAt, MORPH0: MORPH0 };
 
   // register every library rhythm with the bedside monitor
   if (S.addRhythm) Object.keys(LIB).forEach(function (id) {
@@ -2573,12 +2635,13 @@
     var R = data.strips, Lb = Object.assign({ stable: 'If stable', unstable: 'If unstable', meds: 'Key meds', look: 'Look for', game: 'Name that rhythm', next: 'Next strip', streak: 'Streak', best: 'Best', start: 'Play', score: 'Score' }, R.labels || {});
     var gi = R.groups[0].id, cur = null, side = 'stable', io = null;
     host.classList.add('rsx');
-    host.innerHTML = (R.intro ? '<p class="rsx-intro">' + R.intro + '</p>' : '') +
+    var gameOnly = R.only === 'game';   // part 12: R.only:'game' = just the "Name that rhythm" card (e.g. a 2nd instance in a quiz section)
+    host.innerHTML = (R.intro ? '<p class="rsx-intro">' + R.intro + '</p>' : '') + (gameOnly ? '' :
       '<div class="rsx-gr" role="group" aria-label="Rhythm origin">' + R.groups.map(function (g) {
         var n = R.items.filter(function (i) { return i.group === g.id; }).length;
         return '<button type="button" class="chip-b chip-sm" data-g="' + esc(g.id) + '" style="' + sevVars(g.sev || 'info') + '">' + esc(g.label) + ' <small>' + n + '</small></button>';
       }).join('') + '</div><div class="rsx-items" role="group" aria-label="Rhythm"></div>' +
-      '<div class="card rsx-card" aria-live="polite"></div>' +
+      '<div class="card rsx-card" aria-live="polite"></div>') +
       (R.game !== false ? '<div class="card rsx-game"><div class="rsx-gh"><span class="eyebrow">' + icon('ecg') + ' ' + esc((R.game && R.game.title) || Lb.game) + '</span>' +
         '<span class="rsx-sc"><span>' + esc(Lb.streak) + ' <b class="rsx-streak">0</b></span><span>' + esc(Lb.best) + ' <b class="rsx-best">0</b></span><span>' + esc(Lb.score) + ' <b class="rsx-score">0 / 0</b></span></span></div>' +
         '<div class="rsx-gbody"><p class="rsx-gp">' + esc((R.game && R.game.prompt) || 'A random strip. Which rhythm is it?') + '</p><button type="button" class="btn rsx-go">' + icon('play') + esc(Lb.start) + '</button></div></div>' : '');
@@ -2599,8 +2662,10 @@
       var CR = [['Rate', c.rate], ['Rhythm', c.reg], ['P waves', c.p], ['PR', c.pr], ['QRS', c.qrs]].filter(function (x) { return x[1]; });
       var sl = it.stableLabel || Lb.stable, ul = it.unstableLabel || Lb.unstable;
       card.setAttribute('style', sevVars(it.sev));
-      card.innerHTML = '<div class="rsx-h"><h3>' + esc(it.name) + '</h3>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
+      card.innerHTML = '<div class="rsx-h"><h3>' + esc(it.name) + '</h3>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : '') +
+        (it.danger ? '<span class="rsx-dg" style="' + sevVars(it.danger.sev || it.sev) + '">' + icon(it.danger.sev === 'normal' ? 'check' : 'warn') + esc(it.danger.label) + '</span>' : '') + '</div>' +
         '<div class="rsx-strip">' + stripSVG(it.rhythm, { rate: it.rate, anim: true, label: it.name + ' rhythm strip, 6 seconds' }) + '<span class="rsx-6">6 s</span></div>' +
+        (it.see && it.see.length ? '<p class="rsx-k">' + icon('eye') + esc(Lb.see || 'What you see') + '</p><ul class="ticks rsx-see">' + it.see.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
         '<dl class="rsx-crit">' + CR.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
         (it.look ? '<p class="rsx-look">' + icon('eye') + '<span><b>' + esc(Lb.look) + ':</b> ' + it.look + '</span></p>' : '') +
         '<div class="seg seg-sm rsx-side" role="group" aria-label="Patient status"><button type="button" class="seg-b" data-s="stable" style="' + sevVars('normal') + '"><b>' + esc(sl) + '</b></button>' +
@@ -2624,16 +2689,18 @@
       $$('svg.rs', root).forEach(function (s) { io.observe(s); });
     }
     $$('.rsx-gr .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { showGroup(b.dataset.g); }); });
-    showGroup(gi);
+    if (!gameOnly) showGroup(gi);
     // game
     var gb = $('.rsx-gbody', host);
     if (gb) {
-      var pool = R.items.filter(function (i) { return i.game !== false; }), streak = 0, best = 0, right = 0, total = 0, last = null;
+      // part 12: item.weight (default 1) = how often it comes up (e.g. weight the dangerous rhythms); options stay unique
+      var uniq = R.items.filter(function (i) { return i.game !== false; }), pool = [], streak = 0, best = 0, right = 0, total = 0, last = null;
+      uniq.forEach(function (i) { for (var w = 0; w < (i.weight || 1); w++) pool.push(i); });
       var score = function () { $('.rsx-streak', host).textContent = streak; $('.rsx-best', host).textContent = best; $('.rsx-score', host).textContent = right + ' / ' + total; };
       var round = function () {
         var q; do { q = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && q === last);
         last = q;
-        var same = shuffle(pool.filter(function (x) { return x !== q && x.group === q.group && x.name !== q.name; })), other = shuffle(pool.filter(function (x) { return x !== q && x.group !== q.group; }));
+        var same = shuffle(uniq.filter(function (x) { return x !== q && x.group === q.group && x.name !== q.name; })), other = shuffle(uniq.filter(function (x) { return x !== q && x.group !== q.group && x.name !== q.name; }));
         var opts = shuffle([q].concat(same.slice(0, 2), other).slice(0, 4));
         gb.innerHTML = '<div class="rsx-strip">' + stripSVG(q.rhythm, { rate: q.rate, anim: true, label: 'Mystery rhythm strip, 6 seconds' }) + '</div>' +
           '<div class="rsx-opts" role="group" aria-label="Your answer">' + opts.map(function (x) { return '<button type="button" class="qz-o rsx-o" data-id="' + esc(x.id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div><div class="rsx-fb" aria-live="polite"></div>';
@@ -2647,6 +2714,7 @@
             if (ok) { streak += 1; right += 1; best = Math.max(best, streak); } else streak = 0;
             $$('.rsx-o', gb).forEach(function (x) { x.disabled = true; if (x.dataset.id === q.id) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
             $('.rsx-fb', gb).innerHTML = '<p class="rsx-res ' + (ok ? 'ok' : 'no') + '">' + icon(ok ? 'check' : 'x') + '<span><b>' + (ok ? 'Correct: ' : 'It is ') + esc(q.name) + '.</b> ' + (q.look || '') + '</span></p>' +
+              (q.first ? '<p class="rsx-first" style="' + sevVars(q.sev) + '">' + icon('zap') + '<span><b>' + esc(Lb.first || 'Nurse does first') + ':</b> ' + q.first + '</span></p>' : '') +
               '<button type="button" class="btn rsx-next">' + esc(Lb.next) + icon('right') + '</button>';
             score();
             var nRounds = (R.game && R.game.rounds) || 10, nb = $('.rsx-next', gb);
@@ -4358,4 +4426,301 @@
   }
 
   S.register('valves', Valves, 'valves');
+})();
+
+/* ==========================================================================================================
+ * CardioUI add-ons, part 12 (added for the "EKG for nurses" skill page; generic, backward-compatible). Same loading
+ * rules as above. Uses the part 5 rhythm library (CardioUI.rhythm, incl. 'artif' and rhythm.morph / morphAt).
+ * DATA FORMAT  (? = optional)
+ *   ekgpaper  { intro? (html), labels?:{small, big, rule}, rule?:[big-box counts] (default 1–6), facts?:[{k, v, sub? (html)}],
+ *               note? (html) }   ECG paper close-up (small box / big box) + "count the big boxes between two R waves"
+ *               (300 ÷ big boxes) + fact tiles (e.g. normal values).
+ *   ekgread   { intro? (html), examples:[{rhythm, rate?, label, name, sev?, notes:{rate, reg, p, pr, qrs, name?} (html)}],
+ *               steps?:[6 labels], labels?:{live, freeze, calipers, start, cal} }
+ *               "Read any strip": the strip runs live; tapping a step freezes it and marks that step (QRS count, R-R
+ *               spacing, P waves, PR band, QRS band, name); Calipers = tap two points on the frozen strip → small boxes,
+ *               seconds and (for an R-R) the rate.
+ *   ekgleads  { intro? (html), spots:[{id, label, color, ink?, x, y (viewBox 200x230), title, text (html)}], tips?:[html],
+ *               figLabel? }   Tap an electrode on a chest drawing (patient's right = viewer's left).
+ *   danger    { intro? (html), items:[{id, label, sub?, rhythm, rate?, sev, see (html), do:[html] (priority order),
+ *               drugs?:[{name, dose (html)}], dont? (html), link?:{label, href}}], links?:[{label, sub?, href, icon?}],
+ *               labels?:{tap, do, drugs} }   "Never miss" grid: strip thumbnails → priority actions.
+ *   lytes     { intro? (html), note? (html), ions:[{id, label, short, unit, min, max, step, value, normal:[lo, hi], dec?,
+ *               anchors:[{v, m (rhythm.morph params)}], presets?:[{v, label}],
+ *               bands:[{max? (upper bound, exclusive; last band has none), sev, label, see:[html], causes?:[html],
+ *                 when? (html), do:[html]}]}], labels?:{...} }
+ *               Electrolyte lab: pick an ion, move the level → the strip morphs live (P, PR, QRS, T, U, ST, QT, sine
+ *               wave, PVCs, torsades) with measured intervals, plus causes, when it shows and nursing actions.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register || !CU || !CU.rhythm) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, reduced = U.reduced, icon = S.icon;
+  var RH = CU.rhythm, strip = RH.strip;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function ul(a, cls) { return a && a.length ? '<ul class="ticks' + (cls ? ' ' + cls : '') + '">' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : ''; }
+  var io = null;
+  function watch(root) {   // animate only strips that are on screen
+    if (!('IntersectionObserver' in window)) { $$('svg.rs', root).forEach(function (s) { s.classList.add('rs-on'); }); return; }
+    if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('rs-on', e.isIntersecting); }); });
+    $$('svg.rs', root).forEach(function (s) { io.observe(s); });
+  }
+  var QW = { n: 0.085, b: 0.14, v: 0.17, vt: 0.2, p: 0.16, tc: 0.18, d: 0.13, pd: 0.16, br: 0.12 };
+
+  /* ------------------------------------------------------------ ekgpaper: boxes + the 300 rule */
+  function EkgPaper(host, data) {
+    var P = data.ekgpaper, Lb = Object.assign({ small: 'Small box', big: 'Big box', rule: 'Big boxes between two R waves' }, P.labels || {});
+    var rule = P.rule || [1, 2, 3, 4, 5, 6], n = 3;
+    host.classList.add('ekp');
+    var gid = U.uid('ekpg');
+    var grid = '<defs><pattern id="' + gid + '" width="5" height="5" patternUnits="userSpaceOnUse"><path class="rs-g1" d="M1 0V5M2 0V5M3 0V5M4 0V5M0 1H5M0 2H5M0 3H5M0 4H5"/><path class="rs-g5" d="M0 0V5M0 0H5"/></pattern></defs>';
+    var paper = '<svg class="rs ekp-zoom" viewBox="0 0 40 17" role="img" aria-label="ECG paper close-up: one small box is 1 millimeter, 0.04 seconds; one big box is 5 small boxes, 0.20 seconds">' + grid +
+      '<rect class="rs-bg" width="40" height="17"/><rect width="40" height="17" fill="url(#' + gid + ')"/>' +
+      '<rect class="ekp-big" x="3" y="2" width="5" height="5"/><rect class="ekp-sm" x="20" y="3" width="1" height="1"/>' +
+      '<path class="ekp-cal" d="M3 8.6H8M3 7.9V9.3M8 7.9V9.3M20.5 4.3V8.2"/>' +
+      '<text class="ekp-t" x="5.5" y="11.6">' + esc(Lb.big) + '</text><text class="ekp-t ekp-tb" x="5.5" y="14.4">0.20 s</text>' +
+      '<text class="ekp-t" x="20.5" y="11.6">' + esc(Lb.small) + '</text><text class="ekp-t ekp-tb" x="20.5" y="14.4">0.04 s</text>' +
+      '<text class="ekp-t ekp-ts" x="33.5" y="11.6">5 small</text><text class="ekp-t ekp-ts" x="33.5" y="14.4">= 1 big</text></svg>';
+    host.innerHTML = (P.intro ? '<p class="ekp-intro">' + P.intro + '</p>' : '') +
+      '<div class="ekp-grid"><div class="card ekp-c"><p class="eyebrow">' + icon('ruler') + ' The paper</p>' + paper + '</div>' +
+      '<div class="card ekp-c"><p class="eyebrow">' + icon('timer') + ' ' + esc(Lb.rule) + '</p><div class="ekp-ch" role="group" aria-label="Big boxes between R waves">' +
+      rule.map(function (k) { return '<button type="button" class="chip-b chip-sm" data-n="' + k + '">' + k + '</button>'; }).join('') + '</div><div class="ekp-rr"></div><p class="ekp-out" aria-live="polite"></p></div></div>' +
+      (P.facts ? '<dl class="ekp-facts">' + P.facts.map(function (f) { return '<div><dt>' + esc(f.k) + '</dt><dd><b>' + f.v + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (P.note ? '<p class="fine">' + P.note + '</p>' : '');
+    function draw() {
+      var rr = n * 0.2, t0 = 0.24, ev = [{ k: 'q', t: t0, m: 'n', a: 1, rr: rr, perf: true }, { k: 'q', t: t0 + rr, m: 'n', a: 1, rr: rr, perf: true }];
+      if (rr >= 0.6) { ev.unshift({ k: 'p', t: t0 - 0.11, a: 0.15, w: 1 }); ev.push({ k: 'p', t: t0 + rr - 0.11, a: 0.15, w: 1 }); }
+      var s = { P: 99, ev: ev, noLoop: true }, x0 = (t0 + 0.04) * 25, x1 = x0 + rr * 25;
+      var over = '<path class="ekp-br" d="M' + x0.toFixed(2) + ' 3.2H' + x1.toFixed(2) + 'M' + x0.toFixed(2) + ' 2V4.4M' + x1.toFixed(2) + ' 2V4.4"/>' +
+        '<text class="ekp-bt" x="' + ((x0 + x1) / 2).toFixed(2) + '" y="1.9">' + n + ' big</text>';
+      $('.ekp-rr', host).innerHTML = strip(s, { sec: 1.85, h: 22, base: 16, over: over, label: 'Two QRS complexes ' + n + ' big boxes apart' });
+      pressed($$('.ekp-ch .chip-b', host), function (b) { return +b.dataset.n === n; });
+      $('.ekp-out', host).innerHTML = '<b>300 ÷ ' + n + ' = ' + Math.round(300 / n) + '/min</b>' + (n === 1 ? ' (a QRS rate this fast is rare; 300 is the typical atrial rate of flutter waves)' : '') + ' · works only when the rhythm is regular.';
+    }
+    $$('.ekp-ch .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { n = +b.dataset.n; draw(); }); });
+    draw();
+  }
+
+  /* ------------------------------------------------------------ ekgread: live strip, 5 steps, calipers */
+  function EkgRead(host, data) {
+    var R = data.ekgread, Lb = Object.assign({ live: 'Play live', freeze: 'Freeze', calipers: 'Calipers', start: 'The strip is live. Tap step 1 (or Next) to freeze it and read it.',
+      cal: 'Calipers on: tap two points on the strip (for example the tops of two R waves).' }, R.labels || {});
+    var STEPN = R.steps || ['Rate', 'Regular?', 'P waves', 'PR', 'QRS', 'Name it'], KEYS = ['rate', 'reg', 'p', 'pr', 'qrs', 'name'];
+    var ei = 0, k = -1, cal = false, pts = [];
+    host.classList.add('ekr');
+    host.innerHTML = (R.intro ? '<p class="ekr-intro">' + R.intro + '</p>' : '') + '<div class="card ekr-card">' +
+      '<div class="ekr-ch" role="group" aria-label="Example strip">' + R.examples.map(function (x, i) { return '<button type="button" class="chip-b chip-sm" data-i="' + i + '" style="' + sevVars(x.sev || 'info') + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' +
+      '<div class="ekr-tools"><button type="button" class="chip-b chip-sm ekr-live"></button>' +
+      '<button type="button" class="chip-b chip-sm ekr-cal" aria-pressed="false">' + icon('ruler') + '<span>' + esc(Lb.calipers) + '</span></button><span class="ekr-state"></span></div>' +
+      '<div class="ekr-strip"></div><p class="ekr-swipe" aria-hidden="true">← Swipe the strip to see all 6 seconds →</p><ol class="rtl-steps ekr-steps" role="list">' + STEPN.map(function (nm, i) { return '<li><button type="button" class="rtl-st" data-k="' + i + '"><span>' + (i < 5 ? i + 1 : '✓') + '</span>' + esc(nm) + '</button></li>'; }).join('') + '</ol>' +
+      '<p class="ekr-out" aria-live="polite"></p><p class="ekr-calo" aria-live="polite"></p><div class="step-nav"><button type="button" class="btn btn-ghost ekr-prev">' + icon('left') + 'Prev</button><button type="button" class="btn ekr-next">Next' + icon('right') + '</button></div></div>';
+    var box = $('.ekr-strip', host), out = $('.ekr-out', host), calo = $('.ekr-calo', host);
+    function inWin(e) { return e.t >= 0 && e.t < 6; }
+    function overlay(s) {
+      var q = RH.qrs(s).filter(inWin), ps = RH.ps(s).filter(inWin), o = '';
+      if (k === 0) q.forEach(function (e, i) { o += '<circle class="rs-num" cx="' + (e.t * 25 + 1).toFixed(2) + '" cy="3.6" r="2.2"/><text class="rs-numt" x="' + (e.t * 25 + 1).toFixed(2) + '" y="4.6">' + (i + 1) + '</text>'; });
+      if (k === 1) for (var i = 1; i < q.length; i++) { var a = q[i - 1].t * 25 + 1, b = q[i].t * 25 + 1; o += '<path class="rs-rr" d="M' + a.toFixed(2) + ' 3V5H' + b.toFixed(2) + 'V3"/><text class="rs-rrt" x="' + ((a + b) / 2).toFixed(2) + '" y="2.6">' + (q[i].t - q[i - 1].t).toFixed(2) + '</text>'; }
+      if (k === 2) ps.forEach(function (p) { o += '<path class="rs-pm" d="M' + (p.t * 25 + 1.25).toFixed(2) + ' ' + (p.a < 0 ? 26 : 13.5) + 'l-1.3 ' + (p.a < 0 ? 2 : -2) + 'h2.6z"/>'; });
+      if (k === 3) q.forEach(function (e) {
+        var pp = null; ps.forEach(function (p) { if (p.t < e.t - 0.08 && e.t - p.t < 0.45) pp = p; });
+        if (pp && pp.a > 0) { var a = pp.t * 25, b = e.t * 25; o += '<rect class="rs-band" x="' + a.toFixed(2) + '" y="6" width="' + (b - a).toFixed(2) + '" height="22"/><text class="rs-bt" x="' + ((a + b) / 2).toFixed(2) + '" y="29.2">' + (e.t - pp.t).toFixed(2) + '</text>'; }
+      });
+      if (k === 4) q.forEach(function (e) { var wd = (QW[e.m] || 0.1) * (e.qw || 1), a = e.t * 25, b = (e.t + wd) * 25; o += '<rect class="rs-band rs-bq" x="' + a.toFixed(2) + '" y="6" width="' + (b - a).toFixed(2) + '" height="22"/>'; });
+      if (pts.length) {
+        pts.forEach(function (x) { o += '<path class="ekr-pin" d="M' + x.toFixed(2) + ' 1V29"/>'; });
+        if (pts.length === 2) { var a2 = Math.min(pts[0], pts[1]), b2 = Math.max(pts[0], pts[1]); o += '<path class="ekr-span" d="M' + a2.toFixed(2) + ' 27H' + b2.toFixed(2) + '"/>'; }
+      }
+      return o;
+    }
+    function draw() {
+      var x = R.examples[ei], s = RH.sched(x.rhythm, x.rate), live = k < 0 && !cal;
+      box.innerHTML = strip(s, live ? { anim: !reduced(), label: x.label + ' rhythm strip, 6 seconds, running' } : { label: x.label + ' rhythm strip, 6 seconds, frozen', over: overlay(s) });
+      box.classList.toggle('ekr-on', cal);
+      if (live) watch(box);
+      pressed($$('.ekr-ch .chip-b', host), function (b) { return +b.dataset.i === ei; });
+      $('.ekr-live', host).innerHTML = live ? '<span class="ekr-pz" aria-hidden="true"></span><span>' + esc(Lb.freeze) + '</span>' : icon('play') + '<span>' + esc(Lb.live) + '</span>';
+      $('.ekr-state', host).textContent = live ? 'running' : 'frozen';
+      $('.ekr-cal', host).setAttribute('aria-pressed', cal ? 'true' : 'false');
+      $$('.rtl-st', host).forEach(function (b) { var n = +b.dataset.k; b.setAttribute('aria-current', n === k ? 'step' : 'false'); b.classList.toggle('done', n < k); });
+      var notes = x.notes || {};
+      out.innerHTML = k < 0 ? esc(Lb.start) : '<b>' + (k < 5 ? (k + 1) + '. ' : '') + esc(STEPN[k]) + ':</b> ' + (KEYS[k] === 'name' ? '<span class="rtl-name">' + esc(x.name) + '</span>' + (notes.name ? ' ' + notes.name : '') : (notes[KEYS[k]] || ''));
+      if ((k === 0 || k === 1) && box.scrollWidth > box.clientWidth + 4) out.insertAdjacentHTML('beforeend', ' <small class="ekr-sw">(Swipe the strip to count them all.)</small>');
+      $('.ekr-prev', host).disabled = k <= 0; $('.ekr-next', host).disabled = k === STEPN.length - 1;
+      calText();
+    }
+    function calText() {
+      if (!cal) { calo.innerHTML = ''; return; }
+      if (pts.length < 2) { calo.innerHTML = icon('ruler') + '<span>' + esc(Lb.cal) + '</span>'; return; }
+      var mm = Math.abs(pts[1] - pts[0]), sec = mm * 0.04;
+      calo.innerHTML = icon('ruler') + '<span><b>' + (Math.round(mm * 2) / 2) + ' small boxes = ' + sec.toFixed(2) + ' s</b>' +
+        (sec >= 0.24 ? ' · if that is R to R: 1500 ÷ ' + (Math.round(mm * 2) / 2) + ' ≈ <b>' + Math.round(1500 / mm) + '/min</b>' : '') + '. Tap again to measure something else.</span>';
+    }
+    box.addEventListener('pointerdown', function (ev) {
+      if (!cal) return;
+      var svg = $('svg', box); if (!svg || !svg.getScreenCTM) return;
+      var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      var m = svg.getScreenCTM(); if (!m) return;
+      var p = pt.matrixTransform(m.inverse()), x = clamp(Math.round(p.x * 2) / 2, 0, 150);
+      if (pts.length >= 2) pts = [];
+      pts.push(x); draw();
+    });
+    $$('.ekr-ch .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { ei = +b.dataset.i; k = -1; cal = false; pts = []; draw(); }); });
+    $$('.rtl-st', host).forEach(function (b) { b.addEventListener('click', function () { k = +b.dataset.k; draw(); }); });
+    $('.ekr-prev', host).addEventListener('click', function () { k = Math.max(0, k - 1); draw(); });
+    $('.ekr-next', host).addEventListener('click', function () { k = Math.min(STEPN.length - 1, k + 1); draw(); });
+    $('.ekr-live', host).addEventListener('click', function () {
+      if (k < 0 && !cal) { k = 0; } else { k = -1; cal = false; pts = []; }
+      draw();
+    });
+    $('.ekr-cal', host).addEventListener('click', function () { cal = !cal; pts = []; draw(); });
+    draw();
+  }
+
+  /* ------------------------------------------------------------ ekgleads: electrode placement */
+  function EkgLeads(host, data) {
+    var L = data.ekgleads, cur = null;
+    host.classList.add('ekl');
+    var fig = '<svg class="ekl-svg" viewBox="0 0 200 230" role="img" aria-label="' + esc(L.figLabel || 'Chest with 5 monitoring electrodes. The patient’s right is on your left.') + '">' +
+      '<path class="ekl-body" d="M40 230V120C40 92 34 70 20 60 14 50 22 38 40 34L78 24C86 30 92 34 100 34S114 30 122 24L160 34C178 38 186 50 180 60 166 70 160 92 160 120V230Z"/>' +
+      '<path class="ekl-neck" d="M82 24C84 10 90 2 100 2S116 10 118 24"/><path class="ekl-st" d="M100 40V130"/>' +
+      '<path class="ekl-rib" d="M58 62Q100 54 142 62M54 80Q100 72 146 80M52 98Q100 90 148 98M52 116Q100 108 148 116M54 134Q100 126 146 134"/>' +
+      '<text class="ekl-side" x="10" y="222">Patient’s R</text><text class="ekl-side" x="190" y="222" text-anchor="end">Patient’s L</text>' +
+      L.spots.map(function (p) {
+        return '<g class="ekl-e" data-id="' + esc(p.id) + '" tabindex="0" role="button" aria-label="' + esc(p.title) + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="11" style="fill:' + esc(p.color) + '"/>' +
+          '<text x="' + p.x + '" y="' + (p.y + 3.6) + '" style="fill:' + esc(p.ink || '#fff') + '">' + esc(p.label) + '</text></g>';
+      }).join('') + '</svg>';
+    host.innerHTML = (L.intro ? '<p class="ekl-intro">' + L.intro + '</p>' : '') + '<div class="card ekl-card"><div class="ekl-grid"><figure class="ekl-fig">' + fig + '</figure>' +
+      '<div><div class="ekl-btns" role="group" aria-label="Electrodes">' + L.spots.map(function (p) { return '<button type="button" class="chip-b chip-sm" data-id="' + esc(p.id) + '"><i class="ekl-dot" style="background:' + esc(p.color) + '"></i>' + esc(p.label) + '</button>'; }).join('') + '</div>' +
+      '<div class="ekl-info" aria-live="polite"></div>' + ul(L.tips, 'ekl-tips') + '</div></div></div>';
+    function pick(id) {
+      cur = id; var p = find(L.spots, id);
+      pressed($$('.ekl-btns .chip-b', host), function (b) { return b.dataset.id === id; });
+      $$('.ekl-e', host).forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-id') === id); });
+      $('.ekl-info', host).innerHTML = '<p><b>' + esc(p.title) + '</b></p><p>' + p.text + '</p>';
+    }
+    $$('.ekl-btns .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.id); }); });
+    $$('.ekl-e', host).forEach(function (g) {
+      g.addEventListener('click', function () { pick(g.getAttribute('data-id')); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.getAttribute('data-id')); } });
+    });
+    pick(L.spots[0].id);
+  }
+
+  /* ------------------------------------------------------------ danger: the rhythms you must never miss */
+  function Danger(host, data) {
+    var D = data.danger, Lb = Object.assign({ tap: 'Tap a rhythm', do: 'Do now, in this order', drugs: 'Drugs (per ACLS / order)' }, D.labels || {});
+    host.classList.add('dgx');
+    host.innerHTML = (D.intro ? '<p class="dgx-intro">' + D.intro + '</p>' : '') + '<div class="dgx-grid" role="group" aria-label="' + esc(Lb.tap) + '">' + D.items.map(function (it, i) {
+      return '<button type="button" class="dgx-t" data-id="' + esc(it.id) + '" style="' + sevVars(it.sev) + '" aria-pressed="false"><span class="dgx-n">' + (i + 1) + '</span>' +
+        strip(it.rhythm, { rate: it.rate, sec: 3, h: 26, label: it.label + ' thumbnail' }) + '<b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>';
+    }).join('') + '</div>' +
+      (D.links ? '<div class="dgx-links">' + D.links.map(function (l) { return '<a class="dgx-l" href="' + esc(l.href) + '"' + (l.lyte ? ' data-lyte="' + esc(l.lyte) + '"' : '') + '>' + icon(l.icon || 'right') + '<span><b>' + esc(l.label) + '</b>' + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</span></a>'; }).join('') + '</div>' : '') +
+      '<div class="card dgx-card" aria-live="polite"></div>';
+    var card = $('.dgx-card', host);
+    function show(id, scroll) {
+      var it = find(D.items, id);
+      pressed($$('.dgx-t', host), function (b) { return b.dataset.id === id; });
+      card.setAttribute('style', sevVars(it.sev));
+      card.innerHTML = '<div class="rsx-h"><h3 class="dgx-h" tabindex="-1">' + esc(it.label) + '</h3>' + (it.sub ? '<span class="rsx-dg" style="' + sevVars(it.sev) + '">' + icon('warn') + esc(it.sub) + '</span>' : '') + '</div>' +
+        '<div class="rsx-strip">' + strip(it.rhythm, { rate: it.rate, anim: true, label: it.label + ' rhythm strip, 6 seconds' }) + '</div>' +
+        '<p class="rsx-look">' + icon('eye') + '<span>' + it.see + '</span></p>' +
+        '<p class="rsx-k">' + icon('zap') + esc(Lb.do) + '</p><ol class="dgx-do">' + it.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+        (it.drugs && it.drugs.length ? '<dl class="acx-drugs">' + it.drugs.map(function (d) { return '<div><dt>' + icon('syringe') + esc(d.name) + '</dt><dd>' + d.dose + '</dd></div>'; }).join('') + '</dl>' : '') +
+        (it.dont ? '<p class="warnline">' + icon('x') + '<span>' + it.dont + '</span></p>' : '') +
+        (it.link ? '<p class="dgx-more"><a href="' + esc(it.link.href) + '">' + esc(it.link.label) + ' →</a></p>' : '');
+      watch(card);
+      if (scroll && card.getBoundingClientRect) {
+        var r = card.getBoundingClientRect();
+        if (r.top > window.innerHeight * 0.6 || r.top < 0) {
+          var nav = document.querySelector('.snav-wrap'), off = nav ? nav.getBoundingClientRect().height + 8 : 64;
+          window.scrollTo({ top: window.pageYOffset + r.top - off, behavior: reduced() ? 'auto' : 'smooth' });
+        }
+        var h = $('.dgx-h', card); if (h) h.focus({ preventScroll: true });
+      }
+    }
+    $$('.dgx-t', host).forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.id, true); }); });
+    show(D.items[0].id, false);
+  }
+
+  /* ------------------------------------------------------------ lytes: electrolyte lab */
+  function Lytes(host, data) {
+    var L = data.lytes, Lb = Object.assign({ see: 'What you see', causes: 'Common ICU causes', when: 'When it shows (approximate)', do: 'Nurse does now', level: 'Level', normal: 'normal' }, L.labels || {});
+    var ion = L.ions[0], val = {}, raf = 0;
+    L.ions.forEach(function (x) { val[x.id] = x.value; });
+    host.classList.add('lyx');
+    host.innerHTML = (L.intro ? '<p class="lyx-intro">' + L.intro + '</p>' : '') + '<div class="card lyx-card">' +
+      '<div class="seg seg-sm lyx-tabs" role="group" aria-label="Electrolyte">' + L.ions.map(function (x) { return '<button type="button" class="seg-b" data-id="' + esc(x.id) + '"><b>' + esc(x.short) + '</b><small>' + esc(x.label) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="lyx-top"><label class="lyx-lab" for="' + U.uid('x') + '"><span class="lyx-name"></span> <b class="lyx-val"></b> <span class="lyx-unit"></span></label><span class="lyx-band"></span></div>' +
+      '<input type="range" class="lyx-rng"><div class="lyx-scale"><span class="lyx-min"></span><span class="lyx-nl"></span><span class="lyx-max"></span></div>' +
+      '<div class="lyx-pre" role="group" aria-label="Jump to a level"></div>' +
+      '<div class="lyx-strip"></div><div class="lyx-meas" aria-live="polite"></div><div class="lyx-info" aria-live="polite"></div></div>' + (L.note ? '<p class="fine">' + L.note + '</p>' : '');
+    var rng = $('.lyx-rng', host), lab = $('.lyx-lab', host);
+    rng.id = lab.getAttribute('for');
+    function band(x, v) { for (var i = 0; i < x.bands.length; i++) if (x.bands[i].max == null || v < x.bands[i].max) return x.bands[i]; return x.bands[x.bands.length - 1]; }
+    function fmt(x, v) { return v.toFixed(x.dec == null ? 1 : x.dec); }
+    function meas(m) {
+      var c = [], RR = 60 / m.rate, qt = m.tpk + 2.3 * m.tr + 0.01, qtc = qt / Math.sqrt(RR);
+      c.push(['Rate', Math.round(m.rate) + '/min']);
+      if (m.sine > 0.5) { c.push(['QRS', 'merges with T: sine wave']); return c; }
+      c.push(['P', m.pa < 0.03 ? 'flat / gone' : m.pa < 0.1 ? 'small' : 'normal']);
+      if (m.pa >= 0.03) c.push(['PR', m.pr.toFixed(2) + ' s']);
+      c.push(['QRS', (0.085 * m.qw).toFixed(2) + ' s']);
+      c.push(['T', m.ta < 0 ? 'inverted' : m.ta < 0.12 ? 'flat' : m.ta > 0.5 ? 'tall, peaked' : 'normal']);
+      if (m.ua > 0.06) c.push(['U wave', 'yes']);
+      if (m.st < -0.04) c.push(['ST', 'depressed']);
+      c.push(['QT / QTc', m.ua > 0.1 ? 'T–U fused: QU long' : qt.toFixed(2) + ' / ' + qtc.toFixed(2) + ' s']);
+      if (m.pvc > 0.5) c.push(['Ectopy', 'PVCs']);
+      if (m.tdp > 0.5) c.push(['Rhythm', 'torsades run']);
+      return c;
+    }
+    function render() {
+      raf = 0;
+      var v = val[ion.id], m = RH.morphAt(ion.anchors, v), b = band(ion, v), s = RH.morph(m);
+      $('.lyx-val', host).textContent = fmt(ion, v);
+      $('.lyx-band', host).innerHTML = '<span class="rsx-dg" style="' + sevVars(b.sev) + '">' + icon(b.sev === 'normal' ? 'check' : 'warn') + esc(b.label) + '</span>';
+      rng.setAttribute('aria-valuetext', fmt(ion, v) + ' ' + ion.unit + ', ' + b.label);
+      $('.lyx-strip', host).innerHTML = strip(s, { sec: 4, h: 30, base: 18, cls: 'rs-lyte', label: ion.short + ' ' + fmt(ion, v) + ' ' + ion.unit + ': ' + b.label + ' rhythm strip, 4 seconds' });
+      $('.lyx-meas', host).innerHTML = meas(m).map(function (x) { return '<span class="lyx-m"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></span>'; }).join('');
+      var info = $('.lyx-info', host);
+      if (info.dataset.b !== ion.id + ':' + b.label) {
+        info.dataset.b = ion.id + ':' + b.label;
+        info.setAttribute('style', sevVars(b.sev));
+        info.innerHTML = '<div class="lyx-cols"><div><p class="rsx-k">' + icon('eye') + esc(Lb.see) + '</p>' + ul(b.see) +
+          (b.when ? '<p class="rsx-k">' + icon('flask') + esc(Lb.when) + '</p><p class="lyx-when">' + b.when + '</p>' : '') +
+          (b.causes && b.causes.length ? '<p class="rsx-k">' + icon('search') + esc(Lb.causes) + '</p>' + ul(b.causes) : '') + '</div>' +
+          '<div class="lyx-do"><p class="rsx-k">' + icon('zap') + esc(Lb.do) + '</p>' + ul(b.do) + '</div></div>';
+      }
+      pressed($$('.lyx-pre .chip-b', host), function (x) { return Math.abs(+x.dataset.v - v) < ion.step / 2; });
+    }
+    function setIon(id) {
+      ion = find(L.ions, id);
+      pressed($$('.lyx-tabs .seg-b', host), function (b) { return b.dataset.id === id; });
+      rng.min = ion.min; rng.max = ion.max; rng.step = ion.step; rng.value = val[ion.id];
+      var lo = (ion.normal[0] - ion.min) / (ion.max - ion.min) * 100, hi = (ion.normal[1] - ion.min) / (ion.max - ion.min) * 100;
+      rng.style.setProperty('--lyx-lo', lo.toFixed(1) + '%'); rng.style.setProperty('--lyx-hi', hi.toFixed(1) + '%');
+      $('.lyx-name', host).textContent = ion.short; $('.lyx-unit', host).textContent = ion.unit;
+      $('.lyx-min', host).textContent = fmt(ion, ion.min); $('.lyx-max', host).textContent = fmt(ion, ion.max);
+      $('.lyx-nl', host).textContent = Lb.normal + ' ' + fmt(ion, ion.normal[0]) + '–' + fmt(ion, ion.normal[1]);
+      $('.lyx-pre', host).innerHTML = (ion.presets || []).map(function (p) { return '<button type="button" class="chip-b chip-sm" data-v="' + p.v + '">' + esc(p.label) + '</button>'; }).join('');
+      $$('.lyx-pre .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { val[ion.id] = +b.dataset.v; rng.value = val[ion.id]; render(); }); });
+      $('.lyx-info', host).dataset.b = '';
+      render();
+    }
+    rng.addEventListener('input', function () { val[ion.id] = +rng.value; if (!raf) raf = requestAnimationFrame(render); });
+    document.addEventListener('click', function (e) {   // a link with data-lyte="<ion id>:<value>" presets the lab (e.g. the sine-wave link)
+      var a = e.target && e.target.closest ? e.target.closest('[data-lyte]') : null; if (!a) return;
+      var pr = String(a.getAttribute('data-lyte')).split(':'), x = find(L.ions, pr[0]); if (!x) return;
+      val[x.id] = clamp(+pr[1], x.min, x.max); setIon(x.id);
+    });
+    $$('.lyx-tabs .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { setIon(b.dataset.id); }); });
+    setIon(ion.id);
+  }
+
+  S.register('ekgpaper', EkgPaper, 'ekgpaper');
+  S.register('ekgread', EkgRead, 'ekgread');
+  S.register('ekgleads', EkgLeads, 'ekgleads');
+  S.register('danger', Danger, 'danger');
+  S.register('lytes', Lytes, 'lytes');
 })();

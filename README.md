@@ -89,6 +89,14 @@ filters, normalizes and writes `assets/audio/heart-sounds/*.mp3` + `clips.json` 
 Credits in `assets/audio/CREDITS.txt` and `legal.html#credits-heart`. Aortic regurgitation and the pericardial friction rub
 have no licensed recording: shown as timing diagrams and text.
 
+Third skill: `modules/cardiovascular/ekg.html` (+ `assets/cardio/ekg-data.js`), "EKG for nurses": a nurse-friendly overview
+that links to the Dysrhythmias and Conduction defects lessons for depth. Built from `assets/cardio/cardio.js` part 12
+(`ekgread` live strip + 5 steps + calipers, `ekgpaper` boxes and rate rules, `ekgleads` electrode placement, `danger` the
+never-miss rhythms with priority actions, `lytes` electrolyte lab where `CardioUI.rhythm.morph` redraws the strip from K⁺ /
+Ca²⁺ / Mg²⁺ shape anchors), the part 5 `strips` explorer (optional `see`, `danger`, `weight`, `first`, `only: 'game'` for a
+game-only 2nd instance), the part 3 `spot` game (artifact or arrest; which electrolyte), LessonUI `redflags`, and three
+quizzes (`strips@nameGame`, `quiz@firstQuiz`, `quiz`). No audio; strips are procedural.
+
 ## Add a topic lesson
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).
 2. Fill in the content (fictional cases only) and the back nav.

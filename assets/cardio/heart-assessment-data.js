@@ -33,7 +33,8 @@
       { label: 'Related: Structural heart defects (valves, maneuvers, TAVR)', href: 'structural-heart-defects.html', icon: 'heart' },
       { label: 'Related: Acute coronary syndrome (papillary muscle rupture, VSR)', href: 'acs.html#complications', icon: 'heart' },
       { label: 'Related: Heart failure (S3, volume overload)', href: 'heart-failure.html', icon: 'heart' },
-      { label: 'Related: Lung assessment (breath sounds)', href: '../pulmonary/lung-assessment.html', icon: 'lungs' }
+      { label: 'Related: Lung assessment (breath sounds)', href: '../pulmonary/lung-assessment.html', icon: 'lungs' },
+      { label: 'Skill: EKG for nurses (read the strip, act fast)', href: 'ekg.html', icon: 'ecg' }
     ]
   };
 

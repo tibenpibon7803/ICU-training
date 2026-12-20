@@ -85,6 +85,9 @@
       "bullets": ["Normal first, then crackles, wheeze, rhonchi, stridor & rub", "Hear it + see it: waveforms, A/B compare, decision guide", "Percussion notes, findings by condition + listening quiz"] },
     { "name": "heart-assessment", "area": "Cardiovascular · Skill", "accent": "#d32f2f",
       "title": "Heart sounds & murmurs",
-      "bullets": ["Where to listen: 5 spots, bell or diaphragm", "Heartbeat timeline: ECG + pulse + every sound", "S3, S4, clicks, snaps & murmurs + listening quiz"] }
+      "bullets": ["Where to listen: 5 spots, bell or diaphragm", "Heartbeat timeline: ECG + pulse + every sound", "S3, S4, clicks, snaps & murmurs + listening quiz"] },
+    { "name": "ekg", "area": "Cardiovascular · Skill", "accent": "#d32f2f",
+      "title": "EKG for nurses",
+      "bullets": ["Read any strip in 5 steps: live strip + calipers", "The 8 rhythms you must never miss + what to do first", "K⁺, Ca²⁺, Mg²⁺ change the strip live + 3 quizzes"] }
   ]
 }
