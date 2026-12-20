@@ -756,10 +756,17 @@
         '<ul class="ls-crs">' + Object.keys(S).filter(function (k) {   // onlyUsed: list only the sources of this page's items
           return !C.onlyUsed || C.items.some(function (it) { var m = M.clips[it.clip]; return m && m.credit && m.credit.src === k; });
         }).map(function (k) {
-          var s = S[k];
+          var s = S[k], origin = s.origin || '';
+          if (C.onlyUsed && origin) {   // drop origin clauses about named contributors of clips this page does not use
+            var unused = Object.keys(M.clips).filter(function (id) {
+              var c = M.clips[id].credit; return c && c.src === k && c.who && !C.items.some(function (it) { return it.clip === id; });
+            }).map(function (id) { return M.clips[id].credit.who; });
+            origin = origin.replace(/\.\s*$/, '').split('; ').filter(function (p) { return !unused.some(function (w) { return p.indexOf(w) >= 0; }); }).join('; ');
+            if (origin) origin += '.';
+          }
           return '<li><b>' + ext(s.url, s.name) + '</b>. ' + esc(s.owner || '') + '. ' +
             (s.lic ? 'License: ' + ext(s.licUrl, s.lic) + '. ' + (s.cite ? esc(s.cite) + ' ' : '') : '') +
-            (s.perm ? 'Permission: “' + esc(s.perm.replace(/ \(Permissions,.*$/, '')) + '” ' : '') + (s.origin ? esc(s.origin) + ' ' : '') + esc(s.use || '') + '</li>';
+            (s.perm ? 'Permission: “' + esc(s.perm.replace(/ \(Permissions,.*$/, '')) + '” ' : '') + (origin ? esc(origin) + ' ' : '') + esc(s.use || '') + '</li>';
         }).join('') + '</ul>' +
         '<div class="ls-crw" tabindex="0" role="region" aria-label="Sound credits table"><table class="ls-crt"><thead><tr><th scope="col">Sound</th><th scope="col">Recording</th>' +
         '<th scope="col">License / permission</th><th scope="col">Changes</th></tr></thead><tbody>' + C.items.map(function (it) {

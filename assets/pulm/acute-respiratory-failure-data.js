@@ -38,6 +38,7 @@
     end: 'Done with acute respiratory failure?',
     endLinks: [{ label: 'Watch: Two ways to fail (3D journey)', href: 'journey-arf.html', icon: 'play' },
       { label: 'Related: ARDS (lung-protective ventilation, proning)', href: 'ards.html', icon: 'lungs' },
+      { label: 'Related: Pneumonia (CAP vs VAP, severe CAP criteria, VAP bundle)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary edema (CPAP / BiPAP + nitro)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (hypoxemia with clear lungs)', href: 'pulmonary-embolus.html', icon: 'clot' },
       { label: 'Skill: Lung assessment (wheeze, crackles, silent chest)', href: 'lung-assessment.html', icon: 'steth' }]

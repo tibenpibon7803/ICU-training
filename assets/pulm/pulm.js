@@ -37,6 +37,9 @@
  *   --- added for acute pulmonary embolism (generic): score (point-score calculators: Wells, PERC, sPESI + age-adjusted
  *       D-dimer), pecg (ECG findings explorer), rvspiral (clot burden → RV failure spiral lab), classify picture type
  *       vis:{type:'pa'}: formats in the "part 3" block at the END of this file.
+ *   --- added for acute respiratory infection (generic): pna (setting → bugs + empiric drugs + tappable lobe X-ray), sorter
+ *       (sort-into-bins game, e.g. isolation precautions), bundle (VAP-prevention lab: head-of-bed angle, cuff pressure,
+ *       bundle picker), classify picture type vis:{type:'pna'}: formats in the "part 5" block at the END of this file.
  */
 (function () {
   'use strict';
@@ -573,6 +576,9 @@
  *                 sum: items:[{id, label, sub?, pts}], bands:[{max? (total below this), sev, label, text (html)}] (ascending;
  *                   the first band whose max > total wins; the last has no max), presets?:[{label, on:[item ids]}],
  *                   unit? (default 'points'), dec? (decimals of the total, default 1 when any item has half points),
+ *                   (added for acute respiratory infection, optional:) result?(on, total) -> band (overrides the bands lookup,
+ *                   e.g. "1 major OR ≥ 3 minor" rules; on = {item id: true}), totalText?(on, total) -> text (big number shown),
+ *                   items[].badge? (text shown instead of the points, e.g. 'Major'),
  *                 ddimer: age:{min, max, value}, dd:{min, max, step, value} (µg/L FEU), base (cut-off up to ageFrom, e.g. 500),
  *                   ageFrom (e.g. 50: above it the cut-off = age × perYear), perYear (e.g. 10), unit?, texts:{neg, pos} (html),
  *                   presets?:[{label, age, dd}] }],
@@ -664,14 +670,14 @@
     function sumTab(t) {
       var o = on[t.id] || (on[t.id] = {}), half = t.items.some(function (it) { return it.pts % 1; }), dec = t.dec != null ? t.dec : half ? 1 : 0;
       var tot = 0; t.items.forEach(function (it) { if (o[it.id]) tot += it.pts; });
-      var b = bandOf(t, tot), max = 0; t.items.forEach(function (it) { max += Math.max(0, it.pts); });
+      var b = t.result ? t.result(o, tot) : bandOf(t, tot), max = 0; t.items.forEach(function (it) { max += Math.max(0, it.pts); });
       card.setAttribute('style', sevVars(b.sev));
       card.innerHTML = (t.title ? '<h3 class="sc-h">' + t.title + '</h3>' : '') + (t.use ? '<p class="sc-use">' + t.use + '</p>' : '') +
         (t.presets ? '<div class="sc-pre"><span class="eyebrow">Try a patient</span>' + t.presets.map(function (p, i) { return '<button type="button" class="chip-b sc-p" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
         '<div class="sc-grid"><ul class="sc-list" role="list">' + t.items.map(function (it) {
-          return '<li><button type="button" class="sc-it" data-id="' + esc(it.id) + '" aria-pressed="' + !!o[it.id] + '"><span class="sc-box" aria-hidden="true">' + icon('check') + '</span><span class="sc-lb"><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><span class="sc-pts">' + (it.pts > 0 ? '+' : '') + it.pts.toFixed(it.pts % 1 ? 1 : 0) + '</span></button></li>';
+          return '<li><button type="button" class="sc-it" data-id="' + esc(it.id) + '" aria-pressed="' + !!o[it.id] + '"><span class="sc-box" aria-hidden="true">' + icon('check') + '</span><span class="sc-lb"><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><span class="sc-pts">' + (it.badge ? esc(it.badge) : (it.pts > 0 ? '+' : '') + it.pts.toFixed(it.pts % 1 ? 1 : 0)) + '</span></button></li>';
         }).join('') + '</ul>' +
-        '<div class="sc-out" aria-live="polite"><div class="sc-tot"><span>' + esc(Lb.total) + '</span><b>' + tot.toFixed(dec) + '</b><small>' + esc(t.unit || 'points') + '</small></div>' +
+        '<div class="sc-out" aria-live="polite"><div class="sc-tot"><span>' + esc(Lb.total) + '</span><b>' + (t.totalText ? esc(t.totalText(o, tot)) : tot.toFixed(dec)) + '</b><small>' + esc(t.unit || 'points') + '</small></div>' +
         '<div class="sc-meter" aria-hidden="true"><i style="width:' + (max ? clamp(tot / max, 0, 1) * 100 : 0).toFixed(1) + '%"></i></div>' +
         '<p class="sc-band"><span class="ed-badge">' + esc(b.label) + '</span></p><p class="sc-tx">' + b.text + '</p>' +
         '<button type="button" class="chip-b sc-clr">' + icon('refresh') + esc(Lb.reset) + '</button></div></div>';
@@ -1272,4 +1278,322 @@
   S.register('bipap', Bipap, 'bipap');
   if (CU && CU.addVis) CU.addVis('gas', gasSVG);
   if (window.PulmUI) { window.PulmUI.abgRead = abgRead; window.PulmUI.gasSVG = gasSVG; window.PulmUI.bipapModel = bipapModel; window.PulmUI.vqGas = vqGas; }
+})();
+
+/* ==========================================================================================================
+ * PulmUI part 5 (added for acute respiratory infection; generic, backward-compatible). Same loading rules as above.
+ * DATA FORMAT  (? = optional)
+ *   pna       { intro? (html), note? (html), start? (setting id),
+ *               settings:[{id, label, sub?, sev, when (html: who / where), lobes:[lobe ids] (shaded on the X-ray),
+ *                 pattern?:'lobar' (default) | 'patchy' | 'ggo' | 'cavity', bronch? (air bronchograms), cxr? (html: X-ray line),
+ *                 bugs:[{label, tag?, text (html)}], rx:[html] (empiric start), add?:{<risk id>: html} (extra line when that
+ *                 risk toggle is on), lobe? (lobe id selected first)}],
+ *               risks?:[{id, label, text (html)}] (toggles, shared by every setting),
+ *               lobes:{rul, rml, rll, lul, lll: {label, text (html)}} (tap a lobe tag on the X-ray), labels?:{bugs, rx, risks} }
+ *               Key picture for pneumonia: "where it was caught decides the bug". Setting chips → usual organisms (tap a
+ *               chip), empiric drug families, risk toggles (MRSA / Pseudomonas) that add coverage, and a schematic frontal
+ *               chest X-ray (patient's right on screen left) with tappable lobe tags and the silhouette sign (RML hides the
+ *               right heart border, lingula the left, lower lobes the hemidiaphragm).
+ *   sorter    { title?, prompt?, bins:[{id, label, sub?, icon?, sev?, ppe (html), room? (html)}],
+ *               items:[{label, sub?, bin: bin id | [bin ids] (any is right), why (html)}], sheet? (label of the cheat sheet),
+ *               labels?:{next, again, done, right, wrong} }
+ *               Sorting game: one item at a time (shuffled) → tap a bin → right / wrong + why → next; score of first-try
+ *               answers; a "cheat sheet" (details) lists every bin with its PPE and room.
+ *   bundle    { intro? (html), note? (html), need? (number of correct items, default = items with ok),
+ *               hob:{start, lo, hi, texts:{low, ok, high} (html)}, cuff:{start, lo, hi, texts:{low, ok, high} (html)},
+ *               items:[{id, label, sub?, icon?, ok (true = belongs in the bundle; false = myth / not recommended), why (html),
+ *                 show?:'brush'|'sss'|'sat'|'mob' (what the picture adds when picked)}], labels?:{pick, check, reset, risk} }
+ *               VAP-prevention lab: a ventilated patient whose head of bed follows a slider (30–45° target), an ETT cuff
+ *               inset whose size follows a cuff-pressure slider (20–30 cmH₂O target: low = secretions leak past the cuff,
+ *               high = tracheal ischemia), and a "build the bundle" picker (Check marks each choice right / wrong with why).
+ *               A teaching "risk" bar sums the three.
+ *   classify picture type vis:{type:'pna', lobes:[ids], pattern?, bronch?, note?} — the same schematic X-ray, not interactive.
+ * PUBLIC: PulmUI.pnaSVG(v, opts?:{tags: true (tappable lobe tags), sel: lobe id})
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI, CU = window.CardioUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  U.addIcons({
+    bug: '<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V4M9 4l1.5 2M15 4l-1.5 2M7 10H3M7 14H3M7 18l-3 2M17 10h4M17 14h4M17 18l3 2"/>',
+    shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+    brush: '<path d="M4 20l9-9M13 11l2-2 4 4-2 2zM15 9l3-6M17 13l4-1"/>',
+    door: '<rect x="5" y="2" width="14" height="20" rx="1.5"/><circle cx="15.5" cy="12" r="1"/>'
+  });
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function keyTap(node, fn) { node.addEventListener('click', fn); node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }); }
+
+  /* ------------------------------------------------------------ schematic frontal X-ray with lobes */
+  var LOBE = {
+    rul: { d: 'M0 0H100V78H0Z', side: 'r', c: [62, 54], tag: [58, 46], name: 'Right upper lobe', abbr: 'RUL' },
+    rml: { d: 'M58 78H100V140L76 147Z', side: 'r', c: [84, 108], tag: [82, 98], name: 'Right middle lobe', abbr: 'RML' },
+    rll: { d: 'M0 78H58L70 138L96 147V170H0Z', side: 'r', c: [46, 122], tag: [42, 128], name: 'Right lower lobe', abbr: 'RLL' },
+    lul: { d: 'M100 0H200V96L100 122Z', side: 'l', c: [140, 66], tag: [142, 50], name: 'Left upper lobe + lingula', abbr: 'LUL' },
+    lll: { d: 'M100 122L200 96V170H100Z', side: 'l', c: [152, 126], tag: [156, 132], name: 'Left lower lobe', abbr: 'LLL' }
+  };
+  var LUNG_R = 'M96 30 C70 26 40 40 32 80 C26 110 28 140 34 150 C50 146 70 144 92 146 C94 110 96 60 96 30Z';
+  var LUNG_L = 'M104 30 C130 26 160 40 168 80 C174 110 172 140 166 150 C150 146 130 144 108 146 C106 110 104 60 104 30Z';
+  function pnaSVG(v, o) {
+    v = v || {}; o = o || {};
+    var id = uid('pn'), lobes = v.lobes || [], pat = v.pattern || 'lobar', k = [], lb = [];
+    k.push('<rect width="200" height="170" rx="10" class="cx-bg"/>');
+    k.push('<path d="M20 160 C18 100 30 40 60 22 C80 12 120 12 140 22 C170 40 182 100 180 160" class="cx-wall"/>');
+    k.push('<defs><clipPath id="' + id + 'r"><path d="' + LUNG_R + '"/></clipPath><clipPath id="' + id + 'l"><path d="' + LUNG_L + '"/></clipPath>' +
+      '<radialGradient id="' + id + 'g"><stop offset="0" stop-color="#e9ecef" stop-opacity=".95"/><stop offset="1" stop-color="#e9ecef" stop-opacity="0"/></radialGradient></defs>');
+    k.push('<path d="' + LUNG_R + '" class="cx-lung"/><path d="' + LUNG_L + '" class="cx-lung"/>');
+    // vessels
+    [-1, 1].forEach(function (sg) { var hx = 100 + sg * 22; k.push('<path class="cx-ves" style="stroke-width:1.2" d="M' + hx + ' 74 L' + (hx + sg * 16) + ' 46 M' + hx + ' 84 L' + (hx + sg * 22) + ' 120"/>'); });
+    // fissures (faint)
+    k.push('<path class="pn-fis" d="M30 78H96" clip-path="url(#' + id + 'r)"/>');
+    // heart + mediastinum (drawn BEFORE the opacities: a consolidated RML / lingula hides the border = silhouette sign)
+    k.push('<path class="cx-med" d="M92 18 L108 18 L110 60 L90 60Z"/>');
+    k.push('<path class="cx-heart" d="M90 72 C74 78 66 104 70 138 L136 140 C142 112 134 86 112 72Z"/>');
+    k.push('<path class="cx-dia" d="M26 152 C50 138 76 140 96 148 M104 148 C124 140 150 138 174 152"/>');
+    if (pat === 'ggo') {   // diffuse, both sides, perihilar haze (e.g. PJP, viral)
+      k.push('<g class="pn-ggo"><rect x="0" y="0" width="200" height="170" clip-path="url(#' + id + 'r)"/><rect x="0" y="0" width="200" height="170" clip-path="url(#' + id + 'l)"/></g>');
+      k.push('<ellipse cx="70" cy="92" rx="30" ry="40" fill="url(#' + id + 'g)" opacity=".55" clip-path="url(#' + id + 'r)"/><ellipse cx="130" cy="92" rx="30" ry="40" fill="url(#' + id + 'g)" opacity=".55" clip-path="url(#' + id + 'l)"/>');
+    }
+    lobes.forEach(function (lid) {
+      var L = LOBE[lid]; if (!L) return;
+      var cp = 'url(#' + id + L.side + ')';
+      if (pat === 'patchy') {
+        var c = L.c;
+        [[0, 0, 13], [-12, 12, 9], [10, -12, 8], [12, 10, 7]].forEach(function (q) { k.push('<circle cx="' + (c[0] + q[0]) + '" cy="' + (c[1] + q[1]) + '" r="' + q[2] + '" fill="url(#' + id + 'g)" clip-path="' + cp + '"/>'); });
+      } else {
+        k.push('<g clip-path="' + cp + '"><path class="pn-con" d="' + L.d + '"/></g>');
+        if (v.bronch) k.push('<path class="cx-ab" d="M' + (L.c[0] + 6) + ' ' + (L.c[1] - 16) + ' L' + L.c[0] + ' ' + L.c[1] + ' L' + (L.c[0] - 8) + ' ' + (L.c[1] + 12) + ' M' + L.c[0] + ' ' + L.c[1] + ' L' + (L.c[0] + 9) + ' ' + (L.c[1] + 10) + '"/>');
+        if (pat === 'cavity') k.push('<circle class="pn-cav" cx="' + L.c[0] + '" cy="' + (L.c[1] - 8) + '" r="9"/><path class="pn-cavl" d="M' + (L.c[0] - 8) + ' ' + (L.c[1] - 5) + 'H' + (L.c[0] + 8) + '"/>');
+      }
+    });
+    function tag(x, y, t, a) { lb.push('<text x="' + x + '" y="' + y + '" class="cx-t"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(t) + '</text>'); }
+    var lob = pat === 'lobar' || pat === 'cavity';
+    if (lob && lobes.indexOf('rml') >= 0) tag(6, 166, 'R heart border lost');
+    else if (lob && lobes.indexOf('rll') >= 0) tag(6, 166, 'R diaphragm lost');
+    if (lob && lobes.indexOf('lll') >= 0) tag(194, 166, 'L diaphragm lost', 'end');
+    if (v.bronch && lobes.length && lob) tag(100, 12, 'Air bronchograms', 'middle');
+    if (pat === 'ggo') tag(100, 12, 'Hazy, both sides', 'middle');
+    if (pat === 'patchy' && lobes.length) tag(100, 12, lobes.length > 1 ? 'Patchy, several lobes' : 'Patchy', 'middle');
+    if (pat === 'cavity') tag(194, 12, 'Cavity', 'end');
+    if (!lobes.length && pat !== 'ggo') tag(100, 12, 'Clear lungs', 'middle');
+    var tags = '';
+    if (o.tags) tags = Object.keys(LOBE).map(function (lid) {
+      var L = LOBE[lid], hit = lobes.indexOf(lid) >= 0, on = o.sel === lid;
+      return '<g class="pn-tag' + (hit ? ' hit' : '') + (on ? ' on' : '') + '" data-lobe="' + lid + '" tabindex="0" role="button" aria-pressed="' + on + '" aria-label="' + esc(L.name) + (hit ? ' (opacity)' : '') + '">' +
+        '<rect x="' + (L.tag[0] - 15) + '" y="' + (L.tag[1] - 9) + '" width="30" height="16" rx="8"/><text x="' + L.tag[0] + '" y="' + (L.tag[1] + 3) + '" text-anchor="middle">' + L.abbr + '</text></g>';
+    }).join('');
+    var aria = 'Schematic frontal chest X-ray, patient\'s right on the left: ' + (lobes.length ? (pat === 'patchy' ? 'patchy opacities in ' : pat === 'ggo' ? 'diffuse haze; ' : 'consolidation in ') + lobes.map(function (l) { return LOBE[l] ? LOBE[l].name : l; }).join(', ') : pat === 'ggo' ? 'diffuse hazy opacities in both lungs' : 'clear lungs') +
+      (v.bronch ? ', air bronchograms' : '') + (pat === 'cavity' ? ', a cavity' : '');
+    return '<svg class="cx-svg pn-svg' + (o.tags ? '' : ' cl-svg') + '" viewBox="0 0 200 170" role="' + (o.tags ? 'group' : 'img') + '" aria-label="' + esc(aria) + '">' + k.join('') + lb.join('') +
+      '<text class="cx-t pn-side" x="8" y="26">R</text><text class="cx-t pn-side" x="192" y="26" text-anchor="end">L</text>' + tags + '</svg>';
+  }
+  if (CU && CU.addVis) CU.addVis('pna', function (v) { return pnaSVG(v); });
+
+  /* ------------------------------------------------------------ pna: setting → bugs, drugs, X-ray */
+  function Pna(host, data) {
+    var P = data.pna, si = 0, bi = -1, risk = {}, sel = null, Lb = Object.assign({ bugs: 'Usual bugs', rx: 'Start empiric', risks: 'Risk factors? Tap to add' }, P.labels || {});
+    if (P.start) P.settings.forEach(function (s, i) { if (s.id === P.start) si = i; });
+    host.classList.add('pna');
+    host.innerHTML = (P.intro ? '<p class="pna-intro">' + P.intro + '</p>' : '') +
+      '<div class="card pna-card"><div class="seg seg-sm pna-set" role="group" aria-label="Where it was caught">' + P.settings.map(function (s, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(s.sev) + '"><b>' + esc(s.label) + '</b>' + (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div><p class="pna-when" aria-live="polite"></p>' +
+      '<div class="pna-grid"><figure class="pna-fig"><div class="pna-x"></div><figcaption class="pna-lobe" aria-live="polite"></figcaption></figure>' +
+      '<div class="pna-info"><p class="eyebrow">' + icon('bug') + esc(Lb.bugs) + '</p><div class="pna-bugs" role="group" aria-label="' + esc(Lb.bugs) + '"></div><p class="pna-bug" aria-live="polite"></p>' +
+      '<p class="eyebrow">' + icon('syringe') + esc(Lb.rx) + '</p><ul class="pna-rx"></ul>' +
+      (P.risks ? '<p class="eyebrow">' + icon('warn') + esc(Lb.risks) + '</p><div class="pna-risks">' + P.risks.map(function (r) {
+        return '<button type="button" class="chip-b pna-r" data-id="' + esc(r.id) + '" aria-pressed="false">' + esc(r.label) + '</button>';
+      }).join('') + '</div><p class="pna-rtx" aria-live="polite"></p>' : '') + '</div></div></div>' + (P.note ? '<p class="fine">' + P.note + '</p>' : '');
+    function paintX() {
+      var s = P.settings[si];
+      $('.pna-x', host).innerHTML = pnaSVG({ lobes: s.lobes, pattern: s.pattern, bronch: s.bronch }, { tags: true, sel: sel });
+      $$('.pn-tag', host).forEach(function (g) { keyTap(g, function () { sel = g.getAttribute('data-lobe'); paintX(); var n = $('.pn-tag[data-lobe="' + sel + '"]', host); if (n) n.focus({ preventScroll: true }); }); });
+      var L = sel && P.lobes && P.lobes[sel];
+      $('.pna-lobe', host).innerHTML = (s.cxr ? '<span class="pna-cxr">' + icon('xray') + '<span>' + s.cxr + '</span></span>' : '') +
+        (L ? '<span class="pna-lt"><b>' + esc(L.label) + ':</b> ' + L.text + '</span>' : '<span class="pna-lt pna-hint">Tap a lobe tag (RUL, RML…) on the X-ray.</span>');
+    }
+    function paintBug() {
+      var s = P.settings[si], b = s.bugs[bi];
+      pressed($$('.pna-bugs .chip-b', host), function (x) { return +x.dataset.i === bi; });
+      $('.pna-bug', host).innerHTML = b ? '<b>' + esc(b.label) + ':</b> ' + b.text : '<span class="pna-hint">Tap a bug for its clues.</span>';
+    }
+    function paintRx() {
+      var s = P.settings[si], extra = [];
+      (P.risks || []).forEach(function (r) { if (risk[r.id] && s.add && s.add[r.id]) extra.push('<li class="pna-add">' + icon('right') + '<span>' + s.add[r.id] + '</span></li>'); });
+      $('.pna-rx', host).innerHTML = s.rx.map(function (x) { return '<li>' + icon('check') + '<span>' + x + '</span></li>'; }).join('') + extra.join('');
+      pressed($$('.pna-r', host), function (b) { return !!risk[b.dataset.id]; });
+      var on = (P.risks || []).filter(function (r) { return risk[r.id]; });
+      if ($('.pna-rtx', host)) $('.pna-rtx', host).innerHTML = on.map(function (r) { return '<b>' + esc(r.label) + ':</b> ' + r.text; }).join('<br>');
+    }
+    function render() {
+      var s = P.settings[si];
+      pressed($$('.pna-set .seg-b', host), function (b) { return +b.dataset.i === si; });
+      $('.pna-card', host).setAttribute('style', sevVars(s.sev));
+      $('.pna-when', host).innerHTML = s.when;
+      sel = s.lobe || (s.lobes && s.lobes[0]) || null; bi = 0;
+      $('.pna-bugs', host).innerHTML = s.bugs.map(function (b, i) { return '<button type="button" class="chip-b" data-i="' + i + '">' + esc(b.label) + (b.tag ? ' <small>' + esc(b.tag) + '</small>' : '') + '</button>'; }).join('');
+      $$('.pna-bugs .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { bi = +b.dataset.i; paintBug(); }); });
+      paintX(); paintBug(); paintRx();
+    }
+    $$('.pna-set .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { si = +b.dataset.i; render(); }); });
+    $$('.pna-r', host).forEach(function (b) { b.addEventListener('click', function () { risk[b.dataset.id] = !risk[b.dataset.id]; paintRx(); }); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ sorter: sort items into bins */
+  function Sorter(host, data) {
+    var G = data.sorter, Lb = Object.assign({ next: 'Next', again: 'Play again', done: 'Done', right: 'Right.', wrong: 'Not quite.' }, G.labels || {});
+    var order, i, first, tried;
+    host.classList.add('srt');
+    host.innerHTML = '<div class="card srt-card">' + (G.title ? '<h3 class="srt-h">' + icon('shield') + esc(G.title) + '</h3>' : '') + (G.prompt ? '<p class="srt-p">' + G.prompt + '</p>' : '') +
+      '<div class="srt-top"><span class="eyebrow srt-n" aria-live="polite"></span><span class="srt-sc"></span></div><div class="srt-item" aria-live="polite"></div>' +
+      '<div class="srt-bins" role="group" aria-label="Bins">' + G.bins.map(function (b) {
+        return '<button type="button" class="srt-b" data-id="' + esc(b.id) + '" style="' + sevVars(b.sev || 'info') + '">' + icon(b.icon || 'shield') + '<span><b>' + esc(b.label) + '</b>' + (b.sub ? '<small>' + esc(b.sub) + '</small>' : '') + '</span></button>';
+      }).join('') + '</div><div class="srt-fb" aria-live="polite"></div></div>' +
+      '<details class="srt-sheet"><summary>' + icon('list') + esc(G.sheet || 'Cheat sheet') + '</summary><div class="srt-tab">' + G.bins.map(function (b) {
+        return '<div class="srt-row" style="' + sevVars(b.sev || 'info') + '"><b>' + icon(b.icon || 'shield') + esc(b.label) + '</b><p>' + b.ppe + '</p>' + (b.room ? '<p class="srt-room">' + icon('door') + '<span>' + b.room + '</span></p>' : '') + '</div>';
+      }).join('') + '</div></details>';
+    var fb = $('.srt-fb', host);
+    function ok(it, id) { return [].concat(it.bin).indexOf(id) >= 0; }
+    function show() {
+      var it = order[i];
+      tried = false;
+      $('.srt-n', host).textContent = (i + 1) + ' / ' + order.length;
+      $('.srt-sc', host).textContent = first + ' right first time';
+      $('.srt-item', host).innerHTML = '<b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '');
+      $$('.srt-b', host).forEach(function (b) { b.disabled = false; b.className = 'srt-b'; });
+      fb.innerHTML = '';
+    }
+    function pick(b) {
+      var it = order[i], id = b.dataset.id;
+      if (ok(it, id)) {
+        if (!tried) first += 1;
+        b.classList.add('yes');
+        $$('.srt-b', host).forEach(function (x) { x.disabled = true; if (ok(it, x.dataset.id)) x.classList.add('yes'); });
+        var last = i === order.length - 1;
+        fb.innerHTML = '<p class="cs-why cs-good">' + icon('check') + '<span><b>' + esc(Lb.right) + '</b> ' + it.why + '</span></p><button type="button" class="btn srt-next">' + (last ? esc(Lb.done) + icon('check') : esc(Lb.next) + icon('right')) + '</button>';
+        $('.srt-sc', host).textContent = first + ' right first time';
+        $('.srt-next', host).addEventListener('click', function () { if (last) end(); else { i += 1; show(); var n = $('.srt-b', host); if (n) n.focus({ preventScroll: true }); } });
+        $('.srt-next', host).focus({ preventScroll: true });
+      } else {
+        tried = true; b.disabled = true; b.classList.add('no');
+        var B = find(G.bins, id);
+        fb.innerHTML = '<p class="cs-why cs-bad">' + icon('x') + '<span><b>' + esc(Lb.wrong) + '</b> Not ' + esc(B ? B.label.toLowerCase() : id) + '. Try again.</span></p>';
+        var nx = $$('.srt-b', host).filter(function (x) { return !x.disabled; })[0];
+        if (nx) nx.focus({ preventScroll: true });
+      }
+    }
+    function end() {
+      $('.srt-item', host).innerHTML = '<b>' + icon('star') + first + ' / ' + order.length + ' right first time</b>';
+      $$('.srt-b', host).forEach(function (b) { b.disabled = true; });
+      fb.innerHTML = '<button type="button" class="btn btn-ghost srt-again">' + icon('refresh') + esc(Lb.again) + '</button>';
+      $('.srt-again', host).addEventListener('click', function () { start(); var n = $('.srt-b', host); if (n) n.focus({ preventScroll: true }); });
+      $('.srt-again', host).focus({ preventScroll: true });
+    }
+    function start() { order = shuffle(G.items); i = 0; first = 0; show(); }
+    $$('.srt-b', host).forEach(function (b) { b.addEventListener('click', function () { pick(b); }); });
+    start();
+    host.srtTest = { answer: function () { var it = order[i]; var b = $('.srt-b[data-id="' + [].concat(it.bin)[0] + '"]', host); b.click(); }, count: function () { return order.length; } };
+  }
+
+  /* ------------------------------------------------------------ bundle: VAP-prevention lab */
+  function bundleSVG(st, B) {
+    var a = clamp(st.hob, 0, 60) * Math.PI / 180, hx = 150, hy = 120, len = 120, ex = hx - Math.cos(a) * len, ey = hy - Math.sin(a) * len;
+    var k = [], hOk = st.hob >= B.hob.lo && st.hob <= B.hob.hi, c = st.cuff, cOk = c >= B.cuff.lo && c <= B.cuff.hi;
+    var px = function (d) { return [ex + Math.cos(a) * d, ey + Math.sin(a) * d]; };
+    k.push('<rect x="0" y="0" width="360" height="190" rx="12" class="bd-bg"/>');
+    // bed: frame + mattress (legs flat, back raised)
+    k.push('<path class="bd-frame" d="M20 150H310M40 150V176M290 150V176"/><circle cx="40" cy="180" r="6" class="bd-wheel"/><circle cx="290" cy="180" r="6" class="bd-wheel"/>');
+    k.push('<path class="bd-mat" d="M' + hx + ' ' + (hy + 12) + 'H312V' + (hy + 26) + 'H' + hx + 'Z"/>');
+    k.push('<path class="bd-mat" d="M' + hx + ' ' + (hy + 12) + ' L' + (ex - Math.sin(a) * 12).toFixed(1) + ' ' + (ey + Math.cos(a) * 12).toFixed(1) + ' L' + (ex - Math.sin(a) * 26 + 0).toFixed(1) + ' ' + (ey + Math.cos(a) * 26).toFixed(1) + ' L' + hx + ' ' + (hy + 26) + 'Z"/>');
+    // patient: legs, torso, head
+    k.push('<path class="bd-body" d="M' + hx + ' ' + (hy + 4) + 'H300" style="stroke-width:16"/>');
+    var t0 = px(26);
+    k.push('<path class="bd-body" d="M' + hx + ' ' + (hy + 4) + 'L' + t0[0].toFixed(1) + ' ' + (t0[1] + 4).toFixed(1) + '" style="stroke-width:24"/>');
+    var hd = px(6);
+    k.push('<circle class="bd-head" cx="' + hd[0].toFixed(1) + '" cy="' + (hd[1] - 6).toFixed(1) + '" r="15"/>');
+    // ETT to the ventilator
+    k.push('<path class="bd-ett" d="M' + (hd[0] - 12).toFixed(1) + ' ' + (hd[1] - 6).toFixed(1) + ' C' + (hd[0] - 30).toFixed(1) + ' ' + (hd[1] - 10).toFixed(1) + ' 20 30 14 20"/>');
+    k.push('<rect x="2" y="4" width="26" height="18" rx="3" class="bd-vent"/>');
+    // angle arc + label
+    var r = 44, ax = hx - r * Math.cos(a), ay = hy - r * Math.sin(a);
+    k.push('<path class="bd-ref" d="M' + hx + ' ' + hy + 'H' + (hx - 70) + '"/>');
+    k.push('<path class="bd-arc ' + (hOk ? 'ok' : 'bad') + '" d="M' + (hx - r) + ' ' + hy + ' A' + r + ' ' + r + ' 0 0 1 ' + ax.toFixed(1) + ' ' + ay.toFixed(1) + '"/>');
+    k.push('<text class="bd-deg ' + (hOk ? 'ok' : 'bad') + '" x="' + (hx - 52) + '" y="' + (hy - 6) + '" text-anchor="end">' + Math.round(st.hob) + '°</text>');
+    // picked extras drawn on the patient
+    var p = st.picked || {};
+    if (p.brush) k.push('<g class="bd-x" transform="translate(' + (hd[0] - 34).toFixed(1) + ' ' + (hd[1] + 12).toFixed(1) + ')"><rect width="22" height="5" rx="2"/><rect x="-6" y="-2" width="8" height="9" rx="2"/></g>');
+    if (p.sat) k.push('<text class="bd-tag" x="200" y="88">Sedation off · SBT</text>');
+    if (p.mob) k.push('<text class="bd-tag" x="200" y="102">Up in the chair</text>');
+    // cuff inset (trachea, cuff, secretions above it)
+    var ix = 286, iy = 54, rad = 46, cw = clamp(6 + (c - 10) * 0.55, 4, 22), pool = p.sss ? 0.25 : 1;
+    k.push('<circle cx="' + ix + '" cy="' + iy + '" r="' + rad + '" class="bd-ins"/>');
+    var cid = uid('bdc');
+    k.push('<defs><clipPath id="' + cid + '"><circle cx="' + ix + '" cy="' + iy + '" r="' + rad + '"/></clipPath></defs><g clip-path="url(#' + cid + ')">');
+    k.push('<path class="bd-tr" d="M' + (ix - 24) + ' ' + (iy - 60) + 'V' + (iy + 60) + 'M' + (ix + 24) + ' ' + (iy - 60) + 'V' + (iy + 60) + '"/>');
+    k.push('<path class="bd-tube" d="M' + (ix - 7) + ' ' + (iy - 60) + 'V' + (iy + 60) + 'M' + (ix + 7) + ' ' + (iy - 60) + 'V' + (iy + 60) + '"/>');
+    k.push('<rect class="bd-cuff ' + (cOk ? 'ok' : c < B.cuff.lo ? 'lo' : 'hi') + '" x="' + (ix - 7 - cw) + '" y="' + (iy + 4) + '" width="' + (14 + 2 * cw) + '" height="20" rx="9"/>');
+    k.push('<path class="bd-sec" style="opacity:' + pool + '" d="M' + (ix - 24) + ' ' + (iy + 4) + 'H' + (ix - 7) + 'V' + (iy - 6) + 'Q' + (ix - 16) + ' ' + (iy - 10) + ' ' + (ix - 24) + ' ' + (iy - 4) + 'Z M' + (ix + 24) + ' ' + (iy + 4) + 'H' + (ix + 7) + 'V' + (iy - 6) + 'Q' + (ix + 16) + ' ' + (iy - 10) + ' ' + (ix + 24) + ' ' + (iy - 4) + 'Z"/>');
+    if (c < B.cuff.lo) k.push('<g class="bd-leak"><circle cx="' + (ix - 20) + '" cy="' + (iy + 32) + '" r="3"/><circle cx="' + (ix + 19) + '" cy="' + (iy + 38) + '" r="2.6"/><circle cx="' + (ix - 18) + '" cy="' + (iy + 42) + '" r="2"/></g>');
+    if (p.sss) k.push('<path class="bd-sss" d="M' + (ix - 11) + ' ' + (iy - 60) + 'V' + (iy - 2) + '"/>');
+    k.push('</g><text class="bd-il" x="' + ix + '" y="' + (iy + rad + 12) + '" text-anchor="middle">ETT cuff ' + Math.round(c) + ' cmH₂O</text>');
+    var lab = 'Ventilated patient, head of bed ' + Math.round(st.hob) + ' degrees (' + (hOk ? 'in target' : 'out of target') + '); cuff ' + Math.round(c) + ' cmH2O (' + (cOk ? 'in target' : c < B.cuff.lo ? 'too low: secretions leak past' : 'too high: tracheal ischemia risk') + ')';
+    return '<svg class="bd-svg" viewBox="0 0 360 200" role="img" aria-label="' + esc(lab) + '">' + k.join('') + '</svg>';
+  }
+  function Bundle(host, data) {
+    var B = data.bundle, P = uid('bd'), Lb = Object.assign({ pick: 'Build the bundle: tap what belongs', check: 'Check', reset: 'Start over', risk: 'VAP risk (teaching meter)' }, B.labels || {});
+    var need = B.need || B.items.filter(function (x) { return x.ok; }).length, st, checked;
+    host.classList.add('bd');
+    host.innerHTML = (B.intro ? '<p class="bd-intro">' + B.intro + '</p>' : '') + '<div class="card bd-card"><div class="bd-grid"><div class="bd-left"><figure class="bd-fig"></figure>' +
+      '<div class="hc-row"><label for="' + P + 'h"><b>Head of bed</b> <small>degrees</small></label><output for="' + P + 'h" class="bd-hv"></output><input type="range" id="' + P + 'h" class="bd-h" min="0" max="60" step="5"></div>' +
+      '<div class="hc-row"><label for="' + P + 'c"><b>Cuff pressure</b> <small>cmH₂O</small></label><output for="' + P + 'c" class="bd-cv"></output><input type="range" id="' + P + 'c" class="bd-c" min="10" max="40" step="1"></div>' +
+      '<div class="bd-msg" aria-live="polite"></div>' +
+      '<div class="bd-risk"><div class="tt-gh"><span class="eyebrow">' + esc(Lb.risk) + '</span><b class="bd-rv"></b></div><div class="bd-rt" aria-hidden="true"><i></i></div></div></div>' +
+      '<div class="bd-right"><p class="eyebrow">' + icon('list') + esc(Lb.pick) + ' <span class="bd-cnt"></span></p><ul class="bd-list">' + B.items.map(function (it) {
+        return '<li><button type="button" class="bd-it" data-id="' + esc(it.id) + '" aria-pressed="false">' + icon(it.icon || 'check') + '<span><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><i class="bd-mark" aria-hidden="true"></i></button><p class="bd-why" hidden></p></li>';
+      }).join('') + '</ul><div class="bd-acts"><button type="button" class="btn bd-chk">' + icon('check') + esc(Lb.check) + '</button><button type="button" class="btn btn-ghost bd-rst">' + icon('refresh') + esc(Lb.reset) + '</button></div><p class="bd-res" aria-live="polite"></p></div></div></div>' +
+      (B.note ? '<p class="fine">' + B.note + '</p>' : '');
+    var H = $('.bd-h', host), C = $('.bd-c', host);
+    function picked() { var o = {}; B.items.forEach(function (it) { if (st.on[it.id] && it.show) o[it.show] = true; }); return o; }
+    function paint() {
+      st.picked = picked();
+      $('.bd-fig', host).innerHTML = bundleSVG(st, B);
+      H.value = st.hob; C.value = st.cuff;
+      $('.bd-hv', host).textContent = st.hob + '°'; $('.bd-cv', host).textContent = st.cuff;
+      H.setAttribute('aria-valuetext', st.hob + ' degrees'); C.setAttribute('aria-valuetext', st.cuff + ' centimeters of water');
+      var h = st.hob < B.hob.lo ? 'low' : st.hob > B.hob.hi ? 'high' : 'ok', c = st.cuff < B.cuff.lo ? 'low' : st.cuff > B.cuff.hi ? 'high' : 'ok';
+      $('.bd-msg', host).innerHTML = '<p style="' + sevVars(h === 'ok' ? 'normal' : 'severe') + '">' + icon(h === 'ok' ? 'check' : 'warn') + '<span>' + B.hob.texts[h] + '</span></p>' +
+        '<p style="' + sevVars(c === 'ok' ? 'normal' : 'severe') + '">' + icon(c === 'ok' ? 'check' : 'warn') + '<span>' + B.cuff.texts[c] + '</span></p>';
+      var good = 0, bad = 0; B.items.forEach(function (it) { if (st.on[it.id]) { if (it.ok) good += 1; else bad += 1; } });
+      var r = clamp(0.2 + (h === 'ok' ? 0 : 0.2) + (c === 'ok' ? 0 : 0.2) + (need - good) * 0.07 + bad * 0.04, 0.05, 1);
+      r = Math.round(r * 100) / 100;
+      var t = $('.bd-rt', host); t.style.setProperty('--m', r > 0.6 ? '#c92a2a' : r > 0.35 ? '#f08c00' : '#2f9e44'); $('i', t).style.width = (r * 100).toFixed(0) + '%';
+      $('.bd-rv', host).textContent = r > 0.6 ? 'High' : r > 0.35 ? 'Moderate' : 'Lower';
+      $('.bd-cnt', host).textContent = '(' + (good + bad) + ' picked)';
+      $$('.bd-it', host).forEach(function (b) {
+        var it = find(B.items, b.dataset.id), on = !!st.on[it.id], li = b.parentNode, why = $('.bd-why', li);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('yes', checked && it.ok); b.classList.toggle('no', checked && !it.ok && on); b.classList.toggle('miss', checked && it.ok && !on);
+        why.hidden = !checked || (!on && !it.ok);
+        why.innerHTML = checked ? (it.ok ? (on ? '' : '<b>Missed:</b> ') : '<b>Not in the bundle:</b> ') + it.why : '';
+      });
+      if (checked) $('.bd-res', host).innerHTML = '<b>' + good + ' / ' + need + '</b> bundle items found' + (bad ? ', <b>' + bad + '</b> myth' + (bad > 1 ? 's' : '') + ' picked' : '') + '.';
+      else $('.bd-res', host).innerHTML = '';
+    }
+    function reset() { st = { hob: B.hob.start, cuff: B.cuff.start, on: {} }; checked = false; paint(); }
+    H.addEventListener('input', function () { st.hob = +H.value; paint(); });
+    C.addEventListener('input', function () { st.cuff = +C.value; paint(); });
+    $$('.bd-it', host).forEach(function (b) { b.addEventListener('click', function () { st.on[b.dataset.id] = !st.on[b.dataset.id]; paint(); }); });
+    $('.bd-chk', host).addEventListener('click', function () { checked = true; paint(); });
+    $('.bd-rst', host).addEventListener('click', reset);
+    reset();
+  }
+
+  S.register('pna', Pna, 'pna');
+  S.register('sorter', Sorter, 'sorter');
+  S.register('bundle', Bundle, 'bundle');
+  if (window.PulmUI) window.PulmUI.pnaSVG = pnaSVG;
 })();

@@ -26,6 +26,7 @@
     end: 'Done with lung assessment?',
     endLinks: [
       { label: 'Related: ARDS (crackles, P/F ratio, proning)', href: 'ards.html', icon: 'lungs' },
+      { label: 'Related: Pneumonia (coarse crackles, bronchial breath sounds, egophony)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax: absent sounds, hyperresonance)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
       { label: 'Related: Acute pulmonary edema (crackles to the apices, pink frothy sputum)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (hypoxemia with clear lungs, pleural rub)', href: 'pulmonary-embolus.html', icon: 'clot' },

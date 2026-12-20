@@ -294,6 +294,7 @@
   .ls-crt th, .ls-crt td { border: 0; padding: 2px 0; }
 }
 .ls-crt th, .ls-crt td { white-space: normal; }
+.ls-crt a { display: inline-block; max-width: 100%; padding: 4px 0; }   /* >= 24 px tap target */
 @media (max-width: 600px) { .ls-crt, .ls-crt tbody, .ls-crt tr { width: 100%; } .ls-crw { overflow-x: visible; } }
 
 /* ---------- options used by other pages (heart assessment): spot detail under the map */
