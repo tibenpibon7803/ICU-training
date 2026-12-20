@@ -22,6 +22,7 @@
     end: 'Done with obstructive shock?',
     next: { label: 'Distributive shock', href: 'distributive.html' },
     endLinks: [{ label: 'Related: Cardiac trauma (stab wounds, the cardiac box)', href: '../cardiovascular/cardiac-trauma.html', icon: 'heart' }, { label: 'Related: Vascular disorders (DVT, the source of most PEs)', href: '../cardiovascular/vascular-disorders.html', icon: 'vessel' }, { label: 'Go deeper: Acute pulmonary embolism lesson (Wells, D-dimer, risk classes, anticoagulation)', href: '../pulmonary/pulmonary-embolus.html', icon: 'clot' }, { label: 'Related: ARDS (high-pressure alarms, lung-protective ventilation)', href: '../pulmonary/ards.html', icon: 'lungs' },
+      { label: 'Related: Pleural space abnormalities (pneumothorax types, chest tube care, air leaks)', href: '../pulmonary/pleural-space-abnormalities.html', icon: 'lungs' },
       { label: 'Related: Lung assessment (absent breath sounds, hyperresonance)', href: '../pulmonary/lung-assessment.html', icon: 'steth' }]
   };
 

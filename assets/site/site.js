@@ -160,7 +160,9 @@
       else if (wordStart(n.title, qn)) s += 40;
       s += { topic: 6, lesson: 5, area: 3, quiz: 1, action: -12 }[e.kind];
       if (e.status === 'live') s += 8;
-      res.push({ e: e, s: s });
+      // tie-break for an exact alias hit: an alias listed earlier is more central to that entry ("chest tube": pleural space before tamponade)
+      var ai = n.aliases.indexOf(qn);
+      res.push({ e: e, s: s, ai: ai < 0 ? 999 : ai });
     });
     var fuzzy = false;
     if (!res.length) {
@@ -181,7 +183,7 @@
       });
       fuzzy = res.length > 0;
     }
-    res.sort(function (a, b) { return b.s - a.s || a.e.title.length - b.e.title.length; });
+    res.sort(function (a, b) { return b.s - a.s || (a.ai == null ? 999 : a.ai) - (b.ai == null ? 999 : b.ai) || a.e.title.length - b.e.title.length; });
     var out = res.slice(0, limit || 10).map(function (r) { return r.e; });
     out.fuzzy = fuzzy;
     return out;

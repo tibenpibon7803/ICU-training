@@ -61,6 +61,7 @@
       { label: 'Related: ARDS (when pneumonia floods both lungs)', href: 'ards.html', icon: 'lungs' },
       { label: 'Related: COPD and asthma (infection is the top trigger of a flare)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
       { label: 'Related: Mechanical ventilation complications (VAP vs VAE, cuff pressure, weaning)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
+      { label: 'Related: Pleural space abnormalities (parapneumonic effusion, empyema, chest tubes)', href: 'pleural-space-abnormalities.html#effusion', icon: 'lungs' },
       { label: 'Related: Distributive shock (septic shock: fluids, norepinephrine, hour-1)', href: '../shock/distributive.html#septic', icon: 'drop' },
       { label: 'Skill: Lung assessment (coarse crackles, bronchial breath sounds, egophony)', href: 'lung-assessment.html#together', icon: 'steth' }
     ]

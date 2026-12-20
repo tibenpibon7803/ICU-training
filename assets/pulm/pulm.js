@@ -1795,3 +1795,363 @@
   S.register('peakflow', PeakFlow, 'peakflow');
   if (window.PulmUI) window.PulmUI.airwaySVG = airwaySVG;
 })();
+
+/* ==========================================================================================================
+ * PulmUI part 7 (added for pleural space abnormalities; generic, backward-compatible). Same loading rules as above.
+ * The breath-sound buttons in `pleura` need assets/pulm/lung-sounds.js (LungSounds) + data.lsAudio; without them the
+ * sound row shows its text only (recordings only: no synthetic audio).
+ * DATA FORMAT  (? = optional)
+ *   pleura    { intro? (html), note? (html), start? (item id), labels?:{anat, xray, supine, supineOff, hint},
+ *               rows:[{key, label, icon?}] (finding rows, e.g. sounds, perc, trachea, xray, do),
+ *               items:[{id, label, sub?, sev, what (html: one line),
+ *                 pic:{air? (0–1 collapse by air), fluid? (0–1 height), kind? ('serous'|'blood'|'pus'|'chyle'), shift? (0–1
+ *                   mediastinum pushed away from the sick side), flat? (0–1 flattened diaphragm), wound? (open chest wound),
+ *                   loc? (loculated pockets, e.g. empyema)},
+ *                 tags?:[[x, y, text, anchor?]] (anatomy callouts, viewBox 320x250), xtags?:[...] (upright X-ray),
+ *                 stags?:[...] (supine X-ray), sounds?:[{clip?, label, text (html)}], rows:{<row key>: html}}] }
+ *               Key picture: front view of the chest; the sick side is the patient's RIGHT (screen left). Chips pick the
+ *               problem; "Anatomy" vs "X-ray" redraws the same chest as a schematic film (air black without lung markings,
+ *               fluid white, visceral pleural line); "Supine film" (X-ray only) shows where air and fluid go when the
+ *               patient lies flat (deep sulcus sign; diffuse haze without a meniscus). Rows: findings + the nursing action.
+ *   lights    { intro? (html), note? (html), uln (serum LDH upper limit of normal, U/L), start? (preset id),
+ *               presets:[{id, label, sub?, v:{pp, sp (pleural / serum protein g/dL), pl, sl (pleural / serum LDH U/L),
+ *                 ph?, glu? (pleural pH, glucose mg/dL), look? (text)}, cause (html), next? (html)}],
+ *               sliders? (true: pleural protein + pleural LDH sliders to play with the numbers) }
+ *               Light's criteria (any one = exudate): protein ratio > 0.5, LDH ratio > 0.6, pleural LDH > 2/3 of the ULN.
+ *               pH < 7.2 (or glucose < 60 with pus, a positive Gram stain or culture) = complicated: needs a drain.
+ *   ctube     { intro? (html), note? (html), start? (scenario id),
+ *               parts:[{id ('patient'|'tubing'|'collect'|'seal'|'suction'), label, text (html), check?:[html]}],
+ *               suction:{wet (html), dry (html), off (html)},
+ *               scenarios:[{id, label, sev, ws:'tidal'|'bubble'|'cough'|'still', ml (collection mL), color?
+ *                 ('serous'|'blood'|'pus'), tube?:'ok'|'disc'|'out', title, means (html), do:[html], game? (true: find-the-leak)}],
+ *               game?:{intro (html), clamps:[{id, label}] (3, patient → unit), leaks:[{id, label, at (0: patient side of the
+ *                 first clamp, 1: between clamps 1 and 2, 2: between clamps 2 and 3, 3: inside the unit, past every clamp (no clamp
+ *                 stops it)), why (html)}]} }
+ *               Three-chamber chest drainage unit: tap a chamber (or its button) for what it does and what to check;
+ *               wet vs dry suction control and suction on / off; scenario chips animate the water seal (tidaling, continuous
+ *               bubbling, bubbling with a cough, still), fill the collection chamber and show the meaning + actions.
+ *               The air-leak scenario adds a "find the leak" game: clamp one point at a time (briefly, per policy) and
+ *               watch whether the bubbling stops, then name the leak.
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
+  function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+  // mirror an absolute path (pairs "x y") left ↔ right across x = 160
+  function mirror(d) { return d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, function (m, x, y) { return (320 - +x) + ' ' + y; }); }
+  var FLUID = { serous: ['#ffe066', '#f2c200', 'Straw-colored fluid'], blood: ['#e03131', '#a51111', 'Blood'], pus: ['#c0c95a', '#8f9a2c', 'Pus'], chyle: ['#f8f9fa', '#adb5bd', 'Milky chyle'] };
+
+  /* ------------------------------------------------------------ pleura: what is in the pleural space? */
+  function pleuraSVG(p, mode, supine, tags) {
+    p = p || {};
+    var id = uid('ps'), k = [], xr = mode === 'xray';
+    var air = clamp(p.air || 0, 0, 1), fl = clamp(p.fluid || 0, 0, 1), sh = clamp(p.shift || 0, 0, 1), flat = clamp(p.flat || 0, 0, 1);
+    if (supine) air = 0;
+    var dx = Math.round(sh * 18), dome = flat * 20;
+    // pleural cavity (patient's right = screen left) and lungs
+    var cavR = 'M' + (150 + dx) + ' 40 C110 34 66 52 54 100 C46 140 46 190 52 214 C70 ' + (192 + dome) + ' 120 ' + (182 + dome) + ' ' + (148 + dx) + ' ' + (202 + dome / 4) + ' Z';
+    var cavL = mirror('M150 40 C110 34 66 52 54 100 C46 140 46 190 52 214 C70 192 120 182 148 202 Z');
+    var lungR = 'M146 44 C110 38 70 56 59 100 C52 140 52 186 57 208 C74 190 120 180 144 198 C147 150 148 92 146 44Z';
+    var lungL = mirror(lungR);
+    var sy = 1 - (supine ? 0.15 : 0.55) * fl, sx = 1 - 0.15 * fl, ax = 1 - 0.62 * air, ay = 1 - 0.5 * air;
+    var lungBottom = 40 + 168 * sy * (air ? (1 - 0.3 * air) : 1);
+    var level = Math.max(60, lungBottom + 4);
+    k.push('<defs><clipPath id="' + id + 'r"><path d="' + cavR + '"/></clipPath><clipPath id="' + id + 'l"><path d="' + cavL + '"/></clipPath>' +
+      '<pattern id="' + id + 'm" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L10 0" class="ps-mk"/></pattern></defs>');
+    k.push('<rect width="320" height="250" rx="12" class="ps-bg"/>');
+    // abdomen below the diaphragm + chest wall + ribs
+    k.push('<path class="ps-abd" d="M30 206 C70 186 250 186 290 206 L296 250 L24 250Z"/>');
+    k.push('<path class="ps-wall" d="M44 30 C26 80 24 160 30 236 M276 30 C294 80 296 160 290 236"/>');
+    for (var r = 0; r < 6; r++) {
+      var y = 56 + r * 28;
+      k.push('<path class="ps-rib" d="M150 ' + (y - 14) + ' C110 ' + (y - 18) + ' 60 ' + (y - 6) + ' 40 ' + (y + 16) + ' M170 ' + (y - 14) + ' C210 ' + (y - 18) + ' 260 ' + (y - 6) + ' 280 ' + (y + 16) + '"/>');
+    }
+    // sick side: cavity, then lung (scaled toward the hilum by air, pushed up by fluid), then fluid
+    k.push('<path class="ps-cav' + (air ? ' air' : '') + '" d="' + cavR + '"/>');
+    var lt = 'translate(120 40) scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ') translate(-120 -40) translate(' + (146 + dx * air) + ' 100) scale(' + ax.toFixed(3) + ' ' + ay.toFixed(3) + ') translate(-146 -100)';
+    k.push('<g clip-path="url(#' + id + 'r)"><path class="ps-lung' + (air ? ' edge' : '') + '" transform="' + lt + '" d="' + lungR + '"/>' +
+      '<path class="ps-ves" transform="' + lt + '" d="M130 104 L100 70 M130 104 L84 110 M130 104 L96 150 M112 86 L92 62 M108 128 L78 150"/>');
+    if (air && !supine) k.push('<text class="ps-air" x="' + (air > 0.6 ? 80 : 66) + '" y="' + (air > 0.6 ? 170 : 66) + '">' + (xr ? '' : 'air') + '</text>');
+    if (fl) {
+      var c = FLUID[p.kind || 'serous'];
+      if (supine) k.push('<path class="ps-haze" style="opacity:' + (0.3 + fl * 0.45).toFixed(2) + (xr ? '' : ';fill:' + c[0]) + '" d="' + cavR + '"/>');
+      else {
+        var top = level - 16;
+        k.push('<path class="ps-fl" style="' + (xr ? '' : 'fill:' + c[0] + ';stroke:' + c[1]) + '" d="M30 ' + top.toFixed(1) + ' C46 ' + (level + 4).toFixed(1) + ' 100 ' + (level + 10).toFixed(1) + ' 160 ' + (level + 12).toFixed(1) + ' L170 250 L30 250Z"/>');
+      }
+    }
+    if (p.loc) k.push('<g class="ps-loc"' + (xr ? '' : ' style="fill:' + FLUID.pus[0] + ';stroke:' + FLUID.pus[1] + '"') + '><ellipse cx="58" cy="126" rx="12" ry="30" transform="rotate(8 58 126)"/><ellipse cx="74" cy="182" rx="22" ry="13"/></g>');
+    k.push('</g>');
+    // healthy side
+    k.push('<path class="ps-cav" d="' + cavL + '"/><g clip-path="url(#' + id + 'l)"><path class="ps-lung" transform="translate(266 110) scale(' + (1 - sh * 0.1).toFixed(3) + ' 1) translate(-266 -110)" d="' + lungL + '"/>' +
+      '<path class="ps-ves" d="' + mirror('M130 104 L100 70 M130 104 L84 110 M130 104 L96 150 M112 86 L92 62 M108 128 L78 150') + '"/></g>');
+    // supine pneumothorax: deep sulcus sign
+    if (supine && p.air) k.push('<path class="ps-sulc" d="M46 186 C42 214 42 236 48 248 C56 230 66 214 82 204 C66 204 54 198 46 186Z"/>');
+    // diaphragm lines
+    k.push('<path class="ps-dia" d="M52 214 C70 ' + (192 + dome) + ' 120 ' + (182 + dome) + ' ' + (148 + dx) + ' ' + (202 + dome / 4) + ' M' + (172 + dx) + ' 204 C200 184 250 192 268 214"/>');
+    // mediastinum + heart + trachea (shifted away from the sick side)
+    k.push('<g class="ps-med" transform="translate(' + dx + ' 0)"><path class="ps-mdb" d="M148 30 L172 30 L176 120 L146 120Z"/>' +
+      '<path class="ps-heart" d="M150 128 C132 136 128 170 140 200 L214 204 C230 176 218 138 186 128Z"/>' +
+      '<path class="ps-tr" d="M155 4 L165 4 L165 78 L184 102 L178 106 L160 86 L142 106 L136 102 L155 78Z"/></g>');
+    if (p.wound) k.push('<g class="ps-wound"><ellipse cx="36" cy="150" rx="5" ry="9"/><path class="ps-wa" d="M4 140 L28 146 M22 140 l6 6 -7 4 M28 160 L4 166 M10 160 l-6 6 7 3"/></g>');
+    // callouts
+    (tags || []).forEach(function (q) { k.push('<text class="ps-t" x="' + q[0] + '" y="' + q[1] + '"' + (q[3] ? ' text-anchor="' + q[3] + '"' : '') + '>' + esc(q[2]) + '</text>'); });
+    k.push('<text class="ps-side" x="12" y="244">R</text><text class="ps-side" x="308" y="244" text-anchor="end">L</text>');
+    return k.join('');
+  }
+  function Pleura(host, data) {
+    var P = data.pleura, ti = 0, mode = 'anat', sup = false, owners = [];
+    var Lb = Object.assign({ anat: 'Anatomy', xray: 'Chest X-ray', supine: 'Supine film', supineOff: 'Upright film', hint: 'The sick side is the patient’s right (left of the screen).' }, P.labels || {});
+    var LS = window.LungSounds, canPlay = !!(LS && LS.play && data.lsAudio);
+    if (P.start && find(P.items, P.start) >= 0) ti = find(P.items, P.start);
+    host.classList.add('ps');
+    host.innerHTML = (P.intro ? '<p class="ps-intro">' + P.intro + '</p>' : '') +
+      '<div class="card ps-card"><div class="ps-set" role="group" aria-label="What is in the pleural space?">' + P.items.map(function (t, i) {
+        return '<button type="button" class="ps-b" data-i="' + i + '" style="' + sevVars(t.sev) + '"><b>' + esc(t.label) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div><p class="ps-what" aria-live="polite"></p>' +
+      '<div class="ps-grid"><figure class="ps-fig"><div class="ps-mode" role="group" aria-label="View">' +
+      '<button type="button" class="chip-b chip-sm" data-m="anat">' + icon('lungs') + esc(Lb.anat) + '</button><button type="button" class="chip-b chip-sm" data-m="xray">' + icon('xray') + esc(Lb.xray) + '</button>' +
+      '<button type="button" class="chip-b chip-sm ps-sup" aria-pressed="false" hidden>' + icon('bed') + '<span>' + esc(Lb.supine) + '</span></button></div>' +
+      '<svg class="ps-svg" viewBox="0 0 320 250" role="img"></svg><figcaption class="fine">' + esc(Lb.hint) + '</figcaption></figure>' +
+      '<div class="ps-info"><dl class="ps-rows"></dl><div class="ps-snd"></div></div></div></div>' + (P.note ? '<p class="fine">' + P.note + '</p>' : '');
+    if (canPlay) LS.base(data);
+    function stopMine() { if (LS && LS.current && LS.current() && owners.indexOf(LS.current().owner) >= 0) LS.stop(); owners = []; }
+    function draw() {
+      var t = P.items[ti], xr = mode === 'xray', s = xr && sup, svg = $('.ps-svg', host);
+      svg.setAttribute('class', 'ps-svg' + (xr ? ' ps-xr' : ''));
+      svg.innerHTML = pleuraSVG(t.pic, mode, s, xr ? (s ? t.stags || t.xtags : t.xtags) : t.tags);
+      svg.setAttribute('aria-label', (xr ? (s ? 'Schematic supine chest X-ray: ' : 'Schematic upright chest X-ray: ') : 'Front view of the chest: ') + t.label + '. ' +
+        ((xr ? (s ? t.stags || t.xtags : t.xtags) : t.tags) || []).map(function (q) { return q[2]; }).join(', '));
+      pressed($$('.ps-mode [data-m]', host), function (b) { return b.dataset.m === mode; });
+      var sb = $('.ps-sup', host); sb.hidden = !xr; sb.setAttribute('aria-pressed', sup ? 'true' : 'false'); $('span', sb).textContent = sup ? Lb.supineOff : Lb.supine;
+    }
+    function render() {
+      var t = P.items[ti];
+      pressed($$('.ps-b', host), function (b) { return +b.dataset.i === ti; });
+      $('.ps-card', host).setAttribute('style', sevVars(t.sev));
+      $('.ps-what', host).innerHTML = t.what;
+      $('.ps-rows', host).innerHTML = P.rows.map(function (r) {
+        return t.rows[r.key] ? '<div class="ps-r' + (r.key === 'do' ? ' ps-do' : '') + '"><dt>' + icon(r.icon || 'right') + esc(r.label) + '</dt><dd>' + t.rows[r.key] + '</dd></div>' : '';
+      }).join('');
+      stopMine();
+      var box = $('.ps-snd', host);
+      box.innerHTML = (t.sounds || []).map(function (s, n) {
+        return '<div class="ps-sr">' + (s.clip && canPlay ? LS.playBtnHTML(s.label, 'ps-play') : '') + '<p><b>' + esc(s.label) + ':</b> ' + s.text + '</p></div><p class="ls-cr ps-cr" data-n="' + n + '" hidden></p>';
+      }).join('');
+      (t.sounds || []).forEach(function (s, n) {
+        if (!s.clip || !canPlay) return;
+        var btn = $$('.ps-sr', box)[n].querySelector('.ps-play'), cr = $('.ps-cr[data-n="' + n + '"]', box), o = LS.makeOwner(btn, null, s.label, cr);
+        owners.push(o);
+        btn.addEventListener('click', function () { LS.play(o, s.clip); });
+        LS.fillCredit(cr, s.clip);
+      });
+      draw();
+    }
+    $$('.ps-b', host).forEach(function (b) { b.addEventListener('click', function () { ti = +b.dataset.i; render(); }); });
+    $$('.ps-mode [data-m]', host).forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.m; if (mode !== 'xray') sup = false; draw(); }); });
+    $('.ps-sup', host).addEventListener('click', function () { sup = !sup; draw(); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ lights: transudate or exudate? */
+  function Lights(host, data) {
+    var L = data.lights, pi = 0, v, P = uid('lc'), uln = L.uln || 250;
+    if (L.start && find(L.presets, L.start) >= 0) pi = find(L.presets, L.start);
+    host.classList.add('lc');
+    host.innerHTML = (L.intro ? '<p class="lc-intro">' + L.intro + '</p>' : '') +
+      '<div class="card lc-card"><div class="lc-set" role="group" aria-label="Pick a patient">' + L.presets.map(function (p, i) {
+        return '<button type="button" class="chip-b chip-sm" data-i="' + i + '" aria-pressed="false">' + esc(p.label) + (p.sub ? ' <small>' + esc(p.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="lc-grid"><div><ul class="lc-crit" aria-live="polite"></ul>' +
+      (L.sliders ? '<div class="lc-sl"><label for="' + P + 'p">Pleural protein <output class="lc-pv"></output></label><input type="range" id="' + P + 'p" min="0.5" max="6" step="0.1">' +
+        '<label for="' + P + 'l">Pleural LDH <output class="lc-lv"></output></label><input type="range" id="' + P + 'l" min="40" max="2000" step="10"></div>' : '') +
+      '</div><div class="lc-out" aria-live="polite"></div></div></div>' + (L.note ? '<p class="fine">' + L.note + '</p>' : '');
+    function bar(val, cut, max, lab, num, unitTxt) {
+      var on = val > cut, w = clamp(val / max, 0, 1) * 100, c = clamp(cut / max, 0, 1) * 100;
+      return '<li class="lc-c' + (on ? ' on' : '') + '"><div class="lc-ch"><span>' + lab + '</span><b>' + num + ' ' + (on ? '&gt;' : '≤') + ' ' + unitTxt + '</b></div>' +
+        '<div class="lc-bar" aria-hidden="true"><i style="width:' + w.toFixed(1) + '%"></i><span style="left:' + c.toFixed(1) + '%"></span></div>' +
+        '<p class="lc-yn">' + (on ? icon('check') + 'Exudate criterion met' : icon('x') + 'Not met') + '</p></li>';
+    }
+    function paint() {
+      var p = L.presets[pi], pr = v.pp / v.sp, lr = v.pl / v.sl, cut = Math.round(uln * 2 / 3), ex = pr > 0.5 || lr > 0.6 || v.pl > uln * 2 / 3;
+      pressed($$('.lc-set .chip-b', host), function (b) { return +b.dataset.i === pi; });
+      $('.lc-crit', host).innerHTML =
+        bar(pr, 0.5, 1, 'Protein: pleural ÷ serum', v.pp.toFixed(1) + ' ÷ ' + v.sp.toFixed(1) + ' = ' + f2(pr), '0.5') +
+        bar(lr, 0.6, 1.5, 'LDH: pleural ÷ serum', Math.round(v.pl) + ' ÷ ' + v.sl + ' = ' + f2(lr), '0.6') +
+        bar(v.pl, cut, Math.max(uln * 2, v.pl), 'Pleural LDH vs ⅔ of the upper normal limit', Math.round(v.pl) + ' U/L', cut + ' U/L');
+      if (L.sliders) {
+        $('#' + P + 'p').value = v.pp; $('#' + P + 'l').value = v.pl;
+        $('.lc-pv', host).textContent = v.pp.toFixed(1) + ' g/dL'; $('.lc-lv', host).textContent = Math.round(v.pl) + ' U/L';
+      }
+      var inf = v.ph != null ? '<div class="lc-ph"><span class="lc-k' + (v.ph <= 7.2 ? ' bad' : '') + '"><small>pH</small><b>' + v.ph.toFixed(2) + '</b></span>' +
+        (v.glu != null ? '<span class="lc-k' + (v.glu <= 72 ? ' bad' : '') + '"><small>Glucose</small><b>' + v.glu + '</b></span>' : '') +
+        (v.look ? '<span class="lc-k"><small>Looks</small><b>' + esc(v.look) + '</b></span>' : '') + '</div>' : '';
+      $('.lc-out', host).setAttribute('style', sevVars(ex ? 'severe' : 'info'));
+      $('.lc-out', host).innerHTML = '<p class="lc-v">' + icon(ex ? 'flame' : 'drop') + '<b>' + (ex ? 'Exudate' : 'Transudate') + '</b><small>' + (ex ? 'any one criterion: leaky, inflamed pleura' : 'none met: pressure or low protein, pleura healthy') + '</small></p>' +
+        inf + '<p class="lc-cause">' + p.cause + '</p>' + (p.next ? '<p class="lc-next">' + icon('right') + '<span>' + p.next + '</span></p>' : '');
+    }
+    function pick(i) { pi = i; v = Object.assign({}, L.presets[i].v); paint(); }
+    $$('.lc-set .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { pick(+b.dataset.i); }); });
+    if (L.sliders) {
+      $('#' + P + 'p').addEventListener('input', function (e) { v.pp = +e.target.value; paint(); });
+      $('#' + P + 'l').addEventListener('input', function (e) { v.pl = +e.target.value; paint(); });
+    }
+    pick(pi);
+  }
+
+  /* ------------------------------------------------------------ ctube: three-chamber chest drainage unit */
+  var CT_COL = { serous: '#f4a3a3', blood: '#b91c1c', pus: '#c0c95a' };
+  function ctubeSVG(st, sc, P) {
+    var k = [], wet = st.wet, on = st.suction, tube = sc.tube || 'ok', ws = sc.ws, ml = sc.ml || 0, col = CT_COL[sc.color || 'serous'];
+    k.push('<defs><clipPath id="' + P + 'w"><rect x="222" y="112" width="60" height="132" rx="6"/></clipPath><clipPath id="' + P + 's"><rect x="152" y="112" width="62" height="132" rx="6"/></clipPath></defs>');
+    k.push('<rect width="400" height="272" rx="12" class="ct-bg"/>');
+    // patient (side-lying torso, top left) + the tube in the 4th–5th ICS, midaxillary line
+    k.push('<g class="ct-pt" data-part="patient"><path class="ct-torso" d="M8 24 C40 8 96 8 118 24 L122 128 C90 140 40 140 6 128Z"/>' +
+      '<path class="ct-lungp" d="M30 34 C52 22 90 24 100 40 L104 112 C80 120 50 120 28 112Z"/>' +
+      '<path class="ct-ribs" d="M20 54 C50 46 90 46 112 54 M20 74 C50 66 90 66 112 74 M20 94 C50 86 90 86 112 94"/>' +
+      '<path class="ct-tri" d="M58 60 L104 60 L96 112 Z"/><text class="ct-tt" x="62" y="132">Patient</text></g>');
+    var tubeD = 'M88 84 C110 84 116 48 150 48 L372 48 C384 48 386 58 386 70 L386 104';
+    if (tube === 'out') {
+      k.push('<circle class="ct-site" cx="90" cy="84" r="5"/><path class="ct-tube" data-part="tubing" d="M130 100 C140 70 150 48 180 48 L372 48 C384 48 386 58 386 70 L386 104"/><text class="ct-alarm" x="126" y="118">tube out</text>');
+    } else if (tube === 'disc') {
+      k.push('<path class="ct-tube" data-part="tubing" d="M88 84 C110 84 116 48 150 48 L226 48"/><path class="ct-tube" d="M252 58 L262 48 L372 48 C384 48 386 58 386 70 L386 104"/><text class="ct-alarm" x="238" y="40" text-anchor="middle">disconnected</text>');
+    } else {
+      k.push('<path class="ct-tube" data-part="tubing" d="' + tubeD + '"/><rect class="ct-conn" x="232" y="42" width="14" height="12" rx="3"/>');
+      k.push('<path class="ct-tubein" d="M88 84 L72 84"/>');
+    }
+    if (sc.game) (st.clamps || []).forEach(function (c, i) {
+      var pos = [[124, 58], [262, 48], [386, 86]][i];
+      k.push('<g class="ct-clamp' + (c ? ' on' : '') + '"><rect x="' + (pos[0] - 8) + '" y="' + (pos[1] - 9) + '" width="16" height="18" rx="4"/><text x="' + pos[0] + '" y="' + (pos[1] + 4) + '" text-anchor="middle">' + 'ABC'[i] + '</text></g>');
+    });
+    // the unit, sitting below the chest
+    k.push('<rect class="ct-unit" x="146" y="104" width="248" height="146" rx="10"/>');
+    // suction control chamber
+    k.push('<g class="ct-ch" data-part="suction"><rect class="ct-cham" x="152" y="112" width="62" height="132" rx="6"/>');
+    if (wet) {
+      var lvl = 150;
+      k.push('<g clip-path="url(#' + P + 's)"><rect class="ct-water" x="152" y="' + lvl + '" width="62" height="132"/></g><path class="ct-mark" d="M152 ' + lvl + ' h10"/><text class="ct-tt" x="166" y="' + (lvl - 4) + '">−20 cm</text>');
+      if (on) for (var b = 0; b < 5; b++) k.push('<circle class="ct-bub slow" cx="' + (172 + (b % 3) * 10) + '" cy="236" r="3" style="animation-delay:' + (-b * 0.5) + 's"/>');
+    } else {
+      k.push('<circle class="ct-dial" cx="183" cy="150" r="17"/><path class="ct-needle" d="M183 150 L' + (on ? '171 138' : '183 134') + '"/><text class="ct-tt" x="183" y="182" text-anchor="middle">−20</text>' +
+        '<rect class="ct-float' + (on ? ' on' : '') + '" x="168" y="198" width="30" height="30" rx="5"/><text class="ct-tt" x="183" y="240" text-anchor="middle">' + (on ? 'indicator ✓' : 'no suction') + '</text>');
+    }
+    k.push('<text class="ct-cl" x="183" y="124" text-anchor="middle">Suction</text></g>');
+    // water seal chamber (2 cm water; narrow arm shows tidaling; bubbles = air leaving the chest)
+    k.push('<g class="ct-ch" data-part="seal"><rect class="ct-cham" x="222" y="112" width="60" height="132" rx="6"/>' +
+      '<g clip-path="url(#' + P + 'w)"><rect class="ct-water" x="222" y="214" width="60" height="40"/></g>' +
+      '<rect class="ct-arm" x="232" y="140" width="12" height="100" rx="5"/><g class="ct-tide' + (ws === 'tidal' || ws === 'cough' ? ' go' : '') + '"><rect class="ct-water" x="233" y="196" width="10" height="44" rx="4"/></g>' +
+      '<text class="ct-tt" x="252" y="210">2 cm</text><text class="ct-cl" x="252" y="124" text-anchor="middle">Water seal</text>');
+    if (ws === 'bubble' || ws === 'cough') for (var j = 0; j < (ws === 'bubble' ? 7 : 3); j++) k.push('<circle class="ct-bub' + (ws === 'cough' ? ' burst' : '') + '" cx="' + (256 + (j % 3) * 8) + '" cy="238" r="3.2" style="animation-delay:' + (-j * 0.28) + 's"/>');
+    k.push('</g>');
+    // collection chamber: three columns filling in order
+    k.push('<g class="ct-ch" data-part="collect"><rect class="ct-cham" x="290" y="112" width="98" height="132" rx="6"/><text class="ct-cl" x="339" y="124" text-anchor="middle">Collection</text>');
+    var caps = [200, 800, 1000], rest = ml;
+    for (var c2 = 0; c2 < 3; c2++) {
+      var x = 294 + c2 * 31, part = clamp(rest / caps[c2], 0, 1); rest = Math.max(0, rest - caps[c2]);
+      k.push('<rect class="ct-colm" x="' + x + '" y="132" width="28" height="108" rx="3"/>');
+      if (part > 0) k.push('<rect x="' + (x + 1) + '" y="' + (239 - part * 106).toFixed(1) + '" width="26" height="' + (part * 106).toFixed(1) + '" rx="2" style="fill:' + col + '"/>');
+      for (var t = 1; t < 5; t++) k.push('<path class="ct-grad" d="M' + x + ' ' + (240 - t * 21.6).toFixed(1) + ' h6"/>');
+    }
+    k.push('<text class="ct-ml" x="339" y="265" text-anchor="middle">' + ml + ' mL</text></g>');
+    k.push('<text class="ct-tt" x="6" y="158">unit below chest level</text>');
+    if (on) k.push('<path class="ct-stube" d="M150 226 H104"/><text class="ct-tt" x="100" y="230" text-anchor="end">to suction</text>');
+    return k.join('');
+  }
+  function Ctube(host, data) {
+    var C = data.ctube, si = 0, P = uid('ct'), st = { wet: true, suction: true, clamps: [false, false, false], leak: (C.game && C.game.start) || 0, found: false, part: null };
+    if (C.start && find(C.scenarios, C.start) >= 0) si = find(C.scenarios, C.start);
+    var G = C.game;
+    host.classList.add('ct');
+    host.innerHTML = (C.intro ? '<p class="ct-intro">' + C.intro + '</p>' : '') +
+      '<div class="card ct-card"><div class="ct-set" role="group" aria-label="What do you see?">' + C.scenarios.map(function (s, i) {
+        return '<button type="button" class="chip-b chip-sm" data-i="' + i + '" aria-pressed="false" style="' + sevVars(s.sev) + '"><i class="ct-dot" aria-hidden="true"></i>' + esc(s.label) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="ct-grid"><figure class="ct-fig"><svg class="ct-svg" viewBox="0 0 400 272" role="img"></svg>' +
+      '<div class="ct-parts" role="group" aria-label="Tap a part">' + C.parts.map(function (p) { return '<button type="button" class="chip-b chip-sm" data-p="' + esc(p.id) + '" aria-pressed="false">' + esc(p.label) + '</button>'; }).join('') + '</div>' +
+      '<div class="ct-tog"><button type="button" class="chip-b chip-sm ct-wet" aria-pressed="true">Wet suction</button><button type="button" class="chip-b chip-sm ct-dry" aria-pressed="false">Dry suction</button>' +
+      '<button type="button" class="chip-b chip-sm ct-on" aria-pressed="true">Suction on</button></div></figure>' +
+      '<div class="ct-side"><div class="ct-part" aria-live="polite" hidden></div><div class="ct-sc" aria-live="polite"></div><div class="ct-game" hidden></div></div></div></div>' +
+      (C.note ? '<p class="fine">' + C.note + '</p>' : '');
+    var svg = $('.ct-svg', host);
+    function sc() { return C.scenarios[si]; }
+    function draw() {
+      var s = sc();
+      svg.innerHTML = ctubeSVG(st, Object.assign({}, s, s.game && leakStops() ? { ws: 'still' } : {}), P);
+      svg.setAttribute('aria-label', 'Chest drainage unit: ' + s.label + '. ' + (s.ws === 'tidal' ? 'Water in the water seal rises and falls with breathing.' : s.ws === 'bubble' ? (s.game && leakStops() ? 'Bubbling has stopped while clamped.' : 'Continuous bubbling in the water seal.') : s.ws === 'cough' ? 'Bubbles with coughing or breathing out only.' : 'Water seal still: no tidaling.') +
+        ' Collection ' + (s.ml || 0) + ' mL. Suction control ' + (st.wet ? 'wet' : 'dry') + ', suction ' + (st.suction ? 'on' : 'off') + '.');
+      $$('.ct-ch', svg).forEach(function (g) { g.classList.toggle('sel', g.dataset.part === st.part); });
+      $$('[data-part]', svg).forEach(function (g) { g.addEventListener('click', function () { part(g.dataset.part); }); });
+    }
+    function leakStops() { if (!sc().game) return false; for (var i = 0; i < 3; i++) if (st.clamps[i] && G.leaks[st.leak].at <= i) return true; return false; }
+    function part(id) {
+      st.part = st.part === id ? null : id;
+      var p = null; C.parts.forEach(function (x) { if (x.id === st.part) p = x; });
+      pressed($$('.ct-parts .chip-b', host), function (b) { return b.dataset.p === st.part; });
+      var box = $('.ct-part', host);
+      box.hidden = !p;
+      box.innerHTML = p ? '<p class="ct-ph">' + icon('search') + '<b>' + esc(p.label) + '</b></p><p>' + p.text + '</p>' + (p.check ? '<ul class="ticks">' + p.check.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        (p.id === 'suction' && C.suction ? '<p class="ct-sx">' + (!st.suction ? C.suction.off : st.wet ? C.suction.wet : C.suction.dry) + '</p>' : '') : '';
+      draw();
+    }
+    // the wet / dry / off explanation lives in the Suction control part: a toggle opens it (or refreshes it)
+    function suctionText() { if (C.suction && C.parts.some(function (x) { return x.id === 'suction'; })) { st.part = null; part('suction'); } else draw(); }
+    // small copy of the water seal next to the result line, so the bubbling (or its stop) is seen on a phone too
+    function sealMini(bub) {
+      var b = '';
+      if (bub) for (var j = 0; j < 4; j++) b += '<circle class="ct-bub" cx="' + (12 + (j % 2) * 8) + '" cy="40" r="2.6" style="animation-delay:' + (-j * 0.28) + 's"/>';
+      return '<svg class="ct-mini" viewBox="0 0 32 48" aria-hidden="true"><rect class="ct-cham" x="2" y="2" width="28" height="44" rx="4"/><rect class="ct-water" x="3" y="30" width="26" height="15" rx="2"/>' + b + '</svg>';
+    }
+    function game() {
+      var box = $('.ct-game', host), s = sc();
+      box.hidden = !s.game || !G;
+      if (box.hidden) return;
+      var stop = leakStops();
+      box.innerHTML = '<p class="ct-gh">' + icon('search') + '<b>Find the leak</b></p><p class="ct-gi">' + G.intro + '</p>' +
+        '<div class="ct-cl3" role="group" aria-label="Clamp briefly">' + G.clamps.map(function (c, i) {
+          return '<button type="button" class="chip-b chip-sm" data-c="' + i + '" aria-pressed="' + st.clamps[i] + '">' + icon('block') + esc('ABC'[i] + ': ' + c.label) + '</button>';
+        }).join('') + '</div>' +
+        '<p class="ct-res" style="' + sevVars(stop ? 'normal' : st.clamps.some(Boolean) ? 'severe' : 'info') + '">' + sealMini(!stop) + '<span>' + (st.clamps.some(Boolean) ? (stop ? 'Bubbling <b>stops</b> with this clamp on.' : 'Still bubbling with this clamp on.') : 'No clamp on: continuous bubbling.') + '</span></p>' +
+        '<p class="eyebrow">Where is the leak?</p><div class="ct-ans" role="group" aria-label="Where is the leak?">' + G.leaks.map(function (l, i) {
+          return '<button type="button" class="chip-b chip-sm" data-a="' + i + '">' + esc(l.label) + '</button>';
+        }).join('') + '</div><div class="ct-why" aria-live="polite"></div><button type="button" class="btn btn-ghost btn-sm ct-new">' + icon('refresh') + 'New leak</button>';
+      $$('[data-c]', box).forEach(function (b) {
+        b.addEventListener('click', function () { var i = +b.dataset.c, was = st.clamps[i]; st.clamps = [false, false, false]; st.clamps[i] = !was; draw(); game(); var n = $('[data-c="' + i + '"]', host); if (n) n.focus({ preventScroll: true }); });
+      });
+      $$('[data-a]', box).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.dataset.a, ok = i === st.leak, why = $('.ct-why', box);
+          b.classList.add(ok ? 'ok' : 'no');
+          why.setAttribute('style', sevVars(ok ? 'normal' : 'severe'));
+          why.innerHTML = ok ? '<p>' + icon('check') + '<span><b>Right.</b> ' + G.leaks[i].why + '</span></p>' : '<p>' + icon('x') + '<span><b>Not this one.</b> Clamp A, then B, then C (one at a time): where the bubbling stops tells you.</span></p>';
+        });
+      });
+      $('.ct-new', box).addEventListener('click', function () { var o = st.leak; while (st.leak === o) st.leak = Math.floor(Math.random() * G.leaks.length); st.clamps = [false, false, false]; draw(); game(); $('.ct-new', host).focus({ preventScroll: true }); });
+    }
+    function render() {
+      var s = sc();
+      pressed($$('.ct-set .chip-b', host), function (b) { return +b.dataset.i === si; });
+      $('.ct-card', host).setAttribute('style', sevVars(s.sev));
+      $('.ct-sc', host).setAttribute('style', sevVars(s.sev));
+      $('.ct-sc', host).innerHTML = '<p class="ct-st">' + icon(s.sev === 'normal' ? 'check' : 'warn') + '<b>' + esc(s.title) + '</b></p><p>' + s.means + '</p>' +
+        '<p class="eyebrow">' + icon('check') + 'Do</p><ul class="ticks">' + s.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+      st.clamps = [false, false, false];
+      draw(); game();
+    }
+    $$('.ct-set .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { si = +b.dataset.i; render(); }); });
+    $$('.ct-parts .chip-b', host).forEach(function (b) { b.addEventListener('click', function () { part(b.dataset.p); }); });
+    $('.ct-wet', host).addEventListener('click', function () { st.wet = true; pressed([this], function () { return true; }); pressed([$('.ct-dry', host)], function () { return false; }); suctionText(); });
+    $('.ct-dry', host).addEventListener('click', function () { st.wet = false; pressed([this], function () { return true; }); pressed([$('.ct-wet', host)], function () { return false; }); suctionText(); });
+    $('.ct-on', host).addEventListener('click', function () { st.suction = !st.suction; this.setAttribute('aria-pressed', st.suction ? 'true' : 'false'); this.textContent = st.suction ? 'Suction on' : 'Suction off (water seal)'; suctionText(); });
+    render();
+  }
+
+  S.register('pleura', Pleura, 'pleura');
+  S.register('lights', Lights, 'lights');
+  S.register('ctube', Ctube, 'ctube');
+  if (window.PulmUI) { window.PulmUI.pleuraSVG = pleuraSVG; window.PulmUI.ctubeSVG = ctubeSVG; }
+})();

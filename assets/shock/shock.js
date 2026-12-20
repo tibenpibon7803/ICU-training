@@ -896,7 +896,7 @@
       pop.innerHTML = '<button type="button" class="pop-x" aria-label="Close ' + esc(s.title) + '">' + icon('x') + '</button>' +
         '<h4 id="' + wrap.id + '-pt"><span class="hs-n">' + n + '</span>' + icon(s.icon || 'eye') + esc(s.title) + '</h4>' +
         (now ? '<p class="pop-now" style="' + sevVars(ctx.sev) + '"><span>' + esc(ctx.label) + '</span>' + esc(now) + '</p>' : '') +
-        '<p class="pop-lf">Look for</p><ul class="pop-look">' + (s.look || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+        '<p class="pop-lf">Look for</p><ul class="pop-look">' + (s.look || []).map(function (l) { return '<li>' + esc(l).replace(/&lt;(\/?)(b|i|em|strong)&gt;/g, '<$1$2>') + '</li>'; }).join('') + '</ul>';
       pop.setAttribute('aria-labelledby', wrap.id + '-pt');
       if (s.demo === 'caprefill') pop.appendChild(capRefillDemo(ctx.vitals.cr || 1.5));
       $('.pop-x', pop).addEventListener('click', close);
