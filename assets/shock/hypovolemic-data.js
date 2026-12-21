@@ -18,7 +18,8 @@
     links: [{ label: 'Multisystem', href: '../../index.html#multisystem', icon: 'grid' }, { label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Multisystem', href: '../../index.html#multisystem' }, { label: '17. Shock states', href: 'index.html' }, { label: 'Hypovolemic' }],
     end: 'Done with hypovolemic shock?',
-    next: { label: 'Cardiogenic shock', href: 'cardiogenic.html' }
+    next: { label: 'Cardiogenic shock', href: 'cardiogenic.html' },
+    endLinks: [{ label: 'Related: DKA (volume lost through the kidneys)', href: '../endocrine/dka.html', icon: 'drop' }]
   };
 
   /* ---------- page shell (hero + sections) ---------- */

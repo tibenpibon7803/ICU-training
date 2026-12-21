@@ -31,7 +31,8 @@
       { label: 'Go deeper: Dysrhythmias (ACLS, shocks, pacing)', href: 'dysrhythmias.html', icon: 'ecg' },
       { label: 'Go deeper: Conduction defects (long QT, WPW, BBB)', href: 'conduction-defects.html', icon: 'ecg' },
       { label: 'Related: Acute coronary syndrome (STEMI, 12-lead)', href: 'acs.html#ecg', icon: 'heart' },
-      { label: 'Related: Heart assessment (heart sounds)', href: 'heart-assessment.html', icon: 'steth' }
+      { label: 'Related: Heart assessment (heart sounds)', href: 'heart-assessment.html', icon: 'steth' },
+      { label: 'Related: DKA (the potassium trap: high in the blood, low in the body)', href: '../endocrine/dka.html#potassium', icon: 'bolt' }
     ]
   };
 

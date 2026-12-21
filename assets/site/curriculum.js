@@ -159,9 +159,14 @@
           T('a', 'Adrenal insufficiency', 'standard', 'adrenal-insufficiency', ['Addison', 'adrenal crisis', 'cortisol', 'steroids']),
           T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'desmopressin', 'DDAVP']),
           T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'insulin', 'T1DM', 'T2DM']),
-          T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'anion gap', 'insulin drip']),
+          T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'diabetic ketoacidosis', 'anion gap', 'insulin drip', 'insulin infusion', 'Kussmaul', 'Kussmaul breathing', 'fruity breath', 'ketones', 'beta-hydroxybutyrate', 'BOHB', 'BHB', 'corrected sodium', 'effective osmolality', 'osmotic diuresis', 'potassium', 'hypokalemia', 'euglycemic DKA', 'eDKA', 'SGLT2 inhibitor', 'gliflozin', 'empagliflozin', 'dapagliflozin', 'cerebral edema', 'metabolic acidosis', 'hyperglycemic crisis', 'type 1 diabetes'],
+            { href: 'modules/endocrine/dka.html', status: 'live', lessons: [
+              { title: 'Diabetic ketoacidosis (DKA)', href: 'modules/endocrine/dka.html', status: 'live', aliases: ['DKA', 'ketoacidosis', 'diabetic ketoacidosis', 'anion gap', 'insulin drip', 'insulin infusion', 'Kussmaul', 'Kussmaul breathing', 'fruity breath', 'ketones', 'beta-hydroxybutyrate', 'BOHB', 'BHB', 'corrected sodium', 'effective osmolality', 'osmotic diuresis', 'potassium', 'hypokalemia', 'euglycemic DKA', 'eDKA', 'SGLT2 inhibitor', 'gliflozin', 'empagliflozin', 'dapagliflozin', 'cerebral edema', 'metabolic acidosis', 'hyperglycemic crisis', 'type 1 diabetes'] },
+              { title: 'Diabetic ketoacidosis: 3D journey', href: 'modules/endocrine/journey-dka.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'DKA', 'ketoacidosis', 'ketones', 'potassium shift', 'inside DKA'] }
+            ] }),
           T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'stress hyperglycemia', 'glycemic control']),
-          T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'hyperosmolar']),
+          T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'HONK', 'HHNS', 'hyperosmolar', 'hyperosmolar coma', 'effective osmolality', 'osmolality', 'DKA vs HHS', 'hyperglycemic crisis', 'cerebral edema', 'severe dehydration', 'type 2 diabetes', 'glucose over 600'],
+            live('modules/endocrine/hhs.html')),
           T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'hyponatremia', 'ADH', 'fluid restriction']),
           T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'myxedema coma', 'hyperthyroid', 'hypothyroid'])
         ] },
