@@ -43,7 +43,8 @@
       { label: 'Related: Pleural space abnormalities (pneumothorax, hemothorax, chest tubes)', href: 'pleural-space-abnormalities.html', icon: 'lungs' },
       { label: 'Related: Cardiac trauma (blunt cardiac injury, tamponade, aortic tear)', href: '../cardiovascular/cardiac-trauma.html', icon: 'heart' },
       { label: 'Related: Obstructive shock (tension pneumothorax, needle sites)', href: '../shock/obstructive.html#ptx', icon: 'block' },
-      { label: 'Related: Acute respiratory failure (high-flow, BiPAP, intubation)', href: 'acute-respiratory-failure.html', icon: 'lungs' }
+      { label: 'Related: Acute respiratory failure (high-flow, BiPAP, intubation)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
+      { label: 'Related: Thoracic surgery (lobectomy, pneumonectomy, bronchopleural fistula)', href: 'thoracic-surgery.html', icon: 'lungs' }
     ]
   };
 

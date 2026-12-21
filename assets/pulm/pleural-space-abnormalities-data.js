@@ -46,7 +46,8 @@
       { label: 'Related: Acute pulmonary edema (crackles, Starling forces)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Skill: Lung assessment (diminished sounds, dullness, hyperresonance)', href: 'lung-assessment.html#together', icon: 'steth' },
       { label: 'Related: Pulmonary hemorrhage (massive hemoptysis, bleeding side down)', href: 'pulmonary-hemorrhage.html', icon: 'lungs' },
-      { label: 'Related: Thoracic and airway trauma (rib fractures, flail chest, torn airway)', href: 'thoracic-airway-trauma.html', icon: 'lungs' }
+      { label: 'Related: Thoracic and airway trauma (rib fractures, flail chest, torn airway)', href: 'thoracic-airway-trauma.html', icon: 'lungs' },
+      { label: 'Related: Thoracic surgery (lobectomy vs pneumonectomy, bronchopleural fistula)', href: 'thoracic-surgery.html', icon: 'lungs' }
     ]
   };
 
