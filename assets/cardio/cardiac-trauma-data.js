@@ -27,7 +27,8 @@
       { label: 'Related: Cardiac tamponade (Beck triad, pericardiocentesis)', href: 'cardiac-tamponade.html', icon: 'heart' },
       { label: 'Related: Aortic dissection and rupture (anti-impulse, TEVAR)', href: 'aortic.html', icon: 'vessel' },
       { label: 'Related: Obstructive shock (tamponade, tension pneumothorax)', href: '../shock/obstructive.html#tamponade', icon: 'block' },
-      { label: 'Related: Dysrhythmias (VF, ACLS)', href: 'dysrhythmias.html', icon: 'ecg' }
+      { label: 'Related: Dysrhythmias (VF, ACLS)', href: 'dysrhythmias.html', icon: 'ecg' },
+      { label: 'Related: Thoracic and airway trauma (rib fractures, flail chest, lung contusion)', href: '../pulmonary/thoracic-airway-trauma.html', icon: 'lungs' }
     ]
   };
 

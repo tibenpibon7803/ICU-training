@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://icutraining.org/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://icutraining.org/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://icutraining.org/testbank/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://icutraining.org/legal.html</loc><lastmod>2026-12-19</lastmod></url>
@@ -39,6 +39,8 @@
   <url><loc>https://icutraining.org/modules/pulmonary/pulmonary-embolus.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/pulmonary-hemorrhage.html</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://icutraining.org/modules/pulmonary/pulmonary-hypertension.html</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/status-asthmaticus.html</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://icutraining.org/modules/pulmonary/thoracic-airway-trauma.html</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/cardiogenic.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/distributive.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://icutraining.org/modules/shock/hypovolemic.html</loc><lastmod>2026-12-18</lastmod></url>

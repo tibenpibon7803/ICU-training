@@ -40,6 +40,8 @@
  *   --- added for acute respiratory infection (generic): pna (setting → bugs + empiric drugs + tappable lobe X-ray), sorter
  *       (sort-into-bins game, e.g. isolation precautions), bundle (VAP-prevention lab: head-of-bed angle, cuff pressure,
  *       bundle picker), classify picture type vis:{type:'pna'}: formats in the "part 5" block at the END of this file.
+ *   --- added for status asthmaticus (generic): tiring (the tiring asthma patient: stage slider, PaCO₂ crossover chart,
+ *       signs, ABG, recording), ladder (escalation ladder), asthvent (asthma ventilator lab; needs vent.js): "part 8" block.
  */
 (function () {
   'use strict';
@@ -2154,4 +2156,246 @@
   S.register('lights', Lights, 'lights');
   S.register('ctube', Ctube, 'ctube');
   if (window.PulmUI) { window.PulmUI.pleuraSVG = pleuraSVG; window.PulmUI.ctubeSVG = ctubeSVG; }
+})();
+
+/* ==========================================================================================================
+ * PulmUI part 8 (added for status asthmaticus; generic, backward-compatible). Same loading rules as above.
+ * The breath-sound button in `tiring` needs assets/pulm/lung-sounds.js (LungSounds) + data.lsAudio (recordings only; a
+ * stage without a clip shows its text only). `asthvent` needs assets/pulm/vent.js (PulmVent.model / PulmVent.fig) + vent.css.
+ * DATA FORMAT  (? = optional)
+ *   tiring    { intro? (html), note? (html), start? (stage index), labels?:{abg, sound, do, slider},
+ *               rows:[{key, label, icon?}] (sign tiles, e.g. rr, speech, muscles, wheeze, pulsus, mental),
+ *               stages:[{id, label, sub?, sev, when? (text), text (html: one or two lines), wheeze (0–1 loudness for the chart),
+ *                 abg:{ph, paco2, hco3, pao2}, cells:{<row key>: [value text, sev]}, do?:[html],
+ *                 sound?:{clip?, label, text (html)}}],
+ *               chart?:{title?, cross? (stage index where the PaCO₂ crosses back into "normal" on the way up), crossLabel?} }
+ *               Key picture "the tiring asthma patient": a stage slider + chips; a chart of PaCO₂ (normal band 35–45) and
+ *               wheeze loudness by stage with the danger crossover marked; sign tiles; the ABG; what to do; the recording.
+ *   ladder    { intro? (html), note? (html), start? (rung id | '' = all closed), tiers:[{id, label, sev}],
+ *               rungs:[{id, tier, label, sub?, icon?, dose (html), why (html), watch?:[html], tag? (text)}],
+ *               avoid?:{label, items:[html]} }
+ *               Escalation ladder: rungs grouped by tier (e.g. first hour → not improving → refractory → airway); tap a
+ *               rung to open its dose, why and watch list (one open at a time). An "avoid" card closes the ladder.
+ *   asthvent  { intro? (html), note? (html), pbw (kg), lung:{R, C, tau (s), peep, limit}, gas:{vco2 (mL/min), vd (mL), hco3,
+ *                 vdAuto? (extra dead space mL per cmH₂O of auto-PEEP, default 10)}, bp:{sbp, dbp, k (mmHg per cmH₂O of
+ *                 auto-PEEP above 2)}, start (preset id), presets:[{id, label, sub?, sev, set:{rr, mlkg, flow}, text (html)}],
+ *               targets?:{plat (≤), autop (≤), ph (≥)}, disc?:{label, text (html)} }
+ *               Asthma ventilator lab: RR, VT (mL/kg PBW) and inspiratory-flow sliders → inspiratory and expiratory time,
+ *               I:E, minute ventilation, trapped air (auto-PEEP), plateau, teaching-model PaCO₂ / pH (permissive
+ *               hypercapnia) and BP; pressure and flow waveforms (PulmVent.fig); expiratory hold; a "Disconnect" button
+ *               for post-intubation hypotension. Auto-PEEP is shown only during an expiratory hold ("--" otherwise); BP is
+ *               floored at 40/20 and below a model systolic of 50 the BP tile reads "No pulse? PEA risk: disconnect now".
+ * ========================================================================================================== */
+(function () {
+  'use strict';
+  var S = window.ShockUI;
+  if (!S || !S.register) return;
+  var U = S.util, $ = U.$, $$ = U.$$, esc = U.esc, clamp = U.clamp, sevVars = U.sevVars, uid = U.uid;
+  var icon = S.icon;
+  function pressed(nodes, on) { nodes.forEach(function (b) { b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'); }); }
+  function abgCells(g) {
+    function cell(l, v, u, bad) { return '<div class="aw-g' + (bad ? ' bad' : '') + '"><small>' + l + '</small><b>' + v + '</b>' + (u ? '<small>' + u + '</small>' : '') + '</div>'; }
+    return '<div class="aw-abg">' + cell('pH', g.ph.toFixed(2), '', g.ph < 7.35 || g.ph > 7.45) + cell('PaCO₂', g.paco2, 'mmHg', g.paco2 > 45 || g.paco2 < 35) +
+      cell('HCO₃⁻', g.hco3, 'mEq/L', g.hco3 > 26 || g.hco3 < 22) + cell('PaO₂', g.pao2, 'mmHg', g.pao2 < 80) + '</div>';
+  }
+
+  /* ------------------------------------------------------------ tiring: the tiring asthma patient */
+  function tiringChart(T, si) {
+    var st = T.stages, n = st.length, W = 340, H = 180, x0 = 58, x1 = W - 14, yT = 14, yB = 112, lo = 20, hi = 75;
+    var X = function (i) { return x0 + (x1 - x0) * (n > 1 ? i / (n - 1) : 0.5); };
+    var Y = function (v) { return yB - (clamp(v, lo, hi) - lo) / (hi - lo) * (yB - yT); };
+    var C = T.chart || {}, s = '';
+    s += '<rect class="ti-band" x="' + x0 + '" y="' + Y(45).toFixed(1) + '" width="' + (x1 - x0) + '" height="' + (Y(35) - Y(45)).toFixed(1) + '"/>';
+    s += '<text class="ti-bt" x="' + (x0 + 4) + '" y="' + (Y(45) - 3).toFixed(1) + '">normal 35–45</text>';   // just above the band, clear of the 40 gridline
+    [20, 40, 60].forEach(function (v) { s += '<text class="ti-ax" x="' + (x0 - 6) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end">' + v + '</text><path class="ti-g" d="M' + x0 + ' ' + Y(v).toFixed(1) + 'H' + x1 + '"/>'; });
+    s += '<text class="ti-yl" x="4" y="' + (yT + 4) + '">PaCO₂</text><text class="ti-ax" x="4" y="' + (yT + 14) + '">mmHg</text>';
+    // wheeze loudness bars along the bottom
+    st.forEach(function (g, i) {
+      var h = clamp(g.wheeze || 0, 0, 1) * 30, x = X(i);
+      s += '<rect class="ti-wz' + (i === si ? ' on' : '') + '" x="' + (x - 9).toFixed(1) + '" y="' + (yB + 40 - h).toFixed(1) + '" width="18" height="' + Math.max(1.5, h).toFixed(1) + '" rx="3"/>';
+      if ((g.wheeze || 0) < 0.05) s += '<text class="ti-sil" x="' + x.toFixed(1) + '" y="' + (yB + 36) + '" text-anchor="middle">silent</text>';
+    });
+    s += '<text class="ti-yl" x="4" y="' + (yB + 30) + '">Wheeze</text><text class="ti-ax" x="4" y="' + (yB + 40) + '">loudness</text>';
+    // PaCO₂ line
+    s += '<path class="ti-ln" d="' + st.map(function (g, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(g.abg.paco2).toFixed(1); }).join('') + '"/>';
+    if (C.cross != null && st[C.cross]) {
+      var cx = X(C.cross), cy = Y(st[C.cross].abg.paco2);
+      s += '<circle class="ti-cx" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="10"/><text class="ti-cxt" x="' + (cx + 8).toFixed(1) + '" y="' + (cy + 24).toFixed(1) + '">' + esc(C.crossLabel || 'Danger crossover') + '</text>';
+    }
+    st.forEach(function (g, i) {
+      s += '<circle class="ti-pt' + (i === si ? ' on' : '') + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(g.abg.paco2).toFixed(1) + '" r="' + (i === si ? 6.5 : 4.5) + '" style="' + sevVars(g.sev) + '"/>';
+    });
+    s += '<path class="ti-cur" d="M' + X(si).toFixed(1) + ' ' + (yT - 4) + 'V' + (yB + 44) + '"/>';
+    s += '<text class="ti-val" x="' + clamp(X(si), x0 + 20, x1 - 20).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(st[si].label) + ': PaCO₂ ' + st[si].abg.paco2 + '</text>';
+    return '<svg class="ti-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc((C.title || 'PaCO₂ and wheeze loudness through an asthma attack') + '. ' + st.map(function (g) { return g.label + ': PaCO₂ ' + g.abg.paco2 + ', wheeze ' + (g.wheeze >= 0.7 ? 'loud' : g.wheeze >= 0.3 ? 'quieter' : g.wheeze > 0.05 ? 'faint' : 'silent'); }).join('; ')) + '">' + s + '</svg>';
+  }
+  function Tiring(host, data) {
+    var T = data.tiring, si = T.start || 0, sid = uid('ti'), owner = null;
+    var Lb = Object.assign({ abg: 'ABG', sound: 'Listen', do: 'Do now', slider: 'Stage of the attack' }, T.labels || {});
+    var LS = window.LungSounds, canPlay = !!(LS && LS.play && data.lsAudio);
+    if (canPlay && LS.base) LS.base(data);
+    host.classList.add('ti');
+    host.innerHTML = (T.intro ? '<p class="ti-intro">' + T.intro + '</p>' : '') +
+      '<div class="card ti-card"><div class="seg seg-sm ti-set" role="group" aria-label="' + esc(Lb.slider) + '">' + T.stages.map(function (g, i) {
+        return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(g.sev) + '"><b>' + esc(g.label) + '</b>' + (g.sub ? '<small>' + esc(g.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<label class="sr-only" for="' + sid + '">' + esc(Lb.slider) + '</label><input type="range" class="ti-r" id="' + sid + '" min="0" max="' + (T.stages.length - 1) + '" step="1" value="' + si + '">' +
+      '<div class="ti-grid"><div class="ti-left"><figure class="ti-fig"></figure><p class="ti-tx" aria-live="polite"></p></div>' +
+      '<div class="ti-right"><div class="ti-cells" role="list"></div>' +
+      '<div class="ti-blk"><p class="eyebrow">' + icon('flask') + esc(Lb.abg) + '</p><div class="ti-gas"></div></div>' +
+      '<div class="ti-blk ti-snd"><p class="eyebrow">' + icon('steth') + esc(Lb.sound) + '</p><div class="ti-sr"></div><p class="ls-cr ti-cr" hidden></p></div>' +
+      '<div class="ti-blk ti-do"></div></div></div></div>' + (T.note ? '<p class="fine">' + T.note + '</p>' : '');
+    function sound() {
+      var g = T.stages[si], s = g.sound || {}, box = $('.ti-sr', host), cr = $('.ti-cr', host);
+      if (owner && LS && LS.stop && LS.current && LS.current() && LS.current().owner === owner) LS.stop();
+      owner = null;
+      box.innerHTML = (s.clip && canPlay ? LS.playBtnHTML(s.label, 'ti-play') : '') + '<p class="ti-st"><b>' + esc(s.label || '') + ':</b> ' + (s.text || '') + '</p>';
+      cr.hidden = true; cr.innerHTML = '';
+      if (s.clip && canPlay) {
+        var btn = $('.ti-play', box);
+        owner = LS.makeOwner(btn, null, s.label, cr);
+        btn.addEventListener('click', function () { LS.play(owner, s.clip); });
+        LS.fillCredit(cr, s.clip);
+      }
+    }
+    function render() {
+      var g = T.stages[si];
+      pressed($$('.ti-set .seg-b', host), function (b) { return +b.dataset.i === si; });
+      $('.ti-r', host).value = si;
+      $('.ti-r', host).setAttribute('aria-valuetext', g.label);
+      $('.ti-card', host).setAttribute('style', sevVars(g.sev));
+      $('.ti-fig', host).innerHTML = tiringChart(T, si);
+      $('.ti-tx', host).innerHTML = (g.when ? '<b>' + esc(g.when) + '.</b> ' : '') + g.text;
+      $('.ti-cells', host).innerHTML = T.rows.map(function (r) {
+        var c = (g.cells || {})[r.key] || ['–', 'info'];
+        return '<div class="ti-c" role="listitem" style="' + sevVars(c[1] || 'info') + '">' + (r.icon ? icon(r.icon) : '') + '<span><small>' + esc(r.label) + '</small><b>' + c[0] + '</b></span></div>';
+      }).join('');
+      $('.ti-gas', host).innerHTML = abgCells(g.abg);
+      $('.ti-do', host).setAttribute('style', sevVars(g.sev));
+      $('.ti-do', host).innerHTML = g.do ? '<p class="eyebrow">' + icon('check') + esc(Lb.do) + '</p><ul>' + g.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '';
+      sound();
+    }
+    $$('.ti-set .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { si = +b.dataset.i; render(); }); });
+    $('.ti-r', host).addEventListener('input', function (e) { si = +e.target.value; render(); });
+    render();
+  }
+
+  /* ------------------------------------------------------------ ladder: escalation ladder */
+  function Ladder(host, data) {
+    var L = data.ladder, open = L.start != null ? L.start : (L.rungs[0] && L.rungs[0].id), P = uid('ld');
+    host.classList.add('ld');
+    var tiers = L.tiers.map(function (t) { return { t: t, rungs: L.rungs.filter(function (r) { return r.tier === t.id; }) }; });
+    var n = 0;
+    host.innerHTML = (L.intro ? '<p class="ld-intro">' + L.intro + '</p>' : '') + '<div class="ld-wrap">' + tiers.map(function (g) {
+      return '<div class="ld-tier" style="' + sevVars(g.t.sev) + '"><p class="ld-th"><span>' + esc(g.t.label) + '</span></p><ol class="ld-list" start="' + (n + 1) + '">' + g.rungs.map(function (r) {
+        n += 1;
+        return '<li class="ld-r" data-id="' + esc(r.id) + '"><button type="button" class="ld-b" aria-expanded="false" aria-controls="' + P + r.id + '"><span class="ld-n">' + n + '</span>' + icon(r.icon || 'syringe') +
+          '<span class="ld-l"><b>' + esc(r.label) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span>' + (r.tag ? '<span class="ld-tag">' + esc(r.tag) + '</span>' : '') + '<span class="ld-ch" aria-hidden="true">' + icon('right') + '</span></button>' +
+          '<div class="ld-p" id="' + P + r.id + '" hidden><p class="ld-dose"><b>Dose:</b> ' + r.dose + '</p><p class="ld-why"><b>Why:</b> ' + r.why + '</p>' +
+          (r.watch && r.watch.length ? '<p class="ld-wl">' + icon('eye') + '<b>Watch</b></p><ul class="ld-w">' + r.watch.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div></li>';
+      }).join('') + '</ol></div>';
+    }).join('') + '</div>' +
+      (L.avoid ? '<div class="card ld-avoid"><p class="eyebrow">' + icon('x') + esc(L.avoid.label) + '</p><ul>' + L.avoid.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '') +
+      (L.note ? '<p class="fine">' + L.note + '</p>' : '');
+    function render() {
+      $$('.ld-r', host).forEach(function (li) {
+        var on = li.dataset.id === open;
+        li.classList.toggle('open', on);
+        $('.ld-b', li).setAttribute('aria-expanded', String(on));
+        $('.ld-p', li).hidden = !on;
+      });
+    }
+    $$('.ld-b', host).forEach(function (b) {
+      b.addEventListener('click', function () { var id = b.parentNode.dataset.id; open = open === id ? '' : id; render(); });
+    });
+    render();
+  }
+
+  /* ------------------------------------------------------------ asthvent: ventilating the asthma patient */
+  function AsthVent(host, data) {
+    var A = data.asthvent, PV = window.PulmVent, P = uid('av8'), pre = A.start || A.presets[0].id, st = {}, hold = false, disc = false;
+    var TG = Object.assign({ plat: 30, autop: 10, ph: 7.2 }, A.targets || {});
+    if (!PV || !PV.model) { host.innerHTML = '<p class="fine">Ventilator lab needs assets/pulm/vent.js.</p>'; return; }
+    host.classList.add('avl');
+    function slider(k, label, min, max, step, unit) {
+      return '<div class="avl-s"><div class="avl-sh"><label for="' + P + k + '"><b>' + label + '</b></label><output class="avl-o" data-k="' + k + '" for="' + P + k + '"></output></div>' +
+        '<input type="range" id="' + P + k + '" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '"><div class="avl-e" aria-hidden="true"><span>' + min + '</span><span>' + max + ' ' + unit + '</span></div></div>';
+    }
+    host.innerHTML = (A.intro ? '<p class="avl-intro">' + A.intro + '</p>' : '') +
+      '<div class="seg seg-sm avl-pre" role="group" aria-label="Settings">' + A.presets.map(function (p) {
+        return '<button type="button" class="seg-b" data-id="' + esc(p.id) + '" style="' + sevVars(p.sev) + '"><b>' + esc(p.label) + '</b>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card avl-card"><div class="avl-grid"><div class="avl-ctl">' +
+      slider('rr', 'Rate (RR)', 6, 30, 1, '/min') + slider('mlkg', 'Tidal volume', 5, 10, 0.5, 'mL/kg') + slider('flow', 'Inspiratory flow', 40, 100, 5, 'L/min') +
+      '<div class="avl-tm" aria-live="polite"></div></div>' +
+      '<div class="avl-out"><div class="avl-fig"></div><div class="avl-btns"><button type="button" class="chip-b avl-eh" aria-pressed="false">' + icon('clock') + 'Expiratory hold</button>' +
+      '<button type="button" class="chip-b avl-dc" aria-pressed="false">' + icon('vent') + esc(A.disc ? A.disc.label : 'Disconnect') + '</button></div></div></div>' +
+      '<div class="avl-nums" aria-live="polite"></div><div class="avl-tx"></div></div>' + (A.note ? '<p class="fine">' + A.note + '</p>' : '');
+    function setPre(id) {
+      pre = id; var p = A.presets.filter(function (x) { return x.id === id; })[0];
+      st = Object.assign({}, p.set); disc = false;
+      ['rr', 'mlkg', 'flow'].forEach(function (k) { $('input[data-k="' + k + '"]', host).value = st[k]; });
+    }
+    function calc() {
+      var vt = Math.round(st.mlkg * A.pbw / 10) * 10, L = A.lung, G = A.gas;
+      var prm = { vt: vt, rr: st.rr, flow: st.flow, peep: L.peep, R: L.R, C: L.C, tau: L.tau, limit: L.limit, disc: disc };
+      var m = PV.model(Object.assign({}, prm, { disc: false }));
+      var ti = vt / 1000 / (st.flow / 60), T = 60 / st.rr, te = Math.max(0.2, T - ti);
+      var autop = Math.max(0, m.autop), vd = G.vd + (G.vdAuto == null ? 10 : G.vdAuto) * autop;
+      var va = st.rr * Math.max(40, vt - vd) / 1000, paco2 = Math.round(clamp(0.863 * G.vco2 / va, 20, 130));
+      var ph = 6.1 + Math.log(G.hco3 / (0.03 * paco2)) / Math.LN10;
+      var drop = Math.max(0, autop - 2) * A.bp.k, rawS = A.bp.sbp - drop;
+      var sbp = Math.max(40, Math.round(rawS)), dbp = Math.max(20, Math.round(A.bp.dbp - drop * 0.6)), pea = rawS < 50;   // floored: below ~50 systolic the tile shows a PEA warning, not a number
+      if (disc) { sbp = A.bp.sbp; dbp = A.bp.dbp; pea = false; }
+      return { prm: prm, m: m, vt: vt, ti: ti, te: te, ie: te / ti, ve: vt * st.rr / 1000, autop: autop, plat: m.plat, peak: m.peak, paco2: paco2, ph: ph, sbp: sbp, dbp: dbp, pea: pea, tpeep: L.peep + autop };
+    }
+    function nb(l, v, sev, sub) { return '<div style="' + sevVars(sev) + '"><span>' + l + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+    function render() {
+      var r = calc(), p = A.presets.filter(function (x) { return x.id === pre; })[0];
+      var match = p && p.set.rr === st.rr && p.set.mlkg === st.mlkg && p.set.flow === st.flow;
+      pressed($$('.avl-pre .seg-b', host), function (b) { return match && b.dataset.id === pre; });
+      $('.avl-o[data-k="rr"]', host).textContent = st.rr + ' /min';
+      $('.avl-o[data-k="mlkg"]', host).textContent = st.mlkg + ' mL/kg = ' + r.vt + ' mL';
+      $('.avl-o[data-k="flow"]', host).textContent = st.flow + ' L/min';
+      $('.avl-tm', host).innerHTML = '<div class="avl-bar" aria-hidden="true"><i class="avl-i" style="flex:' + r.ti.toFixed(2) + '"></i><i class="avl-x" style="flex:' + r.te.toFixed(2) + '"></i></div>' +
+        '<p><span><b>In</b> ' + r.ti.toFixed(1) + ' s</span><span><b>Out</b> ' + r.te.toFixed(1) + ' s</span><span><b>I:E</b> 1:' + r.ie.toFixed(1) + '</span><span><b>VE</b> ' + r.ve.toFixed(1) + ' L/min</span></p>';
+      $('.avl-fig', host).innerHTML = PV.fig(r.prm, { vol: false, hold: hold && !disc ? 'exp' : '', label: disc ? 'Disconnected: no pressure, the trapped air flows out' : 'Pressure and flow waveforms. ' + (hold ? 'Expiratory hold: auto-PEEP ' + Math.round(r.autop) + ' cmH2O. ' : '') + 'Expiratory flow ' + (r.autop >= 3 ? 'does not return to zero' : 'returns to zero') + '.' });
+      $('.avl-eh', host).setAttribute('aria-pressed', String(hold));
+      $('.avl-dc', host).setAttribute('aria-pressed', String(disc));
+      var ap = Math.round(r.autop), phs = r.ph < 7.1 ? 'critical' : r.ph < TG.ph ? 'severe' : r.ph < 7.35 ? 'moderate' : 'normal';
+      $('.avl-nums', host).innerHTML =
+        (disc ? nb('Auto-PEEP', 0, 'normal', 'total 0 (set ' + A.lung.peep + ')')
+          : hold ? nb('Auto-PEEP', ap, ap > TG.autop ? 'critical' : ap >= 5 ? 'severe' : 'normal', 'total ' + Math.round(r.tpeep) + ' (set ' + A.lung.peep + ')')
+          : nb('Auto-PEEP', '--', 'info', 'tap Expiratory hold')) +
+        nb('Plateau', disc ? '--' : r.plat, r.plat >= TG.plat ? 'critical' : r.plat >= TG.plat - 4 ? 'moderate' : 'normal', '&lt; ' + TG.plat) +
+        nb('Peak', disc ? '--' : r.peak, 'info', 'high is expected') +
+        (r.pea ? nb('BP', 'No pulse?', 'critical', 'PEA risk: disconnect now') : nb('BP', r.sbp + '/' + r.dbp, r.sbp < 90 ? 'critical' : r.sbp < 105 ? 'moderate' : 'normal', 'mmHg')) +
+        nb('PaCO₂ · pH', disc ? '--' : r.paco2 + ' · ' + r.ph.toFixed(2), disc ? 'info' : phs, disc ? 'off the vent' : 'after ~30 min');
+      var tx = $('.avl-tx', host), msg, sev;
+      if (disc) { msg = A.disc ? A.disc.text : ''; sev = 'normal'; }
+      else if (match) { msg = (r.pea ? '<b>No pulse? PEA risk: disconnect now.</b> ' : '') + p.text; sev = r.pea ? 'critical' : p.sev; }
+      else {
+        var w = [];
+        if (r.pea) w.push('<b>No pulse? PEA risk: disconnect now.</b> So much trapped air' + (hold ? ' (auto-PEEP ' + ap + ')' : '') + ' that blood cannot return to the heart; then a slower rate, smaller VT or faster flow.');
+        else if (ap > TG.autop || r.sbp < 90) w.push('<b>Too much trapped air</b> (' + (hold ? 'auto-PEEP ' + ap + ', ' : '') + 'BP ' + r.sbp + '): slower rate, smaller VT or faster flow.');
+        if (r.plat >= TG.plat) w.push('<b>Plateau ' + r.plat + '</b>: over-inflated; risk of pneumothorax.');
+        if (r.ph < 7.1) w.push('<b>pH ' + r.ph.toFixed(2) + '</b>: below what most teams accept; call the provider (a little more rate, if the auto-PEEP allows).');
+        else if (r.ph < TG.ph) w.push('pH ' + r.ph.toFixed(2) + ': a bit below the usual floor (≈ 7.15–7.20).');
+        if (!w.length) w.push('<b>Safe zone:</b> long exhale, little trapped air, plateau under ' + TG.plat + '. The high PaCO₂ is <b>accepted</b> (permissive hypercapnia).');
+        msg = w.join(' '); sev = r.pea ? 'critical' : w.length && !/Safe zone/.test(msg) ? 'severe' : 'normal';
+      }
+      tx.setAttribute('style', sevVars(sev));
+      tx.innerHTML = '<p>' + msg + '</p>' + (!hold && !disc ? '<p class="avl-hint">Tap <b>Expiratory hold</b> to measure the trapped air.</p>' : '');
+    }
+    $$('.avl-pre .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { setPre(b.dataset.id); render(); }); });
+    $$('.avl-ctl input', host).forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; disc = false; render(); }); });
+    $('.avl-eh', host).addEventListener('click', function () { hold = !hold; disc = false; render(); });
+    $('.avl-dc', host).addEventListener('click', function () { disc = !disc; hold = false; render(); });
+    setPre(pre); render();
+    host.avlTest = { state: function () { return calc(); } };
+  }
+
+  S.register('tiring', Tiring, 'tiring');
+  S.register('ladder', Ladder, 'ladder');
+  S.register('asthvent', AsthVent, 'asthvent');
 })();

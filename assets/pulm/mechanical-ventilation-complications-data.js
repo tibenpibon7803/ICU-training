@@ -50,6 +50,7 @@
       { label: 'Related: ARDS (plateau ≤ 30, driving pressure, PEEP tables, proning)', href: 'ards.html#vent', icon: 'lungs' },
       { label: 'Related: Pneumonia (VAP bundle lab: head of bed, cuff pressure)', href: 'acute-respiratory-infection.html#prevent', icon: 'lungs' },
       { label: 'Related: COPD and asthma (trapped air, auto-PEEP)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
+      { label: 'Related: Status asthmaticus (asthma vent settings, auto-PEEP after intubation)', href: 'status-asthmaticus.html#vent', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax, needle sites, chest tubes)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
       { label: 'Related: Pleural space abnormalities (pneumothorax on the vent, chest tube center, air leaks)', href: 'pleural-space-abnormalities.html', icon: 'lungs' },
       { label: 'Skill: EKG for nurses (QT watch with haloperidol and quetiapine)', href: '../cardiovascular/ekg.html', icon: 'ecg' }]

@@ -42,6 +42,7 @@
       { label: 'Related: Acute pulmonary edema (CPAP / BiPAP + nitro)', href: 'acute-pulmonary-edema.html', icon: 'lungs' },
       { label: 'Related: Acute pulmonary embolism (hypoxemia with clear lungs)', href: 'pulmonary-embolus.html', icon: 'clot' },
       { label: 'Related: COPD and asthma (flare care, inhalers, the tiring asthma patient)', href: 'chronic-respiratory-conditions.html', icon: 'lungs' },
+      { label: 'Related: Status asthmaticus (intubating and ventilating severe asthma)', href: 'status-asthmaticus.html', icon: 'lungs' },
       { label: 'Related: Mechanical ventilation complications (vent waveforms, DOPES, SAT + SBT)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
       { label: 'Skill: Lung assessment (wheeze, crackles, silent chest)', href: 'lung-assessment.html', icon: 'steth' }]
   };

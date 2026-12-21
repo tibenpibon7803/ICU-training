@@ -40,6 +40,7 @@
     next: { pre: 'Next', label: 'Respiratory list', href: '../../index.html#respiratory' },
     endLinks: [
       { label: 'Related: Acute respiratory failure (ABG lab, oxygen ladder, BiPAP lab, CO₂ narcosis)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
+      { label: 'Related: Status asthmaticus (the tiring patient, ICU ladder, ventilating asthma)', href: 'status-asthmaticus.html', icon: 'lungs' },
       { label: 'Related: Pneumonia (the infection behind many flares)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Mechanical ventilation complications (auto-PEEP and breath stacking on the vent)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
