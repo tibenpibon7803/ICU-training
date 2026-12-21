@@ -2003,3 +2003,7 @@ svg.rs.rs-lyte { max-width: 760px; margin-left: auto; margin-right: auto; }
 /* EKG for nurses: Tips tiles stack in one readable column on phones (page-scoped: #tips exists only on ekg.html) */
 @media (max-width: 520px) { body.cardio #tips .tiles { grid-template-columns: 1fr; } }
 .ekr-sw { color: var(--muted); font-weight: 700; }
+
+/* classify: opt-in wide picture column on wide screens (an item picture with class "cl-wide"; first used by
+   assets/pulm/pulmonary-hemorrhage-data.js, vis type 'bleed'). Phones keep the stacked layout. */
+@media (min-width: 761px) { .cls-grid:has(.cl-wide) { grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); } }

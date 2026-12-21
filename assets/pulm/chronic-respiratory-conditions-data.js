@@ -43,7 +43,8 @@
       { label: 'Related: Pneumonia (the infection behind many flares)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Mechanical ventilation complications (auto-PEEP and breath stacking on the vent)', href: 'mechanical-ventilation-complications.html', icon: 'lungs' },
       { label: 'Related: Obstructive shock (tension pneumothorax)', href: '../shock/obstructive.html#ptx', icon: 'lungs' },
-      { label: 'Skill: Lung assessment (wheeze, diminished sounds, silent chest)', href: 'lung-assessment.html#ls-wheeze', icon: 'steth' }
+      { label: 'Skill: Lung assessment (wheeze, diminished sounds, silent chest)', href: 'lung-assessment.html#ls-wheeze', icon: 'steth' },
+      { label: 'Related: Pulmonary hypertension (cor pulmonale, WHO group 3)', href: 'pulmonary-hypertension.html', icon: 'lungs' }
     ]
   };
 

@@ -33,7 +33,9 @@
       { label: 'Related: Vascular disorders (DVT, the source of most PEs)', href: '../cardiovascular/vascular-disorders.html', icon: 'vessel' },
       { label: 'Related: Acute respiratory failure (type 1 hypoxemia, A–a gradient, intubation)', href: 'acute-respiratory-failure.html', icon: 'lungs' },
       { label: 'Related: Lung assessment (why the lungs often sound clear)', href: 'lung-assessment.html', icon: 'steth' },
-      { label: 'Related: Heart assessment (loud P2, right-sided S3)', href: '../cardiovascular/heart-assessment.html', icon: 'heart' }]
+      { label: 'Related: Heart assessment (loud P2, right-sided S3)', href: '../cardiovascular/heart-assessment.html', icon: 'heart' },
+      { label: 'Related: Pulmonary hemorrhage (hemoptysis on anticoagulants, reversal)', href: 'pulmonary-hemorrhage.html', icon: 'lungs' },
+      { label: 'Related: Pulmonary hypertension (CTEPH after PE, the crashing RV)', href: 'pulmonary-hypertension.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */

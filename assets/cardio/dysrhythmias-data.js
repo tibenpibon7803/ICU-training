@@ -490,7 +490,7 @@
         hold: ['HR &lt; 60 (or per order); <b>K⁺ &lt; 3.5</b> (↑ toxicity), ↑ Ca²⁺, ↓ Mg²⁺, renal failure', '<b>Toxicity</b>: nausea, vomiting, yellow-green halos, confusion; PVCs, bigeminy, PAT with block, AV block → digoxin immune fab'] },
       { id: 'anti', group: 'af', name: 'Anticoagulants (AF)', icon: 'clot', tag: 'Stroke', dose: 'DOAC (apixaban, rivaroxaban, edoxaban, dabigatran) preferred; heparin around cardioversion',
         give: ['CHA₂DS₂-VASc ≥ 2 (men) / ≥ 3 (women): anticoagulate', 'AF ≥ 48 h or unknown: 3 weeks before cardioversion (or TEE), ≥ 4 weeks after'],
-        hold: ['Active bleeding; recent surgery per surgeon', 'Mechanical valve or moderate–severe mitral stenosis: <b>warfarin</b>, not a DOAC', 'Renal dosing; reversal: idarucizumab (dabigatran), andexanet or 4F-PCC (Xa inhibitors)'] }
+        hold: ['Active bleeding; recent surgery per surgeon', 'Mechanical valve or moderate–severe mitral stenosis: <b>warfarin</b>, not a DOAC', 'Renal dosing; reversal: idarucizumab (dabigatran), 4F-PCC per protocol (Xa inhibitors; andexanet alfa withdrawn from the US market Dec 2025)'] }
     ]
   };
 

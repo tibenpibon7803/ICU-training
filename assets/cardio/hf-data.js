@@ -23,7 +23,8 @@
       { label: 'Related: Structural heart defects (valve disease, murmurs)', href: 'structural-heart-defects.html', icon: 'heart' },
       { label: 'Related: Lung assessment (crackles, wheeze, percussion)', href: '../pulmonary/lung-assessment.html', icon: 'steth' },
       { label: 'Skill: Heart assessment (S3 gallop, murmurs)', href: 'heart-assessment.html', icon: 'steth' },
-      { label: 'Related: Acute pulmonary edema (flash edema, SCAPE, CPAP / BiPAP)', href: '../pulmonary/acute-pulmonary-edema.html', icon: 'lungs' }]
+      { label: 'Related: Acute pulmonary edema (flash edema, SCAPE, CPAP / BiPAP)', href: '../pulmonary/acute-pulmonary-edema.html', icon: 'lungs' },
+      { label: 'Related: Pulmonary hypertension (RV failure, WHO group 2)', href: '../pulmonary/pulmonary-hypertension.html', icon: 'lungs' }]
   };
 
   /* ---------- page shell ---------- */
