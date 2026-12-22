@@ -28,6 +28,7 @@
     next: { label: 'Heart failure', href: 'heart-failure.html' },
     endLinks: [{ label: 'Related: Conduction defects (long QT, WPW, BBB, Brugada)', href: 'conduction-defects.html', icon: 'ecg' },
       { label: 'Related: Cardiac trauma (commotio cordis → VF)', href: 'cardiac-trauma.html', icon: 'zap' },
+      { label: 'Related: Thyroid disorders (storm, fast AF, amiodarone)', href: '../endocrine/thyroid-disorders.html', icon: 'gland' },
       { label: 'Skill: EKG for nurses (read the strip, act fast)', href: 'ekg.html', icon: 'ecg' }]
   };
 

@@ -1,6 +1,7 @@
 /*!
  * EndoUI — add-on components for ShockUI (assets/shock/shock.js) used by the endocrine lessons.
- * Used by modules/endocrine/dka.html, hhs.html, diabetes-insipidus.html and siadh.html. Pure vanilla JS, no dependencies, offline.
+ * Used by modules/endocrine/dka.html, hhs.html, diabetes-insipidus.html, siadh.html, adrenal-insufficiency.html and
+ * thyroid-disorders.html. Pure vanilla JS, no dependencies, offline.
  *
  * HOW A PAGE USES IT
  *   Load site.css + shock.css + cardio.css + lesson.css + endo.css, then site/curriculum.js, site/site.js, shock/shock.js,
@@ -40,8 +41,15 @@
  *   symspeed  { title?, start, fast?, acute:[{min, label, sev, text}], chronic:[...] (descending min), note? }   needs Na 105-134
  *   narate    { title?, intro?, start (Na), rise, high?, who (html), usual?, zones:{slow, goal, edge, gray, over} (html), rescue:{title, steps:[html]}, note? }
  *               24 h rise vs goal and limit. Usual risk: goal 4-8, limit 10-12. High risk: goal 4-6, limit 8.
+ *   hpa       { ask, start? (state id), states:[{id:'normal'|'primary'|'secondary'|'tertiary', label, sub, sev, out:[[label, value, sev]], text (html)}], note? }
+ *               Hypothalamus → pituitary → adrenal picture: tap where the chain breaks → hormones, labs, skin.
+ *   grip      { title, states:[4: none, norepinephrine, hydrocortisone, both] ({label, map, sev, text (html)}), note? }   why pressors need cortisol
+ *   dial      { start? (0-100), zones:[5: myxedema coma, low, normal, high, storm] ({label, mind, tsh, t4, text (html)}), note? }   vitals = anchors TX / TQ
+ *   crisis    { tabs:[{label, icon, sev, triggers:[[icon, text]], signs:[[icon, text]], steps:[{title, dose (html), why (html)}], note?}] }
+ *   sequence  { title, prompt (html), sets:[{label, show:[ids as displayed], done (html), items:[{id, text, after:[ids that must come first], early (html), why (html)}]}] }
+ *               Any order that respects `after` is accepted.
  *
- * PUBLIC: window.EndoUI = { gap, corrNa, effOsm, ecgBeat, faucetState, waterDef, naZone }
+ * PUBLIC: window.EndoUI = { gap, corrNa, effOsm, ecgBeat, faucetState, waterDef, naZone, dialState }
  */
 (function () {
   'use strict';
@@ -527,6 +535,180 @@
     paint();
   }
 
+  /* ------------------------------------------------------------ 13) hpa: the cortisol chain, tap where it breaks */
+  function hpaSVG(st, br) {
+    var prim = st === 'primary', off = st !== 'normal', aldo = !prim, tan = prim, s = '', P = uid('hx');
+    function mk(id, c) { return '<marker id="' + P + id + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>'; }
+    function ar(d, on, c, w) { return '<path class="hx-ar' + (on ? ' on' : '') + '" d="' + d + '" stroke="' + (on ? { v: '#6741d9', o: '#c2560a', b: '#1971c2' }[c] : '#adb5bd') + '" stroke-width="' + (w || 4) + '" marker-end="url(#' + P + (on ? c : 'g') + ')"/>'; }
+    function xx(x, y) { return '<g class="hx-x"><circle cx="' + x + '" cy="' + y + '" r="15"/><path d="M' + (x - 6) + ' ' + (y - 6) + 'l12 12M' + (x + 6) + ' ' + (y - 6) + 'l-12 12"/></g>'; }
+    s += '<defs>' + mk('v', '#6741d9') + mk('o', '#c2560a') + mk('b', '#1971c2') + mk('g', '#adb5bd') + '</defs>';
+    // brain + the two glands
+    s += '<path class="hx-br" d="M96 8C58 0 22 18 20 48C8 60 14 82 34 82C46 94 66 92 78 82H122C142 90 168 84 172 66C184 42 150 6 96 8Z"/><path class="hx-fo" d="M44 26c10 8 18 2 24 12M106 20c-2 10 12 10 20 18M34 58c12-6 18 4 28 0M134 58c8-4 16 2 24-2"/>';
+    var slp = st === 'tertiary';
+    s += '<g class="hx-n" data-n="tertiary"><rect x="60" y="56" width="76" height="24" rx="12" class="hx-hy' + (slp ? ' off' : '') + '"/><text x="98" y="72.5" text-anchor="middle" class="hx-w">Hypothal.</text></g>';
+    s += ar('M98 82V98', !slp, 'v', 4) + '<text class="hx-s" x="108" y="97">CRH</text>';
+    s += '<g class="hx-n" data-n="secondary"><rect x="60" y="104" width="76" height="26" rx="13" class="hx-pi' + (st === 'secondary' || slp ? ' off' : '') + '"/><text x="98" y="121.5" text-anchor="middle" class="hx-w">Pituitary</text></g>';
+    s += ar('M98 134V186', st === 'normal' || prim, 'v', prim ? 9 : 4) + '<text class="hx-s" x="' + (prim ? 117 : 108) + '" y="' + (prim ? 150 : 162) + '">ACTH' + (off && !prim ? ' low' : '') + '</text>' + (prim ? '<text class="hx-s" x="117" y="166">very high</text>' : '');
+    // kidney with the adrenal on top: outer layer = aldosterone, inner = cortisol
+    s += '<path class="hx-kd" d="M70 262C74 240 122 238 128 266C132 288 122 312 106 312C92 312 98 296 92 290C80 296 66 284 70 262Z"/>';
+    s += '<g class="hx-n" data-n="primary"><path class="hx-ao' + (prim ? ' off' : '') + '" d="M54 250C58 214 82 194 98 194C116 194 138 214 142 250C122 236 74 236 54 250Z"/><path class="hx-ai' + (off ? ' off' : '') + '" d="M72 236C76 218 88 208 98 208C108 208 120 218 124 236C110 230 86 230 72 236Z"/></g><text class="hx-t" x="2" y="206">Adrenal</text>';
+    s += '<path class="hx-ar on" d="M64 284C36 282 34 256 48 246" stroke="#1971c2" stroke-width="3.5" marker-end="url(#' + P + 'b)"/><text class="hx-s" x="30" y="300" text-anchor="middle">renin</text><text class="hx-s" x="99" y="328" text-anchor="middle">kidney</text>';
+    // hormones and what they do
+    function box(y, name, on, c, l1, l2) {
+      return '<g class="hx-bx ' + (on ? 'on' : 'no') + '"><rect x="206" y="' + y + '" width="150" height="66" rx="14" style="--c:' + c + '"/><text class="hx-t" x="218" y="' + (y + 20) + '">' + name + '</text><g transform="translate(332 ' + (y + 16) + ')"><circle r="10" fill="' + (on ? '#2b8a3e' : '#c92a2a') + '"/><path d="' + (on ? 'M-4.5 0l3 3.5 6-7' : 'M-4 -4l8 8M4 -4l-8 8') + '" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><text class="hx-s" x="218" y="' + (y + 39) + '">' + l1 + '</text><text class="hx-s" x="218" y="' + (y + 55) + '">' + l2 + '</text></g>';
+    }
+    s += ar('M124 222C152 214 166 196 198 188', !off, 'o', 5) + ar('M140 242C164 250 176 262 198 266', aldo, 'b', 5);
+    s += box(152, 'Cortisol', !off, '#c2560a', off ? 'Vessels go slack' : 'Vessels stay tight', off ? 'Sugar can crash' : 'Sugar stays up') + box(234, 'Aldosterone', aldo, '#1971c2', aldo ? 'Keeps Na⁺ + water' : 'Na⁺ + water lost', aldo ? 'Throws K⁺ out' : 'K⁺ piles up');
+    // the patient: skin colour
+    var sk = tan ? '#dba673' : off ? '#f3dcc6' : '#f0c8a0';
+    s += '<g class="hx-pt"><path d="M224 142C226 114 246 106 276 106S326 114 328 142Z" fill="#c5dcea"/><rect x="265" y="88" width="22" height="24" rx="8" fill="' + sk + '"/><circle cx="276" cy="58" r="34" fill="' + sk + '"/><path d="M243 56C238 24 258 14 276 15C296 13 314 26 309 56C305 38 294 32 276 32S248 38 243 56Z" fill="#5c3d2e"/>' +
+      (off ? '<path d="M258 60h10M284 60h10M268 78c5-4 11-4 16 0" class="hx-f"/>' : '<circle cx="263" cy="60" r="3"/><circle cx="289" cy="60" r="3"/><path d="M267 74c5 5 13 5 18 0" class="hx-f"/>') +
+      (slp ? '<g transform="translate(312 88) rotate(-25)"><rect x="0" y="0" width="38" height="17" rx="8.5" fill="#fff" stroke="#495057" stroke-width="2"/><path d="M19 0H8.500a8.5 8.5 0 0 0 0 17H19z" fill="#ffa94d"/></g><path class="hx-stp" d="M314 104l32-26"/>' : '') + '</g>';
+    if (br) s += xx(br[0], br[1]);
+    return '<svg class="hx-svg" viewBox="0 0 364 334" role="img" aria-label="' + ({ normal: 'Normal chain: hypothalamus, pituitary, adrenal; cortisol and aldosterone both made', primary: 'Adrenal gland broken: no cortisol and no aldosterone, ACTH very high, skin darker', secondary: 'Pituitary broken: ACTH low, no cortisol, aldosterone still made', tertiary: 'Long-term steroids stopped: brain signals asleep, no cortisol, aldosterone still made' })[st] + '">' + s + '</svg>';
+  }
+  function Hpa(host, data) {
+    var D = data.hpa, cur = D.start || 'normal', Z = D.states, BR = { primary: [98, 226], secondary: [50, 117], tertiary: [50, 68] };
+    host.classList.add('hpx');
+    host.innerHTML = '<div class="card hx-card"><div class="hx-fig"></div><div class="hx-side"><p class="hx-q">' + icon('hand') + '<b>' + esc(D.ask) + '</b></p><div class="seg seg-sm hx-seg" role="group" aria-label="Where the chain breaks">' + Z.map(function (z) {
+      return '<button type="button" class="seg-b" data-id="' + z.id + '" style="' + sevVars(z.sev) + '"><b>' + esc(z.label) + '</b><small>' + esc(z.sub) + '</small></button>';
+    }).join('') + '</div><div class="hx-out"></div><div class="hx-tx" aria-live="polite"></div></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+    function show(id) {
+      cur = id; var z = Z.filter(function (q) { return q.id === id; })[0];
+      $('.hx-fig', host).innerHTML = hpaSVG(id, BR[id]);
+      pressed($$('.hx-seg .seg-b', host), function (b) { return b.dataset.id === id; });
+      $('.hx-out', host).innerHTML = z.out.map(function (o) { return '<div class="fc-o" style="' + sevVars(o[2]) + '"><small>' + esc(o[0]) + '</small><b>' + esc(o[1]) + '</b></div>'; }).join('');
+      var t = $('.hx-tx', host); t.setAttribute('style', sevVars(z.sev)); t.innerHTML = z.text;
+      $$('.hx-n', host).forEach(function (g) { g.addEventListener('click', function () { show(g.dataset.n === cur ? 'normal' : g.dataset.n); }); });
+    }
+    $$('.hx-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.id); }); });
+    show(cur);
+  }
+
+  /* ------------------------------------------------------------ 14) grip: why pressors need cortisol */
+  function Grip(host, data) {
+    var D = data.grip, ne = true, co = false;
+    host.classList.add('grx');
+    host.innerHTML = '<div class="card"><h3 class="eyebrow">' + icon('vessel') + ' ' + esc(D.title) + '</h3><div class="gr-g"><div class="gr-fig"></div><div class="gr-side"><div class="gr-b" role="group" aria-label="Give or stop">' +
+      '<button type="button" class="chip-b" data-k="ne"><i class="gr-ne"></i>Norepinephrine</button><button type="button" class="chip-b" data-k="co"><i class="gr-co"></i>Hydrocortisone</button></div><div class="gr-tx" aria-live="polite"></div></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '') + '</div>';
+    function paint() {
+      var k = (ne ? 1 : 0) + (co ? 2 : 0), st = D.states[k], r = [46, 43, 38, 24][k], i, s = '';
+      s += '<circle cx="90" cy="82" r="' + (r + 17) + '" fill="#e58b84"/><circle cx="90" cy="82" r="' + (r + 17) + '" fill="none" stroke="#b8514a" stroke-width="3"/><circle cx="90" cy="82" r="' + r + '" fill="#fff0f0" stroke="#c92a2a" stroke-width="2.5"/>';
+      for (i = 0; i < 8; i++) {
+        var a = i * Math.PI / 4 + 0.39, c = Math.cos(a), n = Math.sin(a), R = r + 17;
+        s += '<g transform="translate(' + (90 + c * R).toFixed(1) + ' ' + (82 + n * R).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(0) + ')"><path d="M0 -7H7M0 7H7M0 -7V7" fill="none" stroke="' + (co ? '#c2560a' : '#868e96') + '" stroke-width="3.5" stroke-linecap="round"/>' + (ne ? '<circle cx="' + (co ? 6 : 15) + '" cy="0" r="5" fill="#6741d9"/>' : '') + '</g>';
+      }
+      $('.gr-fig', host).innerHTML = '<svg viewBox="0 0 180 164" role="img" aria-label="Blood vessel cross-section: ' + esc(st.label) + '">' + s + '</svg><p class="gr-map" style="' + sevVars(st.sev) + '">MAP <b>' + st.map + '</b></p>';
+      pressed($$('.gr-b button', host), function (b) { return b.dataset.k === 'ne' ? ne : co; });
+      var t = $('.gr-tx', host); t.setAttribute('style', sevVars(st.sev)); t.innerHTML = '<b>' + esc(st.label) + '</b><p>' + st.text + '</p>';
+    }
+    $$('.gr-b button', host).forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.k === 'ne') ne = !ne; else co = !co; paint(); }); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 15) dial: thyroid level from myxedema coma to storm */
+  var TX = [0, 12, 13, 25, 50, 75, 87, 88, 100], TQ = { hr: [38, 48, 50, 56, 74, 104, 118, 131, 152], sbp: [84, 98, 118, 128, 118, 146, 150, 152, 158], dbp: [50, 60, 80, 88, 74, 70, 68, 66, 62], temp: [31, 34.4, 35.2, 36, 37, 37.5, 37.9, 38.6, 40.2], rr: [7, 9, 11, 12, 15, 20, 22, 26, 34] };
+  function dialState(x) {
+    function at(k) { var a = TQ[k]; for (var i = 1; i < TX.length; i++) if (x <= TX[i]) return a[i - 1] + (a[i] - a[i - 1]) * (x - TX[i - 1]) / (TX[i] - TX[i - 1]); return a[a.length - 1]; }
+    return { x: x, zone: x < 13 ? 0 : x < 38 ? 1 : x <= 62 ? 2 : x <= 87 ? 3 : 4, hr: Math.round(at('hr')), sbp: Math.round(at('sbp')), dbp: Math.round(at('dbp')), temp: Math.round(at('temp') * 10) / 10, rr: Math.round(at('rr')) };
+  }
+  function dialSVG(q) {
+    var x = q.x, lo = clamp((50 - x) / 50, 0, 1), hi = clamp((x - 50) / 50, 0, 1), s = '', i, C = ['#1864ab', '#74c0fc', '#40a85a', '#ffa94d', '#d32f2f'];
+    function pt(p, r) { var a = Math.PI * (1 - p / 100); return (180 + r * Math.cos(a)).toFixed(1) + ' ' + (184 - r * Math.sin(a)).toFixed(1); }
+    [[0, 13], [13, 38], [38, 62], [62, 87], [87, 100]].forEach(function (z, n) { s += '<path d="M' + pt(z[0] + 0.6, 158) + 'A158 158 0 0 1 ' + pt(z[1] - 0.6, 158) + '" fill="none" stroke="' + C[n] + '" stroke-width="' + (q.zone === n ? 26 : 16) + '"/>'; });
+    var an = 180 - x * 1.8;
+    s += '<g transform="translate(' + pt(x, 139) + ') rotate(' + (-an) + ')"><path d="M7 0L-9 -8V8Z" fill="#0b2545"/></g>';
+    function mix(a, b, t) { return 'rgb(' + a.map(function (c, k) { return Math.round(c + (b[k] - c) * t); }).join(',') + ')'; }
+    var skin = lo ? mix([240, 200, 160], [217, 210, 184], lo) : mix([240, 200, 160], [242, 146, 122], hi), cold = lo > 0.74, hot = hi > 0.74;
+    var g = '<path d="M112 222C114 186 146 176 180 176S246 186 248 222Z" fill="' + (hot ? '#ffd6d6' : '#c5dcea') + '"/><path d="M164 146h32v34c-8 8-24 8-32 0z" fill="' + skin + '"/>';
+    if (hi > 0.2) g += '<ellipse cx="172" cy="170" rx="' + (6 + 7 * hi) + '" ry="' + (6 + 4 * hi) + '" fill="#e0705c" opacity=".75"/><ellipse cx="188" cy="170" rx="' + (6 + 7 * hi) + '" ry="' + (6 + 4 * hi) + '" fill="#e0705c" opacity=".75"/>';
+    g += '<ellipse cx="180" cy="112" rx="' + (36 + 7 * lo - 3 * hi) + '" ry="42" fill="' + skin + '"/><path d="M' + (143 - 6 * lo) + ' 110C136 70 158 60 180 61C204 59 226 72 ' + (217 + 6 * lo) + ' 110C212 88 200 80 180 80S148 88 ' + (143 - 6 * lo) + ' 110Z" fill="#5c3d2e" opacity="' + (1 - 0.45 * lo) + '"/>';
+    if (cold) g += '<path d="M156 112c5 4 11 4 16 0M188 112c5 4 11 4 16 0" class="td-f"/>';
+    else { var e = 5 + 4.5 * hi - 2.5 * lo; g += '<ellipse cx="165" cy="112" rx="8" ry="' + e + '" fill="#fff" stroke="#7a5a44"/><ellipse cx="195" cy="112" rx="8" ry="' + e + '" fill="#fff" stroke="#7a5a44"/><circle cx="165" cy="112" r="3.4"/><circle cx="195" cy="112" r="3.4"/>'; }
+    if (lo > 0.3) g += '<path d="M153 121c7 7 17 7 23 0M184 121c7 7 17 7 23 0" fill="none" stroke="#a9967a" stroke-width="' + (2 + 3 * lo) + '" stroke-linecap="round" opacity=".7"/>';
+    g += cold ? '<ellipse cx="180" cy="137" rx="10" ry="5" fill="#8a4a4a"/><ellipse cx="180" cy="140" rx="7.5" ry="5" fill="#d98a8a"/>' : hot ? '<ellipse cx="180" cy="137" rx="9" ry="7" fill="#7a2e2e"/>' : '<path d="M170 ' + (lo > 0.3 || hi > 0.3 ? '138c6-3 14-3 20 0' : '134c6 6 14 6 20 0') + '" class="td-f"/>';
+    if (hi > 0.4) for (i = 0; i < 6; i++) g += '<path class="td-sw" d="M' + [150, 210, 142, 219, 158, 203][i] + ' ' + [88, 86, 118, 120, 146, 148][i] + 'c-3 4.5-4 6-4 8a4 4 0 0 0 8 0c0-2-1-3.5-4-8z"/>';
+    if (cold) g += '<path d="M104 226C108 190 140 184 180 192S252 190 256 226Z" fill="#4c6ef5" opacity=".88"/><path d="M116 206c40-12 88-12 128 0M110 218c44-12 96-12 140 0" fill="none" stroke="#dbe4ff" stroke-width="3"/>';
+    s += '<g class="' + (hot ? 'td-shk' : '') + '">' + g + '</g>';
+    // thermometer (28-42 °C)
+    var h = clamp((q.temp - 28) / 14, 0.04, 1) * 62, tc = q.temp > 38.3 ? '#d32f2f' : q.temp < 35 ? '#1864ab' : '#40a85a';
+    s += '<rect x="66" y="112" width="16" height="76" rx="8" fill="#fff" stroke="#868e96" stroke-width="2.5"/><rect x="70" y="' + (182 - h).toFixed(1) + '" width="8" height="' + (h + 6).toFixed(1) + '" rx="4" fill="' + tc + '"/><circle cx="74" cy="194" r="12" fill="' + tc + '" stroke="#868e96" stroke-width="2.5"/>';
+    s += '<g transform="translate(278 146)"><path class="td-ht" style="animation-duration:' + (60 / q.hr).toFixed(2) + 's" d="M0 20C-26 2 -24 -18 -10 -18C-4 -18 0 -13 0 -10C0 -13 4 -18 10 -18C24 -18 26 2 0 20Z"/></g><text class="td-n" x="278" y="188" text-anchor="middle">' + q.hr + '</text>';
+    return '<svg class="td-svg" viewBox="0 0 360 226" role="img" aria-label="Thyroid dial: heart rate ' + q.hr + ', temperature ' + q.temp.toFixed(1) + ' °C">' + s + '</svg>';
+  }
+  function Dial(host, data) {
+    var D = data.dial, x = D.start == null ? 50 : D.start, P = uid('td'), B = [['Myxedema coma', 0, 'info'], ['Normal', 50, 'normal'], ['Thyroid storm', 100, 'critical']];
+    host.classList.add('tdx');
+    host.innerHTML = '<div class="card td-card"><div class="td-fig"></div><div class="td-side"><div class="gl-row"><label for="' + P + '"><b>Thyroid hormone</b></label><output for="' + P + '"></output><input type="range" class="td-r" id="' + P + '" min="0" max="100" step="1" value="' + x + '"></div><div class="seg seg-sm td-seg" role="group" aria-label="Jump to">' + B.map(function (b) {
+      return '<button type="button" class="seg-b" data-x="' + b[1] + '" style="' + sevVars(b[2]) + '"><b>' + b[0] + '</b></button>';
+    }).join('') + '</div><div class="fc-out td-out"></div><div class="td-tx" aria-live="polite"></div></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+    function paint() {
+      var q = dialState(x), z = D.zones[q.zone], e = q.zone === 0 || q.zone === 4 ? 'critical' : q.zone === 2 ? 'normal' : 'moderate';
+      $('.td-fig', host).innerHTML = dialSVG(q);
+      $('output', host).textContent = z.label;
+      $('.td-out', host).innerHTML = [['HR', q.hr, '/min'], ['BP', q.sbp + '/' + q.dbp, 'mmHg'], ['Temp', q.temp.toFixed(1) + '°', (q.temp * 1.8 + 32).toFixed(1) + ' °F'], ['RR', q.rr, '/min'], ['Mind', z.mind, '', 'w'], ['TSH', z.tsh, ''], ['Free T4', z.t4, '']].map(function (r) {
+        return '<div class="fc-o' + (r[3] ? ' td-w' : '') + '" style="' + sevVars(e) + '"><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b>' + (r[2] ? '<i>' + r[2] + '</i>' : '') + '</div>';
+      }).join('');
+      var t = $('.td-tx', host); t.setAttribute('style', sevVars(q.zone === 0 ? 'info' : e)); t.innerHTML = z.text;
+      pressed($$('.td-seg .seg-b', host), function (b) { return Math.abs(+b.dataset.x - x) < 13; });
+      $('input', host).value = x;
+    }
+    $('input', host).addEventListener('input', function (ev) { x = +ev.target.value; paint(); });
+    $$('.td-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { x = +b.dataset.x; paint(); }); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 16) crisis: two emergencies, treatment in order */
+  function Crisis(host, data) {
+    var D = data.crisis, cur = 0, open = -1;
+    host.classList.add('crx');
+    host.innerHTML = '<div class="seg tm-seg" role="group" aria-label="Emergency">' + D.tabs.map(function (t, i) {
+      return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(t.sev) + '">' + icon(t.icon) + '<b>' + esc(t.label) + '</b></button>';
+    }).join('') + '</div><div class="card tm-b"></div>';
+    function chips(a) { return '<div class="tm-c">' + a.map(function (q) { return '<span>' + icon(q[0]) + esc(q[1]) + '</span>'; }).join('') + '</div>'; }
+    function paint(focus) {
+      var t = D.tabs[cur], b = $('.tm-b', host);
+      pressed($$('.tm-seg .seg-b', host), function (n) { return +n.dataset.i === cur; });
+      b.setAttribute('style', sevVars(t.sev));
+      b.innerHTML = '<div class="tm-g"><div><p class="tm-k">Often set off by</p>' + chips(t.triggers) + '<p class="tm-k">Looks like</p>' + chips(t.signs) + '</div><div><p class="tm-k">Treat in this order <small>(tap for why)</small></p><ol class="tm-s">' + t.steps.map(function (s, i) {
+        return '<li><button type="button" aria-expanded="' + (i === open) + '" data-i="' + i + '"><i>' + (i + 1) + '</i><span><b>' + esc(s.title) + '</b><small>' + s.dose + '</small></span>' + icon('right', 'tm-ch') + '</button>' + (i === open ? '<p class="tm-w">' + s.why + '</p>' : '') + '</li>';
+      }).join('') + '</ol></div></div>' + (t.note ? '<p class="fine">' + t.note + '</p>' : '');
+      $$('.tm-s button', b).forEach(function (n) { n.addEventListener('click', function () { var i = +n.dataset.i; open = open === i ? -1 : i; paint(i); }); });
+      if (focus != null) $('.tm-s button[data-i="' + focus + '"]', b).focus({ preventScroll: true });
+    }
+    $$('.tm-seg .seg-b', host).forEach(function (n) { n.addEventListener('click', function () { cur = +n.dataset.i; open = -1; paint(); }); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 17) sequence: tap the steps in a safe order */
+  function Sequence(host, data) {
+    var D = data.sequence, cur = 0, done, miss, msg;
+    host.classList.add('sqx');
+    host.innerHTML = '<div class="card"><h3 class="eyebrow">' + icon('list') + ' ' + esc(D.title) + '</h3><p class="sq-p">' + D.prompt + '</p><div class="sq-t" role="group" aria-label="Patient">' + D.sets.map(function (s, i) { return '<button type="button" class="chip-b chip-sm" data-i="' + i + '">' + esc(s.label) + '</button>'; }).join('') + '</div><div class="sq-o"></div><p class="sq-m" aria-live="polite"></p><button type="button" class="btn btn-ghost btn-sm sq-r">' + icon('refresh') + 'Start over</button></div>';
+    function paint() {
+      var S0 = D.sets[cur], full = done.length === S0.items.length;
+      pressed($$('.sq-t button', host), function (b) { return +b.dataset.i === cur; });
+      $('.sq-o', host).innerHTML = S0.show.map(function (id) {
+        var it = S0.items.filter(function (q) { return q.id === id; })[0], n = done.indexOf(id);
+        return '<button type="button" class="sq-b' + (n >= 0 ? ' ok' : '') + '" data-id="' + id + '"' + (n >= 0 ? ' disabled' : '') + '><i>' + (n >= 0 ? n + 1 : '') + '</i>' + esc(it.text) + '</button>';
+      }).join('');
+      var m = $('.sq-m', host); m.className = 'sq-m' + (msg ? ' ' + msg[0] : '');
+      m.innerHTML = full ? '<b>' + (miss ? 'Done, with ' + miss + (miss > 1 ? ' retries' : ' retry') + '.' : 'Safe order, first try.') + '</b> ' + S0.done : msg ? msg[1] : '';
+      if (full) m.className = 'sq-m good';
+      $$('.sq-b', host).forEach(function (b) { b.addEventListener('click', function () { tap(b.dataset.id); }); });
+    }
+    function tap(id) {
+      var it = D.sets[cur].items.filter(function (q) { return q.id === id; })[0], need = it.after.filter(function (a) { return done.indexOf(a) < 0; });
+      if (need.length) { miss += 1; msg = ['bad', '<b>Not yet.</b> ' + it.early]; } else { done.push(id); msg = ['good', '<b>Yes.</b> ' + it.why]; }
+      paint();
+      var n = $('.sq-b[data-id="' + id + '"]:not(:disabled)', host) || $('.sq-b:not(:disabled)', host) || $('.sq-r', host); n.focus({ preventScroll: true });
+    }
+    function start(i) { cur = i; done = []; miss = 0; msg = null; paint(); }
+    $$('.sq-t button', host).forEach(function (b) { b.addEventListener('click', function () { start(+b.dataset.i); }); });
+    $('.sq-r', host).addEventListener('click', function () { start(cur); });
+    start(0);
+  }
+
   S.register('pathway', Pathway, 'pathway');
   S.register('glabs', GLabs, 'glabs');
   S.register('ktrap', KTrap, 'ktrap');
@@ -539,5 +721,10 @@
   S.register('wdef', WDef, 'wdef');
   S.register('symspeed', SymSpeed, 'symspeed');
   S.register('narate', NaRate, 'narate');
-  window.EndoUI = { gap: gap, corrNa: corrNa, effOsm: effOsm, ecgBeat: ecgBeat, faucetState: faucetState, waterDef: waterDef, naZone: naZone };
+  S.register('hpa', Hpa, 'hpa');
+  S.register('grip', Grip, 'grip');
+  S.register('dial', Dial, 'dial');
+  S.register('crisis', Crisis, 'crisis');
+  S.register('sequence', Sequence, 'sequence');
+  window.EndoUI = { gap: gap, corrNa: corrNa, effOsm: effOsm, ecgBeat: ecgBeat, faucetState: faucetState, waterDef: waterDef, naZone: naZone, dialState: dialState };
 })();

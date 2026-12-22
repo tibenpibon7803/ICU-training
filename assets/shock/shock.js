@@ -1631,7 +1631,7 @@
     function val(x, a, b, c, e) { return typeof x === 'function' ? x(a, b, c, e) : x; }
     function gSteps() { return (mode === 'guided' && scn.steps) || null; }
     function gCtx(i) { return { last: G.last, done: G.prog[i].done.slice() }; }
-    function gCur() { for (var i = 0; i < G.prog.length; i++) if (!G.prog[i].ok) return i; return -1; }
+    function gCur() { if (!G) return -1; for (var i = 0; i < G.prog.length; i++) if (!G.prog[i].ok) return i; return -1; }
     function gAcc(i) {                         // action ids that are correct for step i right now
       var sp = G.steps[i], p = G.prog[i];
       if (sp.all) return gAll(i).filter(function (x) { return p.done.indexOf(x) < 0; });

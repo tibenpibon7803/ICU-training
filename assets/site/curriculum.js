@@ -156,7 +156,8 @@
       id: 'endo-heme-gi-renal-integ', code: 'I.C', title: 'Endocrine, Hematology/Immunology, GI, Renal/GU, Integumentary', short: 'Endo · Heme · GI · Renal · Skin', weight: 21, domain: 'cj', icon: 'drop',
       groups: [
         { num: '1', title: 'Endocrine', topics: [
-          T('a', 'Adrenal insufficiency', 'standard', 'adrenal-insufficiency', ['Addison', 'adrenal crisis', 'cortisol', 'steroids']),
+          T('a', 'Adrenal insufficiency', 'standard', 'adrenal-insufficiency', ['Addison', 'Addison disease', 'Addison’s disease', 'adrenal crisis', 'Addisonian crisis', 'cortisol', 'steroids', 'hydrocortisone', 'stress dose', 'stress dose steroids', 'sick day rules', 'fludrocortisone', 'dexamethasone', 'prednisone', 'steroid withdrawal', 'ACTH', 'cosyntropin', 'HPA axis', 'aldosterone', 'CIRCI', 'etomidate', 'adrenal hemorrhage', 'refractory shock', 'pressor resistant shock', 'hyperkalemia', 'hyponatremia', 'hypoglycemia'],
+            live('modules/endocrine/adrenal-insufficiency.html')),
           T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'high sodium', 'desmopressin', 'DDAVP', 'vasopressin', 'ADH', 'antidiuretic hormone', 'AVP deficiency', 'AVP resistance', 'AVP-D', 'AVP-R', 'arginine vasopressin deficiency', 'central diabetes insipidus', 'nephrogenic diabetes insipidus', 'free water deficit', 'water deficit', 'triphasic response', 'pituitary surgery', 'transsphenoidal', 'lithium', 'copeptin', 'dilute urine', 'urine specific gravity'],
             live('modules/endocrine/diabetes-insipidus.html')),
           T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'insulin', 'T1DM', 'T2DM']),
@@ -170,7 +171,8 @@
             live('modules/endocrine/hhs.html')),
           T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'SIAD', 'hyponatremia', 'low sodium', 'ADH', 'antidiuretic hormone', 'vasopressin', 'fluid restriction', '3% saline', '3% sodium chloride', 'hypertonic saline', 'osmotic demyelination', 'ODS', 'central pontine myelinolysis', 'sodium correction', 'overcorrection', 'cerebral salt wasting', 'CSW', 'DI vs SIADH', 'tolvaptan', 'urea', 'small cell lung cancer', 'SSRI', 'seizure'],
             live('modules/endocrine/siadh.html')),
-          T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'myxedema coma', 'hyperthyroid', 'hypothyroid'])
+          T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'thyrotoxicosis', 'myxedema', 'myxedema coma', 'hyperthyroid', 'hyperthyroidism', 'hypothyroid', 'hypothyroidism', 'Graves', 'TSH', 'T4', 'levothyroxine', 'Synthroid', 'PTU', 'propylthiouracil', 'methimazole', 'potassium iodide', 'SSKI', 'Lugol', 'propranolol', 'Burch-Wartofsky', 'thyroidectomy', 'neck hematoma', 'hypocalcemia', 'amiodarone'],
+            live('modules/endocrine/thyroid-disorders.html'))
         ] },
         { num: '2', title: 'Hematology and Immunology', topics: [
           T('a', 'Anemia', 'quick', 'anemia', ['low hemoglobin', 'Hgb', 'transfusion threshold']),

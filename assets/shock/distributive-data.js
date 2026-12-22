@@ -23,7 +23,8 @@
     end: 'Done with distributive shock? That completes all four shock types.',
     next: { pre: 'Finish', label: 'compare all four on the overview', href: 'index.html' },
     endLinks: [{ label: 'Related: ARDS (sepsis is its #1 cause: lung-protective ventilation, proning)', href: '../pulmonary/ards.html', icon: 'lungs' },
-      { label: 'Related: Pneumonia (the most common source of sepsis: cultures, antibiotics, steroids)', href: '../pulmonary/acute-respiratory-infection.html', icon: 'lungs' }]
+      { label: 'Related: Pneumonia (the most common source of sepsis: cultures, antibiotics, steroids)', href: '../pulmonary/acute-respiratory-infection.html', icon: 'lungs' },
+      { label: 'Related: Adrenal insufficiency (when pressors do not work)', href: '../endocrine/adrenal-insufficiency.html', icon: 'gland' }]
   };
 
   /* ---------- page shell ---------- */

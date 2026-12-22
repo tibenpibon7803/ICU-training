@@ -39,7 +39,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Endocrine', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '1g. SIADH' }],
     end: 'Done with SIADH?',
-    next: { pre: 'Next', label: 'Endocrine list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Adrenal insufficiency', href: 'adrenal-insufficiency.html' },
     endLinks: [
       { label: 'Related: Diabetes insipidus (the faucet shut)', href: 'diabetes-insipidus.html', icon: 'drop' },
       { label: 'Related: DKA (sodium looks low when sugar is high)', href: 'dka.html', icon: 'flask' },

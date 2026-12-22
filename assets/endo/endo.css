@@ -203,3 +203,45 @@
 .shock input[type=range].sy-r::-webkit-slider-runnable-track { background: linear-gradient(90deg, #d32f2f 0 35%, #e8890c 55%, #d9a400 80%, #2b8a3e); }
 .shock input[type=range].sy-r::-moz-range-track { background: linear-gradient(90deg, #d32f2f 0 35%, #e8890c 55%, #d9a400 80%, #2b8a3e); }
 .fc + *, .t3 + * { margin-top: 14px; }
+
+/* ---------- cortisol chain (adrenal insufficiency) */
+.hx-card, .td-card { display: grid; gap: 10px; } .hx-svg, .td-svg { display: block; width: 100%; max-width: 470px; margin: 0 auto; height: auto; }
+.hx-br { fill: #f8c9c9; stroke: #d98a8a; stroke-width: 2.5; } .hx-fo { fill: none; stroke: #d98a8a; stroke-width: 2.4; stroke-linecap: round; }
+.hx-n { cursor: pointer; } .hx-hy { fill: #6741d9; } .hx-pi { fill: #862e9c; } .hx-hy.off, .hx-pi.off { fill: #868e96; } .hx-w { font-size: 13.5px; font-weight: 800; fill: #fff; }
+.hx-t { font-size: 15px; font-weight: 800; fill: #0b2545; } .hx-s { font-size: 13px; font-weight: 700; fill: #43546a; }
+.hx-ar { fill: none; stroke-linecap: round; stroke-dasharray: 3 7; } .hx-ar.on { stroke-dasharray: 9 5; animation: pw-flow .9s linear infinite; }
+.hx-kd { fill: #b8514a; } .hx-ao { fill: #4dabf7; stroke: #1971c2; stroke-width: 2; } .hx-ai { fill: #ffa94d; stroke: #c2560a; stroke-width: 2; } .hx-ao.off, .hx-ai.off { fill: #ced4da; stroke: #868e96; }
+.hx-bx rect { fill: #fff; stroke: var(--c); stroke-width: 2.6; } .hx-bx.no rect { fill: #fff0f0; stroke: #c92a2a; stroke-dasharray: 5 4; } .hx-f { fill: none; stroke: #4a3427; stroke-width: 2.6; stroke-linecap: round; }
+.hx-x { pointer-events: none; } .hx-x circle { fill: #c92a2a; stroke: #fff; stroke-width: 3; } .hx-x path { stroke: #fff; stroke-width: 3.6; stroke-linecap: round; } .hx-stp { stroke: #c92a2a; stroke-width: 4; stroke-linecap: round; }
+.shock .hx-q { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; } .hx-q .ico { width: 20px; height: 20px; color: var(--brand); }
+.hx-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; } .hx-out .fc-o b { font-size: 1.04rem; line-height: 1.25; }
+.hx-tx, .td-tx, .gr-tx { padding: 10px 12px; border-left: 5px solid var(--sev); background: #fbfcfe; border-radius: 0 10px 10px 0; }
+
+/* ---------- vessel grip */
+.gr-g { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: center; } .gr-fig svg { display: block; width: 100%; height: auto; } .shock .gr-map { margin: 4px 0 0; text-align: center; font-weight: 800; color: var(--sev-t); } .gr-map b { font-size: 1.5rem; }
+.gr-b { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .gr-b button { display: inline-flex; align-items: center; gap: 7px; } .gr-b i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #868e96; } .gr-ne { background: #6741d9; } .gr-co { background: #e8720c; } .shock .gr-tx p { margin: 2px 0 0; }
+
+/* ---------- thyroid dial */
+.td-f { fill: none; stroke: #4a3427; stroke-width: 2.8; stroke-linecap: round; } .td-n { font-size: 18px; font-weight: 900; fill: #0b2545; } .td-sw { fill: #4dabf7; }
+.td-ht { fill: #e03131; animation: td-beat 1s ease-in-out infinite; } @keyframes td-beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.2); } }
+.td-shk { animation: td-shake .16s linear infinite alternate; } @keyframes td-shake { from { transform: translateX(-.7px); } to { transform: translateX(.7px); } }
+.td-out .td-w { grid-column: span 2; } .td-out .fc-o b { font-size: 1.06rem; line-height: 1.3; }
+.shock input[type=range].td-r::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1864ab 0 13%, #74c0fc 13% 38%, #40a85a 38% 62%, #ffa94d 62% 87%, #d32f2f 87%); }
+.shock input[type=range].td-r::-moz-range-track { background: linear-gradient(90deg, #1864ab 0 13%, #74c0fc 13% 38%, #40a85a 38% 62%, #ffa94d 62% 87%, #d32f2f 87%); }
+
+/* ---------- two thyroid emergencies + order game */
+.tm-b { margin-top: 10px; border-top: 6px solid var(--sev); } .shock .tm-k { margin: 0 0 6px; font-weight: 800; color: var(--sev-t); } .tm-k small { font-weight: 600; color: var(--muted); }
+.tm-c { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .tm-c span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px; background: #f1f5fa; font-size: .88rem; font-weight: 600; } .tm-c .ico { width: 16px; height: 16px; color: var(--sev-t); }
+.tm-s { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .tm-s button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 9px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; } .tm-s button:hover { background: #f4f8fd; }
+.tm-s i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sev); color: var(--sev-ink); font-style: normal; font-weight: 800; } .tm-s span { flex: 1; min-width: 0; } .tm-s button b { display: block; line-height: 1.25; } .tm-s button small { display: block; font-size: .86rem; line-height: 1.3; color: #43546a; }
+.tm-ch { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .2s; } .tm-s button[aria-expanded="true"] .tm-ch { transform: rotate(90deg); } .shock .tm-w { margin: 4px 0 4px; padding: 6px 10px 6px 47px; font-size: .94rem; }
+.sqx .card { margin-top: 14px; } .shock .sq-p { margin: 2px 0 8px; } .sq-t { display: flex; gap: 8px; margin-bottom: 10px; }
+.sq-o { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .sq-b { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 9px; text-align: left; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; font-size: .92rem; line-height: 1.22; cursor: pointer; } .sq-b:hover:not(:disabled) { border-color: var(--brand); }
+.sq-b i { flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 2px dashed #adb5bd; font-style: normal; font-size: .86rem; } .sq-b.ok { background: #ebfbee; border-color: #2b8a3e; } .sq-b.ok i { border: 0; background: #2b8a3e; color: #fff; }
+.sq-r { margin-top: 10px; } .shock .sq-m { margin: 10px 0 0; padding: 8px 12px; border-left: 5px solid #ced4da; background: #fbfcfe; border-radius: 0 10px 10px 0; } .shock .sq-m:empty { display: none; } .sq-m.good { border-color: #2b8a3e; } .sq-m.bad { border-color: #c92a2a; background: #fff5f5; }
+@media (max-width: 599px) { .shock .hx-seg { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .shock .td-seg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } .shock .td-seg .seg-b { padding-bottom: 11px; } .td-seg .seg-b b { font-size: .88rem; line-height: 1.15; } }
+@media (min-width: 900px) { .hx-card, .td-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; } .tm-g { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; } .gr-g { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; } .sq-o { grid-template-columns: repeat(3, 1fr); } }
+.rm .hx-ar.on, .rm .td-ht, .rm .td-shk { animation: none; } @media (prefers-reduced-motion: reduce) { .hx-ar.on, .td-ht, .td-shk { animation: none; } }
+.hpx + *, .grx + *, .tdx + *, .crx + *, .sqx + * { margin-top: 14px; }
+.shock [data-shock="points@tests"], .shock .sqx + *, .shock [data-shock="points"] + [data-shock="redflags"] { margin-top: 14px; }
+@media (max-width: 599px) { .shock .hx-seg .seg-b { padding-bottom: 10px; } .shock:has(.hpx) .cs-vit { grid-template-columns: 1fr 1fr; } }
