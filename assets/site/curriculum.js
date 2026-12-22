@@ -289,17 +289,22 @@
       id: 'msk-neuro-behavioral', code: 'I.D', title: 'Musculoskeletal, Neurological, Behavioral/Psychosocial', short: 'MSK · Neuro · Behavioral', weight: 18, domain: 'cj', icon: 'brain',
       groups: [
         { num: '1', title: 'Musculoskeletal', topics: [
-          T('a', 'Compartment syndrome', 'standard', 'compartment-syndrome', ['6 Ps', 'fasciotomy', 'compartment pressure']),
-          T('b', 'Fractures', 'quick', 'fractures', ['fracture', 'fat embolism', 'pelvic fracture']),
-          T('c', 'Muscular deconditioning', 'quick', 'muscular-deconditioning', ['ICU-acquired weakness', 'early mobility', 'deconditioning']),
-          T('d', 'Musculoskeletal trauma', 'quick', 'musculoskeletal-trauma', ['MSK trauma', 'crush injury', 'amputation'])
+          T('a', 'Compartment syndrome', 'standard', 'compartment-syndrome', ['compartment syndrome', '6 Ps', 'six Ps', '5 Ps', 'delta pressure', 'compartment pressure', 'fasciotomy', 'passive stretch', 'pain out of proportion', 'tight cast', 'bivalve cast', 'tibia fracture', 'reperfusion', 'rhabdo', 'CK', 'myoglobin', 'escharotomy', 'long lie', 'forearm compartment', 'gluteal compartment', 'pulselessness'],
+            live('modules/musculoskeletal/compartment-syndrome.html')),
+          T('b', 'Fractures', 'quick', 'fractures', ['fracture', 'broken bone', 'pelvic fracture', 'pelvic binder', 'greater trochanter', 'femur fracture', 'tibia fracture', 'hip fracture', 'rib fracture', 'basilar skull fracture', 'open fracture', 'fat embolism', 'fat embolism syndrome', 'petechiae', 'neurovascular check', 'limb check', 'traction', 'cast care', 'nerve block', 'hidden blood loss'],
+            live('modules/musculoskeletal/fractures.html')),
+          T('c', 'Muscular deconditioning', 'quick', 'muscular-deconditioning', ['deconditioning', 'ICU-acquired weakness', 'ICUAW', 'early mobility', 'early mobilization', 'MRC sum score', 'critical illness polyneuropathy', 'critical illness myopathy', 'CIP', 'CIM', 'muscle wasting', 'bed rest', 'immobility', 'safe to move', 'mobility ladder', 'walking on ventilator', 'TEAM trial', 'PICS', 'post-intensive care syndrome'],
+            live('modules/musculoskeletal/muscular-deconditioning.html')),
+          T('d', 'Musculoskeletal trauma', 'quick', 'musculoskeletal-trauma', ['MSK trauma', 'limb trauma', 'crush injury', 'crush syndrome', 'amputation', 'amputated finger', 'replantation', 'tourniquet', 'tourniquet time', 'knee dislocation', 'popliteal artery', 'ABI', 'hip dislocation', 'sciatic nerve', 'traction', 'external fixator', 'pin care', 'pin site', 'median nerve', 'ulnar nerve', 'radial nerve', 'peroneal nerve', 'foot drop', 'neurovascular check'],
+            live('modules/musculoskeletal/musculoskeletal-trauma.html'))
         ] },
         { num: '2', title: 'Neurological', topics: [
           T('a', 'Acute spinal cord injury', 'standard', 'spinal-cord-injury', ['SCI', 'spinal cord injury', 'autonomic dysreflexia', 'spinal shock', 'C-spine']),
           T('b', 'Brain death', 'quick', 'brain-death', ['death by neurologic criteria', 'apnea test', 'organ donation']),
           T('c', 'Encephalopathy', 'quick', 'encephalopathy', ['metabolic encephalopathy', 'hepatic encephalopathy', 'altered mental status', 'AMS']),
           T('d', 'Stroke (e.g., hemorrhagic, ischemic)', 'full', 'stroke', ['CVA', 'stroke', 'ischemic stroke', 'hemorrhagic stroke', 'ICH', 'SAH', 'tPA', 'alteplase', 'tenecteplase', 'thrombectomy', 'NIHSS']),
-          T('e', 'Hydrocephalus', 'quick', 'hydrocephalus', ['EVD', 'ventriculostomy', 'shunt']),
+          T('e', 'Hydrocephalus', 'quick', 'hydrocephalus', ['shunt', 'hydrocephalus', 'CSF', 'ventricles', 'obstructive', 'communicating', 'normal pressure hydrocephalus', 'NPH', 'wet wobbly wacky', 'VP shunt', 'ventriculoperitoneal', 'shunt malfunction', 'shunt infection', 'overdrainage', 'programmable valve', 'MRI', 'lumbar puncture', 'LP', 'subarachnoid hemorrhage', 'SAH', 'sunset eyes', 'upgaze', 'sixth nerve', 'EVD', 'ventriculostomy'],
+            live('modules/neurological/hydrocephalus.html')),
           T('f', 'Neurogenic shock', 'standard', 'neurogenic-shock', ['neurogenic', 'distributive', 'bradycardia hypotension', 'spinal cord injury', 'loss of sympathetic tone', 'spinal shock'], live('modules/shock/distributive.html#neurogenic')),
           T('g', 'Neurologic infectious disease (e.g., viral, bacterial, fungal)', 'quick', 'neurologic-infectious-disease', ['meningitis', 'encephalitis', 'brain abscess']),
           T('h', 'Neurological storming', 'quick', 'neurological-storming', ['paroxysmal sympathetic hyperactivity', 'PSH', 'autonomic storming']),
@@ -312,7 +317,9 @@
           T('o', 'Traumatic brain injury (e.g., epidural, subdural, concussion, non-accidental trauma)', 'full', 'tbi', ['TBI', 'head injury', 'epidural hematoma', 'subdural hematoma', 'concussion', 'ICP', 'CPP', 'herniation', 'Cushing triad']),
           // supplementary skill (not a numbered test-plan item): supports the Neurological topics above
           T(null, 'Neuro check: GCS, pupils, strength, stroke screen', 'standard', 'neuro-check', ['neuro check', 'neuro checks', 'neurological assessment', 'neuro assessment', 'GCS', 'Glasgow Coma Scale', 'level of consciousness', 'LOC', 'pupils', 'PERRL', 'blown pupil', 'anisocoria', 'pinpoint pupils', 'Horner', 'posturing', 'decorticate', 'decerebrate', 'localizes', 'withdraws', 'pronator drift', 'motor strength', 'NIHSS', 'stroke scale', 'BE FAST', 'stroke screen', 'last known well', 'Cushing triad', 'herniation', 'sedation hold', 'spinal cord check', 'dermatomes'],
-            { skill: true, href: 'modules/skills/neuro-check.html', status: 'live' })
+            { skill: true, href: 'modules/skills/neuro-check.html', status: 'live' }),
+          T(null, 'ICP monitoring and EVD care', 'standard', 'icp-evd-care', ['ICP', 'intracranial pressure', 'EVD', 'external ventricular drain', 'ventriculostomy', 'CPP', 'cerebral perfusion pressure', 'bolt', 'PbtO2', 'brain oxygen', 'tragus', 'foramen of Monro', 'leveling', 'zero', 'drip chamber', 'stopcock', 'clamp', 'P1 P2 P3', 'compliance', 'Lundberg', 'plateau waves', 'CSF', 'xanthochromia', 'ventriculitis', 'mannitol', 'hypertonic saline', '3% saline', '23.4%', 'herniation', 'Cushing triad', 'clamp trial', 'lumbar drain', 'tPA', 'cmH2O', 'mmHg'],
+            { skill: true, href: 'modules/skills/icp-evd-care.html', status: 'live' })
         ] },
         { num: '3', title: 'Behavioral and Psychosocial', topics: [
           T('a', 'Agitation', 'quick', 'agitation', ['RASS', 'sedation', 'restlessness']),
@@ -465,7 +472,8 @@
       { title: 'Proning', desc: 'Turn as a team, set the arms, protect the tube.', href: 'modules/skills/proning.html', icon: 'pronebed', color: '#0b7285', min: 15 },
       { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', icon: 'rapidcall', color: '#c92a2a', min: 15 },
       { title: 'IV compatibility', desc: 'Plan 8 drips in 4 lines and spot the bad pairs.', href: 'modules/skills/iv-compatibility.html', icon: 'ysite', color: '#1565c0', min: 15 },
-      { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', icon: 'safehand', color: '#6741d9', min: 12 }
+      { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', icon: 'safehand', color: '#6741d9', min: 12 },
+      { title: 'ICP monitoring and EVD care', desc: 'Level the drain, read the wave, act on a high ICP.', href: 'modules/skills/icp-evd-care.html', icon: 'evdrain', color: '#0b7285', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

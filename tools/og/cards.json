@@ -280,6 +280,24 @@
       "bullets": ["Plan 8 drips in 4 lines", "Nine famous bad pairs", "Carrier and dead-space lab"] },
     { "name": "restraints-safety", "area": "Nursing skill", "accent": "#6741d9",
       "title": "Restraints & fall safety",
-      "bullets": ["Why the patient pulls: try this first", "Order rules, safe fit, checks", "After a fall: what comes next"] }
+      "bullets": ["Why the patient pulls: try this first", "Order rules, safe fit, checks", "After a fall: what comes next"] },
+    { "name": "compartment-syndrome", "area": "Musculoskeletal", "accent": "#364fc7",
+      "title": "Compartment syndrome",
+      "bullets": ["Pain on stretch first, pulse goes last", "Delta: diastolic minus compartment", "First 10 minutes, fasciotomy care"] },
+    { "name": "fractures", "area": "Musculoskeletal", "accent": "#364fc7",
+      "title": "Fractures",
+      "bullets": ["Tap the skeleton: hidden blood loss", "Pelvic binder: too high or right?", "Fat embolism: 24 to 72 hours"] },
+    { "name": "muscular-deconditioning", "area": "Musculoskeletal", "accent": "#364fc7",
+      "title": "Muscular deconditioning",
+      "bullets": ["Muscle lost, day by day", "Score the weakness: under 48 of 60", "Safe to move? Green, yellow, red"] },
+    { "name": "musculoskeletal-trauma", "area": "Musculoskeletal", "accent": "#364fc7",
+      "title": "Musculoskeletal trauma",
+      "bullets": ["Life before limb: who comes first?", "Crush: a safe lift, then watch K+", "Tourniquet, amputation, nerve checks"] },
+    { "name": "icp-evd-care", "area": "Nursing skill", "accent": "#0b7285",
+      "title": "ICP & EVD care",
+      "bullets": ["Level the drain at the ear", "Read P1, P2, P3 and the CSF", "High ICP: first 5 minutes"] },
+    { "name": "hydrocephalus", "area": "Neurological", "accent": "#1864ab",
+      "title": "Hydrocephalus",
+      "bullets": ["Tap to block the CSF river", "Sleepier? Call, then CT", "Shunt blocked, infected, overdraining"] }
   ]
 }
