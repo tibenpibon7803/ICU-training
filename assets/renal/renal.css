@@ -1,0 +1,33 @@
+/* RenalUI components (assets/renal/renal.js). Loaded after shock.css, cardio.css, lesson.css and bowel.css (shared bw- classes). */
+.bowel.renal { --te: #155e63; --te-l: #e8f5f5; }
+.rn .rn-ends { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 650; color: var(--muted); margin: 2px 0 6px; }
+.bw-sl output small { font-size: .9rem; font-weight: 850; color: inherit; }
+.rn-gg { display: grid; grid-template-columns: 42% 1fr; gap: 10px; align-items: center; margin-bottom: 8px; } .rn-gg > * { min-width: 0; } .bw .rn-man svg { max-height: 316px; }
+.rn-bars { display: grid; gap: 4px; }
+.rn-bars button { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 7px; min-height: 42px; padding: 3px 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; text-align: left; font-weight: 750; font-size: .9rem; line-height: 1.1; }
+.rn-bars .ico { width: 19px; height: 19px; color: #8493a3; } .rn-bars em { display: flex; align-items: flex-end; gap: 2px; } .rn-bars em i { width: 6px; border-radius: 2px; background: #dfe6ee; height: 9px; } .rn-bars em i:nth-child(2) { height: 15px; } .rn-bars em i:nth-child(3) { height: 21px; }
+.rn-bars .l1 i:first-child { background: #d9a400; } .rn-bars .l2 i:nth-child(-n+2) { background: #f08c00; } .rn-bars .l3 i { background: #c92a2a; } .rn-bars .l1 .ico { color: #8f6b00; } .rn-bars .l2 .ico { color: #b35c00; } .rn-bars .l3 .ico { color: #c92a2a; } .rn-bars .l2 { background: #fff8ec; } .rn-bars .l3 { background: #fff3f3; }
+.rn-bars button[aria-pressed="true"] { border-color: #0b2545; }
+/* pick board */
+.rn-bt { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; margin-bottom: 8px; }
+.rn-bt.five { grid-template-columns: repeat(6, 1fr); } .rn-bt.five button { grid-column: span 2; } .rn-bt.five button:nth-child(-n+2) { grid-column: span 3; }
+.rn-bt button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 50px; padding: 5px 2px; border: 2px solid var(--line); border-radius: 12px; background: #fff; text-align: center; font-size: .86rem; line-height: 1.12; }
+.rn-bt b { font-weight: 750; } .rn-bt small { display: block; font-size: .78rem; } .rn-bt .ico { width: 20px; height: 20px; color: var(--te); }
+.rn-bt button[aria-pressed="true"] { background: var(--te); border-color: var(--te); color: #fff; } .rn-bt button[aria-pressed="true"] .ico, .rn-bt button[aria-pressed="true"] small { color: #fff; }
+.rn-art { margin-bottom: 8px; } .bw .rn-art svg { max-width: 460px; } .rn-art [data-pick] { cursor: pointer; }
+.shock .bw .rn-ld { font-size: .98rem; line-height: 1.35; padding: 0 2px; } .rn-ld b { color: var(--sev-t); }
+.rn-pk.side .rn-top { display: grid; grid-template-columns: 46% 1fr; gap: 12px; align-items: stretch; margin-bottom: 8px; } .rn-pk.side .rn-art, .rn-pk.side .rn-bt { margin: 0; } .rn-pk.side .rn-art svg { max-height: 240px; }
+.rn-pk.side .rn-bt button { flex-direction: row; justify-content: flex-start; gap: 8px; text-align: left; padding: 5px 9px; font-size: .95rem; }
+/* game */
+.rn-tg { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 9px !important; } .rn-tg span { background: #eef2f7; border-radius: 9px; padding: 4px 9px; font-size: .86rem; font-weight: 700; }
+.rn-ks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rn-ks button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 6px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.15; } .rn-ks .ico { color: var(--te); flex: none; } .rn-ks .no { opacity: .5; } .rn-ks .yes { background: #1f7a33; border-color: #1f7a33; color: #fff; } .rn-ks .yes .ico { color: #fff; }
+/* hour, strip */
+.shock .bw .rn-hr, .shock .bw .rn-st { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .rn-hr li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; font-size: .94rem; line-height: 1.33; margin: 0; } .rn-at { background: var(--sev); color: var(--sev-ink); border-radius: 9px; text-align: center; padding: 7px 3px; font-size: .84rem; line-height: 1.12; align-self: stretch; display: grid; place-items: center; }
+.shock .bw .rn-st { grid-template-columns: repeat(3, 1fr); } .rn-st li { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; background: #f3f6fa; border-radius: 11px; padding: 8px 5px; font-size: .86rem; line-height: 1.25; margin: 0; } .rn-st .ico { width: 24px; height: 24px; color: var(--te); } .rn-st b { font-size: .92rem; } .shock .bw .rn-nt { margin-top: 8px; font-size: .92rem; }
+.renal .sq-t { display: none; } .shock.renal .sqx .card { margin-top: 0; } .renal .sqx .card { padding: 12px; } .renal .sq-r { min-height: 42px; }
+@media (max-width: 859px) { .renal .hero .chips { gap: 6px; } }
+@media (min-width: 860px) {
+  .rn-gg { grid-template-columns: 240px minmax(0, 420px); gap: 40px; } .rn-bt { max-width: 760px; } .rn-bt button { min-height: 54px; font-size: .95rem; }
+  .rn-pk.has { display: grid; grid-template-columns: minmax(320px, 1fr) 1fr; gap: 28px; align-items: center; } .rn-pk.side .rn-top { grid-template-columns: 220px 1fr; }
+  .rn-hr li { grid-template-columns: 120px 1fr; } .rn-ks { max-width: 520px; } .shock .bw .rn-st { max-width: 860px; gap: 12px; } .renal .sqx .card { padding: 20px; }
+}

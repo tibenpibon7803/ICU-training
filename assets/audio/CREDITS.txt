@@ -1,5 +1,6 @@
 Narration audio (3D journeys)
 - assets/audio/acs/*.mp3  (narration script: assets/cardio/journey-acs-data.js)
+- assets/audio/aki/*.mp3  (narration script: assets/renal/journey-aki-data.js)
 - assets/audio/ards/*.mp3  (narration script: assets/pulm/journey-ards-data.js)
 - assets/audio/arf/*.mp3  (narration script: assets/pulm/journey-arf-data.js)
 - assets/audio/cardiogenic/*.mp3  (narration script: assets/shock/journey-cardiogenic-data.js)

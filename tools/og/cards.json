@@ -241,6 +241,21 @@
       "bullets": ["Lipase: yes or no, not how bad", "Fluid: enough, not more", "What goes wrong in which week"] },
     { "name": "peritonitis", "area": "Gastrointestinal", "accent": "#9a3412",
       "title": "Peritonitis",
-      "bullets": ["Four ways germs get in", "Read the fluid: five patients", "A quiet belly can lie"] }
+      "bullets": ["Four ways germs get in", "Read the fluid: five patients", "A quiet belly can lie"] },
+    { "name": "aki-atn", "area": "Renal", "accent": "#0b7285",
+      "title": "Acute kidney injury & ATN",
+      "bullets": ["Before, in, or after the kidney?", "Potassium 6.8: protect, shift, remove", "CRRT alarms, and a 3D journey"] },
+    { "name": "ckd", "area": "Renal", "accent": "#0b7285",
+      "title": "Chronic kidney disease",
+      "bullets": ["Slide the GFR: see what fails", "Fistula: buzz, whoosh, bleeding", "Missed dialysis: three killers"] },
+    { "name": "renal-gu-infections", "area": "Renal", "accent": "#0b7285",
+      "title": "Renal & GU infections",
+      "bullets": ["Germs climb: bladder to blood", "Bacteria in urine: treat or not?", "Infected stone: drain it now"] },
+    { "name": "proning", "area": "Nursing skill", "accent": "#0b7285",
+      "title": "Proning",
+      "bullets": ["Who to turn, who to stop", "Swimmer arms and a pad map", "Tube out or no pulse, face down"] },
+    { "name": "rapid-response-sepsis", "area": "Nursing skill", "accent": "#c92a2a",
+      "title": "Rapid response & sepsis",
+      "bullets": ["Spot the early signs and the trend", "NEWS2 calculator: when to call", "Build the first hour of sepsis care"] }
   ]
 }

@@ -322,7 +322,7 @@
         { text: 'Give fluids so that he makes more', why: 'He makes urine. It can’t get out.' }] },
       { label: 'Cloudy', cue: 'Next day. He pees 280 mL, scan after: 40 mL. It looks cloudy and smells. No fever, no pain, clear head. “Send a culture?”', vitals: { hr: 82, sbp: 126, dbp: 72 }, options: [
         { text: 'Yes, and ask for an antibiotic too', why: 'He would get a drug for a color.' },
-        { text: 'No signs, no culture. Keep watching', ok: true, why: 'Cloudy or smelly alone is not an infection. Fever, pain or new confusion would change that.' },
+        { text: 'No signs, no culture. Keep watching', ok: true, why: 'Cloudy or smelly alone is not an infection. Fever, pain or low BP would change that. New confusion alone? Look for other causes too.' },
         { text: 'Yes, everyone gets one after a Foley', why: 'Routine cultures lead to needless antibiotics.' },
         { text: 'Put the Foley back to watch the color', why: 'That adds risk and gives nothing.' }] }
     ],

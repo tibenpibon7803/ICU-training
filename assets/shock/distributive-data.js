@@ -333,7 +333,7 @@
         start: 'Give it in boluses and <b>reassess after each</b>: MAP, CRT, lactate, lungs, and dynamic tests (passive leg raise, SV or pulse-pressure variation).',
         watch: ['Crackles, falling SpO₂, rising CVP with no BP gain = stop', 'Albumin is an option after large crystalloid volumes'] },
       { id: 'press', label: 'Pressors', drugs: 'MAP ≥ 65', icon: 'syringe', color: '#e8590c',
-        text: 'If hypotensive during or after fluids: <b>norepinephrine first-line</b>, titrated to <b>MAP ≥ 65</b>. Start it peripherally (large proximal vein) rather than waiting for a central line.',
+        text: 'If hypotensive during or after fluids: <b>norepinephrine first-line</b>, titrated to <b>MAP ≥ 65</b> (the 2026 guideline suggests 60–65 at age 65 or older; follow the order). Start it peripherally (large proximal vein) rather than waiting for a central line.',
         watch: ['Arterial line as soon as practical', 'Peripheral site: check hourly; extravasation → stop, phentolamine per protocol'] }
     ]
   };
