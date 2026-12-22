@@ -14,6 +14,7 @@ Narration audio (3D journeys)
 - assets/audio/mvc/*.mp3  (narration script: assets/pulm/journey-mvc-data.js)
 - assets/audio/obstructive/*.mp3  (narration script: assets/shock/journey-obstructive-data.js)
 - assets/audio/pe/*.mp3  (narration script: assets/pulm/journey-pe-data.js)
+- assets/audio/sepsis/*.mp3  (narration script: assets/multi/journey-sepsis-data.js)
 - assets/audio/stroke/*.mp3  (narration script: assets/neuro/journey-stroke-data.js)
 - assets/audio/tbi/*.mp3  (narration script: assets/neuro/journey-tbi-data.js)
 

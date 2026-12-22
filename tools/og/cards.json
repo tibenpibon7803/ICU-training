@@ -367,6 +367,27 @@
       "bullets": ["Body, thinking, mood, and family", "Slide from the ICU to 12 months", "Build a day that helps prevent it"] },
     { "name": "ptsd", "area": "Behavioral", "accent": "#5f3dc4",
       "title": "PTSD at the bedside",
-      "bullets": ["Six triggers in the room", "Ask, tell, choose before you touch", "Flashback: ground, do not grab"] }
+      "bullets": ["Six triggers in the room", "Ask, tell, choose before you touch", "Flashback: ground, do not grab"] },
+    { "name": "sepsis", "area": "Multisystem", "accent": "#c92a2a",
+      "title": "Sepsis",
+      "bullets": ["Infection + an organ in trouble", "Find the source: tap the body map", "First hour, fluid in steps, 2 patients"] },
+    { "name": "journey-sepsis", "area": "3D journey", "accent": "#c92a2a",
+      "title": "One small germ, the whole body",
+      "bullets": ["Narrated 3D, about 2½ minutes", "Leaky vessels, tiny clots, lactate", "The nurse catches it"] },
+    { "name": "sirs", "area": "Multisystem", "accent": "#0b7285",
+      "title": "SIRS",
+      "bullets": ["One alarm, seven causes", "SIRS vs qSOFA vs NEWS2 vs Sepsis-3", "Game: infected or not?"] },
+    { "name": "mods", "area": "Multisystem", "accent": "#c92a2a",
+      "title": "Multi-organ dysfunction",
+      "bullets": ["Seven organs, day 0 to 14", "SOFA trend and oxygen game", "Fix one organ, hurt another"] },
+    { "name": "healthcare-associated-infections", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Healthcare infections",
+      "bullets": ["Every tube is a door: tap to see", "Can it come out today?", "C. diff: test, treat, clean"] },
+    { "name": "infectious-diseases", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Infectious diseases",
+      "bullets": ["Break one link in the chain", "Which drug covers which germ", "Travel + fever: isolate first"] },
+    { "name": "sleep-disruption", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Sleep disruption",
+      "bullets": ["24-hour ring: home vs ICU", "Build a quieter night", "Which wake-ups can wait?"] }
   ]
 }
