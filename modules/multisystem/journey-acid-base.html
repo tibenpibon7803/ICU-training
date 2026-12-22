@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The body's balance: acid-base (3D) | ICU Training</title>
+  <meta name="description" content="Narrated 3D animation (about 2½ minutes): cells make acid all day, the lungs blow CO2 off in minutes, the kidneys save bicarbonate over days, a buffer sponge soaks up the rest. Then the balance tips: too slow, too fast, acid piles up, acid gets lost. A nurse reads one blood gas in four steps.">
+  <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
+  <link rel="canonical" href="https://icutraining.org/modules/multisystem/journey-acid-base.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ICU Training">
+  <meta property="og:title" content="The body's balance: acid-base (3D)">
+  <meta property="og:description" content="Narrated 3D animation (about 2½ min): lungs, kidneys and a buffer sponge keep the body level. See it tip four ways, and read one blood gas in four steps. Part of a free interactive CCRN® review for ICU nurses.">
+  <meta property="og:url" content="https://icutraining.org/modules/multisystem/journey-acid-base.html">
+  <meta property="og:image" content="https://icutraining.org/assets/og/acid-base.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ICU Training share card: Acid-base imbalance, Multisystem.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <!-- /share card -->
+  <meta name="theme-color" content="#0b2545">
+  <style>
+    html, body { margin: 0; height: 100%; background: #050103; color: #f3e9ea; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; height: 100dvh; }
+    .jt-top { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 14px; background: #0b2545; border-bottom: 2px solid #d32f2f; flex: 0 0 auto; }
+    .jt-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+    .jt-nav a { color: #9fd0ff; text-decoration: none; font-weight: 650; white-space: nowrap; padding: 6px 2px; }
+    .jt-nav a:hover, .jt-nav a:focus-visible { text-decoration: underline; }
+    .jt-nav span { color: #5f7da3; }
+    .jt-top h1 { margin: 0; flex: 1 1 14rem; min-width: 0; font-size: clamp(14px, 3.6vw, 17px); font-weight: 650; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main { flex: 1 1 auto; min-height: 0; position: relative; }
+    #journey { position: absolute; inset: 0; }
+    .jt-foot { flex: 0 0 auto; padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); font-size: 11.5px; line-height: 1.4; color: #a9bcd3; background: #081a33; border-top: 1px solid #16345c; }
+    .jt-foot strong { color: #f3e9ea; font-weight: 600; }
+    .jt-fallback { padding: 24px; max-width: 46rem; margin: 0 auto; line-height: 1.5; }
+    .jt-fallback ol { padding-left: 1.3rem; }
+    .jt-fallback a { color: #9fd0ff; }
+    .jt-src { display: inline; } .jt-src[open] { display: block; margin-top: 2px; }
+    .jt-foot { max-height: 40dvh; overflow-y: auto; overscroll-behavior: contain; }   /* phone: open Sources scroll inside the footer; the player keeps its height */
+    .jt-refs { margin: 4px 0 2px; padding-left: 1.4em; } .jt-refs li { margin: 2px 0; } .jt-refs-note { margin: 4px 0 0; }
+    .jt-src summary { display: inline; cursor: pointer; color: #9fd0ff; text-decoration: underline; }
+    body.embed .jt-top, body.embed .jt-src { display: none; }
+    body.embed .jt-legal { display: none; }
+    body.embed .jt-rel { display: none; } .jt-rel { margin-left: 6px; } .jt-rel a { color: #9fd0ff; }
+    .jt-legal { display: block; font-size: 10.5px; } .jt-legal a { color: #9fd0ff; }
+    .jt-legal-m { display: none; }
+    .jt-legal-short { display: none; }
+    @media (max-width: 520px) { .jt-legal-txt { display: none; } .jt-legal-m { display: block; } .jt-legal-short { display: inline; } }
+    .jt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../assets/vendor/three/build/three.module.min.js",
+      "three/addons/": "../../assets/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-icu-footer="off">
+  <header class="jt-top">
+    <nav class="jt-nav" aria-label="Back">
+      <a href="acid-base.html">← Acid-base</a><span aria-hidden="true">·</span>
+      <a href="../../index.html#multisystem">Multisystem</a><span aria-hidden="true">·</span>
+      <a href="../../index.html">Home</a>
+    </nav>
+    <h1>The body's balance (3D)</h1>
+  </header>
+  <main>
+    <div id="journey" aria-label="3D animation: the body's balance, acid-base"></div>
+    <noscript><div class="jt-fallback">This 3D animation needs JavaScript. See the <a href="acid-base.html">Acid-base lesson</a> for the same content as text.</div></noscript>
+  </main>
+  <footer class="jt-foot">
+    <strong>Education only: 3D illustration, not to scale. Follow local protocols.</strong>
+    <span class="jt-rel">Related: <a href="../endocrine/journey-dka.html">DKA 3D journey</a>.</span>
+    <details class="jt-src"><summary>Sources</summary>
+      <ol class="jt-refs">
+        <li>Merck Manual, Professional Version. Acid-base regulation; acid-base disorders; metabolic acidosis; metabolic alkalosis.</li>
+        <li>Kimmoun A, Novy E, Auchet T, Ducrocq N, Levy B. Hemodynamic consequences of severe lactic acidosis in shock states: from bench to bedside. Crit Care. 2015;19:175. doi:10.1186/s13054-015-0896-7</li>
+        <li>Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.</li>
+        <li>AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on and after November 12, 2025.</li>
+      </ol>
+      <p class="jt-refs-note">Clinical values reflect these references; verify against your current editions and local protocols. The size, color and number of molecules, cells and vessels are teaching pictures; the blood gas numbers are fictional and each pH is calculated. The sources were checked as abstracts and summaries, not in full.</p>
+      <p class="jt-refs-note">Narration: <a href="../../assets/audio/CREDITS.txt" style="color:#9fd0ff">voice credits</a>.</p>
+      <p class="jt-refs-note jt-legal-m">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered service mark of AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols.</p>
+    </details>
+    <span class="jt-legal"><span class="jt-legal-txt">Not affiliated with or endorsed by the American Association of Critical-Care Nurses (AACN) or the AACN Certification Corporation. CCRN® is a registered service mark of AACN Certification Corporation. Educational review only — not medical advice; follow your institution's protocols. </span><span class="jt-legal-short">Not affiliated with or endorsed by AACN · not medical advice. </span>© 2026 ICU Training · <a href="https://icutraining.org/">icutraining.org</a> · by <a href="https://www.linkedin.com/in/thierry-bien-aime" target="_blank" rel="noopener author">Thierry J. Bien-Aime, BSN, RN, CCRN</a> <span aria-hidden="true">·</span> <a data-icu-feedback href="https://github.com/tibenpibon7803/ICU-training/issues/new?labels=feedback" target="_blank" rel="noopener">Report an error / suggest a fix<span class="jt-sr"> (opens in a new tab)</span></a> (needs a free GitHub account) <span aria-hidden="true">·</span> <a href="../../legal.html">Legal &amp; credits</a></span>
+  </footer>
+
+  <script>
+    // Hide the page header when embedded (?embed=1 or inside an <iframe>).
+    (function () {
+      var embedded = /[?&]embed=1/.test(location.search);
+      try { embedded = embedded || window.self !== window.top; } catch (e) { embedded = true; }
+      if (embedded) document.body.classList.add('embed');
+    })();
+  </script>
+  <script src="../../assets/site/site.js"></script>
+  <script src="../../assets/multi/journey-acidbase-data.js"></script>
+  <script>
+    // Text version of the story, shown if the 3D engine cannot start (very old browser, blocked module).
+    window.journeyFallback = function () {
+      var host = document.getElementById('journey');
+      if (!host || host.dataset.journeyReady) return;
+      var d = window.JOURNEY_DATA && window.JOURNEY_DATA.acidbase;
+      var html = '<div class="jt-fallback"><p>The 3D player could not start in this browser. Here is the story:</p><ol>';
+      if (d) d.scenes.forEach(function (s) {
+        var c = typeof s.caption === 'string' ? s.caption : (s.caption || []).map(function (x) { return x.text; }).join(' ');
+        if (s.endCard) c = s.endCard.items.join(' ');
+        html += '<li><strong>' + s.title + ':</strong> ' + c.replace(/\*/g, '') + '</li>';
+      });
+      html += '</ol><p><a href="acid-base.html" target="_top">Back to the Acid-base lesson →</a></p></div>';
+      host.style.overflow = 'auto';
+      host.innerHTML = html;
+    };
+  </script>
+  <script type="module">
+    // engine first, then the acid-base actors (the module also loads the cardio actors it reuses)
+    import('../../assets/shock/journey3d.js')
+      .then(function (m) { return import('../../assets/multi/journey-actors-acidbase.js').then(function () { return m; }); })
+      .then(function (m) { m.Journey.mount(document.getElementById('journey'), window.JOURNEY_DATA.acidbase); })
+      .catch(function (e) { console.error(e); window.journeyFallback(); });
+  </script>
+  <script nomodule>window.journeyFallback();</script>
+</body>
+</html>

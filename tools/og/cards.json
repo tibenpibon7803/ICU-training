@@ -388,6 +388,24 @@
       "bullets": ["Break one link in the chain", "Which drug covers which germ", "Travel + fever: isolate first"] },
     { "name": "sleep-disruption", "area": "Multisystem", "accent": "#0b7285",
       "title": "Sleep disruption",
-      "bullets": ["24-hour ring: home vs ICU", "Build a quieter night", "Which wake-ups can wait?"] }
+      "bullets": ["24-hour ring: home vs ICU", "Build a quieter night", "Which wake-ups can wait?"] },
+    { "name": "acid-base", "area": "Multisystem", "accent": "#c92a2a",
+      "title": "Acid-base imbalance",
+      "bullets": ["Tip the seesaw: lungs vs kidneys", "Read any gas in 4 steps", "12 gases, 2 patients, 3D journey"] },
+    { "name": "burns", "area": "Multisystem", "accent": "#c92a2a",
+      "title": "Burns",
+      "bullets": ["Skin depth and rule of nines", "Fluid math, then follow the urine", "Smoke: why SpO₂ lies"] },
+    { "name": "rhabdomyolysis", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Rhabdomyolysis",
+      "bullets": ["What leaks when muscle bursts", "Slide the CK curve", "Potassium first, fluid by urine"] },
+    { "name": "toxic-exposure", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Toxic exposure",
+      "bullets": ["Read pupils, skin, heart rate", "Find the antidote and its trap", "Case: the wide QRS"] },
+    { "name": "thermoregulation", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Thermoregulation",
+      "bullets": ["Slide 24-43 °C, watch the EKG", "Warm gently, cool fast", "MH, NMS, or serotonin?"] },
+    { "name": "submersion-injuries", "area": "Multisystem", "accent": "#0b7285",
+      "title": "Submersion injuries",
+      "bullets": ["Water washes out surfactant", "Breaths come first", "PEEP opens the lung"] }
   ]
 }

@@ -1,0 +1,50 @@
+/* BurnUI (assets/multi/burns.js). Loaded after icp.css, which supplies chips, rows and message boxes. */
+.bu .chip-b { font-weight: 800; } .shock .bu .chip-b[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; } .bu .chip-b[aria-pressed="true"] .ico { color: #fff; }
+.shock .bu p { margin: 0; } .shock .bu .fine { margin: 6px 0 0; } .shock .bu .ic-q { margin: 12px 0 6px; } .shock .bu .bu-who { margin: 0 0 8px; line-height: 1.4; }
+.shock .bu .bu-ti { margin: 6px 0 6px !important; padding: 7px 12px; border-radius: 10px; background: var(--sev-t); color: #fff; font-size: 1.05rem; }
+.bu .hit { fill: transparent; stroke: transparent; stroke-width: 18; pointer-events: all; }
+
+/* depth */
+.bu-skin { max-width: 440px; } .bu-fat { fill: #ffd43b; stroke: #e0b020; stroke-width: 1.5; } .bu-epi { fill: #dda07f; stroke: #a8694a; stroke-width: 1.5; } .bu-v { fill: none; stroke: #c92a2a; stroke-width: 4; } .bu-n { fill: none; stroke: #e8a800; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.bu-h { stroke: #3b2a22; stroke-width: 3; } .bu-hf { fill: #7a4a30; } .bu-g { fill: none; stroke: #3b82c4; stroke-width: 3; stroke-linecap: round; } .bu-bl { fill: #fff0c9; stroke: #d9963a; stroke-width: 2; } .bu-dl { fill: none; stroke: #0b2545; stroke-width: 2.5; } .bu-dmg { transition: d .3s; }
+.bu-dh { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: center; margin: 10px 0 8px; } .bu-dh svg { width: 78px; } .shock .bu .bu-dh h3 { margin: 0 !important; color: var(--sev-t); } .shock .bu .bu-old { font-size: .84rem; font-weight: 700; color: var(--muted); }
+.bu-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .bu-4 > div { display: flex; gap: 8px; padding: 8px 9px; border-radius: 12px; background: #f4f7fb; line-height: 1.3; font-size: .94rem; } .bu-4 .ico { flex: none; color: var(--brand); } .bu-4 small { display: block; font-size: .78rem; font-weight: 800; color: var(--muted); }
+
+/* rule of nines */
+.bu-n9 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(116px, 1fr); gap: 8px; align-items: center; } .bu-n9 .ic-svg { max-width: 270px; }
+.n-p { display: grid; gap: 6px; } .bu-p { cursor: pointer; outline: none; } .bu-p .sh { fill: #f8dfcb; stroke: #a87d5e; stroke-width: 1.8; } .bu-p.full .sh { fill: #e03131; stroke: #7d1414; } .bu-p.half .sh { fill: #ff9d8a; stroke: #7d1414; stroke-dasharray: 5 3; } .bu-p.red .sh { fill: #ffd0cc; stroke: #e8590c; }
+.bu-p:focus-visible .sh { stroke: #1565c0; stroke-width: 4; } .ic.bu .bu-p text { text-anchor: middle; font-size: 14px; pointer-events: none; } .ic.bu .bu-p.full text { fill: #fff; } .ic.bu .n-b text.s { text-anchor: middle; } .bu-f { fill: none; stroke: rgba(11,37,69,.4); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.bu-tot { padding: 6px 10px; border-radius: 12px; background: #0b1626; color: #fff; text-align: center; line-height: 1.15; } .bu-tot small, .bu-tot em { display: block; font-style: normal; font-size: .78rem; font-weight: 700; color: #cfdbe8; } .bu-tot b { font-size: 1.75rem; font-weight: 900; }
+.shock .bu .bu-h5 { margin: 4px 0 -2px; font-size: .8rem; font-weight: 800; color: var(--muted); } .bu .n-k { justify-content: flex-start; text-align: left; padding: 5px 8px; } .bu-pal { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; } .bu-pal output { font-weight: 900; font-size: 1.15rem; } .bu .n-g { width: 100%; margin-top: 10px; min-height: 44px; justify-content: center; }
+
+/* fluid math */
+.shock .bu .bu-eq { margin: 12px 0 8px; text-align: center; font-size: 1.12rem; } .bu-eq small { color: var(--muted); font-weight: 700; }
+.bu-24 { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: #a5d3f5; } .bu-24 .gone { background: repeating-linear-gradient(45deg, #adb5bd 0 5px, #dee2e6 5px 10px); } .bu-24 .a { background: #1565c0; } .bu-24 .b { flex: 1; } .bu-24t { position: relative; height: 20px; font-size: .8rem; font-weight: 700; color: var(--muted); } .bu-24t span { position: absolute; left: 0; } .bu-24t span:nth-child(2) { left: 33.3%; transform: translateX(-50%); } .bu-24t span:nth-child(3) { left: auto; right: 0; }
+.bu-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; } .bu-2 > div { padding: 7px 10px; border-radius: 12px; background: #0b1626; color: #fff; border-left: 6px solid #a5d3f5; line-height: 1.2; } .bu-2 .a { border-color: #339af0; } .bu-2 small, .bu-2 span { display: block; font-size: .8rem; font-weight: 700; color: #cfdbe8; } .bu-2 b { font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums; } .bu-2 em { font-style: normal; font-size: .85rem; font-weight: 700; }
+.bu-2 .lie { border-color: #40c057; } .bu-2 .tru { border-color: #ff6b6b; } .bu-2 .ok { border-color: #40c057; } .bu-2 .lie b { color: #8ce99a; } .bu-2 .tru b { color: #ff9d9d; }
+
+/* urine */
+.bu-ur { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; } .bu-ur svg { width: 96px; display: block; } .bu-pump { padding: 10px 14px; border-radius: 14px; color: #fff; background: #2b8a3e; line-height: 1.2; } .bu-pump.up { background: #1565c0; } .bu-pump.down { background: #b35c00; } .bu-pump.stop { background: #b71c1c; } .bu-pump small { display: block; font-weight: 700; } .bu-pump b { font-size: 1.5rem; font-weight: 900; } .bu .u-t { width: 100%; margin-top: 4px; }
+
+/* carbon monoxide */
+.bu-co { max-width: 380px; } .bu-co .o2 { fill: #e03131; stroke: #8f1717; stroke-width: 2; } .bu-co .co { fill: #343a40; stroke: #000; stroke-width: 2; } .shock .bu .bu-key { text-align: center; font-size: .84rem; font-weight: 700; color: var(--muted); } .bu-key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px 0 8px; } .bu-key .o2 { background: #e03131; } .bu-key .co { background: #343a40; }
+
+/* muscle cell */
+.bu-cell { max-width: 460px; } .c-w { fill: #f0a29a; stroke: #a61e1e; stroke-width: 4; stroke-linejoin: round; } .burst .c-w { stroke-dasharray: 16 7; fill: #f6c3bd; } .c-st { stroke: #c9605a; stroke-width: 4; opacity: .55; pointer-events: none; } .c-a path { fill: none; stroke: #c92a2a; stroke-width: 4; stroke-dasharray: 5 4; } .c-a .in { stroke: #1565c0; } .c-a .tip { stroke-dasharray: none; stroke-linejoin: round; stroke-linecap: round; }
+.c-n { cursor: pointer; outline: none; transition: transform .45s; } .c-n .hit { stroke-width: 0; } .c-n .bg { fill: #fff; stroke: #c92a2a; stroke-width: 3; } .c-n.in .bg { stroke: #1565c0; } .c-n.seen .bg { fill: #fff3f1; } .c-n.in.seen .bg { fill: #e3f0fd; } .c-n.sel .bg { fill: #0b2545; stroke: #0b2545; } .c-n:focus-visible .bg { stroke-width: 6; } .ic.bu .c-n text { text-anchor: middle; font-size: 14px; } .ic.bu .c-n.sel text { fill: #fff; }
+@media (prefers-reduced-motion: reduce) { .c-n { transition: none; } }
+
+/* CK */
+.shock .bu .bu-ckv { text-align: center; font-weight: 700; } .bu-ckv b { font-size: 1.6rem; font-weight: 900; } .bu-gl { stroke: rgba(11,37,69,.22); stroke-width: 1.2; } .bu-ck { fill: none; stroke: #a61e1e; stroke-width: 4; stroke-linejoin: round; } .bu-now { stroke: #0b2545; stroke-width: 2; stroke-dasharray: 4 4; } .bu-dot { fill: #0b2545; stroke: #fff; stroke-width: 3; }
+
+/* drawings inside icpick */
+.p-a .bu-face { max-width: 132px; } .p-a .bu-es { max-width: 176px; } .bu-sk { fill: #f8dfcb; stroke: #a87d5e; stroke-width: 2; } .bu-ec { fill: #8a6a50; opacity: .8; } .bu-cut { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 7 5; }
+.bu-sh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .bu-sh > div { padding: 6px 4px; border-radius: 12px; text-align: center; background: #eefaf1; line-height: 1.2; } .bu-sh small { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); } .bu-sh b { font-size: 1.02rem; } .bu-sh .hi { background: #ffe3e3; } .bu-sh .hi b { color: #b71c1c; } .bu-sh .lo { background: #e3f0fd; } .bu-sh .lo b { color: #0d47a1; }
+.bu-strip { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: center; max-width: 340px; margin: 0 auto; } .bu-st { display: flex; gap: 5px; padding: 6px; border: 2px solid #ced4da; border-radius: 8px; background: #fff; } .bu-st i { flex: 1; height: 38px; border-radius: 4px; display: grid; place-items: center; text-align: center; font-style: normal; font-size: .75rem; font-weight: 800; line-height: 1; color: #fff; } .bu-st i:nth-child(3) { flex: 2.4; } .shock .ic .bu-strip p { margin: 6px 0 0; }
+.p-a .bu-ekg { max-width: 420px; } .bu-ekg .g { fill: none; stroke: #69db7c; stroke-width: 3; stroke-linejoin: round; } .bu-ekg .r { stroke: #ff8787; } .ic svg.bu-ekg text { fill: #cfdbe8; text-anchor: middle; font-size: 13px; }
+
+@media (max-width: 640px) {
+  main > section[id], main section[id] { padding-top: 16px; padding-bottom: 6px; }
+  .ic .ic-chips[style*="--n:4"] .p-b { flex-direction: column; gap: 2px; font-size: .8rem; padding: 5px 1px; } .ic .ic-chips[style*="--n:5"] .p-b { font-size: .79rem; padding: 5px 1px; letter-spacing: -.01em; } .shock .bu .d-b { font-size: .8rem; padding: 5px 1px; }
+}
+@media (min-width: 760px) { .bu-4 { grid-template-columns: repeat(4, 1fr); } .bu-n9 { max-width: 560px; margin: 0 auto; } }
