@@ -1,0 +1,40 @@
+/* IntegUI components (assets/integ/pressure.js). Loaded after shock.css, cardio.css, lesson.css, gi/bowel.css and renal/renal.css. */
+.bowel.renal.integ { --te: #7a3350; --te-l: #fbeef3; }
+.ig .ig-art { margin: 0 0 8px; } .bw.ig .ig-art svg { max-width: 460px; }
+.ig .rn-bt button { min-height: 46px; }
+.shock .bw.ig .bw-say { min-height: 0; } .ig .ig-say { display: grid; gap: 6px; }
+/* skin tone switch */
+.ig-tone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; } .ig-tone button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 2px solid var(--line); border-radius: 21px; background: #fff; font-size: .86rem; font-weight: 700; padding: 2px 4px; }
+.ig-tone i { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 1px #8493a3; } .ig-tone button[aria-pressed="true"] { border-color: #0b2545; box-shadow: inset 0 0 0 1px #0b2545; }
+/* slider with picture */
+.ig-ends { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 650; color: var(--muted); margin: -2px 0 6px; }
+.ig-sl.side .ig-two { display: grid; grid-template-columns: 50% 1fr; gap: 10px; align-items: center; } .ig-two > * { min-width: 0; } .bw .ig-sl.side .ig-art svg { max-height: 272px; } .ig-sl.side .ig-tone { grid-template-columns: 1fr; margin: 10px 0 0; } .ig-sl.side .ig-tone button { justify-content: flex-start; padding-left: 12px; }
+.ig-gs { display: grid; gap: 6px; } .ig-gs > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; font-size: .86rem; font-weight: 700; color: #44566c; } .ig-gs b { font-size: 1.02rem; color: #0b2545; font-variant-numeric: tabular-nums; } .ig-gs i, .ig-ms i { flex: 0 0 100%; display: block; height: 11px; border-radius: 6px; background: #e3e9f0; overflow: hidden; } .ig-gs u, .ig-ms u { display: block; height: 100%; border-radius: 6px; transition: width .2s; }
+/* pressure picture */
+.ig-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .ig-tg button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-weight: 750; font-size: .9rem; padding: 4px; } .ig-tg .ico { width: 19px; height: 19px; color: var(--te); } .ig-tg button[aria-pressed="true"] { background: #1864ab; border-color: #1864ab; color: #fff; } .ig-tg button[aria-pressed="true"] .ico { color: #fff; }
+.ig-ms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; font-size: .86rem; font-weight: 700; color: #44566c; }
+/* match */
+.shock .bw .ig-ask { margin-bottom: 8px; } .ig-mg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ig-mg > div { display: grid; gap: 6px; } .ig-mg button { position: relative; min-height: 50px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: .92rem; line-height: 1.15; padding: 5px 8px; } .ig-mg .l { border-left: 6px solid var(--te); } .ig-mg .r { background: #f3f6fa; } .ig-mg .l[aria-pressed="true"] { background: var(--te); color: #fff; border-color: var(--te); }
+.ig-mg .yes { background: #e6f6ea; border-color: #2f9e44; color: #14532d; } .ig-mg .yes::after { content: attr(data-n); position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; background: #1f7a33; color: #fff; font-size: .78rem; font-weight: 800; line-height: 22px; text-align: center; } .ig-mf:not(:empty) { margin-top: 8px; } .shock .bw .ig-me { font-size: .92rem; margin-top: 8px; }
+/* game */
+.ig-gm h3 { font-size: 1.05rem; } .shock .bw .ig-cl { font-size: .95rem; line-height: 1.35; margin-bottom: 8px; } .ig-gm .rn-ks { gap: 6px; } .ig-gm .rn-ks button { min-height: 48px; font-size: .9rem; } .bw .ig-gm .ig-art svg { max-width: 330px; max-height: 128px; }
+/* side by side */
+.shock .bw .ig-ld { background: #fff4d6; border-radius: 10px; padding: 7px 11px; font-size: .92rem; line-height: 1.35; margin-bottom: 8px; } .ig-vh { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; } .ig-vh > * { min-width: 0; } .ig-vh .bw-t { font-size: 21px; }
+.ig-vs dl { margin: 0; } .ig-vs dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; border-top: 1px solid var(--line); padding: 4px 0; } .ig-vs dt { grid-column: 1 / -1; text-align: center; font-size: .78rem; font-weight: 800; color: var(--te); } .ig-vs dd { margin: 0; font-size: .9rem; line-height: 1.28; text-align: center; }
+/* stage strip */
+.ig-st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; } .ig-st button { display: grid; justify-items: center; gap: 2px; min-height: 66px; padding: 5px 2px; border: 2px solid var(--line); border-radius: 11px; background: #fff; font-size: .78rem; line-height: 1.1; } .bw .ig-st svg { width: 46px; } .ig-st button[aria-pressed="true"] { border-color: var(--te); background: var(--te-l); box-shadow: inset 0 0 0 1px var(--te); } .shock .bw .ig-ft { font-size: .92rem; margin-top: 8px; }
+/* call now */
+.ig-al { border-left: 6px solid #c92a2a; } .ig-al h3 { display: flex; gap: 7px; align-items: center; color: #b02525; } .shock .ig-al ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .ig-al li { display: flex; gap: 9px; font-size: .94rem; line-height: 1.35; margin: 0; } .ig-al li > .ico { flex: none; width: 21px; height: 21px; color: #c92a2a; margin-top: 1px; } .ig-al span { color: #1b6b2e; font-weight: 700; }
+.integ .refs { padding-bottom: 14px; }
+@media (min-width: 860px) {
+  .ig-pk.has { align-items: start; } .ig-pk.has .bw-rows { align-content: center; min-height: 100%; } .bw.ig .ig-pk .ig-art svg { max-width: 520px; }
+  .ig-sl:not(.side) .ig-two { display: grid; grid-template-columns: minmax(0, 480px) 220px; gap: 24px; align-items: center; } .ig-sl:not(.side) .ig-tone { grid-template-columns: 1fr; } .ig-sl.side .ig-two { grid-template-columns: 240px 300px; gap: 40px; }
+  .ig-pg { display: grid; grid-template-columns: minmax(0, 480px) 320px; gap: 30px; align-items: center; } .ig-mg { max-width: 640px; } .ig-gg { display: grid; grid-template-columns: 380px 1fr; gap: 26px; align-items: center; } .bw .ig-gm .ig-art svg { max-width: 380px; max-height: none; }
+  .ig-vh, .ig-vs dl, .ig-vs .ig-tone { max-width: 760px; margin-left: auto; margin-right: auto; } .ig-vh .bw-t { font-size: 15px; } .ig-st { grid-template-columns: repeat(7, 1fr); max-width: 860px; } .bw .ig-st svg { width: 64px; } .ig-dd { grid-template-columns: 1fr 1fr; gap: 14px; }
+}
+/* phone: three short lessons, so tighter spacing */
+@media (max-width: 859px) {
+  .shock.integ section { padding-top: 18px; padding-bottom: 4px; } .shock.integ .hero { padding-top: 12px; padding-bottom: 18px; } .shock.integ .hero .crumbs { margin-bottom: 6px; } .shock.integ .hero-row { margin-top: 10px; gap: 6px; } .shock.integ .hchip { padding: 6px 10px; font-size: .86rem; }
+  .shock.integ .exam { margin-bottom: 10px; } .shock.integ .refs { padding-top: 12px; } .shock.integ footer.wrap { padding-bottom: 10px; } .shock.integ .icu-ftr { margin-top: 10px; } .shock.integ .refs-note { font-size: .82rem; line-height: 1.4; }
+  .shock.integ .ig-vs dl > div { grid-template-columns: 52px 1fr 1fr; align-items: center; } .shock.integ .ig-vs dt { grid-column: auto; text-align: left; } .ig-vs dd { font-size: .86rem; }
+}

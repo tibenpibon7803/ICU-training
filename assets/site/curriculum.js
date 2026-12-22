@@ -96,6 +96,8 @@
           { skill: true, href: 'modules/skills/arterial-line-cvp.html', status: 'live' }),
         T(null, 'Drip calculations and titration', 'standard', 'drip-calculations', ['drip calculations', 'drip math', 'drip rate', 'IV drip', 'drip', 'infusion rate', 'pump rate', 'mL/h', 'mcg/kg/min', 'mcg/min', 'units/kg/h', 'units/h', 'mg/h', 'dose calculation', 'dosage calculation', 'med math', 'titration', 'titrate', 'titration order', 'vasopressor', 'pressor', 'norepinephrine', 'norepinephrine drip', 'Levophed', 'dopamine', 'dobutamine', 'vasopressin', 'propofol', 'fentanyl drip', 'nitroglycerin drip', 'diltiazem drip', 'amiodarone drip', 'heparin drip', 'insulin drip', 'lb to kg', 'pounds to kilograms', 'concentration', 'gtt/min', 'drops per minute', 'drop factor', 'extravasation', 'phentolamine', 'smart pump', 'drug library', 'high-alert drugs', 'independent double check', 'dead space', 'carrier fluid', 'bag change'],
           { skill: true, href: 'modules/skills/drip-calculations.html', status: 'live' }),
+        T(null, 'IV compatibility and line planning', 'standard', 'iv-compatibility', ['iv compatibility', 'y-site', 'y site', 'compatible drugs', 'incompatible', 'precipitate', 'crystals in line', 'cloudy line', 'line planning', 'triple lumen', 'carrier fluid', 'dead space', 'double pumping', 'quick change', 'in-line filter', 'ceftriaxone calcium', 'phenytoin dextrose', 'bicarbonate norepinephrine', 'furosemide midazolam', 'pantoprazole', 'amiodarone heparin', 'TPN lumen', 'line tracing', 'push port'],
+          { skill: true, href: 'modules/skills/iv-compatibility.html', status: 'live' }),
         T(null, 'Code blue: roles and first minutes', 'standard', 'code-blue', ['code blue', 'cardiac arrest', 'CPR', 'resuscitation', 'ACLS', 'BLS', 'code team roles', 'recorder', 'compressor', 'crash cart', 'code cart', 'defibrillation', 'defibrillator pads', 'first shock', 'epinephrine every 3 to 5 minutes', 'amiodarone 300', 'VF arrest', 'PEA', 'asystole', 'H’s and T’s', 'reversible causes', 'ROSC', 'post-arrest care', 'ETCO2 during CPR', 'compression fraction', 'closed-loop communication', 'rapid response', 'family presence', 'debrief', 'DNR', 'LVAD arrest', 'pregnancy arrest'],
           { skill: true, href: 'modules/skills/code-blue.html', status: 'live' })
       ] }],
@@ -254,12 +256,18 @@
             { skill: true, href: 'modules/skills/foley-care.html', status: 'live' })
         ] },
         { num: '5', title: 'Integumentary', topics: [
-          T('a', 'Cellulitis', 'quick', 'cellulitis', ['skin infection', 'soft tissue infection']),
-          T('b', 'IV infiltration', 'quick', 'iv-infiltration', ['extravasation', 'vesicant', 'infiltrate']),
-          T('c', 'Necrotizing fasciitis', 'quick', 'necrotizing-fasciitis', ['nec fasc', 'flesh-eating', 'NSTI']),
-          T('d', 'Pressure injury', 'quick', 'pressure-injury', ['pressure ulcer', 'bed sore', 'Braden', 'decubitus']),
-          T('e', 'Skin failure (e.g., perfusion injuries)', 'quick', 'skin-failure', ['skin failure', 'perfusion injury', 'Kennedy ulcer']),
-          T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound VAC', 'dehiscence']),
+          T('a', 'Cellulitis', 'quick', 'cellulitis', ['skin infection', 'soft tissue infection', 'SSTI', 'erysipelas', 'impetigo', 'abscess', 'purulent', 'nonpurulent', 'MRSA', 'strep', 'mark the edge', 'stasis dermatitis', 'pseudocellulitis', 'contact dermatitis', 'gout', 'phlebitis', 'DVT or cellulitis', 'orbital cellulitis', 'preseptal', 'cat bite', 'dog bite', 'human bite', 'toe web', 'cefazolin', 'I and D'],
+            live('modules/integumentary/cellulitis.html')),
+          T('b', 'IV infiltration', 'quick', 'iv-infiltration', ['IV infiltration', 'extravasation', 'infiltrated IV', 'IV leak', 'vesicant', 'phlebitis', 'phentolamine', 'dexrazoxane', 'hyaluronidase', 'purple glove', 'phenytoin', 'promethazine', 'norepinephrine leak', 'doxorubicin', 'vincristine', 'compartment syndrome'],
+            live('modules/integumentary/iv-infiltration.html')),
+          T('c', 'Necrotizing fasciitis', 'quick', 'necrotizing-fasciitis', ['nec fasc', 'flesh-eating', 'NSTI', 'necrotizing soft tissue infection', 'pain out of proportion', 'crepitus', 'bullae', 'LRINEC', 'gas gangrene', 'Clostridium', 'Vibrio', 'Fournier', 'group A strep', 'toxic shock', 'STSS', 'clindamycin', 'linezolid', 'IVIG', 'debridement', 'SGLT2', 'fasciotomy'],
+            live('modules/integumentary/necrotizing-fasciitis.html')),
+          T('d', 'Pressure injury', 'quick', 'pressure-injury', ['pressure injury', 'pressure ulcer', 'bedsore', 'decubitus', 'HAPI', 'shear', 'head of bed', 'deep tissue injury', 'DTPI', 'unstageable', 'stage 3', 'stage 4', 'Braden', 'device injury', 'moisture', 'IAD', 'osteomyelitis', 'NDNQI', 'present on admission'],
+            live('modules/integumentary/pressure-injury.html')),
+          T('e', 'Skin failure (e.g., perfusion injuries)', 'quick', 'skin-failure', ['skin failure', 'acute skin failure', 'perfusion injury', 'mottling', 'mottling score', 'dusky toes', 'pressor toes', 'ischemic fingers', 'retiform purpura', 'purpura fulminans', 'DIC skin', 'calciphylaxis', 'SJS', 'TEN', 'Stevens-Johnson', 'Nikolsky', 'Kennedy ulcer', 'SCALE', 'limb ischemia'],
+            live('modules/integumentary/skin-failure.html')),
+          T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound healing', 'phases of healing', 'surgical site infection', 'SSI', 'dehiscence', 'evisceration', 'open fracture', 'tetanus', 'TIG', 'Tdap', 'bite', 'degloving', 'Morel-Lavallee', 'impaled object', 'wound infection', 'wound vac bleeding', 'who do you see first', 'priority', 'triage'],
+            live('modules/integumentary/wounds.html')),
           // supplementary skill (not a numbered test-plan item): supports Pressure injury and Wounds above
           T(null, 'Skin check and pressure injury staging', 'standard', 'skin-pressure-injury', ['pressure injury', 'pressure ulcer', 'bed sore', 'decubitus', 'staging', 'stage 1', 'stage 2', 'stage 3', 'stage 4', 'unstageable', 'deep tissue injury', 'DTI', 'DTPI', 'eschar', 'slough', 'blanching', 'dark skin tone', 'skin check', 'skin assessment', 'Braden', 'Braden scale', 'heels', 'sacrum', 'turning', 'repositioning', '30 degree tilt', 'head of bed', 'prone skin care', 'device pressure injury', 'mucosal pressure injury', 'IAD', 'incontinence-associated dermatitis', 'moisture damage', 'skin tear', 'arterial ulcer', 'venous ulcer', 'diabetic foot ulcer', 'wound measurement', 'undermining', 'tunneling', 'wound dressing', 'hydrocolloid', 'alginate', 'wound infection', 'necrotizing fasciitis'],
             { skill: true, href: 'modules/skills/skin-pressure-injury.html', status: 'live' }),
@@ -319,7 +327,9 @@
           T('j', 'Suicidal ideation and/or behaviors', 'quick', 'suicidal-ideation', ['suicide', 'SI', 'suicide risk']),
           // supplementary skill (not a numbered test-plan item): supports Agitation and Delirium above
           T(null, 'Sedation, pain and delirium: RASS, CPOT, CAM-ICU', 'standard', 'sedation-pain-delirium', ['RASS', 'Richmond Agitation-Sedation Scale', 'CPOT', 'BPS', 'behavioral pain scale', 'CAM-ICU', 'delirium', 'hypoactive delirium', 'agitation', 'restless', 'sedation', 'light sedation', 'deep sedation', 'pain assessment', 'nonverbal pain', 'PADIS', 'ABCDEF bundle', 'SAT', 'SBT', 'spontaneous awakening trial', 'sedation vacation', 'daily awakening', 'train-of-four', 'TOF', 'paralytic', 'neuromuscular blockade', 'cisatracurium', 'propofol', 'PRIS', 'propofol infusion syndrome', 'triglycerides', 'dexmedetomidine', 'Precedex', 'fentanyl', 'hydromorphone', 'Dilaudid', 'ketamine', 'midazolam', 'Versed', 'lorazepam', 'Ativan', 'benzodiazepine', 'haloperidol', 'Haldol', 'quetiapine', 'melatonin', 'opioid withdrawal', 'ICU confusion'],
-            { skill: true, href: 'modules/skills/sedation-pain-delirium.html', status: 'live' })
+            { skill: true, href: 'modules/skills/sedation-pain-delirium.html', status: 'live' }),
+          T(null, 'Restraints and fall safety', 'standard', 'restraints-safety', ['restraints', 'wrist restraint', 'soft restraints', 'mitts', 'side rails', 'chemical restraint', 'violent restraint', 'nonviolent restraint', 'restraint order', 'PRN restraint', 'CMS restraint rule', '482.13', 'pulling tubes', 'self-extubation', 'agitation', 'sitter', 'fall', 'falls', 'fall risk', 'bed alarm', 'post-fall', 'found on floor', 'fall huddle', 'first walk', 'early mobility', 'quick-release knot'],
+            { skill: true, href: 'modules/skills/restraints-safety.html', status: 'live' })
         ] }
       ],
       actions: [
@@ -453,7 +463,9 @@
       { title: 'Isolation and PPE', desc: 'Pick the door sign, gear on and off, needle stick steps.', href: 'modules/skills/isolation-ppe.html', icon: 'ppemask', color: '#0b7285', min: 15 },
       { title: 'Wound and drain care', desc: 'Read it, dress it, fix the vac, empty the drain.', href: 'modules/skills/wound-drain-care.html', icon: 'bandage', color: '#c92a2a', min: 20 },
       { title: 'Proning', desc: 'Turn as a team, set the arms, protect the tube.', href: 'modules/skills/proning.html', icon: 'pronebed', color: '#0b7285', min: 15 },
-      { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', icon: 'rapidcall', color: '#c92a2a', min: 15 }
+      { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', icon: 'rapidcall', color: '#c92a2a', min: 15 },
+      { title: 'IV compatibility', desc: 'Plan 8 drips in 4 lines and spot the bad pairs.', href: 'modules/skills/iv-compatibility.html', icon: 'ysite', color: '#1565c0', min: 15 },
+      { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', icon: 'safehand', color: '#6741d9', min: 12 }
     ],
     groups: [
       { title: 'Read the numbers', items: [
