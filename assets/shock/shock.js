@@ -820,7 +820,7 @@
       var tr = $('.pt-trach', svg); tr.style.opacity = s.trachea ? 0.9 : 0; tr.setAttribute('transform', 'translate(' + (clamp(s.trachea || 0, -1, 1) * 7) + ' 0)');
       var u = clamp(s.urine == null ? 0.5 : s.urine, 0, 1), ur = $('.pt-urine', svg);
       var hgt = 2 + u * 52; ur.setAttribute('y', 352 - hgt); ur.setAttribute('height', hgt);
-      ur.style.fill = rgb(mixRGB(URINE_L, URINE_D, clamp(s.conc || 0, 0, 1)));
+      ur.style.fill = s.conc < 0 ? rgb(mixRGB(URINE_L, [253, 252, 226], clamp(-s.conc, 0, 1))) : rgb(mixRGB(URINE_L, URINE_D, clamp(s.conc || 0, 0, 1))); // conc −1 = pale as water
       var nail = mixRGB(mixRGB(NAIL_H, NAIL_P, pal), LIP_C, cy);
       $('.pt-nail', svg).style.fill = rgb(nail);
       var br = $('.pt-breath', svg);

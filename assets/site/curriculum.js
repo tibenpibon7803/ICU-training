@@ -157,7 +157,8 @@
       groups: [
         { num: '1', title: 'Endocrine', topics: [
           T('a', 'Adrenal insufficiency', 'standard', 'adrenal-insufficiency', ['Addison', 'adrenal crisis', 'cortisol', 'steroids']),
-          T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'desmopressin', 'DDAVP']),
+          T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'high sodium', 'desmopressin', 'DDAVP', 'vasopressin', 'ADH', 'antidiuretic hormone', 'AVP deficiency', 'AVP resistance', 'AVP-D', 'AVP-R', 'arginine vasopressin deficiency', 'central diabetes insipidus', 'nephrogenic diabetes insipidus', 'free water deficit', 'water deficit', 'triphasic response', 'pituitary surgery', 'transsphenoidal', 'lithium', 'copeptin', 'dilute urine', 'urine specific gravity'],
+            live('modules/endocrine/diabetes-insipidus.html')),
           T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'insulin', 'T1DM', 'T2DM']),
           T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'diabetic ketoacidosis', 'anion gap', 'insulin drip', 'insulin infusion', 'Kussmaul', 'Kussmaul breathing', 'fruity breath', 'ketones', 'beta-hydroxybutyrate', 'BOHB', 'BHB', 'corrected sodium', 'effective osmolality', 'osmotic diuresis', 'potassium', 'hypokalemia', 'euglycemic DKA', 'eDKA', 'SGLT2 inhibitor', 'gliflozin', 'empagliflozin', 'dapagliflozin', 'cerebral edema', 'metabolic acidosis', 'hyperglycemic crisis', 'type 1 diabetes'],
             { href: 'modules/endocrine/dka.html', status: 'live', lessons: [
@@ -167,7 +168,8 @@
           T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'stress hyperglycemia', 'glycemic control']),
           T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'HONK', 'HHNS', 'hyperosmolar', 'hyperosmolar coma', 'effective osmolality', 'osmolality', 'DKA vs HHS', 'hyperglycemic crisis', 'cerebral edema', 'severe dehydration', 'type 2 diabetes', 'glucose over 600'],
             live('modules/endocrine/hhs.html')),
-          T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'hyponatremia', 'ADH', 'fluid restriction']),
+          T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'SIAD', 'hyponatremia', 'low sodium', 'ADH', 'antidiuretic hormone', 'vasopressin', 'fluid restriction', '3% saline', '3% sodium chloride', 'hypertonic saline', 'osmotic demyelination', 'ODS', 'central pontine myelinolysis', 'sodium correction', 'overcorrection', 'cerebral salt wasting', 'CSW', 'DI vs SIADH', 'tolvaptan', 'urea', 'small cell lung cancer', 'SSRI', 'seizure'],
+            live('modules/endocrine/siadh.html')),
           T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'myxedema coma', 'hyperthyroid', 'hypothyroid'])
         ] },
         { num: '2', title: 'Hematology and Immunology', topics: [

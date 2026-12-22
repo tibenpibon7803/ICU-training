@@ -1,6 +1,6 @@
 /*!
  * EndoUI — add-on components for ShockUI (assets/shock/shock.js) used by the endocrine lessons.
- * First used by modules/endocrine/dka.html and hhs.html. Pure vanilla JS, no dependencies, offline.
+ * Used by modules/endocrine/dka.html, hhs.html, diabetes-insipidus.html and siadh.html. Pure vanilla JS, no dependencies, offline.
  *
  * HOW A PAGE USES IT
  *   Load site.css + shock.css + cardio.css + lesson.css + endo.css, then site/curriculum.js, site/site.js, shock/shock.js,
@@ -24,15 +24,24 @@
  *               gate:{title, intro? (html), start, presets:[{label, v}], bands:[{max?, sev, ins ('stop'|'go'), k ('give'|'add'|'wait'),
  *                 label, text (html)}] (ascending max; v < max), note? (html)} }
  *               Potassium in the cell vs the blood with a live ECG beat, then a serum K slider that opens or shuts the insulin gate.
- *   versus    { intro? (html), a:{label, sub, art:'young'|'old'}, b:{...}, rows:[{label, icon?, a (html), b (html), why (html),
+ *   versus    { intro? (html), a:{label, sub, art:'young'|'old'|'pit' (brain, ADH source cut)|'kid' (kidney)}, b:{...}, rows:[{label, icon?, a (html), b (html), why (html),
  *                 bar?:{min, max, unit, a:[lo, hi], b:[lo, hi], norm?:[lo, hi], cut?:{v, label}}}], note? (html) }
  *               Side-by-side comparison with scale bars; tap a row for the reason.
  *   inslevel  { intro? (html), start (0–100), zones:[{max, at (slider value for its button), label, sev, text (html)}] (ascending; last has no max) }
  *               Insulin slider: a little insulin already stops fat breakdown; moving glucose into cells needs much more.
  *   osmlab    { intro? (html), start (mOsm/kg), goal, lo, hi (safe fall per hour), rate (slider start), zones:{slow, ok, fast} (html),
  *               presets?:[{label, v}], note? (html) }   Osmolality fall-rate lab: line vs safe corridor + brain picture.
+ *   faucet    { start (0-100 ADH level), intro? (html), resist? (true = "kidney ignores ADH" toggle), text?:{low, ok, high, resist} (html), note? }
+ *               The shared ADH picture: tap → water doors in the collecting duct → urine bag and blood. Numbers = anchors FX / FQ.
+ *   tri       { intro?, cols:[{label, sub, color}] (3), rows:[{label, icon?, cells:[html x3], tank?:[0-1 x3], hot? (highlight), why (html)}], note? }
+ *   triphasic { title?, intro?, days?, ticks?:[day], phases:[{label, when, from, to (days), sev, text (html)}], urine:[[day, 0-1]], note? }
+ *   wdef      { intro?, start:{kg, f, na}, drop? (max fall per 24 h, default 10), bodies:[{f, label}], presets:[{label, vals:{kg, f, na}, say?}], note? }
+ *               Water missing = TBW × (Na ÷ 140 − 1); first 24 h = TBW × (Na ÷ (Na − drop) − 1), never below 140.
+ *   symspeed  { title?, start, fast?, acute:[{min, label, sev, text}], chronic:[...] (descending min), note? }   needs Na 105-134
+ *   narate    { title?, intro?, start (Na), rise, high?, who (html), usual?, zones:{slow, goal, edge, gray, over} (html), rescue:{title, steps:[html]}, note? }
+ *               24 h rise vs goal and limit. Usual risk: goal 4-8, limit 10-12. High risk: goal 4-6, limit 8.
  *
- * PUBLIC: window.EndoUI = { gap, corrNa, effOsm, ecgBeat }
+ * PUBLIC: window.EndoUI = { gap, corrNa, effOsm, ecgBeat, faucetState, waterDef, naZone }
  */
 (function () {
   'use strict';
@@ -239,6 +248,8 @@
 
   /* ------------------------------------------------------------ 4) versus: side-by-side comparison */
   function person(kind) {
+    if (kind === 'pit') return '<svg class="vs-p" viewBox="0 0 120 92" aria-hidden="true"><path d="M60 6C36 0 14 16 14 40c-6 12 2 22 14 22 10 8 24 6 32 0 10 6 26 6 34-2 12 0 18-12 12-22C106 16 84 0 60 6Z" fill="#f8b4b4" stroke="#fff" stroke-width="3"/><path d="M34 22c8 6 14 2 18 10M70 18c-2 8 8 8 14 16M28 44c8-4 14 2 20-2M76 46c6-2 12 2 18-2" fill="none" stroke="#c96a6a" stroke-width="2.6" stroke-linecap="round"/><path d="M60 58v14" stroke="#ffd43b" stroke-width="5"/><circle cx="60" cy="78" r="9" fill="#ffd43b" stroke="#fff" stroke-width="2.5"/><path d="M50 68l20 20M70 68l-20 20" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/></svg>';
+    if (kind === 'kid') return '<svg class="vs-p" viewBox="0 0 120 92" aria-hidden="true"><path d="M44 12C70 0 98 16 98 46S70 90 46 80C34 74 46 62 46 48S30 20 44 12Z" fill="#b8514a" stroke="#fff" stroke-width="3"/><path d="M48 48H20" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/><path d="M64 34h16M64 48h20M64 62h16" stroke="#ffc9c9" stroke-width="4" stroke-linecap="round"/><path d="M60 24l32 46M92 24L60 70" stroke="#ffd43b" stroke-width="5" stroke-linecap="round"/></svg>';
     var old = kind === 'old', skin = old ? '#e8c9a8' : '#f0c8a0';
     return '<svg class="vs-p" viewBox="0 0 120 92" aria-hidden="true"><path d="M12 92C14 66 34 58 60 58S106 66 108 92Z" fill="' + (old ? '#c5d8de' : '#ffd6d6') + '"/><rect x="51" y="46" width="18" height="18" rx="7" fill="' + skin + '"/>' +
       '<circle cx="60" cy="32" r="21" fill="' + skin + '"/>' + (old ? '<path d="M39 30C37 12 50 8 60 9C72 8 83 13 81 30C78 22 70 19 60 19S42 22 39 30Z" fill="#ced4da"/><path d="M48 34h8M64 34h8" stroke="#495057" stroke-width="2.4" stroke-linecap="round"/><path d="M53 44c4-3 10-3 14 0" stroke="#7a4b3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M45 27h10M65 27h10" stroke="#adb5bd" stroke-width="2"/><g fill="#5c7cfa" font-family="sans-serif" font-weight="800"><text x="86" y="22" font-size="13">z</text><text x="95" y="13" font-size="10">z</text></g>' :
@@ -293,8 +304,8 @@
   }
 
   /* ------------------------------------------------------------ 6) osmlab: how fast may the osmolality fall */
-  function brain(st) {   // st: -1 shrunken, 0 normal, 1 swollen
-    var r = st < 0 ? 0.8 : st > 0 ? 1.13 : 0.97, c = st > 0 ? '#ff8787' : st < 0 ? '#e5b8b8' : '#f3a6a6';
+  function brain(st, size) {   // st: -1 shrunken, 0 normal, 1 swollen; size? = exact scale
+    var r = size ? size : st < 0 ? 0.8 : st > 0 ? 1.13 : 0.97, c = st > 0 ? '#ff8787' : st < 0 ? '#e5b8b8' : '#f3a6a6';
     return '<svg class="ol-br" viewBox="0 0 120 120" role="img" aria-label="' + (st < 0 ? 'Shrunken brain with space around it' : st > 0 ? 'Swollen brain pressing on the skull' : 'Brain at a normal size') + '"><ellipse cx="60" cy="58" rx="52" ry="49" fill="#dbeafe" stroke="' + (st > 0 ? '#c92a2a' : '#5c7080') + '" stroke-width="5"/>' +
       '<g transform="translate(60 58) scale(' + r + ')"><path d="M0 -40C-14 -44 -30 -38 -35 -26C-46 -20 -47 -2 -40 6C-42 20 -30 32 -18 30C-12 38 -4 38 0 34C4 38 12 38 18 30C30 32 42 20 40 6C47 -2 46 -20 35 -26C30 -38 14 -44 0 -40Z" fill="' + c + '"/><path d="M0 -38V32M-14 -30C-8 -22 -22 -16 -14 -6M-34 -8C-24 -10 -24 4 -14 6M-26 22C-20 14 -12 22 -8 14M14 -30C8 -22 22 -16 14 -6M34 -8C24 -10 24 4 14 6M26 22C20 14 12 22 8 14" fill="none" stroke="#a84848" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
   }
@@ -325,11 +336,208 @@
     paint();
   }
 
+  /* ------------------------------------------------------------ 7) faucet: ADH, water doors, urine and blood */
+  // teaching anchors: x = ADH level 0-100 → urine mL/h, urine osmolality, serum sodium (patient drinks too little in DI, keeps drinking in SIADH)
+  var FX = [0, 30, 50, 70, 100], FQ = { vol: [500, 150, 60, 45, 35], uosm: [80, 250, 500, 650, 800], na: [158, 145, 140, 135, 118] };
+  function anch(key, x) { var a = FQ[key]; for (var i = 1; i < FX.length; i++) if (x <= FX[i]) { var t = (x - FX[i - 1]) / (FX[i] - FX[i - 1]); return key === 'vol' ? Math.exp(Math.log(a[i - 1]) * (1 - t) + Math.log(a[i]) * t) : a[i - 1] + (a[i] - a[i - 1]) * t; } return a[a.length - 1]; }
+  function faucetState(x, resist) {
+    var k = resist ? 0 : clamp(x, 0, 100), v = anch('vol', k), u = anch('uosm', k), n = Math.round(anch('na', k));
+    return { x: x, zone: k < 30 ? 'low' : k > 70 ? 'high' : 'ok', vol: v >= 100 ? Math.round(v / 10) * 10 : Math.round(v / 5) * 5, uosm: Math.round(u / 10) * 10, sg: 1 + u / 35000, na: n, sosm: Math.round(2 * n + 100 / 18 + 14 / 2.8), doors: k < 8 ? 0 : Math.min(5, Math.round(k / 50 * 3)) };
+  }
+  function urineCol(u) { var t = clamp((u - 80) / 720, 0, 1), a = [252, 249, 214], b = [214, 137, 16]; return 'rgb(' + a.map(function (c, i) { return Math.round(c + (b[i] - c) * t); }).join(',') + ')'; }
+  function faucetSVG(s, resist) {
+    var i, o = '', dr = Math.round(s.x / 100 * 6), col = urineCol(s.uosm), wet = clamp((158 - s.na) / 40, 0, 1), nW = Math.round(6 + wet * 26), lvl = clamp(Math.log(s.vol / 25) / Math.log(20), 0.06, 1), fw = 3 + 19 * clamp((s.vol - 30) / 470, 0, 1);
+    // vessel + tap
+    o += '<rect class="fc-ves" x="254" y="66" width="92" height="160" rx="26"/>';
+    for (i = 0; i < nW; i++) o += '<circle class="fc-w" cx="' + (266 + ((i * 0.618 + 0.13) % 1) * 68).toFixed(1) + '" cy="' + (82 + ((i * 0.7549 + 0.42) % 1) * 130).toFixed(1) + '" r="4.4"/>';
+    for (i = 0; i < 8; i++) { var nx = 274 + (i % 2) * 38 + seeded(i + 9) * 12, ny = 92 + Math.floor(i / 2) * 32 + seeded(i + 20) * 8; o += '<g class="fc-na"><circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="9"/><text x="' + nx.toFixed(1) + '" y="' + (ny + 3.8).toFixed(1) + '" text-anchor="middle">Na</text></g>'; }
+    o += '<g class="fc-tap"><path d="M232 16h46a14 14 0 0 1 14 14v8h-18v-4a4 4 0 0 0-4-4h-38z"/><path d="M246 16v-7M234 7h24" class="fc-hd"/></g><text class="fc-t" x="226" y="28" text-anchor="end">Pituitary: ADH</text>';
+    for (i = 0; i < dr; i++) o += '<path class="fc-adh" style="--d:' + (i * 0.22).toFixed(2) + 's" d="M' + (276 + (i % 3) * 8) + ' ' + (43 + Math.floor(i / 3) * 12) + 'c-3 4.5-4 6-4 8a4 4 0 0 0 8 0c0-2-1-3.5-4-8z"/>';
+    if (!dr) o += '<text class="fc-s" x="300" y="55">dry</text>';
+    // collecting duct
+    o += '<path class="fc-in" d="M112 34v22M104 48l8 10 8-10"/><text class="fc-s" x="100" y="46" text-anchor="end">water in</text>';
+    o += '<rect class="fc-duct" x="80" y="66" width="64" height="150"/><path d="M' + (112 - fw).toFixed(1) + ' 66h' + (fw * 2).toFixed(1) + 'V214L' + (112 + Math.min(fw, 6)) + ' 244H' + (112 - Math.min(fw, 6)) + 'L' + (112 - fw).toFixed(1) + ' 214z" fill="#8ccbff" opacity=".6"/><path class="fc-wall" d="M80 66V216L100 240M144 66V216L124 240"/>';
+    for (i = 0; i < 5; i++) {
+      var y = 82 + i * 28, on = i < s.doors;
+      o += '<g class="fc-door ' + (on ? 'on' : '') + '"><rect x="139" y="' + (y - 9) + '" width="10" height="18" rx="3"/>' + (on ? '<path class="fc-flow" d="M152 ' + y + 'H240M232 ' + (y - 6) + 'l9 6-9 6"/>' : '') + '</g>';
+    }
+    if (!s.doors) o += '<text class="fc-s" x="199" y="132" text-anchor="middle">' + (resist && s.x > 20 ? 'kidney can’t' : 'water doors') + '</text><text class="fc-s" x="199" y="148" text-anchor="middle">' + (resist && s.x > 20 ? 'hear ADH' : 'shut') + '</text>';
+    o += '<text class="fc-t" x="72" y="120" text-anchor="end">Collecting</text><text class="fc-t" x="72" y="136" text-anchor="end">duct</text><text class="fc-t" x="300" y="243" text-anchor="middle">Blood</text>';
+    // bag
+    var h = 56 * lvl;
+    o += '<path class="fc-tube" d="M112 240V256"/><path class="fc-bag" d="M64 254h96v56a12 12 0 0 1-12 12H76a12 12 0 0 1-12-12z"/><path d="M67 ' + (319 - h).toFixed(1) + 'h90V309a10 10 0 0 1-10 10H77a10 10 0 0 1-10-10z" style="fill:' + col + '"/>' +
+      '<text class="fc-n" x="170" y="284">' + s.vol + ' mL/h</text><text class="fc-s" x="170" y="302">' + (s.vol >= 200 ? 'pale as water' : s.uosm > 600 ? 'dark, scant' : 'yellow') + '</text><text class="fc-n" x="300" y="264" text-anchor="middle">Na⁺ ' + s.na + '</text><text class="fc-s" x="300" y="281" text-anchor="middle">' + (s.zone === 'low' ? 'thick' : s.zone === 'high' ? 'watery' : 'balanced') + '</text>';
+    return '<svg class="fc-svg" viewBox="0 0 360 328" role="img" aria-label="ADH ' + (s.x < 30 ? 'low' : s.x > 70 ? 'high' : 'normal') + ': ' + s.doors + ' of 5 water doors open in the collecting duct, urine ' + s.vol + ' mL per hour, serum sodium ' + s.na + '">' + o + '</svg>';
+  }
+  function Faucet(host, data) {
+    var D = data.faucet, x = D.start, rs = false, P = uid('fc');
+    var T = Object.assign({
+      low: '<b>Too little ADH = diabetes insipidus.</b> The water doors stay shut. Water pours into the bag, Na⁺ is left behind in the blood.',
+      ok: '<b>Just enough ADH.</b> Some doors open. Urine and blood stay in balance.',
+      high: '<b>Too much ADH = SIADH.</b> Almost every door is open. Water floods back and dilutes the Na⁺. The urine is small and dark.',
+      resist: '<b>Nephrogenic: ADH is there, the kidney can’t hear it.</b> Doors stay shut however far you open the faucet. That is why desmopressin fails here.'
+    }, D.text || {}), Z = [['DI', 'too little', 0, 'moderate', 'low'], ['Normal', 'just right', 50, 'normal', 'ok'], ['SIADH', 'too much', 100, 'critical', 'high']];
+    host.classList.add('fc');
+    host.innerHTML = (D.intro ? '<p class="en-intro">' + D.intro + '</p>' : '') + '<div class="card fc-card"><div class="fc-fig"></div><div class="fc-side"><div class="seg seg-sm fc-seg" role="group" aria-label="ADH level">' + Z.map(function (z, i) {
+      return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(z[3]) + '"><b>' + z[0] + '</b><small>' + z[1] + '</small></button>';
+    }).join('') + '</div><div class="gl-row"><label for="' + P + '"><b>ADH faucet</b></label><output for="' + P + '"></output><input type="range" class="fc-r" id="' + P + '" min="0" max="100" step="1" value="' + x + '"></div>' +
+      (D.resist ? '<button type="button" class="chip-b chip-sm fc-rs" aria-pressed="false">' + icon('kidney') + ' Kidney ignores ADH (nephrogenic)</button>' : '') +
+      '<div class="fc-out"></div><div class="fc-tx" aria-live="polite"></div></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+    function paint() {
+      var s = faucetState(x, rs), z = s.zone;
+      $('.fc-fig', host).innerHTML = faucetSVG(s, rs);
+      $('output', host).textContent = x < 30 ? 'barely dripping' : x > 70 ? 'wide open' : 'normal';
+      function sv(lo, hi, v) { return v < lo || v > hi ? (z === 'ok' ? 'mild' : 'critical') : 'normal'; }
+      $('.fc-out', host).innerHTML = [['Urine osm', s.uosm, 'mOsm/kg', z === 'low' ? 'critical' : z === 'high' ? 'critical' : 'normal'], ['Urine SG', s.sg.toFixed(3), '', z === 'ok' ? 'normal' : 'critical'], ['Serum Na⁺', s.na, 'mEq/L', sv(135, 145, s.na)], ['Serum osm', s.sosm, 'mOsm/kg', sv(275, 295, s.sosm)]].map(function (r) {
+        return '<div class="fc-o" style="' + sevVars(r[3]) + '"><small>' + r[0] + '</small><b>' + r[1] + '</b><i>' + r[2] + '</i></div>';
+      }).join('');
+      var t = $('.fc-tx', host); t.setAttribute('style', sevVars(z === 'ok' ? 'normal' : z === 'low' ? 'moderate' : 'critical')); t.innerHTML = rs ? T.resist : T[z];
+      pressed($$('.fc-seg .seg-b', host), function (b) { var q = Z[+b.dataset.i]; return !rs && q[4] === z; });
+      if (D.resist) $('.fc-rs', host).setAttribute('aria-pressed', rs ? 'true' : 'false');
+      $('input', host).value = x;
+    }
+    $('input', host).addEventListener('input', function (e) { x = +e.target.value; paint(); });
+    $$('.fc-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { x = Z[+b.dataset.i][2]; rs = false; $('input', host).min = 0; paint(); }); });
+    if (D.resist) $('.fc-rs', host).addEventListener('click', function () { rs = !rs; if (rs && x < 60) x = 85; $('input', host).min = rs ? 30 : 0; paint(); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 8) tri: three conditions side by side */
+  function Tri(host, data) {
+    var D = data.tri, open = -1;
+    host.classList.add('t3');
+    function tank(v, c) { return '<svg class="t3-tk" viewBox="0 0 44 40" aria-hidden="true"><rect x="5" y="3" width="34" height="34" rx="7" fill="#fff" stroke="' + c + '" stroke-width="2.6"/><rect x="8" y="' + (34 - 28 * v).toFixed(1) + '" width="28" height="' + (28 * v).toFixed(1) + '" rx="4" fill="#74c0fc"/><path d="M5 20h6" stroke="#0b2545" stroke-width="2"/></svg>'; }
+    host.innerHTML = (D.intro ? '<p class="en-intro">' + D.intro + '</p>' : '') + '<div class="card t3-card"><div class="t3-h">' + D.cols.map(function (c) { return '<div style="background:' + c.color + '"><b>' + esc(c.label) + '</b><small>' + esc(c.sub) + '</small></div>'; }).join('') + '</div>' +
+      D.rows.map(function (r, i) {
+        return '<div class="t3-r' + (r.hot ? ' hot' : '') + '"><button type="button" aria-expanded="false" data-i="' + i + '"><span class="t3-l">' + (r.icon ? icon(r.icon) : '') + esc(r.label) + '<i class="vs-q" aria-hidden="true">why?</i></span>' + r.cells.map(function (c, k) {
+          return '<span class="t3-c" style="--tc:' + D.cols[k].color + '">' + (r.tank ? tank(r.tank[k], D.cols[k].color) : '') + '<span>' + c + '</span></span>';
+        }).join('') + '</button><p class="t3-w" hidden>' + r.why + '</p></div>';
+      }).join('') + '</div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+    $$('.t3-r button', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.i; open = open === i ? -1 : i;
+        $$('.t3-r', host).forEach(function (r, k) { r.classList.toggle('on', k === open); $('button', r).setAttribute('aria-expanded', k === open ? 'true' : 'false'); $('.t3-w', r).hidden = k !== open; });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------ 9) triphasic: after pituitary surgery */
+  function Triphasic(host, data) {
+    var D = data.triphasic, cur = 0, L = 34, R = 346, T = 30, B = 132, days = D.days || 14;
+    host.classList.add('tp');
+    function X(d) { return L + (R - L) * d / days; } function Y(v) { return B - (B - T - 8) * v; }
+    host.innerHTML = '<div class="card">' + (D.title ? '<h3 class="eyebrow">' + icon('brain') + ' ' + esc(D.title) + '</h3>' : '') + (D.intro ? '<p>' + D.intro + '</p>' : '') + '<div class="tp-fig"></div><div class="seg seg-sm tp-seg" role="group" aria-label="Phase">' + D.phases.map(function (p, i) {
+      return '<button type="button" class="seg-b" data-i="' + i + '" style="' + sevVars(p.sev) + '"><b>' + (i + 1) + '. ' + esc(p.label) + '</b><small>' + esc(p.when) + '</small></button>';
+    }).join('') + '</div><div class="tp-tx" aria-live="polite"></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '') + '</div>';
+    function show(i) {
+      cur = i; var p = D.phases[i], s = '';
+      D.phases.forEach(function (q, k) { s += '<rect class="tp-b' + (k === i ? ' on' : '') + '" data-i="' + k + '" style="' + sevVars(q.sev) + '" x="' + X(q.from) + '" y="' + T + '" width="' + (X(q.to) - X(q.from) - 2) + '" height="' + (B - T) + '" rx="6"/><text class="tp-l" x="' + X((q.from + q.to) / 2) + '" y="22" text-anchor="middle">' + esc(q.label) + '</text>'; });
+      function smooth(pts) { var d = 'M' + X(pts[0][0]) + ' ' + Y(pts[0][1]); for (var k = 1; k < pts.length; k++) { var a = pts[k - 1], b = pts[k], m = (X(a[0]) + X(b[0])) / 2; d += 'C' + m + ' ' + Y(a[1]) + ' ' + m + ' ' + Y(b[1]) + ' ' + X(b[0]) + ' ' + Y(b[1]); } return d; }
+      $('.tp-fig', host).innerHTML = '<svg viewBox="0 0 356 160" role="img" aria-label="Urine output after pituitary surgery: high in phase 1, low in phase 2, high again in phase 3">' + s +
+        '<path class="tp-u" d="' + smooth(D.urine) + '"/><path class="tp-ax" d="M' + L + ' ' + B + 'H' + R + '"/><text class="tp-a" x="' + (L - 6) + '" y="' + (T + 12) + '" text-anchor="end">high</text><text class="tp-a" x="' + (L - 6) + '" y="' + (B - 4) + '" text-anchor="end">low</text>' +
+        (D.ticks || [0, 5, 10]).map(function (d) { return '<text class="tp-a" x="' + X(d) + '" y="' + (B + 18) + '" text-anchor="middle">' + (d ? 'day ' + d : 'surgery') + '</text>'; }).join('') + '</svg><p class="tp-k"><i></i>urine output</p>';
+      $$('.tp-b', host).forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+      pressed($$('.tp-seg .seg-b', host), function (b) { return +b.dataset.i === i; });
+      var t = $('.tp-tx', host); t.setAttribute('style', sevVars(p.sev)); t.innerHTML = p.text;
+    }
+    $$('.tp-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+    show(0);
+  }
+
+  /* ------------------------------------------------------------ 10) wdef: free water deficit + safe pace */
+  function waterDef(kg, f, na, drop) {
+    var tbw = kg * f, def = tbw * (na / 140 - 1), to = Math.max(140, na - drop), d1 = tbw * (na / to - 1);
+    return { tbw: tbw, def: def, to: to, d1: d1, rate: d1 / 24 * 1000, hours: (na - 140) / drop * 24 };
+  }
+  function WDef(host, data) {
+    var D = data.wdef, v = Object.assign({}, D.start), P = uid('wd'), drop = D.drop || 10, say = (D.presets[0] || {}).say || '', pi = 0;
+    var RW = [{ k: 'kg', label: 'Weight', unit: 'kg', min: 40, max: 140 }, { k: 'na', label: 'Serum Na⁺', unit: 'mEq/L', min: 146, max: 175 }];
+    host.classList.add('wd');
+    host.innerHTML = (D.intro ? '<p class="en-intro">' + D.intro + '</p>' : '') + '<div class="card"><div class="gl-pre" role="group" aria-label="Example patients">' + D.presets.map(function (p, i) { return '<button type="button" class="chip-b chip-sm wd-p" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' +
+      '<div class="wd-grid"><div><div class="seg seg-sm wd-seg" role="group" aria-label="Share of body weight that is water">' + D.bodies.map(function (b, i) { return '<button type="button" class="seg-b" data-i="' + i + '"><b>' + b.f + '</b><small>' + esc(b.label) + '</small></button>'; }).join('') + '</div>' +
+      RW.map(function (r) { return '<div class="gl-row"><label for="' + P + r.k + '"><b>' + r.label + '</b> <small>' + r.unit + '</small></label><output for="' + P + r.k + '"></output><input type="range" class="rng-neu" data-k="' + r.k + '" id="' + P + r.k + '" min="' + r.min + '" max="' + r.max + '" step="1"></div>'; }).join('') + '</div><div class="wd-fig"></div></div><div class="wd-out" aria-live="polite"></div><p class="wd-say"></p></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '');
+    function paint() {
+      var c = waterDef(v.kg, v.f, v.na, drop), n = Math.max(1, Math.ceil((v.na - 140) / drop - 1e-9)), i, s = '', W = 300, bw = Math.min(54, 250 / (n + 1) - 8);
+      RW.forEach(function (r) { $('#' + P + r.k, host).value = v[r.k]; $('output[for="' + P + r.k + '"]', host).textContent = v[r.k]; });
+      for (i = 0; i <= n; i++) { var na = Math.max(140, v.na - drop * i), h = 16 + (na - 140) / Math.max(1, v.na - 140) * 66, x = 30 + i * (bw + 10); s += '<rect x="' + x + '" y="' + (100 - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="5" class="' + (na > 145 ? 'hi' : 'ok') + '"/><text class="n" x="' + (x + bw / 2) + '" y="' + (94 - h).toFixed(1) + '" text-anchor="middle">' + na + '</text><text class="a" x="' + (x + bw / 2) + '" y="117" text-anchor="middle">' + (i ? 'day ' + i : 'now') + '</text>'; }
+      $('.wd-fig', host).innerHTML = '<svg viewBox="0 0 ' + W + ' 122" role="img" aria-label="Safe steps: sodium ' + v.na + ' now, no more than ' + drop + ' lower each day, ' + n + (n === 1 ? ' day' : ' days') + ' to 140"><path class="ax" d="M22 100H292"/>' + s + '</svg>';
+      $('.wd-out', host).innerHTML = '<div class="wd-r"><small>Water missing</small><b>' + c.def.toFixed(1) + ' L</b><i>' + (+c.tbw.toFixed(1)) + ' × (' + v.na + ' ÷ 140 − 1)</i></div><div class="wd-r"><small>First 24 h: to Na⁺ ' + c.to + '</small><b>' + c.d1.toFixed(1) + ' L</b><i>about ' + Math.round(c.rate / 5) * 5 + ' mL/h</i></div><div class="wd-r plus"><small>Plus</small><b>ongoing losses</b><i>urine + about 0.5–1 L/day unseen</i></div>';
+      $('.wd-say', host).innerHTML = say; $('.wd-say', host).hidden = !say;
+      pressed($$('.wd-p', host), function (b) { return +b.dataset.i === pi; });
+      pressed($$('.wd-seg .seg-b', host), function (b) { return D.bodies[+b.dataset.i].f === v.f; });
+    }
+    $$('input', host).forEach(function (n) { n.addEventListener('input', function () { v[n.dataset.k] = +n.value; say = ''; pi = -1; paint(); }); });
+    $$('.wd-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { v.f = D.bodies[+b.dataset.i].f; say = ''; pi = -1; paint(); }); });
+    $$('.wd-p', host).forEach(function (b) { b.addEventListener('click', function () { pi = +b.dataset.i; v = Object.assign({}, D.presets[pi].vals); say = D.presets[pi].say || ''; paint(); }); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 11) symspeed: sodium level × speed of fall */
+  function SymSpeed(host, data) {
+    var D = data.symspeed, fast = D.fast !== false, na = D.start, P = uid('sy');
+    host.classList.add('sy');
+    host.innerHTML = '<div class="card">' + (D.title ? '<h3 class="eyebrow">' + icon('brain') + ' ' + esc(D.title) + '</h3>' : '') + '<div class="seg seg-sm sy-seg" role="group" aria-label="Speed of the fall"><button type="button" class="seg-b" data-f="1" style="' + sevVars('critical') + '"><b>Fell in hours</b><small>under 48 h</small></button><button type="button" class="seg-b" data-f="0" style="' + sevVars('moderate') + '"><b>Fell over days</b><small>48 h or more, or unknown</small></button></div>' +
+      '<div class="gl-row"><label for="' + P + '"><b>Serum Na⁺</b> <small>mEq/L</small></label><output for="' + P + '"></output><input type="range" class="sy-r" id="' + P + '" min="105" max="134" step="1" value="' + na + '"></div><div class="sy-g"><div class="sy-br"></div><div class="sy-tx" aria-live="polite"></div></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '') + '</div>';
+    function paint() {
+      var set = fast ? D.acute : D.chronic, b = set[set.length - 1], i;
+      for (i = 0; i < set.length; i++) if (na >= set[i].min) { b = set[i]; break; }
+      var sw = (135 - na) / 30 * (fast ? 1 : 0.35);
+      $('output', host).textContent = na;
+      $('.sy-br', host).innerHTML = brain(sw > 0.32 ? 1 : 0, 0.97 + 0.2 * sw) + '<small>' + (sw > 0.32 ? 'swelling' : fast ? 'taking on water' : 'has adapted') + '</small>';
+      var t = $('.sy-tx', host); t.setAttribute('style', sevVars(b.sev)); t.innerHTML = '<b>' + esc(b.label) + '</b><p>' + b.text + '</p>';
+      pressed($$('.sy-seg .seg-b', host), function (x) { return (x.dataset.f === '1') === fast; });
+    }
+    $('input', host).addEventListener('input', function (e) { na = +e.target.value; paint(); });
+    $$('.sy-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { fast = b.dataset.f === '1'; paint(); }); });
+    paint();
+  }
+
+  /* ------------------------------------------------------------ 12) narate: how fast may sodium rise in 24 h */
+  function nerve(bad) {
+    var s = '<path d="M6 30H214" stroke="#e8a800" stroke-width="6" stroke-linecap="round"/>', i;
+    for (i = 0; i < 4; i++) { var x = 12 + i * 51; s += bad ? '<path d="M' + x + ' 16c9-7 17 4 24-2l-5 11 7 6-9 5 2 9c-8-4-13 4-19-1l3-9-7-5 7-5z" fill="#ffc9c9" stroke="#c92a2a" stroke-width="2" stroke-dasharray="4 3"/>' : '<rect x="' + x + '" y="15" width="42" height="30" rx="13" fill="#d0ebff" stroke="#1971c2" stroke-width="2.4"/><path d="M' + (x + 8) + ' 30h26" stroke="#e8a800" stroke-width="5"/>'; }
+    return '<svg class="nr-ax" viewBox="0 0 220 60" role="img" aria-label="' + (bad ? 'Nerve fiber with its myelin coat stripped' : 'Nerve fiber with its myelin coat intact') + '">' + s + '</svg>';
+  }
+  function naZone(rise, high) {
+    if (high) return rise < 4 ? 'slow' : rise <= 6 ? 'goal' : rise <= 8 ? 'edge' : 'over';
+    return rise < 4 ? 'slow' : rise <= 8 ? 'goal' : rise <= 10 ? 'edge' : rise <= 12 ? 'gray' : 'over';
+  }
+  function NaRate(host, data) {
+    var D = data.narate, r = D.rise, hi = !!D.high, P = uid('nr'), L = 34, R = 336, T = 10, B = 156, M = 18;
+    host.classList.add('nr');
+    host.innerHTML = '<div class="card">' + (D.title ? '<h3 class="eyebrow">' + icon('gauge') + ' ' + esc(D.title) + '</h3>' : '') + (D.intro ? '<p>' + D.intro + '</p>' : '') + '<div class="seg seg-sm nr-seg" role="group" aria-label="Risk of osmotic demyelination"><button type="button" class="seg-b" data-h="0"><b>Usual risk</b><small>limit 10–12</small></button><button type="button" class="seg-b" data-h="1" style="' + sevVars('severe') + '"><b>High risk</b><small>limit 8</small></button></div><p class="nr-who"></p>' +
+      '<div class="gl-row"><label for="' + P + '"><b>Rise in 24 h</b></label><output for="' + P + '"></output><input type="range" class="nr-r" id="' + P + '" min="0" max="16" step="1" value="' + r + '"></div><div class="nr-g"><div class="nr-fig"></div><div class="nr-side"></div></div><div class="nr-tx" aria-live="polite"></div><div class="nr-res"></div>' + (D.note ? '<p class="fine">' + D.note + '</p>' : '') + '</div>';
+    function Y(v) { return B - (B - T) * v / M; }
+    function paint() {
+      var z = naZone(r, hi), sev = { slow: 'mild', goal: 'normal', edge: 'moderate', gray: 'severe', over: 'critical' }[z], g = hi ? 6 : 8, lim = hi ? 8 : 10, top = hi ? 8 : 12, bad = z === 'over';
+      function band(a, b, c) { return '<rect x="' + L + '" y="' + Y(b) + '" width="' + (R - L) + '" height="' + (Y(a) - Y(b)) + '" fill="' + c + '"/>'; }
+      $('output', host).textContent = '+' + r + ': ' + D.start + ' → ' + (D.start + r);
+      $('.nr-fig', host).innerHTML = '<svg viewBox="0 0 346 180" role="img" aria-label="Sodium rises ' + r + ' in 24 hours; goal 4 to ' + g + ', limit ' + (hi ? '8' : '10 to 12') + '">' + band(top, M, '#ffd3d3') + band(g, top, '#ffe8b3') + band(4, g, '#c3ecca') + band(0, 4, '#eef2f7') +
+        '<text class="nr-z" x="' + (L + 8) + '" y="' + (Y(M) + 16) + '">too fast: demyelination</text><text class="nr-z" x="' + (L + 8) + '" y="' + (Y((g + top) / 2) + 4) + '">' + (hi ? 'stop by 8' : 'limit 10–12') + '</text><text class="nr-z" x="' + (L + 8) + '" y="' + (Y((4 + g) / 2) + 4) + '">goal 4–' + g + '</text>' +
+        '<path class="ol-ax" d="M' + L + ' ' + T + 'V' + B + 'H' + R + '"/>' + [0, 4, 8, 12, 16].map(function (q) { return '<text class="ol-a" x="' + (L - 5) + '" y="' + (Y(q) + 4) + '" text-anchor="end">+' + q + '</text>'; }).join('') + [0, 6, 12, 18, 24].map(function (h) { return '<text class="ol-a" x="' + (L + (R - L) * h / 24) + '" y="' + (B + 17) + '" text-anchor="' + (h === 24 ? 'end' : 'middle') + '">' + h + ' h</text>'; }).join('') +
+        '<path class="ol-l" style="' + sevVars(sev) + '" d="M' + L + ' ' + B + 'L' + (R - 3) + ' ' + Y(r) + '"/></svg>';
+      $('.nr-side', host).innerHTML = nerve(bad) + '<small>' + (bad ? 'Myelin stripped, days later' : 'Myelin coat safe') + '</small>';
+      $('.nr-r', host).classList.toggle('hi', hi); $('.nr-who', host).innerHTML = hi ? D.who : D.usual || '';
+      var t = $('.nr-tx', host); t.setAttribute('style', sevVars(sev)); t.innerHTML = D.zones[z];
+      var q = $('.nr-res', host); q.hidden = !(bad || z === 'gray'); q.innerHTML = q.hidden ? '' : '<h4>' + icon('warn') + ' ' + esc(D.rescue.title) + '</h4><ol>' + D.rescue.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+      pressed($$('.nr-seg .seg-b', host), function (b) { return (b.dataset.h === '1') === hi; });
+    }
+    $('input', host).addEventListener('input', function (e) { r = +e.target.value; paint(); });
+    $$('.nr-seg .seg-b', host).forEach(function (b) { b.addEventListener('click', function () { hi = b.dataset.h === '1'; paint(); }); });
+    paint();
+  }
+
   S.register('pathway', Pathway, 'pathway');
   S.register('glabs', GLabs, 'glabs');
   S.register('ktrap', KTrap, 'ktrap');
   S.register('versus', Versus, 'versus');
   S.register('inslevel', InsLevel, 'inslevel');
   S.register('osmlab', OsmLab, 'osmlab');
-  window.EndoUI = { gap: gap, corrNa: corrNa, effOsm: effOsm, ecgBeat: ecgBeat };
+  S.register('faucet', Faucet, 'faucet');
+  S.register('tri', Tri, 'tri');
+  S.register('triphasic', Triphasic, 'triphasic');
+  S.register('wdef', WDef, 'wdef');
+  S.register('symspeed', SymSpeed, 'symspeed');
+  S.register('narate', NaRate, 'narate');
+  window.EndoUI = { gap: gap, corrNa: corrNa, effOsm: effOsm, ecgBeat: ecgBeat, faucetState: faucetState, waterDef: waterDef, naZone: naZone };
 })();

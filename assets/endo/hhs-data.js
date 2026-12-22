@@ -35,9 +35,10 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Endocrine', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '1f. Hyperosmolar hyperglycemic state' }],
     end: 'Done with HHS?',
-    next: { pre: 'Next', label: 'Endocrine list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'SIADH (too much ADH)', href: 'siadh.html' },
     endLinks: [
       { label: 'Related: DKA (potassium gate, anion gap, simulator)', href: 'dka.html', icon: 'drop' },
+      { label: 'Related: Diabetes insipidus (the other big urine output)', href: 'diabetes-insipidus.html', icon: 'drop' },
       { label: 'Related: Hypovolemic shock (the empty tank)', href: '../shock/hypovolemic.html', icon: 'tank' },
       { label: 'Related: Pneumonia (a common trigger)', href: '../pulmonary/acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Pulmonary embolus (why the heparin matters)', href: '../pulmonary/pulmonary-embolus.html', icon: 'clot' }
