@@ -1,0 +1,48 @@
+/* NsurgUI (assets/neuro/nsurg.js). Loaded after icp.css, which supplies chips, rows and sliders. */
+.ns .chip-b { font-weight: 800; } .ns-flow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .ns-flow .chip-b { flex: 1 1 auto; padding: 5px 9px; }
+.ns-two { display: grid; gap: 8px; } .ns-two > * { min-width: 0; }
+.ns-face { max-width: 276px; } .ns-fix { max-width: 330px; }
+.ns svg text.k { font-size: 13.500px; } .ns svg text.hot { fill: #c92a2a; font-size: 14px; } .ns svg text.good { fill: #2b7a3b; font-size: 14px; }
+.ns-sp { cursor: pointer; } .ns-sp .hit { fill: transparent; } .ns-sp .d { fill: #fff; stroke: #0b2545; stroke-width: 2.5; } .ns-sp.on .d { fill: #c92a2a; stroke: #c92a2a; } .ns .ns-sp.on text { fill: #fff; }
+
+/* head */
+.ns-skin { fill: #d9a37b; stroke: #9a6a45; stroke-width: 2; } .ns-hair { fill: #2f241d; } .ns-bone { fill: #f3e8cf; stroke: #b59b69; stroke-width: 2; } .ns-csf { fill: #b9dff8; stroke: #efe3c8; stroke-width: 4; } .ns-br { fill: #f3b9b4; stroke: #c67d78; stroke-width: 1.5; } .ns-cb { fill: #e79f98; stroke: #c67d78; stroke-width: 1.5; }
+.ns-gy { fill: none; stroke: #c67d78; stroke-width: 2.4; stroke-linecap: round; } .ns-pit { fill: #7048e8; stroke: #fff; stroke-width: 1.5; }
+.ns-tent { fill: none; stroke: #7d6a45; stroke-width: 3; stroke-dasharray: 7 5; } .ns-win { fill: #f3b9b4; stroke: #c92a2a; stroke-width: 3; stroke-dasharray: 7 4; } .ns-win.shut { fill: #fbf5e4; stroke-dasharray: none; stroke: #8a6d3b; } .ns-plate { fill: none; stroke: #868e96; stroke-width: 6; stroke-linecap: round; }
+.ns-hole { fill: #7a1426; stroke: #8a6d3b; stroke-width: 2.5; } .ns-drain { fill: none; stroke: #c92a2a; stroke-width: 4.5; stroke-linecap: round; }
+.ns-arr { fill: none; stroke: #c92a2a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .ns-arr.sm { stroke-width: 3.5; stroke: #0b2545; }
+.ns-bed { fill: none; stroke: #1c4f8a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .ns-bh { fill: #d9a37b; stroke: #0b2545; stroke-width: 1.5; }
+
+/* face */
+.ns-wh { fill: #fff; stroke: #5d3f28; stroke-width: 1.5; } .ns-ir { fill: #6b4423; } .ns-pu { fill: #0b0b0b; } .ns-lid { fill: #c98e62; stroke: #5d3f28; stroke-width: 1.5; } .ns-ln { fill: none; stroke: #4e3020; stroke-width: 2.6; stroke-linecap: round; } .ns-mouth { fill: #7a2e2e; }
+.ns-drop { fill: #3f9ade; stroke: #1864ab; stroke-width: 1; } .ns-tw { fill: none; stroke: #e8590c; stroke-width: 3; stroke-linecap: round; }
+.ns-miss { fill: none; stroke: #868e96; stroke-width: 3; stroke-dasharray: 5 5; } .ns-ld { stroke: #0b2545; stroke-width: 2; } .ns-stitch { fill: none; stroke: #7a1426; stroke-width: 3; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ns-hel { fill: #1c7ed6; stroke: #0b4a82; stroke-width: 2.5; } .ns-hl2 { fill: none; stroke: #a5d8ff; stroke-width: 3; } .ns-strap { fill: none; stroke: #0b2545; stroke-width: 4; }
+
+/* nerve to muscle */
+.ns-cord { fill: #f8f0e3; stroke: #b59b69; stroke-width: 2; } .ns-gray { fill: #cbb9c9; } .ns-cell { fill: #e8590c; stroke: #8f3a08; stroke-width: 1.5; stroke-linejoin: round; } .ns-dead .ns-cell { fill: #868e96; stroke: #495057; }
+.ns-ax { fill: none; stroke: #e8590c; stroke-width: 5; stroke-linecap: round; } .ns-my { fill: #ffe8a8; stroke: #c79a1b; stroke-width: 1.8; } .ns-end { fill: #f7a36b; stroke: #a5480f; stroke-width: 1.5; } .ns-ax.off, .ns-my.off, .ns-end.off { opacity: .32; } .ns-frag { fill: none; stroke: #c79a1b; stroke-width: 4; stroke-linecap: round; }
+.ns-ach { fill: #1c7ed6; } .ns-mu { fill: #d9484f; stroke: #8f1f26; stroke-width: 1.5; } .ns-st { stroke: #a92c34; stroke-width: 2; } .ns-sick .ns-mu { fill: #e9b9ae; stroke: #a67a6c; } .ns-sick .ns-st { stroke: #c79c90; } .ns-ab { fill: none; stroke: #6741d9; stroke-width: 3.5; stroke-linecap: round; } .ns-tear { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+.ns-bolt { fill: #c92a2a; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; } .ns-sig { fill: none; stroke: #1c7ed6; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 15; animation: nssig 1s linear infinite; } @keyframes nssig { to { stroke-dashoffset: -16; } }
+
+/* vessels */
+.ns-art { fill: none; stroke: #d9302f; stroke-width: 7; stroke-linecap: round; } .ns-art.t { stroke-width: 4; } .ns-vein { fill: none; stroke: #3b5bdb; stroke-width: 8; stroke-linecap: round; } .ns-vein.t { stroke-width: 5; } .ns-vein.hot { stroke: #ae3ec9; stroke-width: 12; }
+.ns-ber { fill: #e03131; stroke: #7a1426; stroke-width: 2.5; } .ns-shine { fill: none; stroke: #ffc9c9; stroke-width: 3; stroke-linecap: round; } .ns-tr, .ns-tb { fill: none; stroke: #c92a2a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .ns-tb { stroke: #364fc7; } .ns-tr.big { stroke-width: 8; stroke: #ff8787; }
+.ns-mul { fill: #862e9c; stroke: #f3d9fa; stroke-width: 1.3; } .ns-dis { fill: none; stroke: #5c0b16; stroke-width: 13; stroke-linecap: round; } .ns-dl { fill: none; stroke: #ffa8a8; stroke-width: 4; stroke-linecap: round; } .ns-clot { fill: none; stroke: #4a0d18; stroke-width: 13; stroke-linecap: round; } .ns-hem { fill: #8f1018; opacity: .8; }
+.ns-thin { fill: none; stroke: #ffc9c9; stroke-width: 4.5; } .ns-smoke { fill: #ced4da; opacity: .75; } .ns-puff { fill: none; stroke: #c92a2a; stroke-width: 2; }
+.ns-tube { fill: none; stroke: #f08c8c; stroke-width: 24; } .ns-tubeb { fill: none; stroke: #91a7ff; stroke-width: 24; } .ns-neck { fill: #f08c8c; } .ns-fix .ns-ber { fill: #ffc9c9; } .ns-coil { fill: none; stroke: #868e96; stroke-width: 3.5; } .ns-cat { fill: none; stroke: #0b2545; stroke-width: 4; stroke-linecap: round; } .ns-clip { fill: none; stroke: #495057; stroke-width: 5; stroke-linecap: round; } .ns-mesh { fill: none; stroke: #495057; stroke-width: 2.4; } .ns-glue { fill: none; stroke: #212529; stroke-width: 6; stroke-linecap: round; }
+
+/* mass */
+.ns-l1 { fill: #ffd8a8; opacity: .8; } .ns-l2 { fill: #b2f2bb; opacity: .75; } .ns-l3 { fill: #d0bfff; opacity: .75; } .ns-l4 { fill: #99e9f2; opacity: .75; } .ns-l5 { fill: #e79f98; } .ns-halo { fill: #ffe066; opacity: .8; } .ns-ms { fill: #495057; stroke: #212529; stroke-width: 2; }
+
+/* who is tiring */
+.shock .ns-who { margin: 0 0 6px; line-height: 1.35; } .ns-tl { display: block; padding: 5px 10px 0; margin-bottom: 6px; border-radius: 12px; border: 1.5px solid #8fce9f; border-left-width: 7px; background: #f3fbf5; } .ns-tl span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: .93rem; line-height: 1.25; } .ns-tl em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ns .ns-tl input { display: block; width: 100%; height: 40px; margin: 0; accent-color: #1565c0; } .ns-tl.mid { border-color: #f0b429; background: #fff9e8; } .ns-tl.bad { border-color: #e03131; background: #fff1f1; } .ns-tl.bad em { color: #b3202c; }
+.ns-late { display: flex; align-items: center; gap: 14px; padding: 6px 12px; border-radius: 12px; background: #0b1626; color: #cfdbe8; font-weight: 700; } .ns-late b { color: #7ee2a8; font-size: 1.15rem; } .ns-late.bad b { color: #ff8787; } .ns-late small { margin-left: auto; font-size: .82rem; } .shock .ns .ic-v p { margin: 0; }
+
+/* post-op clock */
+.ns-ln { position: relative; margin: 0 57px; } .ns-ln > div { margin-bottom: 4px; } .ns-ln small { display: block; font-size: .84rem; font-weight: 800; line-height: 1.2; } .ns-ln span { position: relative; display: block; height: 12px; border-radius: 6px; background: #e9eef5; } .ns-ln i { position: absolute; top: 0; bottom: 0; border-radius: 6px; } .ns-ln u { position: absolute; top: -2px; bottom: -2px; left: calc(var(--p) * 100%); width: 4px; border-radius: 2px; margin-left: -2px; background: #0b2545; }
+.ns-co { min-height: 150px; } .shock .ns .ns-at { display: flex; align-items: center; gap: 9px; margin: 4px 0 6px; font-weight: 800; line-height: 1.25; } .ns-at b { flex: none; padding: 4px 11px; border-radius: 99px; background: var(--sev-t); color: #fff; }
+@media (min-width: 800px) { .ns-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; } .ns-ln { max-width: 760px; } .ns .ic-rng { max-width: 874px; } .ns-tl, .ns-late { max-width: 760px; } .ns-face { max-width: 330px; } }
+@media (max-width: 799px) { .ic-chips .chip-b { padding: 5px 3px; gap: 4px; font-size: .84rem; } .ic-chips .chip-b .ico { width: 17px; height: 17px; } .ns-flow .chip-b { padding: 5px 6px; font-size: .84rem; } }
+@media (prefers-reduced-motion: reduce) { .ns-sig { animation: none; } }

@@ -15,6 +15,7 @@ Narration audio (3D journeys)
 - assets/audio/obstructive/*.mp3  (narration script: assets/shock/journey-obstructive-data.js)
 - assets/audio/pe/*.mp3  (narration script: assets/pulm/journey-pe-data.js)
 - assets/audio/stroke/*.mp3  (narration script: assets/neuro/journey-stroke-data.js)
+- assets/audio/tbi/*.mp3  (narration script: assets/neuro/journey-tbi-data.js)
 
 Synthesised offline with Piper neural text-to-speech (https://github.com/OHF-Voice/piper1-gpl).
 Voice model: en_US-joe-medium (https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/joe/medium)
