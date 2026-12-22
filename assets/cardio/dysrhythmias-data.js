@@ -350,7 +350,7 @@
           opts: [{ label: 'ROSC', to: 'aR', sev: 'normal' }, { label: 'Now asystole / PEA', to: 'aA', sev: 'severe' }] },
         aA: { title: 'Non-shockable: asystole / PEA', sev: 'severe', do: ['CPR in 2-min cycles; <b>epinephrine 1 mg ASAP</b>, then q3–5 min', 'No shock, no atropine', 'Asystole: confirm in 2 leads; PEA: hunt the cause'],
           opts: [{ label: 'Now VF / pVT', to: 'aV', sev: 'critical' }, { label: 'ROSC', to: 'aR', sev: 'normal' }] },
-        aR: { title: 'ROSC: post-arrest care', sev: 'normal', do: ['Signs: pulse + BP, abrupt sustained ↑ ETCO₂ (often ≥ 40), arterial waveform', 'SpO₂ 92–98%, PaCO₂ 35–45; SBP ≥ 90, MAP ≥ 65', '12-lead: STEMI → cath lab', 'Not following commands: deliberate temperature control 32–37.5 °C per protocol; prevent fever'] } } },
+        aR: { title: 'ROSC: post-arrest care', sev: 'normal', do: ['Signs: pulse + BP, abrupt sustained ↑ ETCO₂ (often ≥ 40), arterial waveform', 'SpO₂ 90–98%, PaCO₂ 35–45; SBP ≥ 90, MAP ≥ 65', '12-lead: STEMI → cath lab', 'Not following commands: deliberate temperature control 32–37.5 °C per protocol; prevent fever'] } } },
       { id: 'tdp', label: 'Torsades', sub: 'long QT', icon: 'refresh', sev: 'critical', start: 'q0', nodes: {
         q0: { title: 'Polymorphic VT with a long QT', text: 'The QRS twists around the baseline. Is there a pulse, and is the patient stable?',
           opts: [{ label: 'No pulse / unstable', to: 'qU', sev: 'critical' }, { label: 'Pulse, self-ending runs', to: 'qS', sev: 'severe' }] },
@@ -643,7 +643,7 @@
     { id: 'post', label: 'Post-arrest', all: ['ecg', 'rosc'],
       cue: function (st) { return 'ROSC: ' + now(st) + ', intubated, not following commands.'; },
       ask: 'Post-arrest care: two priorities.',
-      why: { ecg: '12-lead: new ST elevation V1–V4 → <b>cath lab</b>.', rosc: 'SpO₂ 92–98%, PaCO₂ 35–45, SBP ≥ 90 / MAP ≥ 65 (norepinephrine if needed); deliberate temperature control 32–37.5 °C per protocol, prevent fever.' } }
+      why: { ecg: '12-lead: new ST elevation V1–V4 → <b>cath lab</b>.', rosc: 'SpO₂ 90–98%, PaCO₂ 35–45, SBP ≥ 90 / MAP ≥ 65 (norepinephrine if needed); deliberate temperature control 32–37.5 °C per protocol, prevent fever.' } }
   ];
   var WRONG_C = {
     sync: 'VF has no R waves to sync to: in SYNC mode the defibrillator will not fire. Defibrillate (unsynchronized).',
@@ -821,7 +821,7 @@
       } else if (id === 'hts') {
         st.hts = true; msg = 'ABG pH 7.18, K⁺ 3.1, Mg²⁺ 1.3, glucose 160. Replacing K⁺ / Mg²⁺. Likely coronary thrombosis (post-MI).'; sev = 'moderate';
       } else if (id === 'rosc') {
-        if (st.rosc) { st.sbp = 112; st.dbp = 68; st.spo2 = 96; st.hr = 104; msg = 'Norepinephrine to MAP ≥ 65, FiO₂ to SpO₂ 92–98%, temperature control started: ' + now(st) + '.'; sev = 'normal'; }
+        if (st.rosc) { st.sbp = 112; st.dbp = 68; st.spo2 = 96; st.hr = 104; msg = 'Norepinephrine to MAP ≥ 65, FiO₂ to SpO₂ 90–98%, temperature control started: ' + now(st) + '.'; sev = 'normal'; }
         else { msg = 'No ROSC yet.'; sev = 'moderate'; }
       }
       var c = kit().clamp;

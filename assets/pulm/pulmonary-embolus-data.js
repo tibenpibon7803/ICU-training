@@ -660,7 +660,7 @@
     { id: 'post', label: 'After ROSC', all: ['norepi', 'bleed'],
       cue: function (st) { return 'ROSC: ' + now(st) + '. Intubated during the code.'; },
       ask: 'Post-ROSC priorities?',
-      why: { norepi: 'Norepinephrine to MAP ≥ 65 (RV coronary perfusion); SpO₂ 92–98%.', bleed: 'Neuro + bleeding checks: lysis + CPR = chest, airway and IV-site bleeding risk; CT head if neuro change.' } }
+      why: { norepi: 'Norepinephrine to MAP ≥ 65 (RV coronary perfusion); SpO₂ 90–98%.', bleed: 'Neuro + bleeding checks: lysis + CPR = chest, airway and IV-site bleeding risk; CT head if neuro change.' } }
   ];
   D.sim = {
     ranges: RANGES,
@@ -783,7 +783,7 @@
       if (st.scn === 'a' && st.wells && !st.hep) alerts.push({ sev: 'severe', text: 'PE likely: <b>anticoagulate</b> unless bleeding risk is high.' });
       if (st.fluid > 500) alerts.push({ sev: 'severe', text: st.fluid + ' mL given with a dilated RV: stop fluids.' });
       if (st.lysed && st.scn === 'a') alerts.push({ sev: 'critical', text: 'Lysis after recent surgery: bleeding. Stop, notify, transfuse per protocol.' });
-      if (st.rosc) alerts.push({ sev: 'normal', text: 'ROSC: MAP ≥ 65, SpO₂ 92–98%, neuro + bleeding checks.' });
+      if (st.rosc) alerts.push({ sev: 'normal', text: 'ROSC: MAP ≥ 65, SpO₂ 90–98%, neuro + bleeding checks.' });
       if (st.relieved && m >= 65) alerts.push({ sev: 'normal', text: 'Reperfused: RV unloading. Trend lactate, UO, bleeding.' });
       return {
         vitals: vt, patient: p, alerts: alerts,

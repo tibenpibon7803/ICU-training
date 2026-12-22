@@ -593,7 +593,7 @@
       wrong: { defib: 'Do not stack shocks: 2 min of CPR first, then check the rhythm.', epi: 'Epinephrine comes after the 2nd shock: start CPR now.', assess: 'No pulse check right after a shock: CPR first.' } },
     { id: 'rosc', label: 'Post-ROSC', accept: ['assess'],
       cue: function (st) { return 'ROSC: ' + now(st) + '.'; },
-      why: function (st) { return assessText(st) + ' Post-ROSC: avoid SBP &lt; 90 / MAP &lt; 65, SpO₂ 92–98%, 12-lead, straight to the cath lab.'; } }
+      why: function (st) { return assessText(st) + ' Post-ROSC: avoid SBP &lt; 90 / MAP &lt; 65, SpO₂ 90–98%, 12-lead, straight to the cath lab.'; } }
   ];
   D.sim = {
     ranges: RANGES,
@@ -704,7 +704,7 @@
       if (a && st.ntg) alerts.push({ sev: 'critical', text: 'Nitrate given in an RV infarct: <b>fluid bolus</b>, no more nitrates.' });
       if (!st.arrest && st.sbp < 90 && !st.brady) alerts.push({ sev: 'severe', text: 'SBP &lt; 90: ' + (a ? 'RV infarct → <b>NS bolus</b>.' : 'look for the cause; no nitrates.') });
       if (over) alerts.push({ sev: 'moderate', text: 'Crackles: <b>stop fluids</b>, reassess.' });
-      if (st.rosc) alerts.push({ sev: 'normal', text: 'ROSC: keep MAP ≥ 65, SpO₂ 92–98%, 12-lead, cath lab.' });
+      if (st.rosc) alerts.push({ sev: 'normal', text: 'ROSC: keep MAP ≥ 65, SpO₂ 90–98%, 12-lead, cath lab.' });
       var trop = Math.round(68 + st.t * 2.2);
       return {
         vitals: vt, patient: p, alerts: alerts,

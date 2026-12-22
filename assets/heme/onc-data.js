@@ -47,7 +47,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Hematology', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '2e. Oncologic complications' }],
     end: 'Done with oncologic complications?',
-    next: { pre: 'Next', label: 'Hematology list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Transfusion reactions', href: 'transfusion-reactions.html' },
     endLinks: [
       { label: 'Related: Myelosuppression (neutropenic fever)', href: 'myelosuppression.html', icon: 'thermo' },
       { label: 'Related: EKG for nurses (potassium, calcium)', href: '../cardiovascular/ekg.html#lytes', icon: 'pulse' },

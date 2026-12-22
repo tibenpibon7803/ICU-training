@@ -178,6 +178,18 @@
       "bullets": ["The marrow factory and chemo nadir", "ANC calculator with a worked example", "Neutropenic fever: antibiotic in 60 min"] },
     { "name": "oncologic-complications", "area": "Oncology", "accent": "#c62828",
       "title": "Oncologic emergencies",
-      "bullets": ["Tumor lysis lab checker", "SVC, cord compression, high calcium", "CRS and ICANS grading + 8 questions"] }
+      "bullets": ["Tumor lysis lab checker", "SVC, cord compression, high calcium", "CRS and ICANS grading + 8 questions"] },
+    { "name": "code-blue", "area": "Nursing skill", "accent": "#c62828",
+      "title": "Code blue",
+      "bullets": ["The first 60 seconds, in order", "Who stands where, and what to say", "Run the code: clock, drugs, shocks"] },
+    { "name": "sbar-handoff", "area": "Nursing skill", "accent": "#0b6b72",
+      "title": "SBAR & handoff",
+      "bullets": ["Build a 30-second call for 4 patients", "Find 6 mismatches at the bedside", "Speaking up when you are brushed off"] },
+    { "name": "transfusion-reactions", "area": "Hematology", "accent": "#c62828",
+      "title": "Transfusion reactions",
+      "bullets": ["TRALI or TACO: move the clues", "Reaction clock: minutes to 14 days", "Six patients: which one is it?"] },
+    { "name": "abdominal-compartment-syndrome", "area": "Gastrointestinal", "accent": "#b45309",
+      "title": "Abdominal compartment syndrome",
+      "bullets": ["Slide the pressure, watch the organs", "Bladder pressure lab, step by step", "Treatment ladder and open abdomen"] }
   ]
 }

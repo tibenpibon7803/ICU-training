@@ -95,7 +95,9 @@
         T(null, 'Arterial line and CVP: level, zero, read', 'standard', 'arterial-line-cvp', ['arterial line', 'art line', 'a-line', 'aline', 'radial line', 'femoral line', 'CVP', 'central venous pressure', 'transducer', 'leveling', 'level and zero', 'zeroing', 'phlebostatic axis', 'square wave test', 'fast flush', 'overdamped', 'underdamped', 'damping', 'dicrotic notch', 'MAP', 'pressure bag', 'pulse pressure variation', 'PPV', 'pulsus paradoxus', 'a wave', 'c wave', 'v wave', 'cannon a wave', 'giant v wave', 'end-expiration', 'central line removal', 'air embolism', 'CLABSI', 'blood draw', 'hemodynamic monitoring'],
           { skill: true, href: 'modules/skills/arterial-line-cvp.html', status: 'live' }),
         T(null, 'Drip calculations and titration', 'standard', 'drip-calculations', ['drip calculations', 'drip math', 'drip rate', 'IV drip', 'drip', 'infusion rate', 'pump rate', 'mL/h', 'mcg/kg/min', 'mcg/min', 'units/kg/h', 'units/h', 'mg/h', 'dose calculation', 'dosage calculation', 'med math', 'titration', 'titrate', 'titration order', 'vasopressor', 'pressor', 'norepinephrine', 'norepinephrine drip', 'Levophed', 'dopamine', 'dobutamine', 'vasopressin', 'propofol', 'fentanyl drip', 'nitroglycerin drip', 'diltiazem drip', 'amiodarone drip', 'heparin drip', 'insulin drip', 'lb to kg', 'pounds to kilograms', 'concentration', 'gtt/min', 'drops per minute', 'drop factor', 'extravasation', 'phentolamine', 'smart pump', 'drug library', 'high-alert drugs', 'independent double check', 'dead space', 'carrier fluid', 'bag change'],
-          { skill: true, href: 'modules/skills/drip-calculations.html', status: 'live' })
+          { skill: true, href: 'modules/skills/drip-calculations.html', status: 'live' }),
+        T(null, 'Code blue: roles and first minutes', 'standard', 'code-blue', ['code blue', 'cardiac arrest', 'CPR', 'resuscitation', 'ACLS', 'BLS', 'code team roles', 'recorder', 'compressor', 'crash cart', 'code cart', 'defibrillation', 'defibrillator pads', 'first shock', 'epinephrine every 3 to 5 minutes', 'amiodarone 300', 'VF arrest', 'PEA', 'asystole', 'H’s and T’s', 'reversible causes', 'ROSC', 'post-arrest care', 'ETCO2 during CPR', 'compression fraction', 'closed-loop communication', 'rapid response', 'family presence', 'debrief', 'DNR', 'LVAD arrest', 'pregnancy arrest'],
+          { skill: true, href: 'modules/skills/code-blue.html', status: 'live' })
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',
@@ -196,13 +198,15 @@
             live('modules/hematology/myelosuppression.html')),
           T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['oncologic emergencies', 'cancer emergencies', 'tumor lysis syndrome', 'TLS', 'Cairo-Bishop', 'rasburicase', 'allopurinol', 'G6PD', 'uric acid', 'hypercalcemia of malignancy', 'calcitonin', 'zoledronic acid', 'denosumab', 'superior vena cava syndrome', 'SVC syndrome', 'spinal cord compression', 'malignant tamponade', 'malignant effusion', 'leukostasis', 'hyperleukocytosis', 'CAR-T', 'bispecific', 'BiTE', 'CRS', 'cytokine release syndrome', 'ICANS', 'ICE score', 'tocilizumab', 'checkpoint inhibitor', 'immunotherapy'],
             live('modules/hematology/oncologic-complications.html')),
-          T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['TRALI', 'TACO', 'hemolytic reaction', 'blood transfusion', 'massive transfusion', 'MTP']),
+          T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['transfusion reaction', 'TRALI', 'TACO', 'TRALI vs TACO', 'acute hemolytic reaction', 'hemolysis', 'wrong blood', 'ABO incompatibility', 'febrile reaction', 'allergic reaction to blood', 'septic transfusion reaction', 'bacterial contamination', 'delayed hemolytic', 'TA-GVHD', 'graft versus host', 'post-transfusion purpura', 'PTP', 'DAT', 'Coombs', 'haptoglobin', 'LDH', 'massive transfusion', 'citrate', 'low calcium', 'irradiated', 'washed', 'leukoreduced'],
+            live('modules/hematology/transfusion-reactions.html')),
           // supplementary skill (not a numbered test-plan item): supports Transfusion reactions above
           T(null, 'Blood transfusion: check, start, watch', 'standard', 'blood-transfusion', ['blood transfusion', 'transfuse', 'PRBC', 'packed red cells', 'red blood cells', 'FFP', 'plasma', 'platelets', 'cryo', 'cryoprecipitate', 'type and screen', 'crossmatch', 'ABO', 'Rh', 'blood type', 'compatibility', 'O negative', 'universal donor', 'transfusion reaction', 'hemolytic reaction', 'febrile reaction', 'hives', 'TACO', 'TRALI', 'anaphylaxis', 'blood tubing', 'Y tubing', 'blood filter', 'blood warmer', 'pressure bag', '4 hour rule', 'two-person check', 'blood bank', 'massive transfusion', 'MTP', 'irradiated', 'declines blood'],
             { skill: true, href: 'modules/skills/blood-transfusion.html', status: 'live' })
         ] },
         { num: '3', title: 'Gastrointestinal', topics: [
-          T('a', 'Abdominal compartment syndrome', 'standard', 'abdominal-compartment-syndrome', ['intra-abdominal hypertension', 'IAP', 'bladder pressure']),
+          T('a', 'Abdominal compartment syndrome', 'standard', 'abdominal-compartment-syndrome', ['abdominal compartment syndrome', 'ACS abdomen', 'intra-abdominal hypertension', 'IAH', 'IAP', 'intra-abdominal pressure', 'bladder pressure', 'abdominal perfusion pressure', 'APP', 'decompressive laparotomy', 'open abdomen', 'open belly', 'tense abdomen', 'WSACS'],
+            live('modules/gastrointestinal/abdominal-compartment-syndrome.html')),
           T('b', 'Acute abdominal trauma', 'quick', 'acute-abdominal-trauma', ['abdominal trauma', 'splenic injury', 'liver laceration', 'FAST']),
           T('c', 'Acute GI hemorrhage', 'full', 'gi-hemorrhage', ['GI bleed', 'GIB', 'upper GI bleed', 'lower GI bleed', 'UGIB', 'melena', 'hematemesis', 'varices', 'hypovolemic', 'massive transfusion', 'MTP', 'TXA']),
           T('d', 'Bowel infarction, obstruction, perforation (e.g., mesenteric ischemia, adhesions)', 'standard', 'bowel-infarction-obstruction-perforation', ['SBO', 'bowel obstruction', 'mesenteric ischemia', 'perforation', 'ischemic bowel']),
@@ -346,7 +350,10 @@
         T('D', 'Collaboration', 'standard', 'collaboration', ['interprofessional', 'teamwork', 'SBAR', 'handoff']),
         T('E', 'Facilitation of Learning', 'quick', 'facilitation-of-learning', ['patient education', 'teach-back', 'family teaching']),
         T('F', 'Response to Diversity', 'quick', 'response-to-diversity', ['cultural', 'diversity', 'interpreter', 'health literacy', 'spiritual']),
-        T('G', 'Systems Thinking', 'quick', 'systems-thinking', ['resources', 'transitions of care', 'patient safety', 'systems'])
+        T('G', 'Systems Thinking', 'quick', 'systems-thinking', ['resources', 'transitions of care', 'patient safety', 'systems']),
+        // supplementary skill (not a numbered test-plan item): supports Collaboration and Advocacy above
+        T(null, 'SBAR, handoff and speaking up', 'standard', 'sbar-handoff', ['SBAR', 'handoff', 'hand-off', 'shift report', 'bedside report', 'I-PASS', 'read-back', 'readback', 'verbal order', 'telephone order', 'phone order', 'critical result', 'critical lab', 'CUS', 'TeamSTEPPS', 'two-challenge rule', 'chain of command', 'speaking up', 'escalation', 'communication', 'calling the provider', 'calling the doctor', 'rapid response', 'transport handoff', 'OR to ICU handoff', 'family update', 'look-alike sound-alike', 'collaboration', 'advocacy'],
+          { skill: true, href: 'modules/skills/sbar-handoff.html', status: 'live' })
       ] }],
       actions: []
     }
@@ -392,7 +399,9 @@
       { title: 'Central line care', desc: 'Keep germs out, change the dressing, fix the line when it fails.', href: 'modules/skills/central-line-care.html', icon: 'shield', color: '#2e7d32', min: 20 },
       { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', icon: 'trach', color: '#00838f', min: 20 },
       { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', icon: 'bloodbag', color: '#c92a2a', min: 20 },
-      { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 }
+      { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 },
+      { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', icon: 'bolt', color: '#c92a2a', min: 20 },
+      { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [
