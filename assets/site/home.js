@@ -12,6 +12,7 @@
   nLive = document.querySelectorAll('.live .lcard').length;
   var st = function (k, v) { var el = $('[data-stat="' + k + '"]'); if (el) el.textContent = v; };
   st('areas', C.areas.length); st('topics', nTopics); st('live', nLive);
+  if (C.skills) st('labs', C.skills.groups.reduce(function (n, g) { return n + g.items.length; }, 0));
 
   function areaTopics(a) { var l = []; a.groups.forEach(function (g) { l = l.concat(g.topics); }); return l; }
   // numbered test-plan topics only (skill pages, t.skill, are extras and not counted)

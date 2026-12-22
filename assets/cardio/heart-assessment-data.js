@@ -30,6 +30,7 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: 'Skill: Heart assessment' }],
     end: 'Done with heart sounds?',
     endLinks: [
+      { label: 'All nursing skills & assessment', href: '../skills/index.html', icon: 'list' },
       { label: 'Related: Structural heart defects (valves, maneuvers, TAVR)', href: 'structural-heart-defects.html', icon: 'heart' },
       { label: 'Related: Acute coronary syndrome (papillary muscle rupture, VSR)', href: 'acs.html#complications', icon: 'heart' },
       { label: 'Related: Heart failure (S3, volume overload)', href: 'heart-failure.html', icon: 'heart' },

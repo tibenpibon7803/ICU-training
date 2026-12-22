@@ -1,7 +1,7 @@
 /* ICU Training — shared site chrome: header, search (inline + modal), icons, link helper.
  * Usage on any page (paths relative to that page):
  *   <link rel="stylesheet" href="../../assets/site/site.css">
- *   <div data-icu-header data-current="plan"></div>        (current: home | plan | testbank | lesson)
+ *   <div data-icu-header data-current="plan"></div>        (current: home | plan | testbank | skills | lesson)
  *   <script src="../../assets/site/curriculum.js"></script>
  *   <script src="../../assets/site/site.js"></script>
  * The site root is derived from this script's own src, so links work under the GitHub Pages subpath.
@@ -43,6 +43,7 @@
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     play: '<path d="M8 5l11 7-11 7z"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   ICU.icon = function (name, cls) {
@@ -84,6 +85,13 @@
       a.actions.forEach(function (grp) { addActions(grp, '#na-' + a.id, a.short, ac); });
     });
     if (C.general) addActions(C.general, '#na-general', 'General', '#0d47a1');
+    // Nursing skills & assessment (curriculum.js, C.skills). The full skill lessons are already in the index as topics.
+    if (C.skills) {
+      add({ kind: 'skill', title: 'Nursing skills & assessment', meta: 'All skills in one place', href: C.skills.href, status: null, ac: '#00838f', icon: 'hands', aliases: ['skills', 'nursing skills', 'assessment', 'procedures'], ctx: '' });
+      C.skills.groups.forEach(function (g) { g.items.forEach(function (s) {
+        add({ kind: 'skill', title: s.title, meta: 'Skill lab · in ' + s.from, href: s.href, status: null, ac: '#00838f', icon: s.icon, aliases: s.aliases, ctx: 'skill ' + g.title });
+      }); });
+    }
     // Test bank practice sets (curriculum.js, C.testbank): "Practice set · <area>", opened from testbank/<name>.html
     (C.testbank || []).forEach(function (s) {
       var a = C.areas.filter(function (x) { return x.id === s.area; })[0] || {};
@@ -158,7 +166,7 @@
       else if (n.title.indexOf(qn) === 0) s += 40;
       else if (n.aliases.some(function (x) { return x.indexOf(qn) === 0; })) s += 50;
       else if (wordStart(n.title, qn)) s += 40;
-      s += { topic: 6, lesson: 5, area: 3, quiz: 1, action: -12 }[e.kind];
+      s += { topic: 6, lesson: 5, skill: 4, area: 3, quiz: 1, action: -12 }[e.kind];
       if (e.status === 'live') s += 8;
       // tie-break for an exact alias hit: an alias listed earlier is more central to that entry ("chest tube": pleural space before tamponade)
       var ai = n.aliases.indexOf(qn);
@@ -177,7 +185,7 @@
           anyFuzzy = true; s += dd === 1 ? 4 : 1;
         }
         if (!anyFuzzy) return;
-        s += { topic: 6, lesson: 5, area: 3, quiz: 1, action: -12 }[e.kind];
+        s += { topic: 6, lesson: 5, skill: 4, area: 3, quiz: 1, action: -12 }[e.kind];
         if (e.status === 'live') s += 2;
         res.push({ e: e, s: s });
       });
@@ -284,6 +292,7 @@
       '<a class="icu-nav-x" href="' + homeHref + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>Home</a>' +
       '<a href="' + planHref + '"' + (cur === 'plan' ? ' aria-current="page"' : '') + '>Test plan</a>' +
       (window.CURRICULUM && window.CURRICULUM.testbank ? '<a href="' + ICU.base + 'testbank/index.html"' + (cur === 'testbank' ? ' aria-current="page"' : '') + '>Test bank</a>' : '') +
+      (window.CURRICULUM && window.CURRICULUM.skills ? '<a href="' + ICU.base + window.CURRICULUM.skills.href + '"' + (cur === 'skills' ? ' aria-current="page"' : '') + '>Skills</a>' : '') +
       '<button type="button" class="icu-sbtn" data-icu-search-open aria-label="Search (press /)">' + ICU.icon('search') + '<span class="icu-sbtn-t">Search</span><span class="icu-kbd">/</span></button>' +
       '</nav></div>';
     slot.parentNode.replaceChild(hdr, slot);

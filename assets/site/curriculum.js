@@ -339,6 +339,46 @@
   };
 })();
 
+/* ---------- Nursing skills & assessment (page: modules/skills/index.html; also the home page section) ----------
+ * window.CURRICULUM.skills = { lessons: [...], groups: [ { title, sub, items: [...] } ] }
+ *   item: { title, desc, href (from site root), icon (assets/site/site.js), min? (minutes), from? (lesson that holds the lab), aliases }
+ * lessons = full skill pages (they also stay in their own test-plan area, `skill: true` above).
+ * groups  = practice labs that live inside a lesson; the link opens the lesson at that lab.
+ * To add a skill: add an item here. The skills page, the home count and the search all read this list.
+ * Only list skills that exist: nothing here is shown as "coming soon". */
+(function () {
+  var P = 'modules/pulmonary/', C = 'modules/cardiovascular/';
+  window.CURRICULUM.skills = {
+    href: 'modules/skills/index.html',
+    lessons: [
+      { title: 'Lung assessment', desc: 'Where to listen, what you hear, what it means. Real recordings.', href: P + 'lung-assessment.html', icon: 'lungs', color: '#00838f', min: 20 },
+      { title: 'Heart assessment', desc: 'Five spots, S1 to S4, clicks and murmurs. Real recordings.', href: C + 'heart-assessment.html', icon: 'heart', color: '#d32f2f', min: 20 },
+      { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', icon: 'pulse', color: '#1565c0', min: 30 }
+    ],
+    groups: [
+      { title: 'Read the numbers', items: [
+        { title: 'ABG interpretation', desc: 'Five steps, then solve gases yourself', href: P + 'acute-respiratory-failure.html#abg', icon: 'drop', from: 'Acute respiratory failure', aliases: ['ABG', 'blood gas', 'arterial blood gas', 'acidosis', 'alkalosis', 'compensation'] },
+        { title: 'Hemodynamic numbers', desc: 'PA catheter values and cardiac power', href: 'modules/shock/cardiogenic.html#hemo', icon: 'pulse', from: 'Cardiogenic shock', aliases: ['PA catheter', 'Swan', 'hemodynamics', 'CVP', 'PAWP', 'cardiac index', 'SVR'] },
+        { title: '12-lead: which wall?', desc: 'Leads, artery and heart wall in 3D', href: C + 'acs.html#ecg', icon: 'pulse', from: 'Acute coronary syndrome', aliases: ['12-lead', 'STEMI location', 'ECG leads'] },
+        { title: 'Anion gap and osmolality', desc: 'Three sums from one metabolic panel', href: 'modules/endocrine/dka.html#numbers', icon: 'list', from: 'DKA', aliases: ['anion gap', 'BMP', 'corrected sodium', 'osmolality'] }
+      ] },
+      { title: 'Airway and ventilator', items: [
+        { title: 'Assist with intubation', desc: 'RSI step by step, then first vent settings', href: P + 'acute-respiratory-failure.html#airway', icon: 'lungs', from: 'Acute respiratory failure', aliases: ['intubation', 'RSI', 'vent settings', 'vent alarms'] },
+        { title: 'Ventilator waveforms', desc: 'Spot the problem, press the holds, try the fix', href: P + 'mechanical-ventilation-complications.html#waves', icon: 'pulse', from: 'Ventilation complications', aliases: ['ventilator waveforms', 'peak pressure', 'plateau pressure', 'auto-PEEP'] },
+        { title: 'Sudden desaturation', desc: 'Bag first, then DOPES', href: P + 'mechanical-ventilation-complications.html#dope', icon: 'lungs', from: 'Ventilation complications', aliases: ['DOPE', 'DOPES', 'desaturation', 'vent alarm'] },
+        { title: 'Weaning and breathing trials', desc: 'Readiness screen, RSBI, when to stop', href: P + 'mechanical-ventilation-complications.html#wean', icon: 'check', from: 'Ventilation complications', aliases: ['SBT', 'weaning', 'RSBI', 'extubation'] }
+      ] },
+      { title: 'Tubes, shocks and pacing', items: [
+        { title: 'Chest tube care', desc: 'Tap a chamber, find the leak', href: P + 'pleural-space-abnormalities.html#tube', icon: 'drop', from: 'Pleural space', aliases: ['chest tube', 'air leak', 'water seal', 'tidaling'] },
+        { title: 'Defibrillate or synchronize?', desc: 'Run the defibrillator yourself', href: C + 'dysrhythmias.html#electrical', icon: 'bolt', from: 'Dysrhythmias', aliases: ['defibrillation', 'cardioversion', 'sync', 'defibrillator'] },
+        { title: 'Pacing lab', desc: 'Turn the knobs, fix the strip, pace through the skin', href: C + 'dysrhythmias.html#pacing', icon: 'bolt', from: 'Dysrhythmias', aliases: ['pacemaker', 'transcutaneous pacing', 'capture', 'sensing'] },
+        { title: 'Arterial access site checks', desc: 'After the cath lab: radial or femoral', href: C + 'cardiac-catheterization.html#picture', icon: 'hands', from: 'Cardiac catheterization', aliases: ['access site', 'sheath', 'radial band', 'groin check'] },
+        { title: 'Ankle-brachial index', desc: 'Work out an ABI and read it', href: C + 'vascular-disorders.html#abi', icon: 'hands', from: 'Vascular disorders', aliases: ['ABI', 'ankle brachial index', 'pulses'] }
+      ] }
+    ]
+  };
+})();
+
 /* ---------- Test bank (practice question sets; page: testbank/index.html) ----------
  * window.CURRICULUM.testbank = [ { name (file testbank/<name>.html), title, area (area id above), desc, n (questions),
  *   modes: ['study','exam'], aliases: [search terms], featured?: true (exam simulation, shown first), same?: name of a set

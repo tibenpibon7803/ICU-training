@@ -130,6 +130,9 @@
       "bullets": ["Where to listen: 5 spots, bell or diaphragm", "Heartbeat timeline: ECG + pulse + every sound", "S3, S4, clicks, snaps & murmurs + listening quiz"] },
     { "name": "ekg", "area": "Cardiovascular · Skill", "accent": "#d32f2f",
       "title": "EKG for nurses",
-      "bullets": ["Read any strip in 5 steps: live strip + calipers", "The 8 rhythms you must never miss + what to do first", "K⁺, Ca²⁺, Mg²⁺ change the strip live + 3 quizzes"] }
+      "bullets": ["Read any strip in 5 steps: live strip + calipers", "The 8 rhythms you must never miss + what to do first", "K⁺, Ca²⁺, Mg²⁺ change the strip live + 3 quizzes"] },
+    { "name": "skills", "area": "Nursing skills", "accent": "#00838f",
+      "title": "Nursing skills & assessment",
+      "bullets": ["Lung sounds, heart sounds and EKG for nurses", "ABGs, ventilator waveforms, chest tubes, pacing", "Listen, look, tap: practice each skill"] }
   ]
 }

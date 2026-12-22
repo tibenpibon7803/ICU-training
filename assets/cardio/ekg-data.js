@@ -28,6 +28,7 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Cardiovascular', href: '../../index.html#cardiovascular' }, { label: 'Skill: EKG for nurses' }],
     end: 'Done with the EKG?',
     endLinks: [
+      { label: 'All nursing skills & assessment', href: '../skills/index.html', icon: 'list' },
       { label: 'Go deeper: Dysrhythmias (ACLS, shocks, pacing)', href: 'dysrhythmias.html', icon: 'ecg' },
       { label: 'Go deeper: Conduction defects (long QT, WPW, BBB)', href: 'conduction-defects.html', icon: 'ecg' },
       { label: 'Related: Acute coronary syndrome (STEMI, 12-lead)', href: 'acs.html#ecg', icon: 'heart' },

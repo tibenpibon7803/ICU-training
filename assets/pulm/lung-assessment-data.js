@@ -25,6 +25,7 @@
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Respiratory', href: '../../index.html#respiratory' }, { label: 'Skill: Lung assessment' }],
     end: 'Done with lung assessment?',
     endLinks: [
+      { label: 'All nursing skills & assessment', href: '../skills/index.html', icon: 'list' },
       { label: 'Related: ARDS (crackles, P/F ratio, proning)', href: 'ards.html', icon: 'lungs' },
       { label: 'Related: Pneumonia (coarse crackles, bronchial breath sounds, egophony)', href: 'acute-respiratory-infection.html', icon: 'lungs' },
       { label: 'Related: Pleural space abnormalities (air vs fluid: hyperresonant vs dull, chest X-ray)', href: 'pleural-space-abnormalities.html', icon: 'lungs' },
