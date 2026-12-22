@@ -225,9 +225,12 @@
             live('modules/gastrointestinal/hepatic-failure.html')),
           T('g', 'Liver disease', 'quick', 'liver-disease', ['liver disease', 'liver labs', 'LFT', 'AST', 'ALT', 'ALP', 'GGT', 'bilirubin', 'jaundice', 'fatty liver', 'MASLD', 'NAFLD', 'MASH', 'NASH', 'fibrosis', 'cirrhosis', 'hepatitis A', 'hepatitis B', 'hepatitis C', 'hepatitis D', 'hepatitis E', 'needle stick', 'HBIG', 'shock liver', 'ischemic hepatitis', 'alcohol-associated hepatitis', 'Child-Pugh', 'MELD 3.0', 'drug-induced liver injury', 'DILI'],
             live('modules/gastrointestinal/liver-disease.html')),
-          T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['nutrition', 'refeeding syndrome', 'TPN', 'enteral feeding']),
-          T('i', 'Pancreatitis', 'standard', 'pancreatitis', ['acute pancreatitis', 'lipase', 'Ranson', 'necrotizing pancreatitis']),
-          T('j', 'Peritonitis', 'quick', 'peritonitis', ['spontaneous bacterial peritonitis', 'acute abdomen']),
+          T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['malnutrition', 'malabsorption', 'nutrition', 'starvation', 'muscle loss', 'TPN', 'PN', 'parenteral nutrition', 'enteral nutrition', 'tube feeding', 'refeeding', 'phosphate', 'albumin', 'prealbumin', 'GLIM', 'NUTRIC', 'NRS-2002', 'B12', 'iron deficiency', 'vitamin K', 'ADEK', 'celiac', 'short gut', 'short bowel syndrome', 'steatorrhea', 'TPN filter', 'D10', 'triglycerides', 'protein goal', 'calorie goal', 'dietitian'],
+            live('modules/gastrointestinal/malnutrition.html')),
+          T('i', 'Pancreatitis', 'standard', 'pancreatitis', ['acute pancreatitis', 'pancreas', 'lipase', 'amylase', 'BISAP', 'Ranson', 'Atlanta', 'WATERFALL', 'lactated Ringer’s', 'gallstone pancreatitis', 'ERCP', 'triglycerides', 'hypertriglyceridemia', 'insulin drip triglycerides', 'necrosis', 'infected necrosis', 'pseudocyst', 'pseudoaneurysm', 'Chvostek', 'Trousseau', 'low calcium', 'hypocalcemia', 'Cullen', 'Grey Turner'],
+            live('modules/gastrointestinal/pancreatitis.html')),
+          T('j', 'Peritonitis', 'quick', 'peritonitis', ['SBP', 'spontaneous bacterial peritonitis', 'secondary peritonitis', 'tertiary peritonitis', 'perforation', 'rigid abdomen', 'ascites fluid', 'paracentesis results', 'PMN 250', 'peritoneal dialysis', 'PD peritonitis', 'cloudy bag', 'source control', 'third spacing', 'abdominal sepsis'],
+            live('modules/gastrointestinal/peritonitis.html')),
           // supplementary skills (not numbered test-plan items): support the Gastrointestinal topics above
           T(null, 'Abdominal assessment: look, listen, feel, decide', 'standard', 'abdominal-assessment', ['abdominal assessment', 'abdomen exam', 'belly exam', 'GI assessment', 'four quadrants', '9 regions', 'RUQ', 'LUQ', 'RLQ', 'LLQ', 'bowel sounds', 'hypoactive', 'hyperactive', 'absent bowel sounds', 'bruit', 'guarding', 'rigidity', 'rebound tenderness', 'peritonitis', 'acute abdomen', 'distension', 'referred pain', 'Kehr sign', 'Cullen sign', 'Grey Turner sign', 'coffee ground', 'melena', 'hematochezia', 'clay stool', 'NG output', 'drain color', 'stoma', 'ostomy', 'dusky stoma', 'perforation', 'bowel obstruction', 'mesenteric ischemia', 'constipation', 'ileus'],
             { skill: true, href: 'modules/skills/abdominal-assessment.html', status: 'live' }),
@@ -254,7 +257,9 @@
             { skill: true, href: 'modules/skills/skin-pressure-injury.html', status: 'live' }),
           // supplementary skill (not a numbered test-plan item): supports IV infiltration above
           T(null, 'IV insertion, site care and infiltration', 'standard', 'iv-insertion', ['IV', 'peripheral IV', 'PIV', 'cannula', 'IV start', 'IV catheter', 'venipuncture', 'gauge', '18 gauge', '20 gauge', 'cephalic', 'basilic', 'median cubital', 'tourniquet', 'flash', 'ultrasound IV', 'midline', 'PICC', 'IO', 'intraosseous', 'infiltration', 'extravasation', 'vesicant', 'phlebitis', 'phentolamine', 'dexrazoxane', 'warm or cold pack', 'hematoma', 'nerve injury', 'arterial puncture', 'compartment syndrome', 'air embolism', 'blood draw', 'INS', 'I.C.5b'],
-            { skill: true, href: 'modules/skills/iv-insertion.html', status: 'live' })
+            { skill: true, href: 'modules/skills/iv-insertion.html', status: 'live' }),
+          T(null, 'Wound and drain care', 'standard', 'wound-drain-care', ['wound care', 'wound', 'dressing change', 'dressings', 'foam', 'alginate', 'hydrofiber', 'hydrogel', 'hydrocolloid', 'silver dressing', 'wet to moist', 'packing', 'slough', 'eschar', 'granulation', 'undermining', 'tunneling', 'wound measurement', 'wound culture', 'swab', 'Levine', 'wound infection', 'cellulitis', 'necrotizing fasciitis', 'skin tear', 'incision', 'staples', 'sutures', 'dehiscence', 'evisceration', 'wound vac', 'NPWT', 'negative pressure', 'drain', 'JP drain', 'Jackson-Pratt', 'Blake', 'Hemovac', 'Penrose', 'T-tube', 'bulb suction', 'drain output', 'wound healing', 'burns'],
+            { skill: true, href: 'modules/skills/wound-drain-care.html', status: 'live' })
         ] }
       ],
       actions: [
@@ -356,7 +361,9 @@
         T(null, 'Central line care: dressing, flushing, troubleshooting', 'standard', 'central-line-care', ['central line', 'central line care', 'CVC', 'CVAD', 'central venous catheter', 'triple lumen', 'TLC', 'IJ line', 'internal jugular', 'subclavian', 'femoral line', 'PICC', 'PICC line', 'tunneled catheter', 'Hickman', 'port', 'port-a-cath', 'implanted port', 'dialysis catheter', 'Permcath', 'Vascath', 'CLABSI', 'CRBSI', 'line infection', 'CLABSI bundle', 'dressing change', 'sterile dressing', 'CHG', 'chlorhexidine', 'Biopatch', 'Tegaderm CHG', 'scrub the hub', 'needleless connector', 'tubing change', 'propofol tubing', 'lipid tubing', 'flushing', 'push pause', 'clamp sequence', 'positive pressure', 'negative displacement', 'no blood return', 'occluded line', 'clotted line', 'alteplase', 'Cathflo', 'tPA dwell', 'cracked catheter', 'line pulled out', 'PICC migration', 'arm swelling', 'line DVT', 'air embolism', 'paired blood cultures', 'blood draw from central line'],
           { skill: true, href: 'modules/skills/central-line-care.html', status: 'live' }),
         T(null, 'Head-to-toe assessment, pulses and edema', 'standard', 'head-to-toe', ['head to toe', 'head-to-toe assessment', 'ICU assessment', 'physical assessment', 'shift assessment', 'focused assessment', 'reassessment', '60-second look', 'door look', 'safety check', 'pulses', 'pulse check', 'peripheral pulses', 'pedal pulse', 'dorsalis pedis', 'posterior tibial', 'popliteal', 'femoral pulse', 'brachial', 'radial', 'carotid', 'pulse scale', '2+ pulse', 'bounding pulse', 'Doppler', 'capillary refill', 'cap refill', 'CRT', '6 P’s', 'cold leg', 'pulseless leg', 'acute limb ischemia', 'edema', 'pitting edema', '1+ 2+ 3+ 4+', 'sacral edema', 'non-pitting edema', 'one leg swollen', 'DVT', 'angioedema', 'tongue swelling', 'mottling', 'mottled knees', 'mottling score', 'perfusion', 'warm shock', 'cold shock', 'clammy', 'change from last shift', 'charting', 'documentation'],
-          { skill: true, href: 'modules/skills/head-to-toe.html', status: 'live' })
+          { skill: true, href: 'modules/skills/head-to-toe.html', status: 'live' }),
+        T(null, 'Isolation and PPE', 'standard', 'isolation-ppe', ['isolation', 'PPE', 'precautions', 'contact precautions', 'droplet', 'airborne', 'enteric', 'protective', 'neutropenic precautions', 'door sign', 'donning', 'doffing', 'gown', 'gloves', 'N95', 'fit test', 'seal check', 'PAPR', 'hand hygiene', '5 moments', 'negative pressure room', 'AIIR', 'C. diff', 'MRSA', 'CRE', 'Candida auris', 'norovirus', 'influenza', 'COVID-19', 'TB', 'tuberculosis', 'measles', 'chickenpox', 'shingles', 'zoster', 'meningitis', 'pertussis', 'needlestick', 'needle stick', 'splash', 'PEP', 'HIV exposure', 'hepatitis exposure'],
+          { skill: true, href: 'modules/skills/isolation-ppe.html', status: 'live' })
       ] }],
       actions: [{ label: 'Multisystem', items: [
         'Early sepsis identification',
@@ -432,7 +439,9 @@
       { title: 'Head-to-toe assessment', desc: 'Door look, full pass, pulses, edema, what changed.', href: 'modules/skills/head-to-toe.html', icon: 'person', color: '#0b5d6b', min: 20 },
       { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', icon: 'urinebag', color: '#b7791f', min: 20 },
       { title: 'IV insertion and leaks', desc: 'Pick the line, hit the vein, act fast when it leaks.', href: 'modules/skills/iv-insertion.html', icon: 'cannula', color: '#1565c0', min: 20 },
-      { title: 'Insulin drip', desc: 'Set it up, run it for 10 hours, come off safely.', href: 'modules/skills/insulin-drip.html', icon: 'glucose', color: '#6741d9', min: 20 }
+      { title: 'Insulin drip', desc: 'Set it up, run it for 10 hours, come off safely.', href: 'modules/skills/insulin-drip.html', icon: 'glucose', color: '#6741d9', min: 20 },
+      { title: 'Isolation and PPE', desc: 'Pick the door sign, gear on and off, needle stick steps.', href: 'modules/skills/isolation-ppe.html', icon: 'ppemask', color: '#0b7285', min: 15 },
+      { title: 'Wound and drain care', desc: 'Read it, dress it, fix the vac, empty the drain.', href: 'modules/skills/wound-drain-care.html', icon: 'bandage', color: '#c92a2a', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

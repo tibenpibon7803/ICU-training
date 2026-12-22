@@ -27,7 +27,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Gastrointestinal', href: LIST }, { label: '3g. Liver disease' }],
     end: 'Done with liver disease?',
-    next: { pre: 'Next', label: 'Gastrointestinal list', href: LIST },
+    next: { pre: 'Next', label: 'Malnutrition and malabsorption', href: 'malnutrition.html' },
     endLinks: [{ label: 'Related: Hepatic failure and coma', href: HF, icon: 'brain' }]
   };
 

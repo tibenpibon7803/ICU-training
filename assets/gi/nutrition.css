@@ -1,0 +1,29 @@
+/* NutritionUI components (assets/gi/nutrition.js). Loaded after shock.css, cardio.css, lesson.css, ngt.css and bowel.css. */
+.shock [data-shock][hidden] { display: none !important; }
+.ngt + [data-shock], [data-shock] + .ngt { margin-top: 12px; }
+.shock .nu p { margin: 0; } .nu svg:not(.ico) { display: block; } .shock .nu .fine { margin-top: 8px; } .shock .nu .ngt-q { margin: 0 0 8px; } .nu .ico { flex: none; }
+/* tank */
+.nu-tk { display: grid; grid-template-columns: 54% minmax(0, 1fr); gap: 12px; align-items: center; margin: 6px 0 10px; } .nu-ts svg { width: 100%; height: auto; max-width: 300px; margin: 0 auto; } .nu-ts p { display: grid; grid-template-columns: 54% 46%; text-align: center; font-weight: 800; font-size: .9rem; max-width: 300px; margin: 2px auto 0 !important; } .ngt svg .nu-big { font-size: 19px; font-weight: 900; fill: #0b2545; paint-order: stroke; stroke: #fff; stroke-width: 4px; } .ngt svg .nu-w { fill: #fff; stroke: #7a1d15; stroke-width: 3px; }
+.shock .nu-ls { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .nu-ls li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; align-items: center; gap: 7px; min-height: 48px; padding: 6px 8px; border-radius: 12px; background: #e9f6ec; color: #1b5e2d; font-weight: 750; font-size: .9rem; line-height: 1.15; } .nu-ls li.on { background: #ffe3e0; color: #9c1c12; } .nu-ls .ico { width: 24px; height: 24px; } .nu-ls .nu-e { width: 18px; height: 18px; }
+@media (max-width: 380px) { .shock .nu-ls li { grid-template-columns: 20px minmax(0, 1fr) 16px; gap: 4px; padding: 6px; font-size: .84rem; } .shock .nu-ls .ico { width: 20px; height: 20px; } .shock .nu-ls .nu-e { width: 16px; height: 16px; } }
+/* risk */
+.nu-rk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .shock .nu-rk button { min-height: 50px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: .92rem; font-weight: 700; line-height: 1.18; cursor: pointer; } .shock .nu-rk button[aria-pressed="true"] { background: #0b2545; border-color: #0b2545; color: #fff; }
+.nu-bx { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; gap: 4px; margin: 10px 0; text-align: center; } .nu-bx > div { border: 2px dashed #9fb0c2; border-radius: 12px; padding: 7px 4px; display: grid; justify-items: center; line-height: 1.2; } .nu-bx > div.on { border: 2px solid #c92a2a; background: #fff0ee; } .nu-bx i { font-style: normal; font-weight: 900; font-size: 1.3rem; } .nu-bx span { font-size: .84rem; color: #40536a; } .nu-bx .ico { width: 22px; height: 22px; }
+/* gut */
+.nu-gm { display: grid; grid-template-columns: 50% minmax(0, 1fr); gap: 10px; align-items: center; } .nu-gs svg { width: 100%; height: auto; max-width: 330px; } .nu-o { fill: var(--c); stroke: #7a3b1e; stroke-width: 2; } .nu-o.hit { fill: #ff5a4d; stroke: #a51111; stroke-width: 3.5; } .nu-duct { fill: none; stroke: #6a9f3b; stroke-width: 5; stroke-linecap: round; } .nu-duct.hit { stroke: #ff5a4d; } .nu-h { animation: nupulse 1.5s ease-in-out infinite; } @keyframes nupulse { 50% { opacity: .55; } }
+.nu-pin { cursor: pointer; outline: none; } .nu-hit { fill: transparent; } .nu-pc { fill: #fff; stroke: #0b2545; stroke-width: 2.4; } .ngt svg .nu-pin text { font-size: 15px; font-weight: 900; fill: #0b2545; } .nu-pin.on .nu-pc { fill: #0b2545; stroke: #ffd43b; } .ngt svg .nu-pin.on text { fill: #fff; } .nu-pin:focus-visible .nu-pc { stroke: #1971c2; stroke-width: 5; }
+.shock .nu-gt h3 { margin: 0 0 6px !important; } .nu-gt p { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 7px; font-size: .93rem; line-height: 1.3; margin-bottom: 7px !important; } .nu-gt .ico { width: 20px; height: 20px; color: #a5480f; } .nu-gt .ok .ico { color: #2b8a3e; } .nu-gt .nu-ls1 { color: #a51111; } .nu-gt .nu-ls1 .ico { color: #a51111; }
+.nu-gb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .nu-gb .chip-b { display: block; padding: 6px 2px; font-size: .93rem; }
+/* goals */
+.nu-gl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; } .nu-gl > div { background: #fdf1e3; border-radius: 12px; padding: 8px; text-align: center; line-height: 1.25; } .nu-gl small, .nu-gl span { display: block; font-size: .84rem; font-weight: 700; color: #54432f; } .nu-gl b { font-size: 1.22rem; font-weight: 900; } .shock .nu .nu-pp { margin: 0 0 8px; }
+/* bag */
+.nu-bt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; } .shock .nu-bt button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 5px 2px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: .82rem; font-weight: 750; line-height: 1.12; cursor: pointer; } .nu-bt .ico { width: 20px; height: 20px; } .shock .nu-bt button[aria-pressed="true"] { background: #0b2545; border-color: #0b2545; color: #fff; }
+.nu button:focus-visible { outline: 3px solid #1971c2; outline-offset: 2px; }
+.shock .rf-all { min-height: 44px; }
+@media (max-width: 640px) { #tank, #risk, #map, #route, #bag { padding-bottom: 4px; } }
+@media (min-width: 760px) {
+  .nu-tk { grid-template-columns: 300px minmax(0, 420px); gap: 34px; } .nu-rk { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nu-gb { grid-template-columns: repeat(6, minmax(0, 1fr)); } .nu-bx { max-width: 560px; } .nu-gm { grid-template-columns: 330px minmax(0, 520px); gap: 30px; } .nu-gt p { font-size: 1rem; }
+  .nu-gl { max-width: 560px; } #bag .ngt-svg { max-width: 560px; margin: 0 auto; } .nu-bt { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.rm .nu-h { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nu-h { animation: none; } }

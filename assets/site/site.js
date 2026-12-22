@@ -46,6 +46,8 @@
     urinebag: '<path d="M12 2v5"/><rect x="6" y="7" width="12" height="13" rx="2.500"/><path d="M6 14h12M9 10.500h2M12 20v2"/>',
     cannula: '<path d="M3 21l7-7M8.500 12.500l3 3 7-7-3-3zM17 7l3-3"/><path d="M18.500 2.500l3 3"/><path d="M3 17c2 0 3 .5 4 1.500"/>',
     glucose: '<path d="M3 4v16h18"/><path d="M6 8l4 1 3 5 3 1 4-1"/><path d="M6 12.500h2M11 12.500h2M16 12.500h4"/>',
+    ppemask: '<path d="M5 9c3 0 5-2 7-2s4 2 7 2v5c0 3-4 5-7 5s-7-2-7-5z"/><path d="M5 10H2.500v3L5 14M19 10h2.500v3L19 14M9 12.500h6M9 15.500h6"/>',
+    bandage: '<rect x="1.500" y="8" width="21" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 12h.01M12 9h.01M12 15h.01M15 12h.01"/>',
     drop: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>',
     brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 9h2.5M12 14h3"/>',
     pulse: '<rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M5.5 12h3l1.5-3.5 2.5 6.5 2-4 1 1H19"/><path d="M9 21h6"/>',

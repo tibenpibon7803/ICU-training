@@ -226,6 +226,21 @@
       "bullets": ["Six jobs of the liver: tap one off", "Encephalopathy lab, grade 0 to 4", "Portal hypertension and mini case"] },
     { "name": "liver-disease", "area": "Gastrointestinal", "accent": "#9a3412",
       "title": "Liver disease",
-      "bullets": ["Slider: healthy to cirrhosis", "Five lab patterns, five patients", "Hepatitis A to E and needle sticks"] }
+      "bullets": ["Slider: healthy to cirrhosis", "Five lab patterns, five patients", "Hepatitis A to E and needle sticks"] },
+    { "name": "isolation-ppe", "area": "Nursing skill", "accent": "#0b7285",
+      "title": "Isolation & PPE",
+      "bullets": ["Pick the door sign: 12 patients", "Gear on and off: watch the germs", "Needle stick: wash, tell, go"] },
+    { "name": "wound-drain-care", "area": "Nursing skill", "accent": "#c92a2a",
+      "title": "Wound & drain care",
+      "bullets": ["Read it, measure it, pick the dressing", "Wound vac and drains: leaks, red flags", "Incision opens: stay, call, wet cover"] },
+    { "name": "malnutrition", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Malnutrition",
+      "bullets": ["ICU days: the tank that empties", "Gut map: sick part, missing vitamin", "Tube feed or TPN, and bag care"] },
+    { "name": "pancreatitis", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Pancreatitis",
+      "bullets": ["Lipase: yes or no, not how bad", "Fluid: enough, not more", "What goes wrong in which week"] },
+    { "name": "peritonitis", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Peritonitis",
+      "bullets": ["Four ways germs get in", "Read the fluid: five patients", "A quiet belly can lie"] }
   ]
 }
