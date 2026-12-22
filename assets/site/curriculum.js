@@ -91,7 +91,9 @@
         T(null, 'Heart assessment: heart sounds and murmurs', 'standard', 'heart-assessment', ['heart sounds', 'S1', 'S2', 'S3', 'S4', 'gallop', 'ventricular gallop', 'atrial gallop', 'murmur', 'heart murmur', 'holosystolic', 'pansystolic', 'systolic murmur', 'diastolic murmur', 'diastolic rumble', 'opening snap', 'ejection click', 'split S2', 'split S1', 'auscultation', "Erb's point", 'Erbs point', 'apex', 'PMI', 'point of maximal impulse', 'aortic area', 'pulmonic area', 'tricuspid area', 'mitral area', 'pericardial friction rub', 'murmur grade', 'bell', 'diaphragm', 'stethoscope', 'cardiac exam', 'Kentucky', 'Tennessee'],
           { skill: true, href: 'modules/cardiovascular/heart-assessment.html', status: 'live' }),
         T(null, 'EKG for nurses: read the strip, act fast', 'standard', 'ekg', ['EKG', 'ECG', 'rhythm strip', 'telemetry', 'read EKG', 'read ECG', 'how to read an EKG', 'arrhythmia', 'dysrhythmia', 'VF', 'ventricular fibrillation', 'VT', 'ventricular tachycardia', 'torsades', 'torsades de pointes', 'asystole', 'PEA', 'heart block', 'complete heart block', 'Mobitz', 'Wenckebach', 'AFib', 'atrial fibrillation', 'flutter', 'atrial flutter', 'SVT', 'PVC', 'peaked T waves', 'U wave', 'hyperkalemia EKG', 'hypokalemia EKG', 'hypocalcemia EKG', 'hypercalcemia EKG', 'hypomagnesemia', 'sine wave', 'QT', 'QTc', 'long QT', 'ST elevation', 'lead placement', 'electrode placement', 'artifact', 'calipers', '6-second strip', 'alarm fatigue', 'digoxin toxicity'],
-          { skill: true, href: 'modules/cardiovascular/ekg.html', status: 'live' })
+          { skill: true, href: 'modules/cardiovascular/ekg.html', status: 'live' }),
+        T(null, 'Arterial line and CVP: level, zero, read', 'standard', 'arterial-line-cvp', ['arterial line', 'art line', 'a-line', 'aline', 'radial line', 'femoral line', 'CVP', 'central venous pressure', 'transducer', 'leveling', 'level and zero', 'zeroing', 'phlebostatic axis', 'square wave test', 'fast flush', 'overdamped', 'underdamped', 'damping', 'dicrotic notch', 'MAP', 'pressure bag', 'pulse pressure variation', 'PPV', 'pulsus paradoxus', 'a wave', 'c wave', 'v wave', 'cannon a wave', 'giant v wave', 'end-expiration', 'central line removal', 'air embolism', 'CLABSI', 'blood draw', 'hemodynamic monitoring'],
+          { skill: true, href: 'modules/skills/arterial-line-cvp.html', status: 'live' })
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',
@@ -160,13 +162,15 @@
             live('modules/endocrine/adrenal-insufficiency.html')),
           T('b', 'Diabetes insipidus (DI)', 'standard', 'diabetes-insipidus', ['DI', 'polyuria', 'hypernatremia', 'high sodium', 'desmopressin', 'DDAVP', 'vasopressin', 'ADH', 'antidiuretic hormone', 'AVP deficiency', 'AVP resistance', 'AVP-D', 'AVP-R', 'arginine vasopressin deficiency', 'central diabetes insipidus', 'nephrogenic diabetes insipidus', 'free water deficit', 'water deficit', 'triphasic response', 'pituitary surgery', 'transsphenoidal', 'lithium', 'copeptin', 'dilute urine', 'urine specific gravity'],
             live('modules/endocrine/diabetes-insipidus.html')),
-          T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'insulin', 'T1DM', 'T2DM']),
+          T('c', 'Diabetes mellitus, types 1 and 2', 'quick', 'diabetes-mellitus', ['DM', 'diabetes', 'type 1 diabetes', 'type 2 diabetes', 'T1DM', 'T2DM', 'insulin', 'insulin onset peak duration', 'rapid-acting insulin', 'lispro', 'aspart', 'regular insulin', 'NPH', 'glargine', 'Lantus', 'degludec', 'basal insulin', 'basal bolus', 'NPO insulin', 'hypoglycemia', 'low blood sugar', 'D50', 'D10', 'dextrose', 'glucagon', 'beta-blocker masking', 'metformin', 'contrast', 'lactic acidosis', 'SGLT2 inhibitor', 'empagliflozin', 'euglycemic DKA', 'GLP-1', 'semaglutide', 'Ozempic', 'aspiration', 'sulfonylurea', 'glyburide', 'glipizide', 'octreotide', 'insulin pump', 'CGM', 'A1C', 'steroid-induced diabetes', 'diabetes discharge teaching'],
+            live('modules/endocrine/diabetes-mellitus.html')),
           T('d', 'Diabetic ketoacidosis (DKA)', 'full', 'dka', ['DKA', 'ketoacidosis', 'diabetic ketoacidosis', 'anion gap', 'insulin drip', 'insulin infusion', 'Kussmaul', 'Kussmaul breathing', 'fruity breath', 'ketones', 'beta-hydroxybutyrate', 'BOHB', 'BHB', 'corrected sodium', 'effective osmolality', 'osmotic diuresis', 'potassium', 'hypokalemia', 'euglycemic DKA', 'eDKA', 'SGLT2 inhibitor', 'gliflozin', 'empagliflozin', 'dapagliflozin', 'cerebral edema', 'metabolic acidosis', 'hyperglycemic crisis', 'type 1 diabetes'],
             { href: 'modules/endocrine/dka.html', status: 'live', lessons: [
               { title: 'Diabetic ketoacidosis (DKA)', href: 'modules/endocrine/dka.html', status: 'live', aliases: ['DKA', 'ketoacidosis', 'diabetic ketoacidosis', 'anion gap', 'insulin drip', 'insulin infusion', 'Kussmaul', 'Kussmaul breathing', 'fruity breath', 'ketones', 'beta-hydroxybutyrate', 'BOHB', 'BHB', 'corrected sodium', 'effective osmolality', 'osmotic diuresis', 'potassium', 'hypokalemia', 'euglycemic DKA', 'eDKA', 'SGLT2 inhibitor', 'gliflozin', 'empagliflozin', 'dapagliflozin', 'cerebral edema', 'metabolic acidosis', 'hyperglycemic crisis', 'type 1 diabetes'] },
               { title: 'Diabetic ketoacidosis: 3D journey', href: 'modules/endocrine/journey-dka.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'DKA', 'ketoacidosis', 'ketones', 'potassium shift', 'inside DKA'] }
             ] }),
-          T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'stress hyperglycemia', 'glycemic control']),
+          T('e', 'Hyperglycemia', 'quick', 'hyperglycemia', ['high glucose', 'high blood sugar', 'stress hyperglycemia', 'glycemic control', 'glucose target', '140-180', 'NICE-SUGAR', 'tight glucose control', 'insulin drip', 'insulin infusion', 'insulin protocol', 'drip to subcutaneous', 'IV to SC insulin', 'basal overlap', 'sliding scale', 'tube feeding stopped', 'TPN stopped', 'D10', 'steroid-induced hyperglycemia', 'hydrocortisone', 'glucometer', 'point-of-care glucose', 'meter error', 'vitamin C', 'ascorbic acid', 'hematocrit', 'fingerstick in shock', 'potassium'],
+            live('modules/endocrine/hyperglycemia.html')),
           T('f', 'Hyperosmolar hyperglycemic state (HHS)', 'standard', 'hhs', ['HHS', 'HHNK', 'HONK', 'HHNS', 'hyperosmolar', 'hyperosmolar coma', 'effective osmolality', 'osmolality', 'DKA vs HHS', 'hyperglycemic crisis', 'cerebral edema', 'severe dehydration', 'type 2 diabetes', 'glucose over 600'],
             live('modules/endocrine/hhs.html')),
           T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'SIAD', 'hyponatremia', 'low sodium', 'ADH', 'antidiuretic hormone', 'vasopressin', 'fluid restriction', '3% saline', '3% sodium chloride', 'hypertonic saline', 'osmotic demyelination', 'ODS', 'central pontine myelinolysis', 'sodium correction', 'overcorrection', 'cerebral salt wasting', 'CSW', 'DI vs SIADH', 'tolvaptan', 'urea', 'small cell lung cancer', 'SSRI', 'seizure'],
@@ -239,7 +243,10 @@
           T('l', 'Seizure disorders', 'standard', 'seizure-disorders', ['seizure', 'status epilepticus', 'epilepsy', 'benzodiazepine']),
           T('m', 'Space-occupying lesions (e.g., brain tumors, cysts)', 'quick', 'space-occupying-lesions', ['brain tumor', 'mass lesion', 'cyst']),
           T('n', 'Spinal surgeries', 'quick', 'spinal-surgeries', ['laminectomy', 'spinal fusion', 'spine surgery']),
-          T('o', 'Traumatic brain injury (e.g., epidural, subdural, concussion, non-accidental trauma)', 'full', 'tbi', ['TBI', 'head injury', 'epidural hematoma', 'subdural hematoma', 'concussion', 'ICP', 'CPP', 'herniation', 'Cushing triad'])
+          T('o', 'Traumatic brain injury (e.g., epidural, subdural, concussion, non-accidental trauma)', 'full', 'tbi', ['TBI', 'head injury', 'epidural hematoma', 'subdural hematoma', 'concussion', 'ICP', 'CPP', 'herniation', 'Cushing triad']),
+          // supplementary skill (not a numbered test-plan item): supports the Neurological topics above
+          T(null, 'Neuro check: GCS, pupils, strength, stroke screen', 'standard', 'neuro-check', ['neuro check', 'neuro checks', 'neurological assessment', 'neuro assessment', 'GCS', 'Glasgow Coma Scale', 'level of consciousness', 'LOC', 'pupils', 'PERRL', 'blown pupil', 'anisocoria', 'pinpoint pupils', 'Horner', 'posturing', 'decorticate', 'decerebrate', 'localizes', 'withdraws', 'pronator drift', 'motor strength', 'NIHSS', 'stroke scale', 'BE FAST', 'stroke screen', 'last known well', 'Cushing triad', 'herniation', 'sedation hold', 'spinal cord check', 'dermatomes'],
+            { skill: true, href: 'modules/skills/neuro-check.html', status: 'live' })
         ] },
         { num: '3', title: 'Behavioral and Psychosocial', topics: [
           T('a', 'Agitation', 'quick', 'agitation', ['RASS', 'sedation', 'restlessness']),
@@ -353,7 +360,9 @@
     lessons: [
       { title: 'Lung assessment', desc: 'Where to listen, what you hear, what it means. Real recordings.', href: P + 'lung-assessment.html', icon: 'lungs', color: '#00838f', min: 20 },
       { title: 'Heart assessment', desc: 'Five spots, S1 to S4, clicks and murmurs. Real recordings.', href: C + 'heart-assessment.html', icon: 'heart', color: '#d32f2f', min: 20 },
-      { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', icon: 'pulse', color: '#1565c0', min: 30 }
+      { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', icon: 'pulse', color: '#1565c0', min: 30 },
+      { title: 'Neuro check', desc: 'Score the GCS, read the pupils, spot the change that needs a call.', href: 'modules/skills/neuro-check.html', icon: 'brain', color: '#6741d9', min: 20 },
+      { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', icon: 'drop', color: '#c92a2a', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

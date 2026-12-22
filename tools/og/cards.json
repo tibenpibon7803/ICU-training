@@ -133,6 +133,18 @@
       "bullets": ["Read any strip in 5 steps: live strip + calipers", "The 8 rhythms you must never miss + what to do first", "K⁺, Ca²⁺, Mg²⁺ change the strip live + 3 quizzes"] },
     { "name": "skills", "area": "Nursing skills", "accent": "#00838f",
       "title": "Nursing skills & assessment",
-      "bullets": ["Lung sounds, heart sounds and EKG for nurses", "ABGs, ventilator waveforms, chest tubes, pacing", "Listen, look, tap: practice each skill"] }
+      "bullets": ["Lung sounds, heart sounds and EKG for nurses", "ABGs, ventilator waveforms, chest tubes, pacing", "Listen, look, tap: practice each skill"] },
+    { "name": "diabetes-mellitus", "area": "Endocrine", "accent": "#00838f",
+      "title": "Diabetes in the ICU",
+      "bullets": ["When each insulin hits: onset, peak, duration", "What to hold and what to keep when NPO", "Hidden lows: see them, treat them + 5 questions"] },
+    { "name": "hyperglycemia", "area": "Endocrine", "accent": "#00838f",
+      "title": "Hyperglycemia in the ICU",
+      "bullets": ["The safe glucose zone, and why not tighter", "Run an insulin drip hour by hour", "Meter and feeding traps + 5 questions"] },
+    { "name": "neuro-check", "area": "Nursing skill", "accent": "#6741d9",
+      "title": "Neuro check",
+      "bullets": ["GCS trainer with 5 practice patients", "Pupil lab: size, reaction, what to do now", "Red flags and the words to say"] },
+    { "name": "arterial-line-cvp", "area": "Nursing skill", "accent": "#d32f2f",
+      "title": "Arterial line and CVP",
+      "bullets": ["Drag the transducer, watch the BP change", "Fast flush: good, overdamped or underdamped?", "Read the CVP, draw blood, remove lines safely"] }
   ]
 }

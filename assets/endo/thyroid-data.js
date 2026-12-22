@@ -34,7 +34,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Endocrine', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '1h. Thyroid disorders' }],
     end: 'Done with thyroid disorders?',
-    next: { pre: 'Next', label: 'Endocrine list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Diabetes mellitus', href: 'diabetes-mellitus.html' },
     endLinks: [
       { label: 'Related: Adrenal insufficiency (why the steroid goes first)', href: 'adrenal-insufficiency.html', icon: 'gland' },
       { label: 'Related: Dysrhythmias (fast AF, amiodarone)', href: '../cardiovascular/dysrhythmias.html', icon: 'pulse' }
