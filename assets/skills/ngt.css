@@ -1,0 +1,96 @@
+/* NgtUI components (assets/skills/ngt.js). Loaded after shock.css, cardio.css, lesson.css, lines.css and cvc.css. */
+.ngt svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 800; fill: #0b2545; }
+.ngt-svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+.ngt-two { display: grid; gap: 12px; } .ngt-two > * { min-width: 0; }
+.ngt .card h3 { font-size: 1.12rem; margin: 0 0 8px !important; }
+.shock .ngt .ngt-v { display: flex; gap: 10px; padding: 10px 12px; margin-top: 8px; border-radius: 12px; border: 1.5px solid var(--sev); background: #fff; background: color-mix(in srgb, var(--sev) 8%, #fff); line-height: 1.4; }
+.ngt-v .ico { flex: none; margin-top: 3px; color: var(--sev-t); }
+.ngt .chip-b { min-height: 44px; justify-content: center; padding: 6px 4px; text-align: center; line-height: 1.15; }
+.ngt-6, .ngt-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; } .ngt-22 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.shock .ngt .fine { margin-top: 8px; }
+.shock .ngt .ngt-q { font-weight: 800; margin: 8px 0 6px; outline: none; } .ngt h3:focus, .ngt .ngt-nm:focus, .ngt .ngt-cue:focus { outline: none; }
+.shock .ngt .ngt-nm { font-weight: 900; font-size: 1.05rem; margin-top: 10px; }
+
+/* bodies */
+.ngt-skin { fill: #f0c9a8; stroke: #c08a62; stroke-width: 1.5; } .ngt-hair { fill: #5b4636; } .ngt-face, .ngt-mouth { fill: none; stroke: #7a5236; stroke-width: 2.5; stroke-linecap: round; }
+.ngt-lung { fill: #f3b6b6; stroke: #d98c8c; stroke-width: 1.2; opacity: .75; } .ngt-eso { stroke: #e08e79; stroke-width: 12; stroke-linecap: round; fill: none; } .ngt-gut { fill: none; stroke: #eab27c; stroke-width: 15; stroke-linecap: round; }
+.ngt-sto { fill: #f2a08a; stroke: #b9553c; stroke-width: 2; }
+.ngt-ln { fill: none; stroke: #0b2545; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .ngt-ln.thin { stroke: #e8a200; stroke-width: 3.6; } .ngt-ln.out { opacity: .85; }
+.ngt-blue { fill: none; stroke: #1c7ed6; stroke-width: 5; stroke-linecap: round; } .ngt-bend { fill: #fff; stroke: #1c7ed6; stroke-width: 3; } .ngt-bump { fill: #fff; stroke: #0b2545; stroke-width: 2; }
+.ngt-tip { fill: #ffd43b; stroke: #0b2545; stroke-width: 2.5; }
+.ngt-sz { display: flex; align-items: center; gap: 10px; } .ngt-fr { width: 58px; height: 58px; flex: none; } .ngt-fo { fill: #dbe7f3; stroke: #0b2545; stroke-width: 2; } .ngt-fi { fill: #40536a; } .ngt-fb { fill: #1c7ed6; }
+.ngt-sz h3 small { display: block; font-size: .84rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.ngt-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 6px 0 0; line-height: 1.38; } .ngt-dl dt { font-weight: 800; font-size: .84rem; color: #1864ab; padding-top: 2px; } .ngt-dl dd { margin: 0; }
+
+/* vent */
+.ngt-wall { fill: #fbd5c8; stroke: #b9553c; stroke-width: 4; } .ngt-juice { fill: #a9c46c; opacity: .8; } .ngt-big { fill: none; stroke: #7c93ab; stroke-width: 15; stroke-linecap: round; } .ngt-big2 { fill: none; stroke: #e7eef6; stroke-width: 11; stroke-linecap: round; }
+.ngt-vb { fill: none; stroke: #1c7ed6; stroke-width: 4; stroke-linecap: round; } .ngt-vb.big { stroke-width: 7; } .ngt-can { fill: #fff; stroke: #495057; stroke-width: 2.5; } .ngt-leak { fill: none; stroke: #7d9c36; stroke-width: 3.6; stroke-linecap: round; }
+.ngt-air { fill: none; stroke: #0b7285; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .ngt-bub { fill: #fff; stroke: #0b7285; stroke-width: 1.5; } .ngt-drop { fill: #7d9c36; } .ngt-cl { fill: #e8590c; stroke: #0b2545; stroke-width: 2; } .ngt-suck { fill: none; stroke: #c92a2a; stroke-width: 5; stroke-linecap: round; } .ngt-lev { stroke: #0b2545; stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .5; }
+
+/* measure */
+.ngt-ms { max-width: 300px; } .ngt-ms text { paint-order: stroke; stroke: #fff; stroke-width: 4px; } .ngt-ear { fill: #e5b48d; stroke: #a9714a; stroke-width: 1.5; } .ngt-ribs { fill: none; stroke: #fff6e8; stroke-width: 5; stroke-linecap: round; opacity: .8; } .ngt-xi { fill: #fff6e8; stroke: #a9714a; stroke-width: 1.5; }
+.ngt-tg { fill: rgba(255,255,255,.6); stroke: #868e96; stroke-width: 2; } .ngt-tg.nxt { stroke: #e8590c; stroke-width: 3; stroke-dasharray: 5 3; } .ngt-tg.hit { fill: #2b8a3e; stroke: #fff; }
+.ngt-pl { fill: none; stroke: #1565c0; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; } .ngt-hd { cursor: grab; touch-action: none; } .ngt-hit { fill: transparent; } .ngt-hc { fill: #1565c0; stroke: #fff; stroke-width: 3; } .ngt-hd path { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.ngt-row { display: flex; gap: 8px; margin-top: 8px; } .ngt-row .btn { flex: 1; min-height: 44px; justify-content: center; } .ngt .btn { min-height: 44px; } .ngt-go, .ngt-pull, .ngt-ag { margin-top: 10px; } .ngt .btn:disabled { opacity: .55; }
+.shock .ngt .ngt-say { padding: 9px 12px; border-radius: 10px; background: #e3f0fd; }
+.ngt-sl { display: block; margin-top: 8px; font-weight: 700; font-size: .92rem; } .ngt-sl span { display: flex; justify-content: space-between; } .ngt-sl b { font-size: 1.05rem; } .shock .ngt input[type=range] { height: 42px; margin: 0; display: block; }
+.ngt-b { display: grid; grid-template-columns: 124px 1fr auto; gap: 8px; align-items: center; font-size: .86rem; font-weight: 700; margin-top: 5px; line-height: 1.2; } .ngt-b i { height: 14px; border-radius: 9px; background: #e9eef4; overflow: hidden; } .ngt-b em { display: block; height: 100%; } .ngt-b b { font-size: 1.05rem; }
+.shock .ngt .ngt-df { margin-top: 6px; font-size: .93rem; }
+
+/* pass it */
+.ngt-pf { position: relative; } .ngt-side { max-width: 320px; } .ngt-cav { fill: #f7e0d6; stroke: #c98a72; stroke-width: 1.3; } .ngt-turb { fill: none; stroke: #e39b86; stroke-width: 6; stroke-linecap: round; } .ngt-ton { fill: #e07a7a; }
+.ngt-lungs { fill: #f3b6b6; stroke: #c96f6f; stroke-width: 1.5; } .ngt-tra { stroke: #9ccbe6; stroke-width: 15; fill: none; } .ngt-esb { stroke: #e59a82; stroke-width: 13; fill: none; } .ngt-epi { fill: none; stroke: #a61e4d; stroke-width: 5; stroke-linecap: round; }
+.ngt-ps { fill: none; stroke: #0b2545; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .ngt-ps.bad { stroke: #c92a2a; } .ngt-tape { fill: #fff; stroke: #868e96; stroke-width: 1.5; } .ngt-cough path { fill: none; stroke: #c92a2a; stroke-width: 4; stroke-linecap: round; } .ngt-nb { fill: #c92a2a; }
+.ngt-side text { font-size: 12.5px; } .ngt .ngt-side .ngt-w { fill: #5c1a10; }
+#hands .pt::before { content: "Four drugs that clash with the feed"; display: block; font-weight: 800; font-size: 1.05rem; margin: 0 0 8px; }
+.shock .ngt .ngt-sp { position: absolute; top: 4px; right: 4px; padding: 5px 12px; border-radius: 10px; background: #0b1626; color: #8ce99a; font-size: .84rem; font-weight: 700; } .ngt-sp b { font-size: 1.15rem; } .shock .ngt .ngt-sp.low { background: #c92a2a; color: #fff; }
+.ngt-bar { display: flex; align-items: center; gap: 10px; font-size: .88rem; font-weight: 800; } .ngt-bar span { white-space: nowrap; } .ngt-bar i { flex: 1; height: 8px; border-radius: 9px; background: #e3eaf2; overflow: hidden; } .ngt-bar em { display: block; height: 100%; background: #2b8a3e; transition: width .3s; }
+.shock .ngt .ngt-cue { padding: 11px 12px; margin-top: 8px; border-radius: 12px; background: #0b2545; color: #fff; line-height: 1.4; }
+.ngt-ops { display: grid; gap: 6px; } .ngt-ab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.shock .ngt-o { min-height: 46px; padding: 8px 12px; text-align: left; font-weight: 600; font-size: .95rem; line-height: 1.3; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+.shock .ngt-ab .ngt-o { display: flex; align-items: center; justify-content: center; gap: 7px; text-align: center; font-weight: 800; background: #f4f7fb; } .ngt-ab .a .ico { color: #2b8a3e; } .ngt-ab .b .ico { color: #c92a2a; }
+.shock .ngt-o:disabled { opacity: .6; cursor: default; } .shock .ngt-o.no { border-color: #c92a2a; background: #fff0f0; opacity: .85; } .shock .ngt-o.yes { border-color: #2b8a3e; background: #eefaf1; opacity: 1; font-weight: 800; }
+
+/* films */
+.ngt-x { max-width: 330px; border-radius: 12px; } .ngt-xb { fill: #05080d; } .ngt-xbody { fill: #4b545e; } .ngt-xl { fill: #1b222b; } .ngt-xh { fill: #8d969f; opacity: .85; } .ngt-xab { fill: #6f7882; opacity: .9; } .ngt-xgas { fill: #363e47; } .ngt-xsp { fill: #aab2ba; opacity: .4; } .ngt-xv { stroke: #c9d0d6; stroke-width: 2; opacity: .4; }
+.ngt-xt { fill: none; stroke: #0c1117; stroke-width: 12; opacity: .55; stroke-linecap: round; } .ngt-xr { fill: none; stroke: #c2cad1; stroke-width: 5; opacity: .26; } .ngt-xc { fill: none; stroke: #d5dbe0; stroke-width: 7; opacity: .5; stroke-linecap: round; } .ngt-xtube { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ngt .ngt-xs { fill: #fff; } .ngt .ngt-xx { fill: #ffe066; paint-order: stroke; stroke: #05080d; stroke-width: 4px; } .ngt-xg { fill: none; stroke: #ffe066; stroke-width: 2.5; stroke-dasharray: 6 5; } .ngt-xca { fill: none; stroke: #ffe066; stroke-width: 2.5; } .ngt-xtip { fill: none; stroke: #ff922b; stroke-width: 3.5; }
+
+/* bed */
+.ngt-pole { fill: none; stroke: #868e96; stroke-width: 4; } .ngt-fbag { fill: #fff; stroke: #495057; stroke-width: 2; } .ngt-ff { fill: #e8c48c; } .ngt-pump { fill: #1971c2; } .ngt-frame { stroke: #495057; stroke-width: 5; stroke-linecap: round; fill: none; } .ngt-mat { fill: #b9cde2; } .ngt-pil { fill: #fff; stroke: #adb5bd; stroke-width: 1.5; }
+.ngt-leg { stroke: #74a5d6; stroke-width: 22; stroke-linecap: round; fill: none; } .ngt-foot { stroke: #f0c9a8; stroke-width: 10; stroke-linecap: round; } .ngt-bod { fill: #9fc3e6; stroke: #6f9cc4; stroke-width: 1.5; } .ngt-eso2 { stroke: #e08e79; stroke-width: 6; fill: none; } .ngt-rfx { fill: none; stroke: #c92a2a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .ngt-ftb { fill: none; stroke: #e8a200; stroke-width: 3; stroke-linecap: round; }
+
+/* calculator, hang time */
+.ngt-cg { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .ngt-cg .ngt-sl { margin-top: 4px; }
+.ngt-out { display: grid; padding: 8px 12px; margin-top: 6px; border-radius: 12px; background: #0b2545; color: #fff; font-weight: 700; line-height: 1.25; } .ngt-out b { font-size: 1.4rem; } .ngt-out small { opacity: .85; } .ngt-out.hi { background: #b71c1c; }
+.shock .ngt .ngt-ct { margin-top: 8px; }
+.ngt-hg { display: grid; gap: 7px; } .ngt-hg > div { display: grid; grid-template-columns: 122px 1fr 62px; gap: 8px; align-items: center; } .ngt-hg span { line-height: 1.15; font-size: .92rem; } .ngt-hg small { display: block; color: #40536a; font-size: .8rem; } .ngt-hg i { position: relative; height: 16px; border-radius: 9px; background: #e9eef4; overflow: hidden; } .ngt-hg em { position: absolute; inset: 0 auto 0 0; background: #1565c0; border-radius: 9px; } .ngt-hg em.f { background: #a5cdf5; } .ngt-hg strong { text-align: right; white-space: nowrap; }
+
+/* refeeding */
+.ngt-bld { fill: #ffe3e3; stroke: #e03131; stroke-width: 2; } .ngt-cel { fill: #e7f5ff; stroke: #1971c2; stroke-width: 2.5; } .ngt-door { fill: none; stroke: #ced4da; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .ngt-door.on { stroke: #e8590c; }
+.ngt-dot { transform: translate(var(--x), var(--y)); transition: transform .8s ease; } .ngt-dot.in { transform: translate(var(--tx), var(--ty)); } .ngt .ngt-dot text { fill: #fff; font-size: 11px; font-weight: 900; }
+
+/* tabs */
+.ngt-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.shock .ngt-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; padding: 6px 3px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: .86rem; font-weight: 800; line-height: 1.12; text-align: center; cursor: pointer; }
+.shock .ngt-tabs button[aria-pressed="true"] { background: #0b2545; border-color: #0b2545; color: #fff; }
+#feed [data-shock][hidden], #hands [data-shock][hidden] { display: none !important; }
+
+/* page spacing: several components in one section */
+.ngt + .ngt, .ngt + [data-shock], [data-shock] + .ngt, #hands .pt, #before .tiles + .ngt { margin-top: 12px; }
+#before .tile .ico { flex: none; } #before .tile-h h4 { font-size: 1.02rem; }
+@media (max-width: 640px) {
+  .ngt > .card { padding: 12px; }
+  .ngt-tb { grid-template-columns: 132px minmax(0, 1fr); gap: 10px; align-items: start; } .ngt-tb .ngt-dl { grid-template-columns: 1fr; gap: 0; font-size: .93rem; } .ngt-tb .ngt-dl dd { margin-bottom: 5px; } .ngt-fr { width: 44px; height: 44px; }
+  #before .tiles { grid-template-columns: 1fr; gap: 8px; } #before .tile { padding: 10px 12px; } 
+  #feed .pt-g { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #feed .pt-c { grid-column: auto; padding: 6px; flex-direction: column; text-align: center; gap: 3px; min-height: 66px; } #feed .ngt-svg { max-width: 290px; } #tubes .ngt-vf .ngt-svg { max-width: 260px; }
+  #tubes, #before, #pass, #place, #feed, #refeed, #hands { padding-bottom: 6px; } #refeed .ngt-svg { max-width: 300px; } #case .cs-vit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ngt-side { max-width: 262px; } .ngt-x { max-width: 262px; } .ngt-ms { max-width: 205px; }
+}
+@media (max-width: 380px) { [data-shock="points@clash"] .pt-c { padding: 8px 6px; gap: 6px; } [data-shock="points@clash"] .pt-l { font-size: .8rem; } }
+@media (min-width: 760px) {
+  .ngt-two { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; } .ngt-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #before .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } #place .pt-g { grid-template-columns: repeat(6, minmax(0, 1fr)); } #hands .pt-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } #tubes .ngt-tb .ngt-svg { max-width: 330px; }
+}
+@media (prefers-reduced-motion: reduce) { .ngt * { animation: none !important; transition: none !important; } }
+html.rm .ngt * { animation: none !important; transition: none !important; }

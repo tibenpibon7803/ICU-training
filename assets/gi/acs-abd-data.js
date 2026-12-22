@@ -34,7 +34,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Gastrointestinal', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '3a. Abdominal compartment syndrome' }],
     end: 'Done with abdominal compartment syndrome?',
-    next: { pre: 'Next', label: 'Gastrointestinal list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Acute abdominal trauma', href: 'acute-abdominal-trauma.html' },
     endLinks: [
       { label: 'Related: Ventilator problems', href: VENT, icon: 'lungs' },
       { label: 'Related: Hypovolemic shock', href: '../shock/hypovolemic.html', icon: 'drop' },

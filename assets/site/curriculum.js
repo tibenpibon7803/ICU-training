@@ -207,15 +207,25 @@
         { num: '3', title: 'Gastrointestinal', topics: [
           T('a', 'Abdominal compartment syndrome', 'standard', 'abdominal-compartment-syndrome', ['abdominal compartment syndrome', 'ACS abdomen', 'intra-abdominal hypertension', 'IAH', 'IAP', 'intra-abdominal pressure', 'bladder pressure', 'abdominal perfusion pressure', 'APP', 'decompressive laparotomy', 'open abdomen', 'open belly', 'tense abdomen', 'WSACS'],
             live('modules/gastrointestinal/abdominal-compartment-syndrome.html')),
-          T('b', 'Acute abdominal trauma', 'quick', 'acute-abdominal-trauma', ['abdominal trauma', 'splenic injury', 'liver laceration', 'FAST']),
-          T('c', 'Acute GI hemorrhage', 'full', 'gi-hemorrhage', ['GI bleed', 'GIB', 'upper GI bleed', 'lower GI bleed', 'UGIB', 'melena', 'hematemesis', 'varices', 'hypovolemic', 'massive transfusion', 'MTP', 'TXA']),
+          T('b', 'Acute abdominal trauma', 'quick', 'acute-abdominal-trauma', ['abdominal trauma', 'blunt trauma', 'penetrating trauma', 'stab wound', 'gunshot', 'spleen injury', 'splenic laceration', 'liver laceration', 'delayed rupture', 'FAST exam', 'Morison pouch', 'seat belt sign', 'pelvic fracture', 'pelvic binder', 'damage control surgery', 'lethal triad', 'lethal diamond', 'massive transfusion', 'TXA', 'tranexamic acid', 'splenectomy vaccines', 'angioembolization', 'impaled object', 'evisceration', 'urethral injury', 'diaphragm rupture', 'open abdomen'],
+            live('modules/gastrointestinal/acute-abdominal-trauma.html')),
+          T('c', 'Acute GI hemorrhage', 'full', 'gi-hemorrhage', ['GI bleed', 'gastrointestinal bleeding', 'GIB', 'upper GI bleed', 'UGIB', 'lower GI bleed', 'LGIB', 'melena', 'black stool', 'hematemesis', 'coffee ground emesis', 'hematochezia', 'esophageal varices', 'variceal bleeding', 'peptic ulcer', 'Mallory-Weiss', 'diverticular bleed', 'ischemic colitis', 'octreotide', 'ceftriaxone', 'pantoprazole', 'PPI', 'erythromycin', 'EGD', 'banding', 'TIPS', 'Blakemore', 'Minnesota tube', 'balloon tamponade', 'Glasgow-Blatchford', 'GBS score', 'transfusion threshold', 'tranexamic acid', 'TXA', 'stress ulcer prophylaxis', 'BUN creatinine ratio'],
+            { href: 'modules/gastrointestinal/gi-hemorrhage.html', status: 'live', lessons: [
+              { title: 'Acute GI hemorrhage', href: 'modules/gastrointestinal/gi-hemorrhage.html', status: 'live', aliases: ['GI bleed', 'gastrointestinal bleeding', 'GIB', 'upper GI bleed', 'UGIB', 'lower GI bleed', 'LGIB', 'melena', 'black stool', 'hematemesis', 'coffee ground emesis', 'hematochezia', 'esophageal varices', 'variceal bleeding', 'peptic ulcer', 'Mallory-Weiss', 'diverticular bleed', 'ischemic colitis', 'octreotide', 'ceftriaxone', 'pantoprazole', 'PPI', 'erythromycin', 'EGD', 'banding', 'TIPS', 'Blakemore', 'Minnesota tube', 'balloon tamponade', 'Glasgow-Blatchford', 'GBS score', 'transfusion threshold', 'tranexamic acid', 'TXA', 'stress ulcer prophylaxis', 'BUN creatinine ratio'] },
+              { title: 'GI hemorrhage: 3D journey', href: 'modules/gastrointestinal/journey-gib.html', status: 'live', aliases: ['hidden bleed', 'GI bleed animation', '3D GI bleed', 'ulcer animation', 'varices animation'] }
+            ] }),
           T('d', 'Bowel infarction, obstruction, perforation (e.g., mesenteric ischemia, adhesions)', 'standard', 'bowel-infarction-obstruction-perforation', ['SBO', 'bowel obstruction', 'mesenteric ischemia', 'perforation', 'ischemic bowel']),
           T('e', 'GI surgeries (e.g., Whipple, esophagectomy, resections)', 'quick', 'gi-surgeries', ['Whipple', 'esophagectomy', 'bowel resection']),
           T('f', 'Hepatic failure/coma (e.g., portal hypertension, cirrhosis, esophageal varices, fulminant hepatitis, biliary atresia)', 'standard', 'hepatic-failure', ['liver failure', 'hepatic encephalopathy', 'cirrhosis', 'varices', 'portal hypertension', 'ammonia', 'lactulose']),
           T('g', 'Liver disease', 'quick', 'liver-disease', ['hepatitis', 'cirrhosis', 'LFTs']),
           T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['nutrition', 'refeeding syndrome', 'TPN', 'enteral feeding']),
           T('i', 'Pancreatitis', 'standard', 'pancreatitis', ['acute pancreatitis', 'lipase', 'Ranson', 'necrotizing pancreatitis']),
-          T('j', 'Peritonitis', 'quick', 'peritonitis', ['spontaneous bacterial peritonitis', 'acute abdomen'])
+          T('j', 'Peritonitis', 'quick', 'peritonitis', ['spontaneous bacterial peritonitis', 'acute abdomen']),
+          // supplementary skills (not numbered test-plan items): support the Gastrointestinal topics above
+          T(null, 'Abdominal assessment: look, listen, feel, decide', 'standard', 'abdominal-assessment', ['abdominal assessment', 'abdomen exam', 'belly exam', 'GI assessment', 'four quadrants', '9 regions', 'RUQ', 'LUQ', 'RLQ', 'LLQ', 'bowel sounds', 'hypoactive', 'hyperactive', 'absent bowel sounds', 'bruit', 'guarding', 'rigidity', 'rebound tenderness', 'peritonitis', 'acute abdomen', 'distension', 'referred pain', 'Kehr sign', 'Cullen sign', 'Grey Turner sign', 'coffee ground', 'melena', 'hematochezia', 'clay stool', 'NG output', 'drain color', 'stoma', 'ostomy', 'dusky stoma', 'perforation', 'bowel obstruction', 'mesenteric ischemia', 'constipation', 'ileus'],
+            { skill: true, href: 'modules/skills/abdominal-assessment.html', status: 'live' }),
+          T(null, 'NG tube and tube feeding', 'standard', 'ng-tube-feeding', ['ng tube', 'ngt', 'nasogastric tube', 'salem sump', 'blue pigtail', 'air vent', 'dobhoff', 'small bore feeding tube', 'og tube', 'orogastric', 'nasojejunal', 'nj tube', 'peg', 'peg-j', 'j tube', 'g tube', 'tube feeding', 'enteral nutrition', 'enteral feeding', 'gastric residual', 'residual volume', 'grv', 'refeeding syndrome', 'phosphate', 'aspiration', 'tube placement x-ray', 'whoosh test', 'air bolus test', 'ph strip', 'nex measurement', 'xiphoid', 'clogged tube', 'unclog', 'enfit', 'crush meds', 'meds by tube', 'phenytoin and tube feeding', 'catch-up rate', 'volume-based feeding', 'hang time', 'bridle', 'low intermittent suction', 'ng tube removal'],
+            { skill: true, href: 'modules/skills/ng-tube-feeding.html', status: 'live' })
         ] },
         { num: '4', title: 'Renal and Genitourinary', topics: [
           T('a', 'Acute kidney injury (AKI), acute tubular necrosis (ATN)', 'full', 'aki-atn', ['AKI', 'ATN', 'acute renal failure', 'prerenal', 'oliguria', 'contrast nephropathy', 'CRRT']),
@@ -401,7 +411,9 @@
       { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', icon: 'bloodbag', color: '#c92a2a', min: 20 },
       { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 },
       { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', icon: 'bolt', color: '#c92a2a', min: 20 },
-      { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 }
+      { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 },
+      { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', icon: 'belly', color: '#9a3412', min: 15 },
+      { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [
