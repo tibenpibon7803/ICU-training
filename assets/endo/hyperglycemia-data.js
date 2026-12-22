@@ -36,7 +36,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Endocrine', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '1e. Hyperglycemia' }],
     end: 'Done with hyperglycemia?',
-    next: { pre: 'Next', label: 'Endocrine list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Anemia', href: '../hematology/anemia.html' },
     endLinks: [
       { label: 'Related: Diabetes mellitus (insulin timing, treating a low)', href: 'diabetes-mellitus.html', icon: 'syringe' },
       { label: 'Related: DKA', href: 'dka.html', icon: 'flask' },

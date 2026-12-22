@@ -93,7 +93,9 @@
         T(null, 'EKG for nurses: read the strip, act fast', 'standard', 'ekg', ['EKG', 'ECG', 'rhythm strip', 'telemetry', 'read EKG', 'read ECG', 'how to read an EKG', 'arrhythmia', 'dysrhythmia', 'VF', 'ventricular fibrillation', 'VT', 'ventricular tachycardia', 'torsades', 'torsades de pointes', 'asystole', 'PEA', 'heart block', 'complete heart block', 'Mobitz', 'Wenckebach', 'AFib', 'atrial fibrillation', 'flutter', 'atrial flutter', 'SVT', 'PVC', 'peaked T waves', 'U wave', 'hyperkalemia EKG', 'hypokalemia EKG', 'hypocalcemia EKG', 'hypercalcemia EKG', 'hypomagnesemia', 'sine wave', 'QT', 'QTc', 'long QT', 'ST elevation', 'lead placement', 'electrode placement', 'artifact', 'calipers', '6-second strip', 'alarm fatigue', 'digoxin toxicity'],
           { skill: true, href: 'modules/cardiovascular/ekg.html', status: 'live' }),
         T(null, 'Arterial line and CVP: level, zero, read', 'standard', 'arterial-line-cvp', ['arterial line', 'art line', 'a-line', 'aline', 'radial line', 'femoral line', 'CVP', 'central venous pressure', 'transducer', 'leveling', 'level and zero', 'zeroing', 'phlebostatic axis', 'square wave test', 'fast flush', 'overdamped', 'underdamped', 'damping', 'dicrotic notch', 'MAP', 'pressure bag', 'pulse pressure variation', 'PPV', 'pulsus paradoxus', 'a wave', 'c wave', 'v wave', 'cannon a wave', 'giant v wave', 'end-expiration', 'central line removal', 'air embolism', 'CLABSI', 'blood draw', 'hemodynamic monitoring'],
-          { skill: true, href: 'modules/skills/arterial-line-cvp.html', status: 'live' })
+          { skill: true, href: 'modules/skills/arterial-line-cvp.html', status: 'live' }),
+        T(null, 'Drip calculations and titration', 'standard', 'drip-calculations', ['drip calculations', 'drip math', 'drip rate', 'IV drip', 'drip', 'infusion rate', 'pump rate', 'mL/h', 'mcg/kg/min', 'mcg/min', 'units/kg/h', 'units/h', 'mg/h', 'dose calculation', 'dosage calculation', 'med math', 'titration', 'titrate', 'titration order', 'vasopressor', 'pressor', 'norepinephrine', 'norepinephrine drip', 'Levophed', 'dopamine', 'dobutamine', 'vasopressin', 'propofol', 'fentanyl drip', 'nitroglycerin drip', 'diltiazem drip', 'amiodarone drip', 'heparin drip', 'insulin drip', 'lb to kg', 'pounds to kilograms', 'concentration', 'gtt/min', 'drops per minute', 'drop factor', 'extravasation', 'phentolamine', 'smart pump', 'drug library', 'high-alert drugs', 'independent double check', 'dead space', 'carrier fluid', 'bag change'],
+          { skill: true, href: 'modules/skills/drip-calculations.html', status: 'live' })
       ] }],
       actions: [{ label: 'Cardiovascular', items: [
         'Identify, interpret and respond to cardiac rhythms',
@@ -179,8 +181,10 @@
             live('modules/endocrine/thyroid-disorders.html'))
         ] },
         { num: '2', title: 'Hematology and Immunology', topics: [
-          T('a', 'Anemia', 'quick', 'anemia', ['low hemoglobin', 'Hgb', 'transfusion threshold']),
-          T('b', 'Autoimmune disorders (e.g., lupus, myasthenia gravis, Guillain-Barré syndrome)', 'standard', 'autoimmune-disorders', ['lupus', 'SLE', 'myasthenia gravis', 'MG', 'Guillain-Barre', 'GBS', 'myasthenic crisis']),
+          T('a', 'Anemia', 'quick', 'anemia', ['anemia', 'low hemoglobin', 'hgb', 'hemoglobin', 'hematocrit', 'transfusion threshold', 'PRBC', 'packed red cells', 'oxygen delivery', 'DO2', 'SvO2', 'hemolysis', 'haptoglobin', 'LDH', 'retic', 'MCV', 'iron deficiency', 'blood conservation', 'Jehovah’s Witness', 'declines blood', 'AABB', 'MINT'],
+            live('modules/hematology/anemia.html')),
+          T('b', 'Autoimmune disorders (e.g., lupus, myasthenia gravis, Guillain-Barré syndrome)', 'standard', 'autoimmune-disorders', ['autoimmune', 'lupus', 'SLE', 'myasthenia gravis', 'MG', 'myasthenic crisis', 'cholinergic crisis', 'Guillain-Barre', 'GBS', 'FVC', 'NIF', 'MIP', '20/30/40 rule', 'IVIG', 'plasma exchange', 'plasmapheresis', 'PLEX', 'pyridostigmine', 'Mestinon', 'succinylcholine', 'dysautonomia', 'ascending weakness', 'lupus nephritis', 'antiphospholipid', 'Guillain-Barré'],
+            live('modules/hematology/autoimmune-disorders.html')),
           T('c', 'Coagulopathies (e.g., ITP, DIC, HIT)', 'full', 'coagulopathies', ['DIC', 'HIT', 'ITP', 'TTP', 'bleeding', 'clotting', 'heparin-induced thrombocytopenia']),
           T('d', 'Myelosuppression (e.g., thrombocytopenia, neutropenia)', 'quick', 'myelosuppression', ['thrombocytopenia', 'neutropenia', 'low platelets', 'neutropenic precautions']),
           T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['TLS', 'tumor lysis', 'oncologic emergency', 'SVC syndrome', 'hypercalcemia']),
@@ -258,7 +262,10 @@
           T('g', 'Post-traumatic stress disorder (PTSD)', 'quick', 'ptsd', ['PTSD', 'trauma']),
           T('h', 'Self-harm', 'quick', 'self-harm', ['self injury']),
           T('i', 'Substance use disorder', 'standard', 'substance-use-disorder', ['alcohol withdrawal', 'CIWA', 'opioid withdrawal', 'DTs', 'delirium tremens', 'SUD']),
-          T('j', 'Suicidal ideation and/or behaviors', 'quick', 'suicidal-ideation', ['suicide', 'SI', 'suicide risk'])
+          T('j', 'Suicidal ideation and/or behaviors', 'quick', 'suicidal-ideation', ['suicide', 'SI', 'suicide risk']),
+          // supplementary skill (not a numbered test-plan item): supports Agitation and Delirium above
+          T(null, 'Sedation, pain and delirium: RASS, CPOT, CAM-ICU', 'standard', 'sedation-pain-delirium', ['RASS', 'Richmond Agitation-Sedation Scale', 'CPOT', 'BPS', 'behavioral pain scale', 'CAM-ICU', 'delirium', 'hypoactive delirium', 'agitation', 'restless', 'sedation', 'light sedation', 'deep sedation', 'pain assessment', 'nonverbal pain', 'PADIS', 'ABCDEF bundle', 'SAT', 'SBT', 'spontaneous awakening trial', 'sedation vacation', 'daily awakening', 'train-of-four', 'TOF', 'paralytic', 'neuromuscular blockade', 'cisatracurium', 'propofol', 'PRIS', 'propofol infusion syndrome', 'triglycerides', 'dexmedetomidine', 'Precedex', 'fentanyl', 'hydromorphone', 'Dilaudid', 'ketamine', 'midazolam', 'Versed', 'lorazepam', 'Ativan', 'benzodiazepine', 'haloperidol', 'Haldol', 'quetiapine', 'melatonin', 'opioid withdrawal', 'ICU confusion'],
+            { skill: true, href: 'modules/skills/sedation-pain-delirium.html', status: 'live' })
         ] }
       ],
       actions: [
@@ -362,7 +369,9 @@
       { title: 'Heart assessment', desc: 'Five spots, S1 to S4, clicks and murmurs. Real recordings.', href: C + 'heart-assessment.html', icon: 'heart', color: '#d32f2f', min: 20 },
       { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', icon: 'pulse', color: '#1565c0', min: 30 },
       { title: 'Neuro check', desc: 'Score the GCS, read the pupils, spot the change that needs a call.', href: 'modules/skills/neuro-check.html', icon: 'brain', color: '#6741d9', min: 20 },
-      { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', icon: 'drop', color: '#c92a2a', min: 20 }
+      { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', icon: 'drop', color: '#c92a2a', min: 20 },
+      { title: 'Drip calculations', desc: 'One 3-step method for every drip. Then titrate it safely.', href: 'modules/skills/drip-calculations.html', icon: 'syringe', color: '#1565c0', min: 20 },
+      { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', icon: 'moon', color: '#00838f', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [
