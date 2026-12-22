@@ -1,0 +1,39 @@
+/* ComaUI (assets/neuro/coma.js). Loaded after icp.css, which supplies chips, rows and message boxes. */
+.cm .cm-skin { fill: #e3b48f; stroke: #a87a55; stroke-width: 2; } .cm .cm-hair { fill: #3a2c22; } .cm .cm-wh { fill: #fff; stroke: #5b3c28; stroke-width: 1.5; } .cm .cm-ir { fill: #6b4a2f; } .cm .cm-pu { fill: #111; } .cm .cm-ln { fill: none; stroke: #5b3c28; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cm .chip-b { font-weight: 800; }
+
+/* four states */
+.cm-st2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: center; } .cm-side { max-width: 200px; }
+.cm .cm-th { fill: #ffc93c; stroke: #55606e; stroke-width: 2; } .cm .cm-st { fill: #37b24d; stroke: #55606e; stroke-width: 2; } .cm .cm-gy { fill: none; stroke: #55606e; stroke-opacity: .45; stroke-width: 2.4; stroke-linecap: round; }
+.cm-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; } .cm-facts li { display: grid; padding: 5px 10px; border-radius: 10px; border-left: 6px solid #868e96; background: #f1f3f5; line-height: 1.2; } .cm-facts span { font-size: .84rem; font-weight: 700; color: var(--muted); } .cm-facts .f-y { border-color: #2f9e44; background: #eefaf1; } .cm-facts .f-m { border-color: #f08c00; background: #fff6e8; }
+.shock .cm .cm-leg { margin: 6px 0 0; font-size: .82rem; font-weight: 700; color: var(--muted); } .cm-leg i { display: inline-block; width: 11px; height: 11px; margin: 0 4px 0 8px; border-radius: 3px; border: 1px solid #55606e; } .cm-leg i:first-child { margin-left: 0; } .cm-leg .a { background: #ffc93c; } .cm-leg .b { background: #37b24d; } .cm-leg .c { background: #e3b48f; }
+
+/* gate */
+.cm-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .cm-bar b { min-width: 76px; } .g-s { flex: 1; display: flex; gap: 4px; } .g-s i { flex: 1; height: 12px; border-radius: 6px; background: #dee2e6; } .g-s i.on { background: #1971c2; } .cm-bar.open .g-s i { background: #2f9e44; } .cm-bar.open b { color: var(--ok-t); }
+.cm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .shock .cm-tile { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-align: left; line-height: 1.2; cursor: pointer; } .cm-tile .ico { flex: none; color: var(--brand); } .cm-tile b { display: block; font-size: .98rem; } .cm-tile small { font-size: .84rem; color: var(--muted); font-weight: 600; }
+.shock .cm-tile.seen { background: #eefaf1; border-color: #8fd19e; } .shock .cm-tile[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); } .cm-tile:last-child:nth-child(odd) { grid-column: 1 / -1; } .shock .cm .cm-hint { margin: 10px 0 0; font-weight: 700; color: var(--muted); }
+@media (min-width: 760px) { .cm-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cm-tile:last-child:nth-child(odd) { grid-column: auto; } }
+
+/* head */
+.cm-head { max-width: 280px; } .cm .cm-mouth { fill: #a8504a; stroke: #6d2f2b; stroke-width: 1.5; } .cm .cm-tube { fill: none; stroke: #9fd3f5; stroke-width: 9; stroke-linecap: round; } .cm .cm-beam { fill: #ffe066; fill-opacity: .75; } .cm .cm-tool { fill: #343a40; } .cm .cm-stick { stroke: #c08a4a; stroke-width: 6; stroke-linecap: round; } .cm .cm-cot { fill: #fff; stroke: #868e96; stroke-width: 1.5; } .cm .cm-arr { fill: none; stroke: #c92a2a; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; } .cm .cm-ice { stroke: #1c7ed6; stroke-width: 5; stroke-linecap: round; fill: none; } .cm .cm-syr { fill: #a5d8ff; stroke: #1c7ed6; stroke-width: 2; } .cm .cm-cath { fill: none; stroke: #e8590c; stroke-width: 4; stroke-linecap: round; }
+.cm .cm-sp { cursor: pointer; } .cm .cm-sp .hit { fill: transparent; } .cm .cm-sp .d { fill: #fff; stroke: #0b2545; stroke-width: 2; } .cm .cm-sp.on .d { fill: #1864ab; stroke: #fff; } .cm .cm-sp.on text { fill: #fff; }
+.cm .cm-bed { stroke: #ced4da; stroke-width: 5; stroke-linecap: round; } .cm .cm-limb { fill: none; stroke: #e3b48f; stroke-width: 24; stroke-linecap: round; stroke-linejoin: round; } .cm .cm-limb.dim { opacity: .3; } .cm .cm-limb.ft { stroke-width: 17; } .cm .cm-loop { fill: none; stroke: #1971c2; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .cm .cm-cord { stroke: #ffc93c; stroke-width: 7; stroke-linecap: round; }
+
+/* apnea */
+.shock .cm .a-q { margin-top: 0; } .shock .cm .a-s[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.cm .a-g { stroke: #dee2e6; stroke-width: 1.2; } .cm .a-ok { fill: #d3f9d8; } .cm .a-win { fill: #1971c2; fill-opacity: .1; } .cm .a-goal { stroke: #2b8a3e; stroke-width: 2.5; stroke-dasharray: 7 4; } .cm .a-l { fill: none; stroke: #c92a2a; stroke-width: 5; stroke-linecap: round; }
+.a-n { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; } .a-n > div { position: relative; padding: 6px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: #f8fafc; line-height: 1.15; } .a-n small { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); } .a-n b { font-size: 1.4rem; font-weight: 900; font-variant-numeric: tabular-nums; } .a-n .ico { position: absolute; right: 7px; bottom: 9px; width: 18px; height: 18px; color: #868e96; } .a-n .ok { background: #eefaf1; border-color: #8fd19e; } .a-n .ok .ico { color: var(--ok-t); }
+
+/* donor numbers (static art inside an icpick) */
+.cm-100 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-width: 420px; margin: 0 auto; } .cm-100 div { padding: 7px 10px; border-radius: 12px; background: #0b2545; color: #fff; line-height: 1.15; } .cm-100 b { display: block; font-size: 1.35rem; font-weight: 900; } .cm-100 small { font-size: .84rem; font-weight: 700; color: #cfdbe8; }
+
+/* brain with switches */
+.cm-sw { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; } .shock .cm-s { grid-column: span 3; display: grid; place-items: center; align-content: center; gap: 2px; min-height: 54px; padding: 4px 2px; border: 1.5px solid var(--line); border-radius: 12px; background: #f8fafc; color: var(--ink); font-weight: 800; font-size: .82rem; line-height: 1.1; text-align: center; cursor: pointer; } .cm-s .ico { width: 20px; height: 20px; color: var(--sev-t); }
+.shock .cm-s[aria-pressed="true"] { background: var(--sev-t); border-color: var(--sev-t); color: #fff; } .cm-s[aria-pressed="true"] .ico { color: #fff; }
+.cm-mid { grid-column: 4 / 10; grid-row: 2 / 4; display: grid; place-items: center; } .cm-mid svg { max-height: 118px; }
+.shock .cm-s.s4 { grid-column: 1 / 4; grid-row: 2; } .shock .cm-s.s5 { grid-column: 10 / 13; grid-row: 2; } .shock .cm-s.s6 { grid-column: 1 / 4; grid-row: 3; } .shock .cm-s.s7 { grid-column: 10 / 13; grid-row: 3; } .shock .cm-s.s8, .shock .cm-s.s9, .shock .cm-s.s10 { grid-column: span 4; grid-row: 4; }
+.cm .cm-bb { fill: #b9a8ad; stroke: #7d6a70; stroke-width: 2; } .cm .cm-lamp { fill: #2b1d22; fill-opacity: .82; } .cm .cm-mid text { fill: #fff; font-size: 13px; } .cm .cm-mid text.o { fill: #ffa8a8; font-size: 13px; } .b-r { margin-top: 8px; }
+@media (min-width: 760px) { .cm-sw { max-width: 620px; margin: 0 auto; } }
+@media (max-width: 640px) { .cm .ic-chips[style*="4"] .chip-b { font-size: .8rem; padding: 5px 2px; } }
+#safe .rf { margin-top: 12px; }
+#words .spt-o, #game .spt-o { display: grid; place-items: center; }

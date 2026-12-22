@@ -61,6 +61,29 @@ Changes made by ICU Training (2026):
   Attribution line shown under the 3D view: "3D lungs: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
   Teaching model: collapse, shift, clot, fluid shapes and the landmark positions are schematic.
 
+brain.glb, brain-points.json
+  Source: the same Z-Anatomy atlas (Startup.blend), derived from BodyParts3D (DBCLS, CC BY-SA 2.1 JP), as above.
+  License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Changes made by ICU Training (2026):
+  - selection of the cerebral arteries (internal carotid and vertebral arteries, trimmed below the skull base;
+    basilar artery and pontine branches; anterior and posterior communicating arteries; anterior, middle (M1,
+    lenticulostriate branches, superior and inferior division branches) and posterior cerebral arteries; superior,
+    anterior inferior and posterior inferior cerebellar arteries) and the brain: cerebral hemispheres, cerebellum,
+    midbrain, pons, medulla, lentiform nucleus, caudate nucleus, thalamus and ventricles; other atlas objects removed
+  - the hemispheres, cerebellar halves and ventricles simplified into smooth shells (voxel remesh, decimation); the
+    brainstem and deep nuclei decimated; vessel tubes re-meshed (same per-point radius)
+  - per-vertex weights from the labelled atlas gyri: arterial territories (ACA, MCA superior / inferior division,
+    PCA; cerebellum: SCA, AICA, PICA), lobes (frontal, parietal, temporal, occipital) and the motor / sensory strip
+  - a blood cast of the basal cisterns and Sylvian / interhemispheric fissures (for subarachnoid haemorrhage)
+  - clot centre lines, aneurysm and haemorrhage sites and motor-strip landmarks (brain-points.json)
+  - geometry stored compactly (quantized positions / normals, KHR_mesh_quantization)
+  - colors, territory tints, clots, aneurysms and haematomas are drawn at run time by assets/cardio/brain3d.js
+  Build script: tools/brain3d/ (see its README).
+  Attribution line shown under the 3D view: "3D brain: Z-Anatomy / BodyParts3D, CC BY-SA 4.0" -> legal.html#credits-3d
+  Teaching model: territory borders follow textbook maps and vary between people; clot, aneurysm, blood and
+  haematoma shapes are schematic.
+
 The modified models (heart.glb + heart-points.json, aorta.glb + aorta-points.json, lungs.glb +
-lungs-points.json) and any renders or screenshots of them are shared under CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
+lungs-points.json, brain.glb + brain-points.json) and any renders or screenshots of them are shared under CC BY-SA 4.0, as the license requires. This applies only to these 3D assets: the rest of ICU Training
 (text, questions, figures, code, audio) stays (c) ICU Training, all rights reserved (see legal.html).

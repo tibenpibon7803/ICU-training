@@ -90,7 +90,7 @@
     organs: [
       { id: 'brain', label: 'Brain', icon: 'brain', findings: [
         { id: 'enceph', label: 'Encephalopathy', text: 'Severe headache, vomiting, confusion, ↓ LOC, seizures, visual changes. Cerebral edema (PRES): reversible with <b>controlled</b> lowering.' },
-        { id: 'ich', label: 'ICH (brain bleed)', text: 'Sudden headache, vomiting, focal deficit, ↓ LOC. CT first. Smooth control to about SBP 140.', speed: 'ICH: SBP ~140 (not &lt; 130)' },
+        { id: 'ich', label: 'ICH (brain bleed)', text: 'Sudden headache, vomiting, focal deficit, ↓ LOC. CT first. Smooth control to SBP 130–140.', speed: 'ICH: SBP 130–140 (not &lt; 130)' },
         { id: 'stroke', label: 'Ischemic stroke', text: 'Focal deficit (face, arm, speech). <b>Permissive</b> BP protects the penumbra unless a lytic or thrombectomy is planned.', speed: 'Ischemic stroke: permissive (treat only ≥ 220/120) unless lytic or thrombectomy (&lt; 185/110 before, ≤ 180/105 for 24 h)' }
       ] },
       { id: 'eyes', label: 'Eyes', icon: 'eye', findings: [
@@ -167,7 +167,7 @@
   /* ---------- 3) compelling exceptions (CardioUI classify format, 2nd instance) ---------- */
   D.exceptions = {
     label: 'Exceptions',
-    note: '2017 ACC/AHA: SBP &lt; 140 in hour 1 for severe preeclampsia / eclampsia and pheochromocytoma crisis, SBP &lt; 120 within the first hour for dissection; this site uses the faster 20-min dissection target, matching the aortic lesson (2022 ACC/AHA, AACN Core Curriculum). Stroke: 2019 AHA/ASA; ICH: 2022 AHA/ASA; pregnancy: ACOG Practice Bulletin 222. SBP &lt; 140 in pulmonary edema and ACS is expert consensus.',
+    note: '2017 ACC/AHA: SBP &lt; 140 in hour 1 for severe preeclampsia / eclampsia and pheochromocytoma crisis, SBP &lt; 120 within the first hour for dissection; this site uses the faster 20-min dissection target, matching the aortic lesson (2022 ACC/AHA, AACN Core Curriculum). Stroke: 2019 AHA/ASA; ICH: 2022 AHA/ASA, updated to the 2026 goal (read in summary, see the Stroke lesson); pregnancy: ACOG Practice Bulletin 222. SBP &lt; 140 in pulmonary edema and ACS is expert consensus.',
     sets: [
       { id: 'exc', label: 'Exceptions', compareLabel: 'Compare all', cols: 8, colsSm: 4,
         rows: [{ key: 'target', label: 'Target' }, { key: 'first', label: 'Give' }, { key: 'avoid', label: 'Avoid' }, { key: 'why', label: 'Why' }],
@@ -180,8 +180,8 @@
             rows: { target: 'SBP &lt; 140 in hour 1', first: '<b>Phentolamine</b> (α-blocker) first; β-blocker only after α-blockade, for tachycardia', avoid: '<b>β-blocker before α</b>: unopposed α → BP spikes; catecholamine-releasing drugs (e.g., metoclopramide)', why: 'Catecholamine surge from the tumor' } },
           { id: 'ais', label: 'Acute ischemic stroke', short: 'Ischemic stroke', sub: 'permissive', sev: 'moderate',
             rows: { target: 'No lytic <b>and</b> no thrombectomy: treat only if <b>≥ 220/120</b> (lower ≈ 15% in 24 h). Alteplase or thrombectomy: <b>&lt; 185/110 before</b>, <b>≤ 180/105 during and 24 h after</b>', first: 'Labetalol, nicardipine or clevidipine', avoid: 'Lowering a non-lytic patient\'s BP "to normal"; SBP &lt; 140 right after successful thrombectomy (harm in trials); SL nifedipine', why: 'The penumbra lives on collateral flow: pressure-passive' } },
-          { id: 'ich', label: 'Intracerebral hemorrhage', short: 'ICH', sub: 'SBP ~140', sev: 'severe',
-            rows: { target: 'SBP 150–220: lower to <b>~140</b> (keep 130–150), start fast and reach it within ~1 h; <b>not &lt; 130</b>', first: 'Nicardipine, clevidipine or labetalol: smooth, sustained control', avoid: 'SBP &lt; 130 (harm), big rapid drops (e.g., &gt; 70 mmHg) and BP swings', why: 'Limit hematoma growth without starving the brain' } },
+          { id: 'ich', label: 'Intracerebral hemorrhage', short: 'ICH', sub: 'SBP 130–140', sev: 'severe',
+            rows: { target: 'SBP 150–220: lower to <b>130–140</b> (2026 guideline; the 2022 one said ~140, keep 130–150), start fast and reach it within ~1 h; <b>not &lt; 130</b>', first: 'Nicardipine, clevidipine or labetalol: smooth, sustained control', avoid: 'SBP &lt; 130 (harm), big rapid drops (e.g., &gt; 70 mmHg) and BP swings', why: 'Limit hematoma growth without starving the brain' } },
           { id: 'coc', label: 'Cocaine / sympathomimetic', short: 'Cocaine', sub: 'no β alone', sev: 'severe',
             rows: { target: 'Calm the surge; usual 25% rule unless ACS or dissection', first: '<b>Benzodiazepines first</b>; then phentolamine, nitroglycerin or a calcium channel blocker', avoid: '<b>Pure β-blockers</b> (e.g., metoprolol, esmolol): unopposed α → more vasoconstriction, coronary spasm', why: 'α + β catecholamine excess' } },
           { id: 'ape', label: 'Acute pulmonary edema', short: 'Pulm. edema', sub: 'unload', sev: 'severe',
@@ -355,7 +355,7 @@
         options: [
           { text: 'MAP no lower than ~' + M25 + ' (SBP ~' + SB25 + ')', ok: true, why: '≤ 25% in hour 1: ' + M0 + ' × 0.75 ≈ <b>' + M25 + '</b> (SBP 228 × 0.75 ≈ ' + SB25 + '). Then ~160/100–110 over 2–6 h and normal over 24–48 h: his autoregulation curve is shifted right.' },
           { text: '120/80 within the hour to protect his kidneys', why: 'Too fast: below his shifted autoregulation range → brain, heart and kidney ischemia.' },
-          { text: 'SBP below 140 within the hour', why: 'That pace is for preeclampsia / eclampsia, pheo (SBP &lt; 140) and ICH (~140); dissection is even faster (&lt; 120). Not for hypertensive encephalopathy.' },
+          { text: 'SBP below 140 within the hour', why: 'That pace is for preeclampsia / eclampsia, pheo (SBP &lt; 140) and ICH (130–140); dissection is even faster (&lt; 120). Not for hypertensive encephalopathy.' },
           { text: 'No lowering for 24 h: permissive hypertension', why: 'Permissive BP is for ischemic stroke without lytics. Encephalopathy needs controlled lowering now.' }
         ],
         after: { hr: 98, sbp: 172, dbp: 102, uo: 25, gcs: 14 } },
@@ -427,7 +427,7 @@
       'AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on or after November 12, 2025.',
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.'
     ],
-    note: 'Emergency vs urgency, the first-hour ≤ 25% rule, compelling conditions and IV drug doses follow the 2017 ACC/AHA guideline; stroke and ICH targets the 2019 and 2022 AHA/ASA guidelines; severe hypertension in pregnancy ACOG Practice Bulletin 222; aortic dissection targets match the aortic lesson (2022 ACC/AHA). Verify against current editions, product labels (e.g., clevidipine maximum dose and lipid limits) and local protocols. The 2025 AHA/ACC high blood pressure guideline renames urgency "severe hypertension without acute target-organ damage" and keeps the ≤ 25% first-hour rule and the compelling-condition targets; the exam may still say "urgency". Dissection HR target: ≤ 60 in many nursing texts; the 2022 ACC/AHA aortic guideline accepts 60–80 if lower is not tolerated (see the aortic lesson).',
+    note: 'Emergency vs urgency, the first-hour ≤ 25% rule, compelling conditions and IV drug doses follow the 2017 ACC/AHA guideline; stroke and ICH targets the 2019 and 2022 AHA/ASA guidelines, with the 2026 ICH goal; severe hypertension in pregnancy ACOG Practice Bulletin 222; aortic dissection targets match the aortic lesson (2022 ACC/AHA). Verify against current editions, product labels (e.g., clevidipine maximum dose and lipid limits) and local protocols. The 2025 AHA/ACC high blood pressure guideline renames urgency "severe hypertension without acute target-organ damage" and keeps the ≤ 25% first-hour rule and the compelling-condition targets; the exam may still say "urgency". Dissection HR target: ≤ 60 in many nursing texts; the 2022 ACC/AHA aortic guideline accepts 60–80 if lower is not tolerated (see the aortic lesson).',
     disclaimer: 'For education only. Patients are fictional; doses are typical adult teaching values. Always follow provider orders, your institution\'s protocols and product labels.'
   };
 

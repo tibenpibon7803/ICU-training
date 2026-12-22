@@ -298,6 +298,21 @@
       "bullets": ["Level the drain at the ear", "Read P1, P2, P3 and the CSF", "High ICP: first 5 minutes"] },
     { "name": "hydrocephalus", "area": "Neurological", "accent": "#1864ab",
       "title": "Hydrocephalus",
-      "bullets": ["Tap to block the CSF river", "Sleepier? Call, then CT", "Shunt blocked, infected, overdraining"] }
+      "bullets": ["Tap to block the CSF river", "Sleepier? Call, then CT", "Shunt blocked, infected, overdraining"] },
+    { "name": "stroke", "area": "Neurological", "accent": "#c92a2a",
+      "title": "Stroke: clot or bleed",
+      "bullets": ["3D brain: which artery, which signs", "First 60 minutes and BP rules", "Two guided patients, 3D journey"] },
+    { "name": "spinal-cord-injury", "area": "Neurological", "accent": "#1864ab",
+      "title": "Spinal cord injury",
+      "bullets": ["Slide C2 to S: what still works", "Low BP, slow heart: bleeding too?", "Dysreflexia: sit up, find the trigger"] },
+    { "name": "spinal-surgeries", "area": "Neurological", "accent": "#1864ab",
+      "title": "Spinal surgeries",
+      "bullets": ["Neck swells = airway: sit up, call", "New weakness = clot at the spine", "Numb saddle = call now"] },
+    { "name": "brain-death", "area": "Neurological", "accent": "#1864ab",
+      "title": "Brain death",
+      "bullets": ["7 checks before testing", "Apnea test: CO2 60 and +20", "Call the OPO early"] },
+    { "name": "encephalopathy", "area": "Neurological", "accent": "#1864ab",
+      "title": "Encephalopathy",
+      "bullets": ["11 switches: clue, check, fix", "First 10 minutes in order", "Delirium, stroke, or silent seizure?"] }
   ]
 }
