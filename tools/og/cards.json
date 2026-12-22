@@ -157,6 +157,15 @@
       "bullets": ["Why SpO₂ can read 98%", "Losing, not making, or destroying", "When to transfuse + 5 questions"] },
     { "name": "autoimmune-disorders", "area": "Immunology", "accent": "#c62828",
       "title": "Lupus, MG, Guillain-Barré",
-      "bullets": ["Nerve, junction or many organs?", "Breathing watch: the 20 / 30 / 40 rule", "Myasthenic or cholinergic crisis?"] }
+      "bullets": ["Nerve, junction or many organs?", "Breathing watch: the 20 / 30 / 40 rule", "Myasthenic or cholinergic crisis?"] },
+    { "name": "central-line-care", "area": "Nursing skill", "accent": "#2e7d32",
+      "title": "Central line care",
+      "bullets": ["Shut the 4 doors where germs get in", "Dressing lab: spot the sterility breaks", "8 line problems: what comes first?"] },
+    { "name": "suctioning-trach-care", "area": "Nursing skill", "accent": "#00838f",
+      "title": "Suctioning & trach care",
+      "bullets": ["Suction lab: oxygen, vacuum, depth, time", "Trach care and speaking valve safety", "Five trach emergencies, step by step"] },
+    { "name": "coagulopathies", "area": "Hematology", "accent": "#c62828",
+      "title": "DIC, HIT and ITP",
+      "bullets": ["Narrated 3D journey: clotting and bleeding", "HIT: stop ALL heparin, no warfarin yet", "Lab patterns, simulator, 15 questions"] }
   ]
 }

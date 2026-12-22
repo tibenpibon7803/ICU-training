@@ -150,7 +150,9 @@
           live('modules/pulmonary/thoracic-surgery.html')),
         // supplementary skill (not a numbered test-plan item): supports the Respiratory topics above
         T(null, 'Lung assessment: breath sounds and percussion', 'standard', 'lung-assessment', ['lung sounds', 'breath sounds', 'auscultation', 'crackles', 'rales', 'wheeze', 'wheezing', 'rhonchi', 'stridor', 'friction rub', 'pleural friction rub', 'percussion', 'dull', 'dullness', 'hyperresonant', 'egophony', 'fremitus', 'tactile fremitus', 'bronchophony', 'whispered pectoriloquy', 'vesicular', 'bronchial breath sounds', 'diminished breath sounds', 'silent chest', 'stethoscope', 'lung exam', 'respiratory assessment'],
-          { skill: true, href: 'modules/pulmonary/lung-assessment.html', status: 'live' })
+          { skill: true, href: 'modules/pulmonary/lung-assessment.html', status: 'live' }),
+        T(null, 'Suctioning and trach care', 'standard', 'suctioning-trach-care', ['suction', 'suctioning', 'endotracheal suctioning', 'ETT suction', 'in-line suction', 'closed suction', 'open suction', 'suction catheter size', 'French catheter', 'suction pressure', 'preoxygenation', 'saline instillation', 'sawtooth waveform', 'secretions', 'mucus plug', 'vagal bradycardia', 'trach', 'tracheostomy', 'trach care', 'inner cannula', 'obturator', 'flange', 'pilot balloon', 'fenestrated trach', 'trach ties', 'stoma care', 'cuff pressure', 'subglottic suction', 'oral care', 'speaking valve', 'Passy Muir', 'decannulation', 'accidental decannulation', 'trach emergency', 'blocked trach', 'laryngectomy', 'neck breather', 'sentinel bleed', 'tracheo-innominate fistula', 'trach bleeding', 'bedside trach kit'],
+          { skill: true, href: 'modules/skills/suctioning-trach-care.html', status: 'live' })
       ] }],
       actions: [{ label: 'Respiratory', items: [
         { text: 'Recognize indications for and manage patients with/requiring:', sub: ['airway management', 'bronchoscopy', 'chest tubes', 'mechanical ventilation', 'noninvasive positive pressure ventilation (e.g., BiPAP, CPAP, high-flow nasal cannula)', 'oxygen therapy delivery devices', 'prevention of complications related to mechanical ventilation and NIPPV', 'prone positioning', 'rapid sequence intubation (RSI)', 'respiratory monitoring devices (e.g., SPO2, SVO2, ETCO2)', 'therapeutic gases (e.g., oxygen, nitric oxide, heliox, CO2)', 'thoracentesis', 'tracheostomy'] }
@@ -185,7 +187,11 @@
             live('modules/hematology/anemia.html')),
           T('b', 'Autoimmune disorders (e.g., lupus, myasthenia gravis, Guillain-Barré syndrome)', 'standard', 'autoimmune-disorders', ['autoimmune', 'lupus', 'SLE', 'myasthenia gravis', 'MG', 'myasthenic crisis', 'cholinergic crisis', 'Guillain-Barre', 'GBS', 'FVC', 'NIF', 'MIP', '20/30/40 rule', 'IVIG', 'plasma exchange', 'plasmapheresis', 'PLEX', 'pyridostigmine', 'Mestinon', 'succinylcholine', 'dysautonomia', 'ascending weakness', 'lupus nephritis', 'antiphospholipid', 'Guillain-Barré'],
             live('modules/hematology/autoimmune-disorders.html')),
-          T('c', 'Coagulopathies (e.g., ITP, DIC, HIT)', 'full', 'coagulopathies', ['DIC', 'HIT', 'ITP', 'TTP', 'bleeding', 'clotting', 'heparin-induced thrombocytopenia']),
+          T('c', 'Coagulopathies (e.g., ITP, DIC, HIT)', 'full', 'coagulopathies', ['coagulopathy', 'DIC', 'disseminated intravascular coagulation', 'HIT', 'heparin-induced thrombocytopenia', 'ITP', 'immune thrombocytopenia', 'TTP', 'thrombotic thrombocytopenic purpura', 'low platelets', 'thrombocytopenia', '4Ts score', 'ISTH DIC score', 'PF4 antibody', 'argatroban', 'bivalirudin', 'fibrinogen', 'D-dimer', 'schistocytes', 'ADAMTS13', 'caplacizumab', 'plasma exchange', 'IVIG', 'cryoprecipitate', 'fresh frozen plasma', 'FFP', 'PCC', 'protamine', 'vitamin K', 'idarucizumab', 'anticoagulant reversal', 'warfarin bleeding', 'bleeding precautions', 'massive transfusion'],
+            { href: 'modules/hematology/coagulopathies.html', status: 'live', lessons: [
+              { title: 'Coagulopathies: ITP, DIC, HIT', href: 'modules/hematology/coagulopathies.html', status: 'live', aliases: ['coagulopathy', 'DIC', 'disseminated intravascular coagulation', 'HIT', 'heparin-induced thrombocytopenia', 'ITP', 'immune thrombocytopenia', 'TTP', 'thrombotic thrombocytopenic purpura', 'low platelets', 'thrombocytopenia', '4Ts score', 'ISTH DIC score', 'PF4 antibody', 'argatroban', 'bivalirudin', 'fibrinogen', 'D-dimer', 'schistocytes', 'ADAMTS13', 'caplacizumab', 'plasma exchange', 'IVIG', 'cryoprecipitate', 'fresh frozen plasma', 'FFP', 'PCC', 'protamine', 'vitamin K', 'idarucizumab', 'anticoagulant reversal', 'warfarin bleeding', 'bleeding precautions', 'massive transfusion'] },
+              { title: 'Coagulopathies: 3D journey', href: 'modules/hematology/journey-coag.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'DIC', 'HIT', 'clotting', 'fibrin', 'plasmin'] }
+            ] }),
           T('d', 'Myelosuppression (e.g., thrombocytopenia, neutropenia)', 'quick', 'myelosuppression', ['thrombocytopenia', 'neutropenia', 'low platelets', 'neutropenic precautions']),
           T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['TLS', 'tumor lysis', 'oncologic emergency', 'SVC syndrome', 'hypercalcemia']),
           T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['TRALI', 'TACO', 'hemolytic reaction', 'blood transfusion', 'massive transfusion', 'MTP'])
@@ -310,7 +316,10 @@
         T('19', 'Submersion injuries (near-drowning)', 'quick', 'submersion-injuries', ['drowning', 'near-drowning']),
         T('20', 'Systemic inflammatory response syndrome (SIRS)', 'standard', 'sirs', ['SIRS', 'inflammatory response', 'SIRS criteria']),
         T('21', 'Thermoregulation', 'quick', 'thermoregulation', ['hypothermia', 'hyperthermia', 'malignant hyperthermia', 'TTM', 'targeted temperature management']),
-        T('22', 'Toxic ingestion/inhalations/exposure', 'standard', 'toxic-exposure', ['overdose', 'poisoning', 'acetaminophen', 'carbon monoxide', 'toxicology', 'antidote'])
+        T('22', 'Toxic ingestion/inhalations/exposure', 'standard', 'toxic-exposure', ['overdose', 'poisoning', 'acetaminophen', 'carbon monoxide', 'toxicology', 'antidote']),
+        // supplementary skill (not a numbered test-plan item): supports Healthcare-associated infections above
+        T(null, 'Central line care: dressing, flushing, troubleshooting', 'standard', 'central-line-care', ['central line', 'central line care', 'CVC', 'CVAD', 'central venous catheter', 'triple lumen', 'TLC', 'IJ line', 'internal jugular', 'subclavian', 'femoral line', 'PICC', 'PICC line', 'tunneled catheter', 'Hickman', 'port', 'port-a-cath', 'implanted port', 'dialysis catheter', 'Permcath', 'Vascath', 'CLABSI', 'CRBSI', 'line infection', 'CLABSI bundle', 'dressing change', 'sterile dressing', 'CHG', 'chlorhexidine', 'Biopatch', 'Tegaderm CHG', 'scrub the hub', 'needleless connector', 'tubing change', 'propofol tubing', 'lipid tubing', 'flushing', 'push pause', 'clamp sequence', 'positive pressure', 'negative displacement', 'no blood return', 'occluded line', 'clotted line', 'alteplase', 'Cathflo', 'tPA dwell', 'cracked catheter', 'line pulled out', 'PICC migration', 'arm swelling', 'line DVT', 'air embolism', 'paired blood cultures', 'blood draw from central line'],
+          { skill: true, href: 'modules/skills/central-line-care.html', status: 'live' })
       ] }],
       actions: [{ label: 'Multisystem', items: [
         'Early sepsis identification',
@@ -371,7 +380,9 @@
       { title: 'Neuro check', desc: 'Score the GCS, read the pupils, spot the change that needs a call.', href: 'modules/skills/neuro-check.html', icon: 'brain', color: '#6741d9', min: 20 },
       { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', icon: 'drop', color: '#c92a2a', min: 20 },
       { title: 'Drip calculations', desc: 'One 3-step method for every drip. Then titrate it safely.', href: 'modules/skills/drip-calculations.html', icon: 'syringe', color: '#1565c0', min: 20 },
-      { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', icon: 'moon', color: '#00838f', min: 20 }
+      { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', icon: 'moon', color: '#00838f', min: 20 },
+      { title: 'Central line care', desc: 'Keep germs out, change the dressing, fix the line when it fails.', href: 'modules/skills/central-line-care.html', icon: 'shield', color: '#2e7d32', min: 20 },
+      { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', icon: 'trach', color: '#00838f', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

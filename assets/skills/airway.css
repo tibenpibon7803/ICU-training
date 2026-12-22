@@ -1,0 +1,98 @@
+/* AirwayUI components (assets/skills/airway.js). Loaded after shock.css, cardio.css and lesson.css. */
+.airway { --te: #0b7285; --te-l: #e3f6f9; }
+.aw figure svg { display: block; width: 100%; height: auto; } .aw svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.aw h3 { font-size: 1.08rem; } .aw h3 .ico { margin-right: 7px; vertical-align: -3px; color: var(--te); }
+.aw button { cursor: pointer; color: var(--ink); } .aw button:disabled { cursor: default; opacity: .55; }
+.aw .btn { color: #fff; } .aw .btn-ghost { color: var(--ink); } .aw [hidden] { display: none !important; }
+.shock .aw + .aw { margin-top: 12px; }
+.aw .ok { color: #1f7a33; } .aw .bad { color: #c92a2a; } .aw .wa { color: #a34d00; }
+.aw-two { display: grid; gap: 12px; min-width: 0; } .aw-two > * { min-width: 0; }
+@media (min-width: 860px) { .aw-two { grid-template-columns: minmax(300px, 1fr) 1fr; gap: 26px; align-items: center; } }
+.aw-fig { margin: 0; } .aw-fig svg { max-width: 460px; margin: 0 auto; border-radius: 12px; overflow: hidden; } .aw-fig .aw-neck { max-width: 300px; background: #f3f8fb; }
+@media (min-width: 860px) { .aw-fig .aw-neck { max-width: 380px; } }
+.aw-b { min-height: 46px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-weight: 700; font-size: .9rem; line-height: 1.2; padding: 6px 8px; }
+.aw-b small { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.aw-b i { font-style: normal; display: inline-block; min-width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--te-l); color: var(--te); font-size: .78rem; margin-right: 5px; text-align: center; }
+.aw-b[aria-pressed="true"] { background: var(--te); border-color: var(--te); color: #fff; } .aw-b[aria-pressed="true"] small { color: #dff4f8; }
+.aw-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .aw-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .aw-g3 .aw-b { font-size: .84rem; padding: 5px 3px; }
+.aw-pt { margin-bottom: 12px; } .aw-chips { display: flex; flex-wrap: wrap; gap: 6px; } .aw-chips .aw-b { flex: 1 1 auto; min-height: 42px; font-size: .86rem; }
+.aw-out { margin-top: 10px; border-radius: 12px; padding: 11px 13px; background: #f3f6fa; } .aw-out p { margin-top: 4px; font-size: .95rem; }
+.aw .aw-out { color: var(--ink); } .aw-out.ok { background: #e6f6ea; } .aw-out.wa { background: #fff4e0; } .aw-out.no { background: #ffe9e9; } .aw-out.info { background: var(--te-l); }
+.aw-ver { display: inline-flex; gap: 6px; align-items: center; font-weight: 800; font-size: .84rem; border-radius: 99px; padding: 3px 11px 3px 8px; margin-bottom: 5px; background: #c92a2a; color: #fff; } .aw-ver .ico { width: 15px; height: 15px; } .aw-out.ok .aw-ver { background: #1f7a33; } .aw-out.wa .aw-ver { background: #a34d00; }
+.aw-note { display: flex; gap: 8px; margin-top: 12px !important; padding: 9px 12px; border-radius: 10px; background: #fff4e0; border-left: 5px solid #f08c00; font-size: .92rem; } .aw-note .ico { flex: none; margin-top: 3px; color: #b35c00; }
+.aw .aw-note.bad { background: #ffe9e9; border-color: #c92a2a; color: var(--ink); } .aw-note.bad .ico { color: #c92a2a; }
+.aw-tip { display: flex; gap: 7px; background: #fff; border-radius: 9px; padding: 7px 9px; margin-top: 8px !important; } .aw-cd .aw-tip { background: #fff4e0; } .aw-tip .ico { flex: none; color: #b35c00; margin-top: 3px; width: 18px; height: 18px; }
+.aw-fine { font-size: .85rem; color: var(--muted); margin-top: 8px !important; }
+.aw-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .aw-btns .btn { min-width: 0; min-height: 46px; padding-left: 8px; padding-right: 8px; justify-content: center; }
+
+/* ---------- drawing parts */
+.aw-t { font-size: 13px; font-weight: 700; fill: #0b2545; } .aw .aw-red { fill: #c92a2a; } .aw .aw-grn { fill: #1f7a33; }
+.aw-skin { fill: #f3cfae; stroke: #c9956a; stroke-width: 2; } .aw-hair { fill: #54402f; } .aw-ln { fill: none; stroke: #7a4f33; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.aw-spine { fill: none; stroke: #e6bd97; stroke-width: 26; stroke-dasharray: 22 5; }
+.aw-wall { fill: none; stroke: #d9736b; stroke-linecap: butt; } .aw-air { fill: none; stroke: #fdeeea; } .aw-fresh { stroke-width: 4; stroke-dasharray: 6 5; stroke: #fff; } .aw-lum { fill: #fdeeea; } .aw-ld { stroke: #0b7285; stroke-width: 2; } .aw-chin { fill: #f3cfae; stroke: #c9956a; stroke-width: 2; } .aw-lipf { fill: none; stroke: #b5564c; stroke-width: 4; stroke-linecap: round; } .aw-eso { fill: none; stroke: #b9554e; stroke-width: 3; }
+.aw-cord { stroke: #fff; stroke-width: 4; stroke-linecap: round; } .aw-seal { stroke: #9c2f28; stroke-width: 8; stroke-linecap: round; }
+.aw-ring { stroke: #fff; stroke-width: 5; stroke-linecap: round; fill: none; opacity: .75; } .aw-lung { fill: #f6c5c0; stroke: #dd9089; stroke-width: 2; }
+.aw-tb { fill: none; stroke: #5c7080; stroke-width: 14; } .aw-tl { fill: none; stroke: #e9eff4; stroke-width: 10; } .aw-tb.x { stroke-width: 34; } .aw-tl.x { stroke-width: 26; }
+.aw-in { fill: none; stroke: #74c0fc; stroke-width: 6; opacity: .75; } .aw-in2 { fill: none; stroke: #4dabf7; stroke-width: 9; } .aw-in2.x { stroke-width: 15; }
+.aw-fl { fill: #fff; stroke: #5c7080; stroke-width: 2; } .aw-con { fill: #dfe7ee; stroke: #5c7080; stroke-width: 2; } .aw-con.b { fill: #a5d8ff; stroke: #1c7ed6; }
+.aw-cuff { fill: #a5d8ff; fill-opacity: .85; stroke: #1c7ed6; stroke-width: 2; } .aw-cuff.ov { fill: #ffa8a8; stroke: #c92a2a; } .aw-cuff.dn { fill: #d0ebff; stroke-dasharray: 3 3; }
+.aw-pl { fill: none; stroke: #1c7ed6; stroke-width: 2.5; } .aw-pl.w { stroke-width: 4; } .aw-pb { fill: #a5d8ff; stroke: #1c7ed6; stroke-width: 2; } .aw-val { fill: #9775fa; stroke: #5f3dc4; stroke-width: 2.5; }
+.aw-fen circle { fill: #0b2545; } .aw-ob, .aw-obh { fill: none; stroke: #868e96; stroke-width: 7; stroke-linecap: round; } .aw-obh { stroke-width: 9; } .aw-obt { fill: #868e96; } .aw-dash { stroke: #9775fa; stroke-width: 2.5; stroke-dasharray: 6 6; }
+.aw .hl { stroke: #e8590c; stroke-width: 4; } .aw .aw-ob.hl, .aw .aw-obh.hl { stroke-width: 9; } .aw .aw-obt.hl { fill: #e8590c; } .aw .aw-in2.hl { stroke-width: 15; } .aw .aw-fen.hl circle { fill: #e8590c; stroke: none; }
+.aw-mu { fill: #b5bd4c; stroke: #7d8428; stroke-width: 1.5; } .aw-mub { fill: none; stroke: #a3ab3a; stroke-width: 6; stroke-linecap: round; }
+.aw-cat { fill: none; stroke: #e8590c; stroke-width: 5; stroke-linecap: round; } .aw-x { stroke: #c92a2a; stroke-width: 5; stroke-linecap: round; } .aw-x.big { stroke-width: 6; }
+.aw-mask { fill: #8ce99a; fill-opacity: .6; stroke: #2b8a3e; stroke-width: 2.5; stroke-linejoin: round; } .aw-bag { fill: #b2f2bb; stroke: #2b8a3e; stroke-width: 2.5; } .aw-bl { stroke: #2b8a3e; stroke-width: 6; }
+.aw-gz { fill: #fff; stroke: #adb5bd; stroke-width: 2; } .aw-gz.dirty { fill: #f4ecc6; } .aw-hd, .aw-gl { fill: none; stroke: #4c8fd6; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; } .aw-hd { stroke-width: 11; } .aw-gl.f { stroke-width: 10; }
+.aw-art { fill: #e03131; stroke: #9c1c1c; stroke-width: 2; } .aw-leak { stroke: #e03131; stroke-width: 5; stroke-linecap: round; } .aw-bld { fill: #d6212a; }
+.aw-circ { stroke: #74c0fc; stroke-width: 13; }
+.aw-flow { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 11; stroke: #1971c2; animation: awf 1s linear infinite; } .aw-fl-out { stroke: #e8590c; }
+@keyframes awf { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .aw-flow { animation: none; } } .rm .aw-flow { animation: none; }
+.aw-scr { fill: #0b2545; } .aw-s { font-size: 12px; font-weight: 700; fill: #a9bdd3; } .aw-n { font-size: 30px; font-weight: 800; fill: #ffd43b; } .aw-n.big { font-size: 34px; fill: #69db7c; } .aw-n.c, .aw-n.big.c { fill: #66d9e8; } .aw-n.big.y { fill: #ffd43b; } .aw .aw-n.hot { fill: #ff8787; }
+.aw-z { stroke: #47607e; stroke-width: 1; } .aw-w { fill: none; stroke: #69db7c; stroke-width: 2.6; stroke-linejoin: round; } .aw-w.hot { stroke: #ff8787; stroke-width: 3; }
+.aw-tm { font-size: 22px; font-weight: 800; fill: #0b2545; } .aw-tm.hot { fill: #c92a2a; }
+.aw-ett { fill: none; stroke: #3b8fd0; stroke-width: 13; } .aw-ettl { fill: none; stroke: #e7f5ff; stroke-width: 8; } .aw-ett.w { stroke-width: 21; } .aw-ettl.w { stroke-width: 15; }
+.aw-tape { fill: #fff; stroke: #adb5bd; } .aw-st { fill: #495057; stroke: #212529; stroke-width: 3; } .aw-stl { fill: none; stroke: #212529; stroke-width: 4; } .aw-rum { fill: none; stroke: #c92a2a; stroke-width: 3.5; stroke-linecap: round; }
+.aw-ck { fill: #fff; stroke: #c92a2a; stroke-width: 5; } .aw-ckh { fill: none; stroke: #c92a2a; stroke-width: 4.5; stroke-linecap: round; }
+.aw-dl { stroke: #e8590c; stroke-width: 2.5; stroke-dasharray: 5 4; } .aw-sore circle { fill: #c1121f; stroke: #fff; stroke-width: 1.5; } .aw-sal { stroke: #1c7ed6; stroke-width: 4; stroke-linecap: round; }
+.aw-pin { cursor: pointer; } .aw-pin circle { fill: #fff; stroke: #0b7285; stroke-width: 2.5; } .aw-pin .hit { fill: transparent; stroke: none; } .aw-pin text { font-size: 14px; font-weight: 800; fill: #0b7285; } .aw-pin.on circle:not(.hit) { fill: #0b7285; } .aw-pin.on text { fill: #fff; }
+
+/* ---------- controls */
+.aw-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; } .aw-row + .aw-row { margin-top: 6px; } .aw-row > span { font-weight: 700; font-size: .9rem; }
+.aw-sw { display: grid; grid-template-columns: 1fr 1fr; background: #dfe8ef; border-radius: 11px; padding: 3px; flex: 0 0 57%; } .aw-sw button { border: 0; background: transparent; min-height: 40px; border-radius: 8px; font-weight: 700; font-size: .87rem; padding: 0 3px; } .aw-sw button[aria-pressed="true"] { background: #fff; box-shadow: var(--sh); color: #075564; }
+.aw-sl { display: block; margin-top: 10px; } .aw-sl span { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; } .aw-sl b { font-size: 1rem; } .shock .aw-sl input[type=range] { width: 100%; height: 42px; margin: 0; accent-color: var(--te); display: block; }
+.shock .aw-rv input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ffc9a3 0px calc(15px + (100% - 30px) * 0.154), #51b368 calc(15px + (100% - 30px) * 0.154) calc(15px + (100% - 30px) * 0.423), #ffc861 calc(15px + (100% - 30px) * 0.423) calc(15px + (100% - 30px) * 0.577), #ff8787 calc(15px + (100% - 30px) * 0.577) 100%); }
+.shock .aw-rv input[type=range]::-moz-range-track { background: linear-gradient(90deg, #ffc9a3 0px calc(15px + (100% - 30px) * 0.154), #51b368 calc(15px + (100% - 30px) * 0.154) calc(15px + (100% - 30px) * 0.423), #ffc861 calc(15px + (100% - 30px) * 0.423) calc(15px + (100% - 30px) * 0.577), #ff8787 calc(15px + (100% - 30px) * 0.577) 100%); }
+.shock .aw-rt input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #51b368 0px calc(15px + (100% - 30px) * 0.42), #ff8787 calc(15px + (100% - 30px) * 0.42) 100%); }
+.shock .aw-rt input[type=range]::-moz-range-track { background: linear-gradient(90deg, #51b368 0px calc(15px + (100% - 30px) * 0.42), #ff8787 calc(15px + (100% - 30px) * 0.42) 100%); }
+.shock .aw-rc input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ff8787 0px calc(15px + (100% - 30px) * 0.325), #51b368 calc(15px + (100% - 30px) * 0.325) calc(15px + (100% - 30px) * 0.508), #ff8787 calc(15px + (100% - 30px) * 0.508) 100%); }
+.shock .aw-rc input[type=range]::-moz-range-track { background: linear-gradient(90deg, #ff8787 0px calc(15px + (100% - 30px) * 0.325), #51b368 calc(15px + (100% - 30px) * 0.325) calc(15px + (100% - 30px) * 0.508), #ff8787 calc(15px + (100% - 30px) * 0.508) 100%); }
+.aw-alarm { background: #c92a2a; color: #fff; border-radius: 12px; padding: 10px; margin-top: 8px; display: grid; gap: 8px; text-align: center; } .aw-alarm .ico { margin-right: 6px; vertical-align: -4px; } .shock .aw .aw-alarm .btn, .shock .aw .aw-alarm .btn:hover { background: #fff; color: #a11111 !important; min-height: 46px; justify-content: center; }
+.aw-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 12px; } .aw-sum span { background: #f3f6fa; border-radius: 10px; padding: 7px 3px; text-align: center; } .aw-sum small { display: block; font-size: .74rem; color: var(--muted); } .aw-sum b { font-size: .98rem; }
+.aw-li { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; } .aw-li li { display: flex; gap: 8px; font-size: .92rem; } .aw-li .ico { flex: none; margin-top: 2px; width: 19px; height: 19px; } .aw-li span { color: var(--ink); }
+@media (min-width: 860px) { .aw-li { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+
+.aw-ccg { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; margin-top: 8px; } .aw-ccg figure { margin: 0; } @media (min-width: 860px) { .aw-ccg { grid-template-columns: 160px minmax(0, 380px); } }
+.aw-frn { font-size: 15px; font-weight: 800; fill: #fff; } .aw-stp { display: grid; grid-template-columns: 46px 1fr 46px; gap: 6px; align-items: center; text-align: center; } .aw-stp button { min-height: 46px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-size: 1.4rem; font-weight: 800; padding: 0; } .aw-stp span { font-size: .8rem; color: var(--muted); } .aw-stp b { display: block; font-size: 1.15rem; color: var(--ink); }
+.aw-frm { text-align: center; margin-top: 8px !important; font-size: .95rem; } .aw-frm .big { font-size: 1.35rem; color: #b84300; }
+
+.aw-tooth { fill: #fff; stroke: #adb5bd; } .aw-pool { fill: #b5bd4c; opacity: .9; } .aw-drip { stroke: #a3ab3a; stroke-width: 5; stroke-dasharray: 5 6; stroke-linecap: round; } .aw-sq { stroke: #c1121f; stroke-width: 7; stroke-linecap: round; }
+.aw-mk { stroke: #0b2545; stroke-width: 2; } .aw-subl { fill: none; stroke: #7d8428; stroke-width: 3; } .aw-tie { fill: none; stroke: #fff; stroke-width: 7; opacity: .9; } .aw-ang { stroke: #0b7285; stroke-width: 6; stroke-linecap: round; } .aw-anga { fill: none; stroke: #0b7285; stroke-width: 2.5; }
+
+.aw-ct { float: right; font-size: .82rem; font-weight: 700; color: var(--te); } .aw-kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; } .aw-kit .aw-b { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 68px; font-size: .82rem; } .aw-kit .ico { color: var(--te); width: 26px; height: 26px; } .aw-kit .seen { border-color: #69c47d; background: #effaf1; } .aw-kit .aw-b[aria-pressed="true"] { background: var(--te); border-color: var(--te); } .aw-kit .aw-b[aria-pressed="true"] .ico { color: #fff; }
+@media (min-width: 860px) { .aw-kit { grid-template-columns: repeat(9, 1fr); } } .aw-kw { margin-top: 10px !important; font-size: .94rem; background: var(--te-l); border-radius: 10px; padding: 9px 11px; }
+
+.aw-tie2 { fill: none; stroke: #e8b4b4; stroke-width: 10; } .aw-tie2.new { stroke: #69c47d; } .aw-slot { fill: #adb5bd; } .aw-hub { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 2; } .aw-hole { fill: #17324d; } .aw-red2 { fill: #e98b7d; } .aw-arr { fill: none; stroke: #e8590c; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; } .aw-cardb { fill: #fff; stroke: #0b7285; stroke-width: 2; } .aw-okc { fill: #2b8a3e; } .aw-okk { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.aw-dots { display: flex; gap: 4px; margin-bottom: 10px; } .aw-dots button { flex: 1 1 0; min-width: 0; min-height: 42px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 800; padding: 0; } .aw-dots .dn { background: var(--te-l); border-color: #9ad5df; } .aw-dots button[aria-pressed="true"] { background: var(--te); border-color: var(--te); color: #fff; }
+.aw-cd { min-height: 150px; } .aw-cd p { margin-top: 5px; font-size: .96rem; }
+
+.aw-key { font-size: .86rem; display: flex; align-items: center; gap: 6px; margin-top: 9px !important; } .aw-key i { width: 24px; height: 0; border-top: 4px dotted #1971c2; } .aw-key .o { border-color: #e8590c; margin-left: 12px; }
+.aw-rules { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; } .aw-rules li { display: flex; gap: 8px; background: #fff; border-radius: 10px; padding: 8px 11px; font-size: .93rem; box-shadow: var(--sh); } .aw-rules .ico { flex: none; color: #2b8a3e; margin-top: 2px; } @media (min-width: 860px) { .aw-rules { grid-template-columns: 1fr 1fr; } }
+
+.aw-em { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; } .aw-em .aw-b:last-child { grid-column: 1 / -1; } @media (min-width: 860px) { .aw-em { grid-template-columns: repeat(5, 1fr); } .aw-em .aw-b:last-child { grid-column: auto; } }
+.aw-mon { text-align: center; font-weight: 700; margin-top: 6px !important; } .aw-mon b { font-size: 1.35rem; }
+.aw-tr { display: flex; gap: 5px; margin-bottom: 9px; } .aw-tr i { flex: 1; height: 7px; border-radius: 4px; background: #dfe8ef; } .aw-tr .dn { background: #2b8a3e; } .aw-tr .on { background: var(--te); }
+.aw-intro { font-size: .95rem; background: #ffe9e9; border-radius: 10px; padding: 9px 11px; } .aw-said { display: flex; gap: 7px; font-size: .92rem; margin-bottom: 8px !important; } .aw-said .ico { flex: none; margin-top: 2px; width: 19px; height: 19px; } .aw-said span { color: var(--ink); } .aw .aw-said.bad { background: #ffe9e9; border-radius: 10px; padding: 8px 10px; margin-top: 8px !important; }
+.aw .aw-q { margin-top: 10px; } .aw-opts { display: grid; gap: 7px; margin-top: 8px; } .aw-opts button { min-height: 48px; text-align: left; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-weight: 600; font-size: .93rem; padding: 8px 12px; line-height: 1.3; } @media (hover: hover) { .aw-opts button:hover:not(:disabled) { background: #f3f9fb; } }
+.airway .rf-all { min-height: 42px; display: inline-flex; align-items: center; }
+.aw .aw-out.no h3 .ico { color: #c92a2a; } .aw .aw-out.ok h3 .ico { color: #1f7a33; }

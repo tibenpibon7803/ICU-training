@@ -51,7 +51,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Hematology', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '2b. Autoimmune disorders' }],
     end: 'Done with autoimmune disorders?',
-    next: { pre: 'Next', label: 'Hematology list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Coagulopathies: DIC, HIT, ITP', href: 'coagulopathies.html' },
     endLinks: [
       { label: 'Related: Acute respiratory failure (ABG, intubation)', href: '../pulmonary/acute-respiratory-failure.html', icon: 'lungs' },
       { label: 'Related: Cardiac tamponade', href: '../cardiovascular/cardiac-tamponade.html', icon: 'heart' },
