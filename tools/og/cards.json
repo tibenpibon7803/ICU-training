@@ -202,6 +202,18 @@
       "bullets": ["What was hit? Tap the organ", "FAST: operating room or CT?", "Spleen watch and the lethal diamond"] },
     { "name": "gi-hemorrhage", "area": "Gastrointestinal", "accent": "#c62828",
       "title": "Acute GI hemorrhage",
-      "bullets": ["Narrated 3D journey: the hidden bleed", "Varices vs ulcer, side by side", "Two-patient simulator + 15 questions"] }
+      "bullets": ["Narrated 3D journey: the hidden bleed", "Varices vs ulcer, side by side", "Two-patient simulator + 15 questions"] },
+    { "name": "head-to-toe", "area": "Nursing skill", "accent": "#0b5d6b",
+      "title": "Head-to-toe assessment",
+      "bullets": ["The 60-second look from the door", "Pulses and edema labs you can tap", "What changed since 07:00?"] },
+    { "name": "foley-care", "area": "Nursing skill", "accent": "#b7791f",
+      "title": "Foley & urine output",
+      "bullets": ["Hub first, then the balloon", "Find 7 CAUTI risks in two beds", "Zero urine? Tube first, then patient"] },
+    { "name": "bowel-emergencies", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Bowel emergencies",
+      "bullets": ["Three switches: blocked, starved, hole", "Pain worse than the belly looks?", "Six patients to sort + mini case"] },
+    { "name": "gi-surgeries", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "GI surgeries",
+      "bullets": ["Before and after five operations", "Which problem on which day, 0 to 14", "Drain and stoma colors"] }
   ]
 }

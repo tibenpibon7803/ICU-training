@@ -17,7 +17,7 @@
  *  [S] Urine falls from about 15 mmHg, may stop near 30; CVP and PAWP read falsely high; decompression can cause low BP or cardiac arrest (washout, sudden vessel relaxation); IAH can raise ICP (blocked venous return from the head).
  *  [S] Open abdomen, sudden or increased bleeding in dressing, tubing or canister: turn suction off at once, act to stop the bleeding, call the physician (KCI ABThera instructions, 2011). "Leave dressing in place": from the V.A.C. GranuFoam
  *      instructions, same maker, not the ABThera sheet. Suction off for more than 2 hours: the dressing has to be changed (ABThera).
- *  [S] Neostigmine 2 mg IV over 3-5 min (AHRQ PSNet case review); some experts start with 1 mg to lower the risk of a slow heart (Medscape); monitor on, atropine at the bedside; not with obstruction, perforation, bradycardia, active asthma. Glycopyrrolate or atropine for slow heart: practice reviews, no formal guideline read.
+ *  [S] Neostigmine 2 mg IV over 3-5 min (AHRQ PSNet case review); some experts start with 1 mg to lower the risk of a slow heart (Medscape); monitor on, atropine at the bedside; not with obstruction, perforation, bradycardia, low BP, active asthma. Glycopyrrolate or atropine for slow heart: practice reviews, no formal guideline read.
  *  From live pages, same numbers: cisatracurium 0.15-0.2 mg/kg, then 1-3 mcg/kg/min (ards-data.js).
  *  Arithmetic: 10 cm of water / 1.36 = 7.4 mmHg (transducer 10 cm too low reads about +7).
  *  Teaching examples (no source): +5 for too much saline, +5 for reading at inspiration, the true 14 in the lab, the drawing itself.
@@ -170,7 +170,7 @@
       { id: 'cis', group: 'm', name: 'Cisatracurium', icon: 'clamp', tag: 'short trial', dose: '0.15–0.2 mg/kg IV, then 1–3 mcg/kg/min, per protocol',
         give: ['Only ventilated and <b>deeply sedated first</b>', 'Measure bladder pressure before and after'], hold: ['No better? It should stop', 'Train-of-four, eye care, turning'] },
       { id: 'neo', group: 'm', name: 'Neostigmine', icon: 'gi', tag: 'swollen colon', dose: 'Often 2 mg IV over 3–5 minutes (some start with 1 mg), per order, on a monitor',
-        give: ['Colon full of gas, tubes didn’t help', 'Bedpan and atropine ready'], hold: ['<b>Slow heart.</b> Stay in the room', 'Not with a blocked or torn bowel, bradycardia, active asthma'] },
+        give: ['Colon full of gas, tubes didn’t help', 'Bedpan and atropine ready'], hold: ['<b>Slow heart or low BP.</b> Stay in the room', 'Not with a blocked or torn bowel, bradycardia, low BP, active asthma'] },
       { id: 'ngt', group: 'a', name: 'NG and rectal tube', icon: 'tube', tag: 'quick win', dose: 'Suction setting per order',
         give: ['Check that it really drains', 'Record what comes out'], hold: ['Big losses: K⁺ and fluid', 'Rectal tube: not with low platelets or fresh bowel surgery unless ordered'] },
       { id: 'pcd', group: 'a', name: 'Drain through the skin', icon: 'drop', tag: 'fluid', dose: 'Placed by the provider with ultrasound or CT',

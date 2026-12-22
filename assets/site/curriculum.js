@@ -214,8 +214,10 @@
               { title: 'Acute GI hemorrhage', href: 'modules/gastrointestinal/gi-hemorrhage.html', status: 'live', aliases: ['GI bleed', 'gastrointestinal bleeding', 'GIB', 'upper GI bleed', 'UGIB', 'lower GI bleed', 'LGIB', 'melena', 'black stool', 'hematemesis', 'coffee ground emesis', 'hematochezia', 'esophageal varices', 'variceal bleeding', 'peptic ulcer', 'Mallory-Weiss', 'diverticular bleed', 'ischemic colitis', 'octreotide', 'ceftriaxone', 'pantoprazole', 'PPI', 'erythromycin', 'EGD', 'banding', 'TIPS', 'Blakemore', 'Minnesota tube', 'balloon tamponade', 'Glasgow-Blatchford', 'GBS score', 'transfusion threshold', 'tranexamic acid', 'TXA', 'stress ulcer prophylaxis', 'BUN creatinine ratio'] },
               { title: 'GI hemorrhage: 3D journey', href: 'modules/gastrointestinal/journey-gib.html', status: 'live', aliases: ['hidden bleed', 'GI bleed animation', '3D GI bleed', 'ulcer animation', 'varices animation'] }
             ] }),
-          T('d', 'Bowel infarction, obstruction, perforation (e.g., mesenteric ischemia, adhesions)', 'standard', 'bowel-infarction-obstruction-perforation', ['SBO', 'bowel obstruction', 'mesenteric ischemia', 'perforation', 'ischemic bowel']),
-          T('e', 'GI surgeries (e.g., Whipple, esophagectomy, resections)', 'quick', 'gi-surgeries', ['Whipple', 'esophagectomy', 'bowel resection']),
+          T('d', 'Bowel infarction, obstruction, perforation (e.g., mesenteric ischemia, adhesions)', 'standard', 'bowel-infarction-obstruction-perforation', ['bowel obstruction', 'small bowel obstruction', 'SBO', 'large bowel obstruction', 'LBO', 'ileus', 'Ogilvie', 'pseudo-obstruction', 'neostigmine', 'volvulus', 'sigmoid', 'cecal', 'cecum', 'hernia', 'strangulated', 'closed loop', 'adhesions', 'mesenteric ischemia', 'AMI', 'NOMI', 'bowel infarction', 'dead bowel', 'pain out of proportion', 'perforation', 'free air', 'pneumoperitoneum', 'rigid abdomen', 'peritonitis', 'second look', 'stoma', 'short gut', 'contrast challenge'],
+            live('modules/gastrointestinal/bowel-emergencies.html')),
+          T('e', 'GI surgeries (e.g., Whipple, esophagectomy, resections)', 'quick', 'gi-surgeries', ['GI surgery', 'Whipple', 'pancreaticoduodenectomy', 'esophagectomy', 'bowel resection', 'colectomy', 'bariatric', 'gastric sleeve', 'gastric bypass', 'Roux-en-Y', 'liver resection', 'hepatectomy', 'anastomotic leak', 'anastomosis', 'pancreatic fistula', 'drain amylase', 'delayed gastric emptying', 'sentinel bleed', 'drain color', 'bile leak', 'chyle', 'ERAS', 'NG after esophagectomy', 'stoma'],
+            live('modules/gastrointestinal/gi-surgeries.html')),
           T('f', 'Hepatic failure/coma (e.g., portal hypertension, cirrhosis, esophageal varices, fulminant hepatitis, biliary atresia)', 'standard', 'hepatic-failure', ['liver failure', 'hepatic encephalopathy', 'cirrhosis', 'varices', 'portal hypertension', 'ammonia', 'lactulose']),
           T('g', 'Liver disease', 'quick', 'liver-disease', ['hepatitis', 'cirrhosis', 'LFTs']),
           T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['nutrition', 'refeeding syndrome', 'TPN', 'enteral feeding']),
@@ -230,7 +232,10 @@
         { num: '4', title: 'Renal and Genitourinary', topics: [
           T('a', 'Acute kidney injury (AKI), acute tubular necrosis (ATN)', 'full', 'aki-atn', ['AKI', 'ATN', 'acute renal failure', 'prerenal', 'oliguria', 'contrast nephropathy', 'CRRT']),
           T('b', 'Chronic kidney disease (CKD)', 'quick', 'ckd', ['CKD', 'ESRD', 'dialysis', 'chronic renal failure']),
-          T('c', 'Infections (e.g., kidney, urosepsis)', 'quick', 'renal-gu-infections', ['UTI', 'pyelonephritis', 'urosepsis', 'CAUTI'])
+          T('c', 'Infections (e.g., kidney, urosepsis)', 'quick', 'renal-gu-infections', ['UTI', 'pyelonephritis', 'urosepsis', 'CAUTI']),
+          // supplementary skill (not a numbered test-plan item): supports the Renal and Genitourinary topics above
+          T(null, 'Foley catheter and urine output', 'standard', 'foley-care', ['Foley', 'Foley catheter', 'urinary catheter', 'indwelling catheter', 'catheterization', 'straight cath', 'intermittent catheter', 'coude', 'external catheter', 'condom catheter', 'bladder scan', 'bladder scanner', 'urinary retention', 'voiding trial', 'post-void residual', 'CAUTI', 'catheter infection', 'UTI', 'urine output', 'UOP', 'oliguria', 'anuria', 'polyuria', 'mL/kg/h', 'KDIGO urine criteria', 'AKI stage', 'urine color', 'dark urine', 'hematuria', 'cloudy urine', 'purple urine bag', 'green urine', 'CBI', 'continuous bladder irrigation', '3-way catheter', 'clot retention', 'bladder spasm', 'paraphimosis', 'autonomic dysreflexia', 'nurse-driven removal protocol', 'sterile field', 'urine sample'],
+            { skill: true, href: 'modules/skills/foley-care.html', status: 'live' })
         ] },
         { num: '5', title: 'Integumentary', topics: [
           T('a', 'Cellulitis', 'quick', 'cellulitis', ['skin infection', 'soft tissue infection']),
@@ -341,7 +346,9 @@
         T('22', 'Toxic ingestion/inhalations/exposure', 'standard', 'toxic-exposure', ['overdose', 'poisoning', 'acetaminophen', 'carbon monoxide', 'toxicology', 'antidote']),
         // supplementary skill (not a numbered test-plan item): supports Healthcare-associated infections above
         T(null, 'Central line care: dressing, flushing, troubleshooting', 'standard', 'central-line-care', ['central line', 'central line care', 'CVC', 'CVAD', 'central venous catheter', 'triple lumen', 'TLC', 'IJ line', 'internal jugular', 'subclavian', 'femoral line', 'PICC', 'PICC line', 'tunneled catheter', 'Hickman', 'port', 'port-a-cath', 'implanted port', 'dialysis catheter', 'Permcath', 'Vascath', 'CLABSI', 'CRBSI', 'line infection', 'CLABSI bundle', 'dressing change', 'sterile dressing', 'CHG', 'chlorhexidine', 'Biopatch', 'Tegaderm CHG', 'scrub the hub', 'needleless connector', 'tubing change', 'propofol tubing', 'lipid tubing', 'flushing', 'push pause', 'clamp sequence', 'positive pressure', 'negative displacement', 'no blood return', 'occluded line', 'clotted line', 'alteplase', 'Cathflo', 'tPA dwell', 'cracked catheter', 'line pulled out', 'PICC migration', 'arm swelling', 'line DVT', 'air embolism', 'paired blood cultures', 'blood draw from central line'],
-          { skill: true, href: 'modules/skills/central-line-care.html', status: 'live' })
+          { skill: true, href: 'modules/skills/central-line-care.html', status: 'live' }),
+        T(null, 'Head-to-toe assessment, pulses and edema', 'standard', 'head-to-toe', ['head to toe', 'head-to-toe assessment', 'ICU assessment', 'physical assessment', 'shift assessment', 'focused assessment', 'reassessment', '60-second look', 'door look', 'safety check', 'pulses', 'pulse check', 'peripheral pulses', 'pedal pulse', 'dorsalis pedis', 'posterior tibial', 'popliteal', 'femoral pulse', 'brachial', 'radial', 'carotid', 'pulse scale', '2+ pulse', 'bounding pulse', 'Doppler', 'capillary refill', 'cap refill', 'CRT', '6 P’s', 'cold leg', 'pulseless leg', 'acute limb ischemia', 'edema', 'pitting edema', '1+ 2+ 3+ 4+', 'sacral edema', 'non-pitting edema', 'one leg swollen', 'DVT', 'angioedema', 'tongue swelling', 'mottling', 'mottled knees', 'mottling score', 'perfusion', 'warm shock', 'cold shock', 'clammy', 'change from last shift', 'charting', 'documentation'],
+          { skill: true, href: 'modules/skills/head-to-toe.html', status: 'live' })
       ] }],
       actions: [{ label: 'Multisystem', items: [
         'Early sepsis identification',
@@ -413,7 +420,9 @@
       { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', icon: 'bolt', color: '#c92a2a', min: 20 },
       { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 },
       { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', icon: 'belly', color: '#9a3412', min: 15 },
-      { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 }
+      { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 },
+      { title: 'Head-to-toe assessment', desc: 'Door look, full pass, pulses, edema, what changed.', href: 'modules/skills/head-to-toe.html', icon: 'person', color: '#0b5d6b', min: 20 },
+      { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', icon: 'urinebag', color: '#b7791f', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

@@ -64,7 +64,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Gastrointestinal', href: GI }, { label: '3c. Acute GI hemorrhage' }],
     end: 'Done with GI hemorrhage?',
-    next: { pre: 'Next', label: 'Gastrointestinal list', href: GI },
+    next: { pre: 'Next', label: 'Bowel emergencies', href: 'bowel-emergencies.html' },
     endLinks: [{ label: 'Watch: The hidden bleed (3D)', href: 'journey-gib.html', icon: 'play' },
       { label: 'Related: Hypovolemic shock (massive transfusion)', href: HYPO, icon: 'blood' },
       { label: 'Related: Coagulopathies (reversal)', href: '../hematology/coagulopathies.html', icon: 'clot' }]
