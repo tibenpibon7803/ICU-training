@@ -182,7 +182,10 @@
           T('g', 'Syndrome of inappropriate [sic] of antidiuretic hormone secretion (SIADH)', 'standard', 'siadh', ['SIADH', 'SIAD', 'hyponatremia', 'low sodium', 'ADH', 'antidiuretic hormone', 'vasopressin', 'fluid restriction', '3% saline', '3% sodium chloride', 'hypertonic saline', 'osmotic demyelination', 'ODS', 'central pontine myelinolysis', 'sodium correction', 'overcorrection', 'cerebral salt wasting', 'CSW', 'DI vs SIADH', 'tolvaptan', 'urea', 'small cell lung cancer', 'SSRI', 'seizure'],
             live('modules/endocrine/siadh.html')),
           T('h', 'Thyroid disorders', 'quick', 'thyroid-disorders', ['thyroid storm', 'thyrotoxicosis', 'myxedema', 'myxedema coma', 'hyperthyroid', 'hyperthyroidism', 'hypothyroid', 'hypothyroidism', 'Graves', 'TSH', 'T4', 'levothyroxine', 'Synthroid', 'PTU', 'propylthiouracil', 'methimazole', 'potassium iodide', 'SSKI', 'Lugol', 'propranolol', 'Burch-Wartofsky', 'thyroidectomy', 'neck hematoma', 'hypocalcemia', 'amiodarone'],
-            live('modules/endocrine/thyroid-disorders.html'))
+            live('modules/endocrine/thyroid-disorders.html')),
+          // supplementary skill (not a numbered test-plan item): supports the Endocrine topics above
+          T(null, 'Insulin drip', 'standard', 'insulin-drip', ['insulin drip', 'insulin infusion', 'insulin gtt', 'IV insulin', 'regular insulin', 'insulin protocol', 'titrate insulin', 'units per hour', 'U-500', 'prime insulin tubing', 'insulin double check', 'hourly glucose', 'stress hyperglycemia', 'glucose 140-180', 'DKA drip', 'potassium before insulin', 'add dextrose', 'D10', 'D50', 'hypoglycemia', 'low glucose', 'fingerstick accuracy', 'glucose meter error', 'vitamin C glucose', 'icodextrin', 'tube feeds stopped insulin', 'basal insulin overlap', 'transition to subcutaneous insulin', 'glargine', 'coming off insulin drip'],
+            { skill: true, href: 'modules/skills/insulin-drip.html', status: 'live' })
         ] },
         { num: '2', title: 'Hematology and Immunology', topics: [
           T('a', 'Anemia', 'quick', 'anemia', ['anemia', 'low hemoglobin', 'hgb', 'hemoglobin', 'hematocrit', 'transfusion threshold', 'PRBC', 'packed red cells', 'oxygen delivery', 'DO2', 'SvO2', 'hemolysis', 'haptoglobin', 'LDH', 'retic', 'MCV', 'iron deficiency', 'blood conservation', 'Jehovah’s Witness', 'declines blood', 'AABB', 'MINT'],
@@ -218,8 +221,10 @@
             live('modules/gastrointestinal/bowel-emergencies.html')),
           T('e', 'GI surgeries (e.g., Whipple, esophagectomy, resections)', 'quick', 'gi-surgeries', ['GI surgery', 'Whipple', 'pancreaticoduodenectomy', 'esophagectomy', 'bowel resection', 'colectomy', 'bariatric', 'gastric sleeve', 'gastric bypass', 'Roux-en-Y', 'liver resection', 'hepatectomy', 'anastomotic leak', 'anastomosis', 'pancreatic fistula', 'drain amylase', 'delayed gastric emptying', 'sentinel bleed', 'drain color', 'bile leak', 'chyle', 'ERAS', 'NG after esophagectomy', 'stoma'],
             live('modules/gastrointestinal/gi-surgeries.html')),
-          T('f', 'Hepatic failure/coma (e.g., portal hypertension, cirrhosis, esophageal varices, fulminant hepatitis, biliary atresia)', 'standard', 'hepatic-failure', ['liver failure', 'hepatic encephalopathy', 'cirrhosis', 'varices', 'portal hypertension', 'ammonia', 'lactulose']),
-          T('g', 'Liver disease', 'quick', 'liver-disease', ['hepatitis', 'cirrhosis', 'LFTs']),
+          T('f', 'Hepatic failure/coma (e.g., portal hypertension, cirrhosis, esophageal varices, fulminant hepatitis, biliary atresia)', 'standard', 'hepatic-failure', ['hepatic failure', 'liver failure', 'hepatic coma', 'hepatic encephalopathy', 'HE', 'West Haven', 'asterixis', 'flapping hands', 'ammonia', 'lactulose', 'rifaximin', 'acute liver failure', 'fulminant hepatitis', 'acetaminophen overdose', 'NAC', 'N-acetylcysteine', 'King’s College criteria', 'cirrhosis', 'portal hypertension', 'esophageal varices', 'ascites', 'paracentesis', 'SBP', 'spontaneous bacterial peritonitis', 'albumin', 'hepatorenal syndrome', 'HRS', 'terlipressin', 'hepatopulmonary syndrome', 'hepatic hydrothorax', 'TIPS', 'biliary atresia', 'Kasai'],
+            live('modules/gastrointestinal/hepatic-failure.html')),
+          T('g', 'Liver disease', 'quick', 'liver-disease', ['liver disease', 'liver labs', 'LFT', 'AST', 'ALT', 'ALP', 'GGT', 'bilirubin', 'jaundice', 'fatty liver', 'MASLD', 'NAFLD', 'MASH', 'NASH', 'fibrosis', 'cirrhosis', 'hepatitis A', 'hepatitis B', 'hepatitis C', 'hepatitis D', 'hepatitis E', 'needle stick', 'HBIG', 'shock liver', 'ischemic hepatitis', 'alcohol-associated hepatitis', 'Child-Pugh', 'MELD 3.0', 'drug-induced liver injury', 'DILI'],
+            live('modules/gastrointestinal/liver-disease.html')),
           T('h', 'Malnutrition and malabsorption', 'quick', 'malnutrition-malabsorption', ['nutrition', 'refeeding syndrome', 'TPN', 'enteral feeding']),
           T('i', 'Pancreatitis', 'standard', 'pancreatitis', ['acute pancreatitis', 'lipase', 'Ranson', 'necrotizing pancreatitis']),
           T('j', 'Peritonitis', 'quick', 'peritonitis', ['spontaneous bacterial peritonitis', 'acute abdomen']),
@@ -246,7 +251,10 @@
           T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound VAC', 'dehiscence']),
           // supplementary skill (not a numbered test-plan item): supports Pressure injury and Wounds above
           T(null, 'Skin check and pressure injury staging', 'standard', 'skin-pressure-injury', ['pressure injury', 'pressure ulcer', 'bed sore', 'decubitus', 'staging', 'stage 1', 'stage 2', 'stage 3', 'stage 4', 'unstageable', 'deep tissue injury', 'DTI', 'DTPI', 'eschar', 'slough', 'blanching', 'dark skin tone', 'skin check', 'skin assessment', 'Braden', 'Braden scale', 'heels', 'sacrum', 'turning', 'repositioning', '30 degree tilt', 'head of bed', 'prone skin care', 'device pressure injury', 'mucosal pressure injury', 'IAD', 'incontinence-associated dermatitis', 'moisture damage', 'skin tear', 'arterial ulcer', 'venous ulcer', 'diabetic foot ulcer', 'wound measurement', 'undermining', 'tunneling', 'wound dressing', 'hydrocolloid', 'alginate', 'wound infection', 'necrotizing fasciitis'],
-            { skill: true, href: 'modules/skills/skin-pressure-injury.html', status: 'live' })
+            { skill: true, href: 'modules/skills/skin-pressure-injury.html', status: 'live' }),
+          // supplementary skill (not a numbered test-plan item): supports IV infiltration above
+          T(null, 'IV insertion, site care and infiltration', 'standard', 'iv-insertion', ['IV', 'peripheral IV', 'PIV', 'cannula', 'IV start', 'IV catheter', 'venipuncture', 'gauge', '18 gauge', '20 gauge', 'cephalic', 'basilic', 'median cubital', 'tourniquet', 'flash', 'ultrasound IV', 'midline', 'PICC', 'IO', 'intraosseous', 'infiltration', 'extravasation', 'vesicant', 'phlebitis', 'phentolamine', 'dexrazoxane', 'warm or cold pack', 'hematoma', 'nerve injury', 'arterial puncture', 'compartment syndrome', 'air embolism', 'blood draw', 'INS', 'I.C.5b'],
+            { skill: true, href: 'modules/skills/iv-insertion.html', status: 'live' })
         ] }
       ],
       actions: [
@@ -422,7 +430,9 @@
       { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', icon: 'belly', color: '#9a3412', min: 15 },
       { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 },
       { title: 'Head-to-toe assessment', desc: 'Door look, full pass, pulses, edema, what changed.', href: 'modules/skills/head-to-toe.html', icon: 'person', color: '#0b5d6b', min: 20 },
-      { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', icon: 'urinebag', color: '#b7791f', min: 20 }
+      { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', icon: 'urinebag', color: '#b7791f', min: 20 },
+      { title: 'IV insertion and leaks', desc: 'Pick the line, hit the vein, act fast when it leaks.', href: 'modules/skills/iv-insertion.html', icon: 'cannula', color: '#1565c0', min: 20 },
+      { title: 'Insulin drip', desc: 'Set it up, run it for 10 hours, come off safely.', href: 'modules/skills/insulin-drip.html', icon: 'glucose', color: '#6741d9', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

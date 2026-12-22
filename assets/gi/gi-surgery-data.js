@@ -33,7 +33,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Gastrointestinal', href: '../../index.html#endo-heme-gi-renal-integ' }, { label: '3e. GI surgeries' }],
     end: 'Done with GI surgeries?',
-    next: { pre: 'Next', label: 'Gastrointestinal list', href: '../../index.html#endo-heme-gi-renal-integ' },
+    next: { pre: 'Next', label: 'Hepatic failure and coma', href: 'hepatic-failure.html' },
     endLinks: [
       { label: 'Related: Bowel emergencies', href: BOW, icon: 'gi' },
       { label: 'Skill: NG tube and feeding', href: NGT, icon: 'tube' }

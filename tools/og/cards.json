@@ -214,6 +214,18 @@
       "bullets": ["Three switches: blocked, starved, hole", "Pain worse than the belly looks?", "Six patients to sort + mini case"] },
     { "name": "gi-surgeries", "area": "Gastrointestinal", "accent": "#9a3412",
       "title": "GI surgeries",
-      "bullets": ["Before and after five operations", "Which problem on which day, 0 to 14", "Drain and stoma colors"] }
+      "bullets": ["Before and after five operations", "Which problem on which day, 0 to 14", "Drain and stoma colors"] },
+    { "name": "iv-insertion", "area": "Nursing skill", "accent": "#1565c0",
+      "title": "IV insertion & leaks",
+      "bullets": ["Pick the gauge and find a good vein", "Angle lab: flash, lower, slide", "Pressor leak: stop, do not flush, call"] },
+    { "name": "insulin-drip", "area": "Nursing skill", "accent": "#6741d9",
+      "title": "Insulin drip",
+      "bullets": ["Set it up: catch 5 dangerous errors", "10-hour simulator, 2 patients", "Meter traps, lows, coming off safely"] },
+    { "name": "hepatic-failure", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Hepatic failure & coma",
+      "bullets": ["Six jobs of the liver: tap one off", "Encephalopathy lab, grade 0 to 4", "Portal hypertension and mini case"] },
+    { "name": "liver-disease", "area": "Gastrointestinal", "accent": "#9a3412",
+      "title": "Liver disease",
+      "bullets": ["Slider: healthy to cirrhosis", "Five lab patterns, five patients", "Hepatitis A to E and needle sticks"] }
   ]
 }
