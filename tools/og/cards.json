@@ -166,6 +166,18 @@
       "bullets": ["Suction lab: oxygen, vacuum, depth, time", "Trach care and speaking valve safety", "Five trach emergencies, step by step"] },
     { "name": "coagulopathies", "area": "Hematology", "accent": "#c62828",
       "title": "DIC, HIT and ITP",
-      "bullets": ["Narrated 3D journey: clotting and bleeding", "HIT: stop ALL heparin, no warfarin yet", "Lab patterns, simulator, 15 questions"] }
+      "bullets": ["Narrated 3D journey: clotting and bleeding", "HIT: stop ALL heparin, no warfarin yet", "Lab patterns, simulator, 15 questions"] },
+    { "name": "blood-transfusion", "area": "Nursing skill", "accent": "#c62828",
+      "title": "Blood transfusion",
+      "bullets": ["Play the bedside check game", "See which blood fits which patient", "First 15 minutes: stop, slow or go?"] },
+    { "name": "skin-pressure-injury", "area": "Nursing skill", "accent": "#8a3b5c",
+      "title": "Skin & pressure injury",
+      "bullets": ["Staging lab: light, medium and dark skin", "Stage-it game with 5 look-alikes", "Braden, turning and wound basics"] },
+    { "name": "myelosuppression", "area": "Hematology", "accent": "#c62828",
+      "title": "Myelosuppression",
+      "bullets": ["The marrow factory and chemo nadir", "ANC calculator with a worked example", "Neutropenic fever: antibiotic in 60 min"] },
+    { "name": "oncologic-complications", "area": "Oncology", "accent": "#c62828",
+      "title": "Oncologic emergencies",
+      "bullets": ["Tumor lysis lab checker", "SVC, cord compression, high calcium", "CRS and ICANS grading + 8 questions"] }
   ]
 }

@@ -192,9 +192,14 @@
               { title: 'Coagulopathies: ITP, DIC, HIT', href: 'modules/hematology/coagulopathies.html', status: 'live', aliases: ['coagulopathy', 'DIC', 'disseminated intravascular coagulation', 'HIT', 'heparin-induced thrombocytopenia', 'ITP', 'immune thrombocytopenia', 'TTP', 'thrombotic thrombocytopenic purpura', 'low platelets', 'thrombocytopenia', '4Ts score', 'ISTH DIC score', 'PF4 antibody', 'argatroban', 'bivalirudin', 'fibrinogen', 'D-dimer', 'schistocytes', 'ADAMTS13', 'caplacizumab', 'plasma exchange', 'IVIG', 'cryoprecipitate', 'fresh frozen plasma', 'FFP', 'PCC', 'protamine', 'vitamin K', 'idarucizumab', 'anticoagulant reversal', 'warfarin bleeding', 'bleeding precautions', 'massive transfusion'] },
               { title: 'Coagulopathies: 3D journey', href: 'modules/hematology/journey-coag.html', status: 'live', aliases: ['3D', 'animation', 'journey', 'DIC', 'HIT', 'clotting', 'fibrin', 'plasmin'] }
             ] }),
-          T('d', 'Myelosuppression (e.g., thrombocytopenia, neutropenia)', 'quick', 'myelosuppression', ['thrombocytopenia', 'neutropenia', 'low platelets', 'neutropenic precautions']),
-          T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['TLS', 'tumor lysis', 'oncologic emergency', 'SVC syndrome', 'hypercalcemia']),
-          T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['TRALI', 'TACO', 'hemolytic reaction', 'blood transfusion', 'massive transfusion', 'MTP'])
+          T('d', 'Myelosuppression (e.g., thrombocytopenia, neutropenia)', 'quick', 'myelosuppression', ['myelosuppression', 'neutropenia', 'ANC', 'absolute neutrophil count', 'ANC calculator', 'neutropenic fever', 'febrile neutropenia', 'neutropenic sepsis', 'nadir', 'chemo', 'chemotherapy', 'bone marrow', 'pancytopenia', 'thrombocytopenia', 'low platelets', 'platelet transfusion threshold', 'G-CSF', 'filgrastim', 'pegfilgrastim', 'neutropenic precautions', 'neutropenic diet'],
+            live('modules/hematology/myelosuppression.html')),
+          T('e', 'Oncologic complications (e.g., tumor lysis syndrome, neutropenia)', 'standard', 'oncologic-complications', ['oncologic emergencies', 'cancer emergencies', 'tumor lysis syndrome', 'TLS', 'Cairo-Bishop', 'rasburicase', 'allopurinol', 'G6PD', 'uric acid', 'hypercalcemia of malignancy', 'calcitonin', 'zoledronic acid', 'denosumab', 'superior vena cava syndrome', 'SVC syndrome', 'spinal cord compression', 'malignant tamponade', 'malignant effusion', 'leukostasis', 'hyperleukocytosis', 'CAR-T', 'bispecific', 'BiTE', 'CRS', 'cytokine release syndrome', 'ICANS', 'ICE score', 'tocilizumab', 'checkpoint inhibitor', 'immunotherapy'],
+            live('modules/hematology/oncologic-complications.html')),
+          T('f', 'Transfusion reactions (e.g., TRALI, TACO)', 'standard', 'transfusion-reactions', ['TRALI', 'TACO', 'hemolytic reaction', 'blood transfusion', 'massive transfusion', 'MTP']),
+          // supplementary skill (not a numbered test-plan item): supports Transfusion reactions above
+          T(null, 'Blood transfusion: check, start, watch', 'standard', 'blood-transfusion', ['blood transfusion', 'transfuse', 'PRBC', 'packed red cells', 'red blood cells', 'FFP', 'plasma', 'platelets', 'cryo', 'cryoprecipitate', 'type and screen', 'crossmatch', 'ABO', 'Rh', 'blood type', 'compatibility', 'O negative', 'universal donor', 'transfusion reaction', 'hemolytic reaction', 'febrile reaction', 'hives', 'TACO', 'TRALI', 'anaphylaxis', 'blood tubing', 'Y tubing', 'blood filter', 'blood warmer', 'pressure bag', '4 hour rule', 'two-person check', 'blood bank', 'massive transfusion', 'MTP', 'irradiated', 'declines blood'],
+            { skill: true, href: 'modules/skills/blood-transfusion.html', status: 'live' })
         ] },
         { num: '3', title: 'Gastrointestinal', topics: [
           T('a', 'Abdominal compartment syndrome', 'standard', 'abdominal-compartment-syndrome', ['intra-abdominal hypertension', 'IAP', 'bladder pressure']),
@@ -219,7 +224,10 @@
           T('c', 'Necrotizing fasciitis', 'quick', 'necrotizing-fasciitis', ['nec fasc', 'flesh-eating', 'NSTI']),
           T('d', 'Pressure injury', 'quick', 'pressure-injury', ['pressure ulcer', 'bed sore', 'Braden', 'decubitus']),
           T('e', 'Skin failure (e.g., perfusion injuries)', 'quick', 'skin-failure', ['skin failure', 'perfusion injury', 'Kennedy ulcer']),
-          T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound VAC', 'dehiscence'])
+          T('f', 'Wounds', 'quick', 'wounds', ['wound care', 'wound VAC', 'dehiscence']),
+          // supplementary skill (not a numbered test-plan item): supports Pressure injury and Wounds above
+          T(null, 'Skin check and pressure injury staging', 'standard', 'skin-pressure-injury', ['pressure injury', 'pressure ulcer', 'bed sore', 'decubitus', 'staging', 'stage 1', 'stage 2', 'stage 3', 'stage 4', 'unstageable', 'deep tissue injury', 'DTI', 'DTPI', 'eschar', 'slough', 'blanching', 'dark skin tone', 'skin check', 'skin assessment', 'Braden', 'Braden scale', 'heels', 'sacrum', 'turning', 'repositioning', '30 degree tilt', 'head of bed', 'prone skin care', 'device pressure injury', 'mucosal pressure injury', 'IAD', 'incontinence-associated dermatitis', 'moisture damage', 'skin tear', 'arterial ulcer', 'venous ulcer', 'diabetic foot ulcer', 'wound measurement', 'undermining', 'tunneling', 'wound dressing', 'hydrocolloid', 'alginate', 'wound infection', 'necrotizing fasciitis'],
+            { skill: true, href: 'modules/skills/skin-pressure-injury.html', status: 'live' })
         ] }
       ],
       actions: [
@@ -382,7 +390,9 @@
       { title: 'Drip calculations', desc: 'One 3-step method for every drip. Then titrate it safely.', href: 'modules/skills/drip-calculations.html', icon: 'syringe', color: '#1565c0', min: 20 },
       { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', icon: 'moon', color: '#00838f', min: 20 },
       { title: 'Central line care', desc: 'Keep germs out, change the dressing, fix the line when it fails.', href: 'modules/skills/central-line-care.html', icon: 'shield', color: '#2e7d32', min: 20 },
-      { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', icon: 'trach', color: '#00838f', min: 20 }
+      { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', icon: 'trach', color: '#00838f', min: 20 },
+      { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', icon: 'bloodbag', color: '#c92a2a', min: 20 },
+      { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

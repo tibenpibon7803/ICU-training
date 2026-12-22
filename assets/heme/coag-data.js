@@ -53,7 +53,7 @@
     links: [{ label: 'Home', href: '../../index.html', icon: 'home' }],
     crumbs: [{ label: 'Home', href: '../../index.html' }, { label: 'Hematology', href: HEME }, { label: '2c. Coagulopathies' }],
     end: 'Done with coagulopathies?',
-    next: { pre: 'Next', label: 'Hematology list', href: HEME },
+    next: { pre: 'Next', label: 'Myelosuppression', href: 'myelosuppression.html' },
     endLinks: [{ label: 'Watch: Clotting and bleeding at once (3D)', href: 'journey-coag.html', icon: 'play' },
       { label: 'Related: Hypovolemic shock (massive transfusion)', href: '../shock/hypovolemic.html', icon: 'blood' },
       { label: 'Related: Distributive shock (sepsis, the usual DIC trigger)', href: '../shock/distributive.html#septic', icon: 'virus' },
