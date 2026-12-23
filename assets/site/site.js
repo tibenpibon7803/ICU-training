@@ -365,6 +365,7 @@
   ]);
   dflt('copyright', '© 2026 ICU Training · ');
   dflt('creator', { name: 'Thierry J. Bien-Aime, BSN, RN, CCRN', url: 'https://www.linkedin.com/in/thierry-bien-aime' });   /* byline in every site footer */
+  dflt('goatcounter', '');   /* GoatCounter site code (the "mycode" in mycode.goatcounter.com); empty = visitor counting off */
   dflt('legalLabel', 'Legal & credits');
   dflt('legalHref', ICU.base + 'legal.html');   /* about, disclaimers, trademarks, sources, third-party licenses */
   /* the current page, as shared: canonical URL from <link rel="canonical"> (static in every page head), else the live URL */
@@ -431,9 +432,20 @@
     ftr.firstChild.appendChild(block);
     document.body.appendChild(ftr);
   }
+  /* visitor counter (GoatCounter, no cookies): live site only, so local previews and forks are never counted */
+  function mountCounter() {
+    if (!SITE.goatcounter || location.hostname.replace(/^www\./, '') !== SITE.origin.replace(/^https?:\/\//, '')) return;
+    if (document.querySelector('script[data-goatcounter]')) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://' + SITE.goatcounter + '.goatcounter.com/count');
+    document.head.appendChild(s);
+  }
   function mountChrome() {
     wireFeedbackLinks();
     if (ICU.embedded) { document.documentElement.classList.add('icu-embedded'); return; }
+    mountCounter();
     if (document.body.getAttribute('data-icu-footer') === 'off') return;
     try { mountFeedbackCard(); mountFooter(); } catch (e) { if (window.console) console.error('ICU footer failed:', e); }
   }
