@@ -436,6 +436,27 @@
       "bullets": ["Eclampsia, HELLP, magnesium safety", "Abruption vs previa side by side", "Arrest: push the uterus left"] },
     { "name": "obesity-complications", "area": "Multisystem", "accent": "#0b7285",
       "title": "Obesity complications",
-      "bullets": ["Head up, right cuff, dry folds", "Ideal vs actual weight calculator", "Fast HR after surgery: think leak"] }
+      "bullets": ["Head up, right cuff, dry folds", "Ideal vs actual weight calculator", "Fast HR after surgery: think leak"] },
+    { "name": "advocacy-moral-agency", "area": "Professional", "accent": "#c92a2a",
+      "title": "Advocacy & Moral Agency",
+      "bullets": ["Practice stopping an unsafe order", "Consent: who does what", "Ethics compass and the 4 A's"] },
+    { "name": "caring-practices", "area": "Professional", "accent": "#1864ab",
+      "title": "Caring Practices",
+      "bullets": ["From scary room to healing room", "Family at the bedside, even in a code", "A voice for the silent patient"] },
+    { "name": "clinical-inquiry", "area": "Professional", "accent": "#1864ab",
+      "title": "Clinical Inquiry",
+      "bullets": ["Which proof do you trust more?", "Build a PICO question", "NNT and p value without fear"] },
+    { "name": "collaboration", "area": "Professional", "accent": "#1864ab",
+      "title": "Collaboration",
+      "bullets": ["Who do I call?", "Close the loop, speak up", "Delegate the task, keep the judgment"] },
+    { "name": "facilitation-of-learning", "area": "Professional", "accent": "#1864ab",
+      "title": "Facilitation of Learning",
+      "bullets": ["Is he ready to learn?", "Practice teach-back", "Say it in plain words"] },
+    { "name": "response-to-diversity", "area": "Professional", "accent": "#1864ab",
+      "title": "Response to Diversity",
+      "bullets": ["Ask, don't guess", "Use a qualified interpreter", "SpO₂ can read high in darker skin"] },
+    { "name": "systems-thinking", "area": "Professional", "accent": "#1864ab",
+      "title": "Systems Thinking",
+      "bullets": ["Swiss cheese: line up the holes", "After an error: patient first", "Safe trips and handoffs"] }
   ]
 }
