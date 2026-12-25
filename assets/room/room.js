@@ -73,7 +73,8 @@ const fit=r=>{const [W,H]=size(),a=W/H;let [x,y,w,h]=r;if(w/h<a){const n=h*a;x-=
 const setCam=c=>{cam=c;svg.setAttribute('viewBox',c.map(n=>n.toFixed(1)).join(' '))};
 function fly(to,done){cancelAnimationFrame(raf);const from=cam||to,t0=performance.now();if(calm||!cam){setCam(to);return done()}
  const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/850)),e=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;setCam(from.map((v,i)=>v+(to[i]-v)*e));if(k<1)raf=requestAnimationFrame(f);else done()};raf=requestAnimationFrame(f)}
-function pins(){const c=fit(home());root.querySelectorAll('.rm-pin').forEach((e,i)=>{const p=VIEW[STOPS[i].id].p;e.style.left=(p[0]-c[0])/c[2]*100+'%';e.style.top=(p[1]-c[1])/c[3]*100+'%'})}
+function pins(){const c=fit(home());root.querySelectorAll('.rm-pin').forEach((e,i)=>{const p=VIEW[STOPS[i].id].p;e.style.left=(p[0]-c[0])/c[2]*100+'%';e.style.top=(p[1]-c[1])/c[3]*100+'%';
+ const t=e.querySelector('span'),W=size()[0],x=(p[0]-c[0])/c[2]*W,h=t.offsetWidth/2+4;t.style.transform=`translateX(${Math.max(0,h-x)+Math.min(0,W-h-x)}px)`})} // keeps a label inside the picture
 function tags(){
  tagBox.innerHTML=wires.innerHTML='';if(stop<0)return;const t=VIEW[STOPS[stop].id].t,[W,H]=size();
  tagBox.innerHTML=t.map(([side,y,words,k],i)=>{const a=`class="rm-tag rm-${side}" style="top:${y*100}%;animation-delay:${i*.12}s"`,s=BY[k];return s?`<a ${a} href="${BASE+esc(s.href)}"${AWAY}>${words}<small>${esc(s.title)}</small></a>`:`<div ${a}>${words}</div>`}).join('');
