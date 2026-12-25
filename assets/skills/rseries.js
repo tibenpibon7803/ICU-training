@@ -132,7 +132,7 @@
     function start(id) {
       stop(); sc = id ? D.scenarios.filter(function (x) { return x.id === id; })[0] : null;
       st = Object.assign({ mode: 'MONITOR', r: 'nsr', hr: 78, energy: 120, manual: false, sync: false, charged: false, charging: false, shocks: 0, rate: 70, ma: 0, thr: 62, own: false, lead: 2, size: 1, amp: 1, poor: null, contact: true, cpr: false, clear: false, arrest: false, alarm: true, four1: false, msg: '', ph: 0, hints: 0, offAt: 0, vit: [] }, sc ? JSON.parse(JSON.stringify(sc.start)) : {});
-      got = {}; log = []; t0 = Date.now(); over = false; waitFn = null; key = '';
+      got = {}; log = []; t0 = Date.now(); over = false; waitFn = null; key = ''; host.classList.remove('rz-fin');
       if (sc) { st.vit = sc.vit.slice(); caseHead(); } else freeHead();
       tip(); $$('.look', host).forEach(function (x) { x.classList.remove('look'); }); paint(); all();
     }
@@ -145,7 +145,7 @@
       el.case.appendChild(end);
       if (nx) $('.rz-nx', end).addEventListener('click', function () { start(nx.id); el.case.focus(); });
       $('.rz-ag', end).addEventListener('click', function () { start(sc.id); el.case.focus(); });
-      all(); $('h3', end).focus();
+      host.classList.add('rz-fin'); all(); $('h3', end).focus();
     }
     function text() {
       var out = ['ICU Training · ZOLL R Series scenarios', ''];
@@ -237,7 +237,7 @@
     }
     function hand(a) {
       if (a === 'clear') {
-        if (st.arrest && !st.charged) { emit('early'); return '<b>Too early.</b> Nothing is loaded, and the chest just went quiet for no reason.'; }
+        if (st.arrest && !st.charged) { emit('early'); return st.charging ? '<b>Too early.</b> It is still charging. Hands stay on the chest until it says READY.' : '<b>Too early.</b> Nothing is loaded, and the chest just went quiet for no reason.'; }
         st.clear = true; st.cpr = false; note('“Clear!”'); emit('hand', { a: a }); if (!sc) tip('normal', '<b>“Clear!”</b> Head to toe: nobody on the patient, the bed or the cables. You count too.'); return '';
       }
       if (a === 'cpr') { if (st.cpr) return ''; if (!st.arrest) { emit('hand', { a: a }); return 'There is a pulse. No compressions now.'; } st.cpr = true; st.clear = false; note('Compressions restarted'); emit('hand', { a: a }); if (!sc) tip('normal', '<b>Hands back on the chest.</b>'); return ''; }
