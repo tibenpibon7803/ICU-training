@@ -62,7 +62,7 @@ const VIEW={
  skin:{p:[1262,664],v:[1080,540,260,215],t:[['r',.16,'Heel in the air','skin-pressure-injury',1272,682],['l',.78,'Pillow under the calf','',1160,725]]},
  emergency:{p:[1400,760],v:[1300,430,230,470],t:[['l',.10,'Phone','sbar-handoff',1398,480],['r',.38,'Defibrillator','rapid-response',1420,612],['l',.60,'Drug drawers','',1370,740]]}};
 const STOPS=SK.stops.filter(s=>VIEW[s.id]),N=STOPS.length;
-const $=c=>root.querySelector('.rm-'+c),stage=$('stage'),lead=$('lead'),panel=root.querySelector('.rm-panel .rm-w');
+const $=c=>root.querySelector('.rm-'+c),stage=$('stage'),lead=$('lead'),panel=root.querySelector('.rm-panel .rm-w'),H=lead.querySelector('h1')?'h2':'h3';
 stage.innerHTML=scene()+'<svg class="rm-wires" aria-hidden="true"></svg>'+STOPS.map((s,i)=>`<button type="button" class="rm-pin" data-r="${i}" aria-label="${esc(s.title)}"><i>${i+1}</i><span>${esc(s.pin)}</span></button>`).join('')+'<div class="rm-tags"></div><button type="button" class="rm-out" data-r="-1" hidden>Whole room</button>';
 const svg=$('scene'),wires=$('wires'),tagBox=$('tags'),out=$('out');
 let stop=-1,cam=null,raf=0;
@@ -83,8 +83,8 @@ function tags(){
 const more=root.dataset.more?`<a class="rm-link" href="${esc(root.dataset.more)}">See all skills and practice labs</a>`:'';
 function show(){
  const s=STOPS[stop];
- panel.innerHTML=(s?`<div class="rm-two" style="--c:${s.color}"><div><h2><i>${stop+1}</i>${esc(s.title)}</h2><p class="rm-key">${esc(s.lead)}</p><ul class="rm-look">${s.notice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="rm-list">${skills(SK.stops.indexOf(s)).map(k=>card(k,s.color)).join('')}</div><div class="rm-row"><button type="button" class="rm-go" data-r="${stop<N-1?stop+1:-1}">${stop<N-1?'Next: '+esc(STOPS[stop+1].title):'Back to the whole room'}</button>${stop<N-1?'<button type="button" class="rm-ghost" data-r="-1">Whole room</button>':''}</div></div></div>`
- :`<h2>${['','One','Two','Three','Four','Five','Six','Seven','Eight'][N]||N} stops in the room</h2><div class="rm-stops">${STOPS.map((x,i)=>`<button type="button" data-r="${i}" style="--c:${x.color}"><i>${i+1}</i><span>${esc(x.title)}<small>${skills(SK.stops.indexOf(x)).length} skills</small></span></button>`).join('')}</div><div class="rm-row">${more}</div>`);
+ panel.innerHTML=(s?`<div class="rm-two" style="--c:${s.color}"><div><${H}><i>${stop+1}</i>${esc(s.title)}</${H}><p class="rm-key">${esc(s.lead)}</p><ul class="rm-look">${s.notice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="rm-list">${skills(SK.stops.indexOf(s)).map(k=>card(k,s.color)).join('')}</div><div class="rm-row"><button type="button" class="rm-go" data-r="${stop<N-1?stop+1:-1}">${stop<N-1?'Next: '+esc(STOPS[stop+1].title):'Back to the whole room'}</button>${stop<N-1?'<button type="button" class="rm-ghost" data-r="-1">Whole room</button>':''}</div></div></div>`
+ :`<${H}>${['','One','Two','Three','Four','Five','Six','Seven','Eight'][N]||N} stops in the room</${H}><div class="rm-stops">${STOPS.map((x,i)=>`<button type="button" data-r="${i}" style="--c:${x.color}"><i>${i+1}</i><span>${esc(x.title)}<small>${skills(SK.stops.indexOf(x)).length} skills</small></span></button>`).join('')}</div><div class="rm-row">${more}</div>`);
  root.dispatchEvent(new CustomEvent('room:stop',{bubbles:true,detail:s?s.id:null}))}
 function visit(i,scroll){
  stop=i;stage.classList.toggle('rm-zoomed',i>=0);lead.classList.toggle('rm-off',i>=0);out.hidden=i<0;tagBox.innerHTML=wires.innerHTML='';

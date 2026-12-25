@@ -11,13 +11,13 @@ Pure HTML/CSS/vanilla JS. No build step, no CDNs, no external fonts. Use **relat
 Absolute `https://icutraining.org/...` URLs are used only where they must be absolute: canonical / Open Graph tags in `<head>`.
 
 ## Structure
-- `index.html` — home: the ICU room with the nursing skills, then the CCRN review: hero (`#ccrn`), search, exam at a glance, live lessons, area cards (by exam weight), full test-plan outline.
+- `index.html` — home: hero, search, exam at a glance, the ICU room with the nursing skills, live lessons, area cards (by exam weight), full test-plan outline.
 - `assets/site/curriculum.js` — **single source of truth** for the test plan (`window.CURRICULUM`): areas → subgroups → topics, verbatim titles/numbers, exam weights, search aliases, lesson tier, live/soon status, Testable Nursing Actions.
 - `assets/site/site.css` + `site.js` — shared chrome any page can reuse: sticky header (logo, Home, Test plan, Search), search combobox (`/` to search, ↑ ↓ Enter Esc), search dialog on non-home pages, badges, buttons, footer, lesson-template classes. All classes are prefixed `icu-`, tokens `--icu-`.
 - `assets/site/home.css` + `home.js` — home-page layout and rendering (outline, filters, copy-link, deep-link highlight).
 - `assets/style.css` — legacy minimal stylesheet (palette-matched) for plain pages.
 - `modules/module-template.html` — starting point for a new lesson (new look + back-nav convention, share-card `<head>` block, footer pattern).
-- `assets/room/` — the ICU room that opens the home page (`room.js`, `room.css`, `img/`, `CREDITS.txt`): one drawing, six stops, every nursing skill. It reads `window.CURRICULUM.skills` in `curriculum.js`, so **a new skill is added once**: an item in `lessons` with its `stop` (`assess`, `monitor`, `lines`, `airway`, `skin`, `emergency`). It then shows in the room, on `modules/skills/index.html` and on the skills website. Tips and colors of a stop are in `stops`; camera views and label positions are in `VIEW` in `room.js`.
+- `assets/room/` — the ICU room on the home page (`room.js`, `room.css`, `img/`, `CREDITS.txt`): one drawing, six stops, every nursing skill. It reads `window.CURRICULUM.skills` in `curriculum.js`, so **a new skill is added once**: an item in `lessons` with its `stop` (`assess`, `monitor`, `lines`, `airway`, `skin`, `emergency`). It then shows in the room, on `modules/skills/index.html` and on the skills website. Tips and colors of a stop are in `stops`; camera views and label positions are in `VIEW` in `room.js`.
 - `?v=…` on the script and style links of `index.html` and `modules/skills/index.html`: **change it in both files whenever a file in `assets/site/` or `assets/room/` changes** (use the date). Browsers keep the old files for a while, and an old `curriculum.js` leaves the room empty.
 - `tools/skills-site/` — builds the separate skills website from the same room and the same skill list: `node tools/skills-site/build.js <output folder>`. Its links open the lessons on icutraining.org.
 - `assets/og/` — share-card images (1200×630 PNG, < 300 KB) used by `og:image`; `default.png` is the site card. Made by `tools/og/` (not linked from the site).
