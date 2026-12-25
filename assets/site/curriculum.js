@@ -98,6 +98,8 @@
           { skill: true, href: 'modules/skills/drip-calculations.html', status: 'live' }),
         T(null, 'IV compatibility and line planning', 'standard', 'iv-compatibility', ['iv compatibility', 'y-site', 'y site', 'compatible drugs', 'incompatible', 'precipitate', 'crystals in line', 'cloudy line', 'line planning', 'triple lumen', 'carrier fluid', 'dead space', 'double pumping', 'quick change', 'in-line filter', 'ceftriaxone calcium', 'phenytoin dextrose', 'bicarbonate norepinephrine', 'furosemide midazolam', 'pantoprazole', 'amiodarone heparin', 'TPN lumen', 'line tracing', 'push port'],
           { skill: true, href: 'modules/skills/iv-compatibility.html', status: 'live' }),
+        T(null, 'Rapid Response: hands-on defibrillator practice', 'standard', 'rapid-response', ['rapid response', 'MERT', 'RRT', 'MET call', 'rapid response team', 'medical emergency team', 'defibrillator', 'defib', 'defibrillator practice', 'pads', 'pad placement', 'synchronized cardioversion', 'sync', 'SYNC button', 'transcutaneous pacing', 'pacing', 'capture', 'shock', 'joules', 'energy', 'ZOLL', 'R Series', 'polymorphic VT', 'R on T'],
+          { skill: true, href: 'modules/skills/rapid-response.html', status: 'live' }),
         T(null, 'Code blue: roles and first minutes', 'standard', 'code-blue', ['code blue', 'cardiac arrest', 'CPR', 'resuscitation', 'ACLS', 'BLS', 'code team roles', 'recorder', 'compressor', 'crash cart', 'code cart', 'defibrillation', 'defibrillator pads', 'first shock', 'epinephrine every 3 to 5 minutes', 'amiodarone 300', 'VF arrest', 'PEA', 'asystole', 'H’s and T’s', 'reversible causes', 'ROSC', 'post-arrest care', 'ETCO2 during CPR', 'compression fraction', 'closed-loop communication', 'rapid response', 'family presence', 'debrief', 'DNR', 'LVAD arrest', 'pregnancy arrest'],
           { skill: true, href: 'modules/skills/code-blue.html', status: 'live' })
       ] }],
@@ -526,6 +528,7 @@
       { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', icon: 'bloodbag', color: '#c92a2a', min: 20 },
       { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 },
       { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', icon: 'bolt', color: '#c92a2a', min: 20 },
+      { title: 'Rapid Response', desc: 'Hands-on defibrillator practice: shock, sync, pace. Also called MERT or RRT.', href: 'modules/skills/rapid-response.html', stop: 'emergency', icon: 'defib', color: '#b42318', min: 20 },
       { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 },
       { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', icon: 'belly', color: '#9a3412', min: 15 },
       { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 },

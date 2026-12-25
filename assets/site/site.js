@@ -64,6 +64,7 @@
     play: '<path d="M8 5l11 7-11 7z"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+    defib: '<rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/><path d="M13 5h5v5M6 19h4v-5"/><path d="M12.500 8.500l-2 3.500h3l-2 3.500"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   ICU.icon = function (name, cls) {
