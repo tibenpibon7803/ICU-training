@@ -1,0 +1,16 @@
+Body pictures of the room (assets/room/img/)
+============================================
+base.webp, heart.webp, lung.webp, skin.webp, bed.webp
+
+  Source:  BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan
+           https://creativecommons.org/licenses/by-sa/2.1/jp/
+           Meshes: https://github.com/Kevin-Mattheus-Moerman/BodyParts3D (STL files of version 3.0, 2011-09-15)
+  License: these pictures are shared under the same license, CC BY-SA 2.1 Japan.
+
+Changes made by ICU Training (December 2026):
+  - selection of skin, bones, brain, airway, lungs, heart, vessels, liver, stomach, bowel, kidneys, bladder and spleen
+  - the groin was left out of the picture
+  - the body was bent into a bed position, seen from its right side and a little from above
+  - rendered to flat pictures with new colors, light and see-through skin
+  - bed and pillows (bed.webp) are our own shapes; the tubes and lines are drawn in room.js
+  Build scripts: tools/room-body/ (see its README).

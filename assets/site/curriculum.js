@@ -505,44 +505,54 @@
 })();
 
 /* ---------- Nursing skills & assessment (page: modules/skills/index.html; also the home page section) ----------
- * window.CURRICULUM.skills = { lessons: [...], groups: [ { title, sub, items: [...] } ] }
+ * window.CURRICULUM.skills = { stops: [...], lessons: [...], groups: [ { title, sub, items: [...] } ] }
  *   item: { title, desc, href (from site root), icon (assets/site/site.js), min? (minutes), from? (lesson that holds the lab), aliases }
  * lessons = full skill pages (they also stay in their own test-plan area, `skill: true` above).
  * groups  = practice labs that live inside a lesson; the link opens the lesson at that lab.
+ * stops   = the six stops of the room on the home page (assets/room/room.js): title, color, one lead line, three tips.
+ *   Each lesson names its stop (`stop: 'lines'`): that puts it in the room, on the skills page and on the skills website.
  * To add a skill: add an item here. The skills page, the home count and the search all read this list.
  * Only list skills that exist: nothing here is shown as "coming soon". */
 (function () {
   var P = 'modules/pulmonary/', C = 'modules/cardiovascular/';
   window.CURRICULUM.skills = {
     href: 'modules/skills/index.html',
+    stops: [
+      { id: 'assess', title: 'Assessment', pin: 'Assess', color: '#00838f', lead: 'Look from the door. Go top to bottom. Find what changed.', notice: ['Watch the chest rise. Is it even and easy?', 'Check the pupils, one eye at a time.', 'What changed since the last look?'] },
+      { id: 'monitor', title: 'Monitoring', pin: 'Monitor', color: '#1565c0', lead: 'First look at the patient. Then look at the screen.', notice: ['Read every strip with the same steps.', 'The pressure is only true when the transducer is at heart level.', 'A strange number? Ask if it is the patient or the line.'] },
+      { id: 'lines', title: 'Lines, drips and blood', pin: 'Lines', color: '#6741d9', lead: 'Put your hand on the tubing and follow it, from the bag to the patient.', notice: ['Read each bag: drug, strength, patient, expiry.', 'The pumps go in the same order as the bags.', 'Look at the skin where the line goes in.'] },
+      { id: 'airway', title: 'Airway and tubes', pin: 'Airway', color: '#9a3412', lead: 'Suction only when needed. Do it gently. Know your first move when it goes wrong.', notice: ['Follow the tube from the mouth to the machine.', 'Every tube has a mark. Check that it has not moved.', 'Look at the patient first, then at the alarm.'] },
+      { id: 'skin', title: 'Skin, comfort and safety', pin: 'Skin', color: '#2e7d32', lead: 'Look, feel, name it, and take the pressure off. On every skin tone.', notice: ['The pillow goes under the calf, so the heel floats in the air.', 'Look under every device, not only at the back.', 'Pulling at a tube is a message. Find out what it says.'] },
+      { id: 'emergency', title: 'Emergencies and teamwork', pin: 'Emergency', color: '#c92a2a', lead: 'Know your job before the alarm.', notice: ['Catch it hours before the code.', 'Hands on the chest, pads on, one clock, clear words.', 'Say it short. Read it back.'] }
+    ],
     lessons: [
-      { title: 'Lung assessment', desc: 'Where to listen, what you hear, what it means. Real recordings.', href: P + 'lung-assessment.html', icon: 'lungs', color: '#00838f', min: 20 },
-      { title: 'Heart assessment', desc: 'Five spots, S1 to S4, clicks and murmurs. Real recordings.', href: C + 'heart-assessment.html', icon: 'heart', color: '#d32f2f', min: 20 },
-      { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', icon: 'pulse', color: '#1565c0', min: 30 },
-      { title: 'Neuro check', desc: 'Score the GCS, read the pupils, spot the change that needs a call.', href: 'modules/skills/neuro-check.html', icon: 'brain', color: '#6741d9', min: 20 },
-      { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', icon: 'drop', color: '#c92a2a', min: 20 },
-      { title: 'Drip calculations', desc: 'One 3-step method for every drip. Then titrate it safely.', href: 'modules/skills/drip-calculations.html', icon: 'syringe', color: '#1565c0', min: 20 },
-      { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', icon: 'moon', color: '#00838f', min: 20 },
-      { title: 'Central line care', desc: 'Keep germs out, change the dressing, fix the line when it fails.', href: 'modules/skills/central-line-care.html', icon: 'shield', color: '#2e7d32', min: 20 },
-      { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', icon: 'trach', color: '#00838f', min: 20 },
-      { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', icon: 'bloodbag', color: '#c92a2a', min: 20 },
-      { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', icon: 'layers', color: '#8a3b5c', min: 20 },
-      { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', icon: 'bolt', color: '#c92a2a', min: 20 },
+      { title: 'Lung assessment', desc: 'Where to listen, what you hear, what it means. Real recordings.', href: P + 'lung-assessment.html', stop: 'assess', icon: 'lungs', color: '#00838f', min: 20 },
+      { title: 'Heart assessment', desc: 'Five spots, S1 to S4, clicks and murmurs. Real recordings.', href: C + 'heart-assessment.html', stop: 'assess', icon: 'heart', color: '#d32f2f', min: 20 },
+      { title: 'EKG for nurses', desc: 'Read any strip in 5 steps. The 8 rhythms you must never miss.', href: C + 'ekg.html', stop: 'monitor', icon: 'pulse', color: '#1565c0', min: 30 },
+      { title: 'Neuro check', desc: 'Score the GCS, read the pupils, spot the change that needs a call.', href: 'modules/skills/neuro-check.html', stop: 'assess', icon: 'brain', color: '#6741d9', min: 20 },
+      { title: 'Arterial line and CVP', desc: 'Level it, zero it, flush it. Know when to trust the number.', href: 'modules/skills/arterial-line-cvp.html', stop: 'monitor', icon: 'drop', color: '#c92a2a', min: 20 },
+      { title: 'Drip calculations', desc: 'One 3-step method for every drip. Then titrate it safely.', href: 'modules/skills/drip-calculations.html', stop: 'lines', icon: 'syringe', color: '#1565c0', min: 20 },
+      { title: 'Sedation, pain and delirium', desc: 'Score the RASS, CPOT and CAM-ICU. Find the cause first.', href: 'modules/skills/sedation-pain-delirium.html', stop: 'skin', icon: 'moon', color: '#00838f', min: 20 },
+      { title: 'Central line care', desc: 'Keep germs out, change the dressing, fix the line when it fails.', href: 'modules/skills/central-line-care.html', stop: 'lines', icon: 'shield', color: '#2e7d32', min: 20 },
+      { title: 'Suctioning and trach care', desc: 'Suction only when needed. Practice five trach emergencies.', href: 'modules/skills/suctioning-trach-care.html', stop: 'airway', icon: 'trach', color: '#00838f', min: 20 },
+      { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', stop: 'lines', icon: 'bloodbag', color: '#c92a2a', min: 20 },
+      { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', stop: 'skin', icon: 'layers', color: '#8a3b5c', min: 20 },
+      { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', stop: 'emergency', icon: 'bolt', color: '#c92a2a', min: 20 },
       { title: 'Rapid Response', desc: 'Hands-on defibrillator practice: shock, sync, pace. Also called MERT or RRT.', href: 'modules/skills/rapid-response.html', stop: 'emergency', icon: 'defib', color: '#b42318', min: 20 },
-      { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', icon: 'phone', color: '#0b6b72', min: 20 },
-      { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', icon: 'belly', color: '#9a3412', min: 15 },
-      { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', icon: 'ngtube', color: '#1565c0', min: 20 },
-      { title: 'Head-to-toe assessment', desc: 'Door look, full pass, pulses, edema, what changed.', href: 'modules/skills/head-to-toe.html', icon: 'person', color: '#0b5d6b', min: 20 },
-      { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', icon: 'urinebag', color: '#b7791f', min: 20 },
-      { title: 'IV insertion and leaks', desc: 'Pick the line, hit the vein, act fast when it leaks.', href: 'modules/skills/iv-insertion.html', icon: 'cannula', color: '#1565c0', min: 20 },
-      { title: 'Insulin drip', desc: 'Set it up, run it for 10 hours, come off safely.', href: 'modules/skills/insulin-drip.html', icon: 'glucose', color: '#6741d9', min: 20 },
-      { title: 'Isolation and PPE', desc: 'Pick the door sign, gear on and off, needle stick steps.', href: 'modules/skills/isolation-ppe.html', icon: 'ppemask', color: '#0b7285', min: 15 },
-      { title: 'Wound and drain care', desc: 'Read it, dress it, fix the vac, empty the drain.', href: 'modules/skills/wound-drain-care.html', icon: 'bandage', color: '#c92a2a', min: 20 },
-      { title: 'Proning', desc: 'Turn as a team, set the arms, protect the tube.', href: 'modules/skills/proning.html', icon: 'pronebed', color: '#0b7285', min: 15 },
-      { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', icon: 'rapidcall', color: '#c92a2a', min: 15 },
-      { title: 'IV compatibility', desc: 'Plan 8 drips in 4 lines and spot the bad pairs.', href: 'modules/skills/iv-compatibility.html', icon: 'ysite', color: '#1565c0', min: 15 },
-      { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', icon: 'safehand', color: '#6741d9', min: 12 },
-      { title: 'ICP monitoring and EVD care', desc: 'Level the drain, read the wave, act on a high ICP.', href: 'modules/skills/icp-evd-care.html', icon: 'evdrain', color: '#0b7285', min: 20 }
+      { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', stop: 'emergency', icon: 'phone', color: '#0b6b72', min: 20 },
+      { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', stop: 'assess', icon: 'belly', color: '#9a3412', min: 15 },
+      { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', stop: 'airway', icon: 'ngtube', color: '#1565c0', min: 20 },
+      { title: 'Head-to-toe assessment', desc: 'Door look, full pass, pulses, edema, what changed.', href: 'modules/skills/head-to-toe.html', stop: 'assess', icon: 'person', color: '#0b5d6b', min: 20 },
+      { title: 'Foley and urine output', desc: 'Place it safely, prevent CAUTI, read and measure urine.', href: 'modules/skills/foley-care.html', stop: 'airway', icon: 'urinebag', color: '#b7791f', min: 20 },
+      { title: 'IV insertion and leaks', desc: 'Pick the line, hit the vein, act fast when it leaks.', href: 'modules/skills/iv-insertion.html', stop: 'lines', icon: 'cannula', color: '#1565c0', min: 20 },
+      { title: 'Insulin drip', desc: 'Set it up, run it for 10 hours, come off safely.', href: 'modules/skills/insulin-drip.html', stop: 'lines', icon: 'glucose', color: '#6741d9', min: 20 },
+      { title: 'Isolation and PPE', desc: 'Pick the door sign, gear on and off, needle stick steps.', href: 'modules/skills/isolation-ppe.html', stop: 'skin', icon: 'ppemask', color: '#0b7285', min: 15 },
+      { title: 'Wound and drain care', desc: 'Read it, dress it, fix the vac, empty the drain.', href: 'modules/skills/wound-drain-care.html', stop: 'skin', icon: 'bandage', color: '#c92a2a', min: 20 },
+      { title: 'Proning', desc: 'Turn as a team, set the arms, protect the tube.', href: 'modules/skills/proning.html', stop: 'airway', icon: 'pronebed', color: '#0b7285', min: 15 },
+      { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', stop: 'emergency', icon: 'rapidcall', color: '#c92a2a', min: 15 },
+      { title: 'IV compatibility', desc: 'Plan 8 drips in 4 lines and spot the bad pairs.', href: 'modules/skills/iv-compatibility.html', stop: 'lines', icon: 'ysite', color: '#1565c0', min: 15 },
+      { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', stop: 'skin', icon: 'safehand', color: '#6741d9', min: 12 },
+      { title: 'ICP monitoring and EVD care', desc: 'Level the drain, read the wave, act on a high ICP.', href: 'modules/skills/icp-evd-care.html', stop: 'monitor', icon: 'evdrain', color: '#0b7285', min: 20 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

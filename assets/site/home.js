@@ -9,7 +9,7 @@
   /* stats */
   var nTopics = 0, nLive = 0;
   C.areas.forEach(function (a) { a.groups.forEach(function (g) { g.topics.forEach(function (t) { if (!t.skill) nTopics++; }); }); });
-  nLive = document.querySelectorAll('.live .lcard').length;
+  nLive = document.querySelectorAll('.live .lcard').length + (C.skills ? C.skills.lessons.length : 0);   // the skills live in the room
   var st = function (k, v) { var el = $('[data-stat="' + k + '"]'); if (el) el.textContent = v; };
   st('areas', C.areas.length); st('topics', nTopics); st('live', nLive);
   if (C.skills) st('labs', C.skills.groups.reduce(function (n, g) { return n + g.items.length; }, 0));

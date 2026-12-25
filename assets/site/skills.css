@@ -20,3 +20,8 @@
 .sk-note { margin: 28px 0 0; font-size: .88rem; color: var(--icu-muted); }
 @media (min-width: 700px) { .sk-big { grid-template-columns: repeat(3, 1fr); } .sk-labs { grid-template-columns: repeat(2, 1fr); } .sk-big a { grid-template-columns: 1fr; align-content: start; } }
 @media (min-width: 1000px) { .sk-labs { grid-template-columns: repeat(3, 1fr); } }
+.sk-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.sk-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--icu-line); border-left: 6px solid var(--c); color: var(--icu-navy); font-weight: 700; font-size: .95rem; text-decoration: none; }
+.sk-jump a:hover { border-color: var(--c); }
+[data-skills] h3.sk-stop { margin: 30px 0 12px; padding-top: 10px; border-top: 4px solid var(--c); font-size: 1.2rem; color: var(--icu-navy); scroll-margin-top: 76px; }
+[data-skills] #sk-p { scroll-margin-top: 76px; }
