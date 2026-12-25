@@ -61,7 +61,7 @@ const VIEW={
  assess:{p:[776,585],v:[560,430,420,300],t:[['l',.14,'Brain','neuro-check',632,522],['l',.62,'Lungs','lung-assessment',748,618],['r',.15,'Heart','heart-assessment',772,572],['r',.56,'Belly','abdominal-assessment',872,616]]},
  monitor:{p:[826,196],v:[606,70,440,290],t:[['l',.14,'Heart rhythm','ekg',716,152],['l',.45,'Arterial pressure','arterial-line-cvp',716,196],['l',.86,'Brain pressure','icp-evd-care',716,290],['r',.60,'Oxygen','',930,242]]},
  lines:{p:[1068,352],v:[935,110,266,420],t:[['l',.24,'Blood','blood-transfusion',1056,222],['r',.52,'Pump','drip-calculations',1130,352],['l',.72,'Shared tubing','iv-compatibility',996,452],['r',.14,'Bags','',1128,190]]},
- airway:{p:[446,560],v:[400,400,640,490],t:[['l',.72,'Ventilator','',446,640],['r',.12,'Breathing tube','suctioning-trach-care',700,500],['r',.37,'Feeding tube','ng-tube-feeding',786,578],['r',.66,'Urine catheter','foley-care',935,690]]},
+ airway:{p:[446,560],v:[400,400,640,490],t:[['l',.72,'Ventilator','ventilator',446,640],['r',.12,'Breathing tube','suctioning-trach-care',700,500],['r',.37,'Feeding tube','ng-tube-feeding',786,578],['r',.66,'Urine catheter','foley-care',935,690]]},
  skin:{p:[1262,664],v:[1080,540,260,215],t:[['r',.16,'Heel in the air','skin-pressure-injury',1272,682],['l',.78,'Pillow under the calf','',1160,725]]},
  emergency:{p:[1400,760],v:[1300,430,230,470],t:[['l',.10,'Phone','sbar-handoff',1398,480],['r',.38,'Defibrillator','rapid-response',1420,612],['l',.60,'Drug drawers','',1370,740]]},
  kidney:{p:[1241,430],v:[770,290,600,410],t:[['r',.05,'Kidney machine','crrt',1241,300],['l',.40,'Dialysis catheter','central-line-care',930,617],['l',.92,'Kidney','',836,652],['r',.80,'Waste bag','',1296,610]]}};

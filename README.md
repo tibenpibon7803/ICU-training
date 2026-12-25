@@ -78,6 +78,10 @@ originals (SHA-256 checked), trims, notch-filters mains hum where present, filte
 credits also in `assets/audio/CREDITS.txt` and `legal.html#credits-lung`. Bronchial / bronchovesicular sounds and percussion
 have no recording: shown as diagrams and text.
 
+`modules/skills/ventilator.html` ("The ventilator: what a nurse looks at", stop 4 of the room) = `assets/skills/ventlook.js` + `.css` + `-data.js`: `vnwalk` (ten stops, a camera that
+follows the air), `vnscreen` (tap a number or wave), `vnalarm` (four alarms, each cause marked in the drawing), `vnroles` (nurse, RT, provider), then `dfquiz` from `defib.js`. The curves
+come from `PulmVent.model` (`assets/pulm/vent.js`); the body is the room's picture (`assets/room/img/`). The machine is an own, generic drawing. Sources: top of `ventlook-data.js`.
+
 Second skill: `modules/cardiovascular/heart-assessment.html` (+ `assets/cardio/heart-assessment-data.js`). It reuses the
 lung-sounds components (the shared sound engine: one `<audio>`, players with waveform + playhead, credit lines, `lsmap`,
 `lscards`, `lscompare`, `lsguide`, `lstable`, `lsindex`, `lscredits`, quiz play buttons) through options that the lung page
