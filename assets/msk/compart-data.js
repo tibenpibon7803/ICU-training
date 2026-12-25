@@ -21,7 +21,7 @@
  *             [S] After about 8-12 h surgery may harm more than help (infection): AAOS 2025 late cases, reviews; JTS leans to surgery when the time is unclear. 12 h: 22 patients treated early got normal function, 8% of the late ones.
  *             [S] Bright blood in the vac: pump off, leave the dressing, press, get help: live page wound-drain-care.html.
  *  RHABDO     [S] CK over 5 x the upper limit, about 1,000 U/L (reviews, Merck). K+ 8.0 with EKG changes after a fasciotomy (case report). Urine goal 200-300 mL/h, stop near CK 5,000, no routine bicarbonate or mannitol: live page aki-atn.html (EAST 2022).
- *  DRUGS      Calcium gluconate 10% 30 mL IV over 5-10 min; regular insulin 10 units IV + dextrose 25 g: live page aki-atn.html. Fentanyl 25-50 mcg IV: live page sedation-pain-delirium.html. Isotonic saline: EAST 2022 / AKI page.
+ *  DRUGS      Calcium gluconate 10% 10-30 mL (1-3 g) IV per protocol, 3 g over at least 10 min; regular insulin 10 units IV + dextrose 25 g: live page aki-atn.html. Fentanyl 25-50 mcg IV: live page sedation-pain-delirium.html. Isotonic saline: EAST 2022 / AKI page.
  * PATIENTS (fictional). MAP = (SBP + 2 x DBP) / 3. Delta = DBP - compartment.
  *   Bedside: Mr. D, 26, he, 138/78 (98), 52 -> 26. Ms. E, 48, she, 104/52 (69), 34 -> 18. Mr. F, 71, he, 118/66 (83), 48 -> 18.
  *   Mini case: Mr. T, 34, he, 80 kg: 134/76 (95) -> 92/48 (63), pressure 30 -> 18 -> 118/68 (85) -> 104/60 (75) -> 122/70 (87).
@@ -199,7 +199,7 @@
         give: ['<b>Treat the pain and call. Both.</b>', 'Test the stretch before and after'], hold: ['<b>Third dose, no relief? That is the sign</b>', 'RR under 10, hard to wake: stop, call'] },
       { id: 'ns', group: 'f', name: 'Isotonic saline', icon: 'droplets', tag: 'kidney', dose: 'Rate per order. CK high: often to urine 200–300 mL/h',
         give: ['Early, before the kidney clogs', 'Catheter, urine every hour'], hold: ['<b>No urine + crackles: stop, call</b>', 'No K⁺ in the bag'] },
-      { id: 'cag', group: 'k', name: 'Calcium gluconate', icon: 'heart', tag: 'guards the heart', dose: '10%, 30 mL IV over 5–10 min, per order',
+      { id: 'cag', group: 'k', name: 'Calcium gluconate', icon: 'heart', tag: 'guards the heart', dose: '10%, 10–30 mL (1–3 g) IV per your protocol; 3 g over at least 10 min',
         give: ['<b>EKG changes: this one first</b>', 'On the monitor. Repeat if the EKG stays bad'], hold: ['It doesn’t lower K⁺', 'Good vein: leaks burn', 'Digoxin: ask first'] },
       { id: 'ins', group: 'k', name: 'Insulin + D50', icon: 'syringe', tag: 'high alert', dose: '10 units regular IV + 25 g dextrose, per order',
         give: ['Two-person check', 'Moves K⁺ into cells for some hours'], hold: ['<b>Low glucose at 1–3 h</b>, later in AKI', 'Glucose often for at least 6 h'] }

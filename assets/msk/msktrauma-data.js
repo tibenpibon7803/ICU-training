@@ -5,7 +5,7 @@
  *  PRIORITY   [T] Order: big bleeding, breathing, heart, limb, finger ("life before limb").
  *  CRUSH      [S] IV or IO fluid at once, before the limb is freed: 2 L first, then 1 L/h, urine goal over 100-200 mL/h (Joint Trauma System 2016, CPG 58). Isotonic saline 1,000 mL/h, no fluid with potassium (ERA field recommendations). Most important after about 4 h trapped (CDC / ACEP sheet).
  *             [S] SOURCES DIFFER: Faculty of Pre-Hospital Care, RCSEd (UK, December 2025, replaces 2003): early safe release first, individual fluid instead of aggressive fluid, no routine preventive K+ treatment. ERA: fluid before release if possible. The page: start fluid while the crew works, never delay a safe release for it.
- *             [S] Dose for calcium: live page aki-atn.html (10%, 30 mL over 5-10 min).
+ *             [S] Dose for calcium: live page aki-atn.html (10%, 10-30 mL per protocol, 3 g over at least 10 min).
  *             [T] K+, BP and EKG numbers in the slab picture are a made-up teaching curve: K+ = 4.2 + 0.45 per hour, a bit under half of that with fluid.
  *  TOURNIQUET [S] About 2-3 inches above the wound, not over a joint, time written down (UK military guideline; TCCC 2026 second-hand); high and tight when the wound cannot be seen (JSOM 2015).
  *             [F] Goal: change it to a dressing within 2 h, attempt still possible under 6 h, over 6 h leave it in place. Not for conversion: shock, a wound you cannot watch for rebleeding, amputation (PMC10662576).   [S] After 2 h medical personnel only (TCCC change 25-2). Over 6 h: only with close monitoring and a lab (TCCC 2026, second-hand).   [T] pain is expected, no loosening "to let it breathe".

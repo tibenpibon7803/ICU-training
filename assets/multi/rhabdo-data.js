@@ -12,7 +12,7 @@
  *  FLUID      [S] Early IV fluid lowers kidney failure and dialysis (EAST 2022). Start often about 400 mL/h; urine 1-3 mL/kg/h, up to 300 mL/h; LR or saline are both acceptable; no diuretics, no bicarbonate (AAST 2022). [S] 200-300 mL/h (StatPearls). [L] 200-300 mL/h until CK is under about 5,000 (aki-data.js).
  *             [S] One retrospective cohort: worse with 3 mL/kg/h of fluid or more (PMC13324666, review). [S] Small trial of 28 patients: LR better than saline for acid-base (Cho 2007).
  *             [S] Bicarbonate and mannitol: conditional recommendation against (EAST 2022).
- *  POTASSIUM  [L] Calcium gluconate 10% 30 mL IV over 5-10 min, repeat if the EKG stays bad; regular insulin 10 units IV + dextrose 25 g; albuterol 10-20 mg; glucose checks at least 6 h, low most likely at 1-3 h; dialysis (aki-data.js, ekg-data.js).
+ *  POTASSIUM  [L] Calcium gluconate 10% 10-30 mL (1-3 g) IV per protocol, 3 g over at least 10 min, repeat if the EKG stays bad; regular insulin 10 units IV + dextrose 25 g; albuterol 10-20 mg; glucose checks at least 6 h, low most likely at 1-3 h; dialysis (aki-data.js, ekg-data.js).
  *  CALCIUM    [S] Avoid early treatment unless symptoms or severe high K (AAST 2022). Late high calcium in about 1 in 3 or more (case reviews).
  *  CRUSH      [S] IV fluid before and during release; no K-containing fluid in crush victims (UpToDate, ERA). [L] isotonic saline, often 1 L/h; never delay a safe release (msktrauma-data.js).
  *  DIALYSIS   [S] For the usual reasons: high K, acidosis, fluid overload that do not respond; not for the CK number (AAST 2022). [S] Normal filters hardly remove myoglobin (NEJM letter 2009).
@@ -105,7 +105,7 @@
 
   D.lytes = { cols: 3, start: 0, items: [
     { label: 'High K⁺', icon: 'heart', sev: 'critical', art: B.ekg ? B.ekg() : '', rows: [
-      ['heart', '1 Protect', '<b>calcium gluconate 10%, 30 mL IV over 5 to 10 min.</b> EKG still bad? Repeat.', 'do'],
+      ['heart', '1 Protect', '<b>calcium gluconate 10%, 10 to 30 mL (1 to 3 g) IV per your protocol.</b> Give 3 g over at least 10 min. EKG still bad? Repeat.', 'do'],
       ['syringe', '2 Shift', 'regular insulin 10 units IV + dextrose 25 g. Albuterol 10 to 20 mg neb. <b>Glucose checks for at least 6 h.</b>', 'do'],
       ['kidney', '3 Remove', 'dialysis: call early. All per order. More: <a href="' + EKG + '">EKG</a>, <a href="' + AKI + '">AKI</a>', 'do']] },
     { label: 'Low Ca²⁺, early', icon: 'flask', sev: 'moderate', rows: [['muban', 'No symptoms?', '<b>don’t treat the number.</b> The calcium goes into dead muscle, and comes back later.', 'nv'], ['check', 'Treat if', 'high K⁺ with EKG changes, cramps or tetany, seizure, long QT, per order.', 'do']] },

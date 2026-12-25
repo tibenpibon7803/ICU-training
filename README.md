@@ -33,6 +33,8 @@ Absolute `https://icutraining.org/...` URLs are used only where they must be abs
 - The list of sets is `window.CURRICULUM.testbank` at the end of `assets/site/curriculum.js` (name, title, area, n, modes, aliases,
   `featured`, `same`). It feeds search ("Practice questions: …"), the header's "Test bank" link, the Test bank strip under each
   home area card (`home.js` `testbankStrip`, styles `.acard-wrap` / `.acard-tb` in `home.css`) and the Test bank page.
+- Changed here by hand on 2026-12-25: `integumentary.html`, question IN-07 (calcium leak: dry warm or cold pack per policy). Make the same change in the
+  original before the next build, or the build will bring the old wording back.
 - The same sets also run on a separate Netlify site (ccrn-practice-quizzes), built by `build.ps1` in the same folder. Leave that site alone.
 
 ## Links and anchors

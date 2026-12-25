@@ -3,7 +3,8 @@
  * assets/cardio/cardio.js, incl. the "part 5" block at its end: rhythm library, strips, conduction, rtools, acls, shocks,
  * pacer) + LessonUI. Fields marked "html" there may contain simple inline HTML.
  * Clinical source of truth: 2020 AHA Guidelines for CPR and ECC, adult BLS/ALS (Panchal 2020) + 2023 AHA focused update
- * on adult ACLS (Perman 2024) + 2025 AHA Guidelines for CPR and ECC (Circulation 2025: AF cardioversion ≥ 200 J, IV before
+ * on adult ACLS (Perman 2024) + 2025 AHA Guidelines for CPR and ECC (Circulation 2025: first synchronized shock AF ≥ 200 J, flutter 200 J,
+ * narrow-complex 100 J, monomorphic VT 100 J per its electrical cardioversion algorithm; IV before
  * IO); 2023 ACC/AHA/ACCP/HRS atrial fibrillation guideline (Joglar 2024); 2015 ACC/AHA/HRS SVT
  * guideline (Page 2016); 2018 ACC/AHA/HRS bradycardia guideline (Kusumoto 2019); 2017 AHA/ACC/HRS ventricular
  * arrhythmia / SCD guideline (Al-Khatib 2018); AHA practice standards for ECG monitoring (Sandau 2017); AHA/ACCF torsades
@@ -232,10 +233,10 @@
         stable: ['Rate control: β-blocker or diltiazem. HFrEF: β-blocker (if not decompensated) or digoxin; <b>no diltiazem</b>. Decompensated HF / hypotension: IV amiodarone or digoxin', 'CHA₂DS₂-VASc → anticoagulation; ≥ 48 h: 3 weeks anticoagulation or TEE before cardioversion', 'Fix K⁺, Mg²⁺; post-op, thyroid, alcohol, sepsis'], unstable: ['<b>Synchronized cardioversion</b> ≥ 200 J biphasic (device-specific)', 'Sedate; start anticoagulation as soon as possible'], meds: ['Diltiazem', 'Metoprolol / esmolol', 'Amiodarone', 'Digoxin', 'DOAC / heparin'] },
       { id: 'flutter', rhythm: 'flutter', rate: 75, name: 'Atrial flutter', short: 'Flutter', group: 'atrial', sev: 'moderate',
         crit: { rate: 'Atrial ~300; vent 75–150', reg: 'Usually regular', p: '<b>Sawtooth F waves</b> (II, III, aVF)', pr: 'Not measurable', qrs: 'Narrow' }, look: 'Sawtooth baseline; here 4:1. A regular rate of exactly 150 = suspect 2:1 flutter.',
-        stable: ['Rate control like AF; anticoagulation rules like AF', 'Cure: ablation (cavotricuspid isthmus)'], unstable: ['Synchronized cardioversion, often 50–100 J'], meds: ['Diltiazem', 'β-blocker', 'Ibutilide'] },
+        stable: ['Rate control like AF; anticoagulation rules like AF', 'Cure: ablation (cavotricuspid isthmus)'], unstable: ['Synchronized cardioversion, start at 200 J (device-specific)'], meds: ['Diltiazem', 'β-blocker', 'Ibutilide'] },
       { id: 'svt', rhythm: 'svt', rate: 180, name: 'SVT (AVNRT)', short: 'SVT', group: 'atrial', sev: 'severe',
         crit: { rate: '150–250', reg: 'Regular', p: 'Hidden (in the QRS)', pr: 'Not measurable', qrs: 'Narrow' }, look: 'Sudden on, sudden off, regular, narrow, no visible P. Re-entry around the AV node.',
-        stable: ['<b>Vagal maneuvers</b> (modified Valsalva)', '<b>Adenosine 6 mg rapid push</b> + 20 mL flush, then 12 mg', 'Then β-blocker or diltiazem; ablation is curative'], unstable: ['Synchronized cardioversion 50–100 J (adenosine while setting up if it is quick)'], meds: ['Adenosine', 'Diltiazem', 'β-blocker'] },
+        stable: ['<b>Vagal maneuvers</b> (modified Valsalva)', '<b>Adenosine 6 mg rapid push</b> + 20 mL flush, then 12 mg', 'Then β-blocker or diltiazem; ablation is curative'], unstable: ['Synchronized cardioversion, start at 100 J (adenosine while setting up if it is quick)'], meds: ['Adenosine', 'Diltiazem', 'β-blocker'] },
       { id: 'mat', rhythm: 'mat', rate: 110, name: 'Multifocal atrial tachycardia', short: 'MAT', group: 'atrial', sev: 'moderate',
         crit: { rate: '> 100', reg: 'Irregular', p: '<b>≥ 3 different shapes</b>', pr: 'Varies', qrs: 'Narrow' }, look: 'Looks like AF but every QRS has a P wave, in 3+ shapes. Classic in COPD / hypoxia.',
         stable: ['<b>Treat the lungs</b>: hypoxia, COPD flare, theophylline', 'Correct K⁺ and Mg²⁺; diltiazem if needed'], unstable: ['Cardioversion does NOT work (automatic focus): fix the cause'] },
@@ -331,7 +332,7 @@
       { id: 'tachy', label: 'Tachycardia', sub: 'with a pulse', icon: 'pulse', sev: 'critical', start: 't0', nodes: {
         t0: { title: 'Fast (usually ≥ 150) with a pulse', text: 'Airway, O₂ if hypoxemic, monitor, IV, BP. Is the rhythm causing instability?',
           opts: [{ label: 'Unstable', to: 'tU', sev: 'critical' }, { label: 'Stable', to: 'tS', sev: 'normal' }] },
-        tU: { title: 'Synchronized cardioversion', sev: 'critical', do: ['Sedate if conscious and time allows; press <b>SYNC</b>: a marker on every R wave', 'Energy per device: SVT / flutter 50–100 J; AF ≥ 200 J biphasic; monomorphic VT ~100 J', '<b>Re-press SYNC</b> before each extra shock', 'Polymorphic VT or no pulse → <b>defibrillate</b>'],
+        tU: { title: 'Synchronized cardioversion', sev: 'critical', do: ['Sedate if conscious and time allows; press <b>SYNC</b>: a marker on every R wave', 'First shock (biphasic, per device): AF ≥ 200 J; flutter 200 J; SVT 100 J; monomorphic VT 100 J', '<b>Re-press SYNC</b> before each extra shock', 'Polymorphic VT or no pulse → <b>defibrillate</b>'],
           note: 'Regular narrow complex? Adenosine may be tried while you set up, if it causes no delay.' },
         tS: { title: 'Stable: QRS width?', opts: [{ label: 'Narrow (< 0.12 s)', to: 'tN', sev: 'info' }, { label: 'Wide (≥ 0.12 s)', to: 'tW', sev: 'severe' }] },
         tN: { title: 'Narrow: regular or irregular?', opts: [{ label: 'Regular (SVT)', to: 'tNR', sev: 'info' }, { label: 'Irregular (AF / MAT)', to: 'tNI', sev: 'moderate' }] },
@@ -384,7 +385,7 @@
       { id: 'sync', label: 'Synchronized cardioversion', sub: 'unstable, with a pulse', sev: 'severe', rhythm: 'afib', rate: 150, needSync: true, energy: '200 J biphasic', after: 'nsr', afterRate: 80,
         hint: 'Unstable AF with RVR, BP 76/48, sedated. Which buttons, in which order?',
         rows: [{ label: 'For', html: 'Unstable tachycardia <b>with a pulse</b>: AF, flutter, SVT, monomorphic VT' }, { label: 'SYNC', html: '<b>On</b>: marker on every R wave; the shock waits for the next R (hold the button)' },
-          { label: 'Energy', html: 'AF ≥ 200 J biphasic; flutter / SVT 50–100 J; VT ~100 J (per device)' }, { label: 'Before', html: 'Consent if time, <b>sedation + analgesia</b>, airway kit, suction' },
+          { label: 'Energy', html: 'First shock, biphasic: AF ≥ 200 J; flutter 200 J; SVT 100 J; monomorphic VT 100 J (per device)' }, { label: 'Before', html: 'Consent if time, <b>sedation + analgesia</b>, airway kit, suction' },
           { label: 'After', html: '<b>Re-press SYNC</b> before another shock; rhythm, BP, airway, sedation recovery' }],
         ok: 'Shock timed to an R wave → <b>sinus rhythm</b>. The device has reset to SYNC OFF: press SYNC again before any second shock.',
         rOnT: 'Unsynchronized shock landed on the T wave (R-on-T) → <b>VF</b>. Defibrillate now and start CPR. A patient with a pulse needs SYNC.' }
@@ -952,7 +953,7 @@
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'Johnson KL, ed. AACN Procedure Manual for Progressive and Critical Care. 8th ed. St. Louis, MO: Elsevier; 2023.'
     ],
-    note: 'ACLS algorithms and drug doses follow the 2020 AHA adult ALS guidelines, the 2023 focused update and the 2025 AHA Guidelines for CPR and ECC (initial synchronized cardioversion energy for AF ≥ 200 J biphasic; IV access before IO; deliberate temperature control); defibrillation and cardioversion energies are device-specific (follow the manufacturer). AF rate control, anticoagulation and cardioversion follow the 2023 ACC/AHA/ACCP/HRS guideline. Pacing, cardioversion and ECG monitoring procedures follow the AACN Procedure Manual and the AHA practice standards. Verify against current editions and local protocols. Flowcharts are an original teaching summary based on the AHA Guidelines for CPR and ECC (Panchal 2020; Perman 2024; 2025 update); they are not reproductions of AHA algorithm graphics and are not reviewed or endorsed by the American Heart Association.',
+    note: 'ACLS algorithms and drug doses follow the 2020 AHA adult ALS guidelines, the 2023 focused update and the 2025 AHA Guidelines for CPR and ECC (initial synchronized cardioversion energy: AF ≥ 200 J, flutter 200 J, narrow-complex tachycardia 100 J, monomorphic VT 100 J; IV access before IO; deliberate temperature control); defibrillation and cardioversion energies are device-specific (follow the manufacturer). AF rate control, anticoagulation and cardioversion follow the 2023 ACC/AHA/ACCP/HRS guideline. Pacing, cardioversion and ECG monitoring procedures follow the AACN Procedure Manual and the AHA practice standards. Verify against current editions and local protocols. Flowcharts are an original teaching summary based on the AHA Guidelines for CPR and ECC (Panchal 2020; Perman 2024; 2025 update); they are not reproductions of AHA algorithm graphics and are not reviewed or endorsed by the American Heart Association.',
     disclaimer: 'For education only. Patients are fictional; doses, energies and device settings are typical adult teaching values. Always follow provider orders, your institution\'s protocols, device instructions and product labels.'
   };
 

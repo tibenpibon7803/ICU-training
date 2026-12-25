@@ -296,7 +296,7 @@
       { fig: fig('pafib', 230, 'Irregular wide tachycardia, about 230 per minute'), clues: ['Young adult, delta waves when in sinus rhythm', 'BP 112/70; order: amiodarone 150 mg IV over 10 min'], answer: 'no',
         why: '<b>IV amiodarone</b> has AV-nodal blocking effects and can speed conduction down the pathway in pre-excited AF: avoid it. Procainamide (or ibutilide), or cardioversion.' },
       { fig: fig('svt', 220, 'Regular narrow tachycardia, 220 per minute'), clues: ['Known WPW', 'BP 76/44, chest pain, pale and clammy'], answer: 'shock',
-        why: 'Even a "safe" orthodromic AVRT needs electricity when it causes <b>hypotension and ischemic chest pain</b>: synchronized cardioversion (SVT 50–100 J per device).' }
+        why: 'Even a "safe" orthodromic AVRT needs electricity when it causes <b>hypotension and ischemic chest pain</b>: synchronized cardioversion (SVT: start at 100 J, per device).' }
     ]
   };
 
@@ -381,7 +381,7 @@
       { id: 'avn', group: 'wpw', name: 'β-blockers · diltiazem · digoxin', icon: 'pill', tag: 'AV-nodal blockers', dose: 'Rate-control drugs for ordinary AF; question them in WPW',
         give: ['Narrow AF / flutter <b>without</b> pre-excitation', 'Orthodromic AVRT after adenosine, per order (caution: pre-excitation on the resting ECG)'],
         hold: ['<b>Pre-excited AF</b>: blocking the node sends more impulses down the Kent bundle → VF', 'Hypotension; HF (diltiazem / verapamil); high-degree block'] },
-      { id: 'sync', group: 'dev', name: 'Synchronized cardioversion', icon: 'zap', tag: 'unstable, pulse', dose: 'SYNC on; AF ≥ 200 J biphasic, SVT 50–100 J (device-specific); sedate if time allows',
+      { id: 'sync', group: 'dev', name: 'Synchronized cardioversion', icon: 'zap', tag: 'unstable, pulse', dose: 'SYNC on; AF ≥ 200 J biphasic, SVT 100 J to start (device-specific); sedate if time allows',
         give: ['<b>Unstable</b> pre-excited AF or AVRT with a pulse', 'Stable but drugs failed'],
         hold: ['<b>Pulseless</b> rhythm or polymorphic VT / torsades → defibrillate instead', 'Re-press SYNC before each extra shock'] },
       { id: 'defib', group: 'dev', name: 'Defibrillation', icon: 'zap', tag: 'unsynchronized', dose: 'Biphasic 120–200 J per device (unknown: maximum); CPR at once',

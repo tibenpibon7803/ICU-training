@@ -41,10 +41,9 @@
  *  - Leak steps: stop, leave the catheter, disconnect, draw back, no flush, mark, raise, no pressure on it: Texas Tech, Dartmouth, LHSC, South Eastern Sydney [S].
  *    Photo, and pumps often give no alarm during a leak [T]. Same order as drips-data.js.
  *  - Phentolamine 5-10 mg in 10 mL saline into the area, within 12 h: US label [S]. Low BP possible [S]. Vasopressin: nitroglycerin paste often preferred: pharmacy review [S].
- *  - Warm: vasopressors, vinca drugs: UIC, ONS/ASCO 2025 [S]. Calcium, potassium, vancomycin: warm + hyaluronidase in review tables and the Canterbury chart [S]; no trial compares
+ *  - Warm: vasopressors, vinca drugs: UIC, ONS/ASCO 2025 [S]. Vancomycin: dry warmth + hyaluronidase: UIC 2026. Calcium, potassium: warm OR cold + hyaluronidase: UIC 2026; no trial compares
  *    warm and cold (Calgary) [S]. Hyaluronidase has no proven best time [S]. Dry packs only [S].
- *    UIC posted a new version in September 2026: extract only [S]: warm for vasopressors and vinca drugs (same as here), packs 20-60 min, 3-4 times a day, 24-72 h;
- *    its calcium, potassium and vancomycin rows were not seen, so the 2021 page stays the reference.
+ *    UIC September 2026 page, compress and antidote tables read December 2026: calcium, potassium = "consider use of warm or cold compress"; vancomycin = dry heat; vasopressors, vinca = warm.
  *  - Anthracycline: cold; dexrazoxane within 6 h, cold pack off 15 min before, another large vein, 3 days: Totect label [S]; ONS/ASCO 2025 [S]. Packs 15-20 min, 3-4 times a day, 48-72 h [S].
  *  - Contrast: no proven treatment; warm or cold; surgeon for more swelling or pain, poor blood flow, skin breakdown: ACR text, Wisconsin [S].
  *  - 85% of reported pressor injuries from peripheral IVs were below the elbow or knee crease: Loubani 2015 [S] (as in drips-data.js).
@@ -284,13 +283,13 @@
   D.ivtemp = { title: 'Warm or cold? Ask: which drug?', cols: [
     { id: 'warm', label: 'WARM: spread it out', items: [
       { name: 'Pressors', anti: '<b>Phentolamine</b> per order: label 5–10 mg in 10 mL saline, into the area, within 12 h. None? Ask about nitroglycerin paste.', text: 'Cold makes it worse. <b>Vasopressin:</b> phentolamine may help less; nitroglycerin paste is often preferred.' },
-      { name: 'Calcium', anti: 'Hyaluronidase may be used, per order', text: 'Most charts say warm; no trial proves it. Hard lumps can show up later.' },
-      { name: 'Potassium', anti: 'Hyaluronidase may be used, per order', text: 'Stings early: listen to the patient. Warm in most charts, weak proof.' },
       { name: 'Vancomycin', anti: 'Hyaluronidase may be used, per order', text: 'Very acidic. Charts differ on the pack: check yours.' },
       { name: 'Vincristine', anti: 'Hyaluronidase, per order', text: '<b>Never cold:</b> it makes ulcers worse. Same for other vinca drugs.' }] },
     { id: 'cold', label: 'COLD: hold it', items: [
       { name: 'Doxorubicin', anti: '<b>Dexrazoxane</b> by IV in another large vein, first dose <b>within 6 h</b>, 3 days in all, per oncology', text: '<b>Cold pack off 15 minutes before</b> dexrazoxane, so blood can carry it in. Same for other anthracyclines.' }] },
     { id: 'ask', label: 'EITHER: policy', items: [
+      { name: 'Calcium', anti: 'Hyaluronidase may be used, per order', text: 'Warm or cold, per your chart: no trial shows which is better. Hard lumps can show up later.' },
+      { name: 'Potassium', anti: 'Hyaluronidase may be used, per order', text: 'Stings early: listen to the patient. Warm or cold, per your chart.' },
       { name: 'CT contrast', anti: 'None proven', text: 'Raise the arm, warm or cold per policy. <b>Surgeon if</b> more swelling or pain, blisters, numb or pale fingers.' }] }
   ], note: '<b>Dry packs, never wet.</b> For chemo: 15–20 minutes, 3–4 times a day, for 2–3 days. Proof is thin and charts differ: <b>your hospital’s chart and pharmacist win.</b>' };
 
@@ -415,7 +414,7 @@
       'Merck Manual Professional Version. How to insert a peripheral intravenous catheter; How to do ultrasound-guided peripheral intravenous catheter insertion. merckmanuals.com.',
       'Lippincott NursingCenter. Pocket card: IV catheter sizes and flow rates. February 2025. nursingcenter.com.',
       'Thomas T, et al. ONS and ASCO guideline on the management of antineoplastic extravasation. JCO Oncol Pract. 2026;22(6):924-938. doi:10.1200/OP-25-00579',
-      'University of Illinois Chicago, Drug Information Group. What are current recommendations for treatment of drug extravasation? February 2021. dig.pharmacy.uic.edu.',
+      'University of Illinois Chicago, Drug Information Group. What are current recommendations for treatment of drug extravasation? September 2026. dig.pharmacy.uic.edu.',
       'Tarpey A, Narechania S, Malesker M. What is the optimal approach to infiltration and extravasation of nonchemotherapy medications? Cleve Clin J Med. 2023;90(5):292-296. doi:10.3949/ccjm.90a.22029',
       'Loubani OM, Green RS. A systematic review of extravasation and local tissue injury from administration of vasopressors through peripheral intravenous catheters and central venous catheters. J Crit Care. 2015;30(3):653.e9-653.e17. doi:10.1016/j.jcrc.2015.01.014',
       'US prescribing information: phentolamine mesylate for injection; dexrazoxane (Totect).',
@@ -427,7 +426,7 @@
       'Hartjes TM, ed. Core Curriculum for High Acuity, Progressive, and Critical Care Nursing. 8th ed. St. Louis, MO: Elsevier; 2023.',
       'AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition. Includes the Adult CCRN Test Plan in effect for exams on and after November 12, 2025.'
     ],
-    note: 'What was checked: search extracts and summaries only. No source here was read in full, and the current INS wording was not seen. The Chicago drug group posted a newer extravasation page in September 2026; only a short extract was seen, so the 2021 page is listed. Usual teaching without a source text: tourniquet under 1–2 minutes for an IV, a 30-second scrub, the photo, pressing after a missed artery. Sources differ on: how often to look at a pressor site (15 minutes to 2 hours), routine changes, IVs after lymph node surgery, warm or cold for calcium, potassium, vancomycin and contrast. Your order, policy, pharmacist and the drug label come first.',
+    note: 'What was checked: search extracts and summaries only. No source here was read in full, and the current INS wording was not seen. The pack and antidote tables of the Chicago drug group’s September 2026 page were read. Usual teaching without a source text: tourniquet under 1–2 minutes for an IV, a 30-second scrub, the photo, pressing after a missed artery. Sources differ on: how often to look at a pressor site (15 minutes to 2 hours), routine changes, IVs after lymph node surgery, warm or cold for calcium, potassium, vancomycin and contrast. Your order, policy, pharmacist and the drug label come first.',
     disclaimer: 'For education only. Patients are fictional and pictures are simplified. Follow provider orders, your unit’s policy and the device instructions, and get checked off before you do these skills on a patient.'
   };
 
