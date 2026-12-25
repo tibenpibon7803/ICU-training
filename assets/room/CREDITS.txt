@@ -14,3 +14,10 @@ Changes made by ICU Training (December 2026):
   - rendered to flat pictures with new colors, light and see-through skin
   - bed and pillows (bed.webp) are our own shapes; the tubes and lines are drawn in room.js
   Build scripts: tools/room-body/ (see its README).
+
+Pictures on the lesson tiles (assets/lessons/img/)
+==================================================
+  Same source and license as above: BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
+  Changes made by ICU Training (December 2026): selection of organs, vessels, muscles and bones for each topic,
+  see-through skin and bones, new colors, cropped and rendered to flat pictures. The icons drawn over some tiles are our own.
+  Build scripts: tools/lesson-tiles/ (see its README).

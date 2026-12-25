@@ -106,7 +106,7 @@ quizzes (`strips@nameGame`, `quiz@firstQuiz`, `quiz`). No audio; strips are proc
 1. Copy `modules/module-template.html` to `modules/<topic>/index.html` (fix `../` depth in every path).
 2. Fill in the content (fictional cases only) and the back nav.
 3. In `assets/site/curriculum.js`, on that topic set `href: 'modules/<topic>/index.html'` and `status: 'live'` (paths are from the site root). Extra pages under a topic go in `lessons: [{ title, href, status: 'live', aliases: [] }]`.
-4. Optionally add a card to “Live interactive lessons” in `index.html`.
+4. Add its card to “Live interactive lessons” in `index.html`, inside the panel of its topic (`#lessons-heart`, `#lessons-lungs`, …). The tile and page counts update themselves. Tile pictures: `assets/lessons/img/` (credits: `assets/room/CREDITS.txt`).
 5. Add the share-card `<head>` block + an OG image (see “Share cards” below). Footer + feedback button come automatically from `site.js`.
 Search, the outline, badges and counts update automatically.
 

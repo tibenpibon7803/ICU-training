@@ -129,6 +129,31 @@
   setFilter('all');
   if (document.readyState === 'complete') reveal(); else window.addEventListener('load', reveal);
 
+  /* live lessons: topic tiles, one open at a time */
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.ltile')), KEY = 'icu-topic';
+  var panelOf = function (t) { return document.getElementById(t.getAttribute('aria-controls')); };
+  var remember = function (id) { try { id ? sessionStorage.setItem(KEY, id) : sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ } };
+  function openTopic(tile) {   // null closes the open one
+    tiles.forEach(function (t) { var on = t === tile; t.setAttribute('aria-expanded', on); panelOf(t).classList.toggle('on', on); });
+    remember(tile && tile.id);
+  }
+  function toTile(t) { t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  tiles.forEach(function (t) {
+    var p = panelOf(t), n = p.querySelectorAll('.lcard').length;
+    t.querySelector('small').textContent = n + (n === 1 ? ' lesson' : ' lessons');
+    t.addEventListener('click', function () {
+      var show = t.getAttribute('aria-expanded') !== 'true';
+      openTopic(show ? t : null);
+      if (show) toTile(t);
+    });
+    p.querySelector('.lpanel-x').addEventListener('click', function () { openTopic(null); t.focus({ preventScroll: true }); toTile(t); });
+  });
+  /* coming back from a lesson: keep its topic open */
+  try {
+    var nav = performance.getEntriesByType('navigation')[0], was = sessionStorage.getItem(KEY);
+    if (nav && nav.type === 'back_forward' && was && document.getElementById(was)) openTopic(document.getElementById(was)); else remember(null);
+  } catch (e) { /* no storage */ }
+
   /* inline search */
   var host = $('[data-icu-search-inline]');
   if (host) ICU.searchBox(host, { pop: true, placeholder: 'Search ' + nTopics + ' topics — try ARDS, DKA, GI bleed, shock…' });
