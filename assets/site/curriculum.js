@@ -255,7 +255,10 @@
             live('modules/renal/renal-gu-infections.html')),
           // supplementary skill (not a numbered test-plan item): supports the Renal and Genitourinary topics above
           T(null, 'Foley catheter and urine output', 'standard', 'foley-care', ['Foley', 'Foley catheter', 'urinary catheter', 'indwelling catheter', 'catheterization', 'straight cath', 'intermittent catheter', 'coude', 'external catheter', 'condom catheter', 'bladder scan', 'bladder scanner', 'urinary retention', 'voiding trial', 'post-void residual', 'CAUTI', 'catheter infection', 'UTI', 'urine output', 'UOP', 'oliguria', 'anuria', 'polyuria', 'mL/kg/h', 'KDIGO urine criteria', 'AKI stage', 'urine color', 'dark urine', 'hematuria', 'cloudy urine', 'purple urine bag', 'green urine', 'CBI', 'continuous bladder irrigation', '3-way catheter', 'clot retention', 'bladder spasm', 'paraphimosis', 'autonomic dysreflexia', 'nurse-driven removal protocol', 'sterile field', 'urine sample'],
-            { skill: true, href: 'modules/skills/foley-care.html', status: 'live' })
+            { skill: true, href: 'modules/skills/foley-care.html', status: 'live' }),
+          // supplementary skill (not a numbered test-plan item): supports AKI above
+          T(null, 'CRRT: types, machine, alarms', 'standard', 'crrt', ['CRRT', 'continuous renal replacement therapy', 'CKRT', 'CVVH', 'CVVHD', 'CVVHDF', 'SCUF', 'dialysis', 'slow dialysis', 'hemofiltration', 'hemodiafiltration', 'ultrafiltration', 'effluent', 'dialysate', 'replacement fluid', 'access pressure', 'return pressure', 'TMP', 'filter clotting', 'filter clogging', 'citrate', 'dialysis catheter', 'fluid removal', 'net loss', 'kidney machine'],
+            { skill: true, href: 'modules/skills/crrt.html', status: 'live' })
         ] },
         { num: '5', title: 'Integumentary', topics: [
           T('a', 'Cellulitis', 'quick', 'cellulitis', ['skin infection', 'soft tissue infection', 'SSTI', 'erysipelas', 'impetigo', 'abscess', 'purulent', 'nonpurulent', 'MRSA', 'strep', 'mark the edge', 'stasis dermatitis', 'pseudocellulitis', 'contact dermatitis', 'gout', 'phlebitis', 'DVT or cellulitis', 'orbital cellulitis', 'preseptal', 'cat bite', 'dog bite', 'human bite', 'toe web', 'cefazolin', 'I and D'],
@@ -509,7 +512,7 @@
  *   item: { title, desc, href (from site root), icon (assets/site/site.js), min? (minutes), from? (lesson that holds the lab), aliases }
  * lessons = full skill pages (they also stay in their own test-plan area, `skill: true` above).
  * groups  = practice labs that live inside a lesson; the link opens the lesson at that lab.
- * stops   = the six stops of the room on the home page (assets/room/room.js): title, color, one lead line, three tips.
+ * stops   = the seven stops of the room on the home page (assets/room/room.js): title, color, one lead line, three tips.
  *   Each lesson names its stop (`stop: 'lines'`): that puts it in the room, on the skills page and on the skills website.
  * To add a skill: add an item here. The skills page, the home count and the search all read this list.
  * Only list skills that exist: nothing here is shown as "coming soon". */
@@ -523,7 +526,8 @@
       { id: 'lines', title: 'Lines, drips and blood', pin: 'Lines', color: '#6741d9', lead: 'Put your hand on the tubing and follow it, from the bag to the patient.', notice: ['Read each bag: drug, strength, patient, expiry.', 'The pumps go in the same order as the bags.', 'Look at the skin where the line goes in.'] },
       { id: 'airway', title: 'Airway and tubes', pin: 'Airway', color: '#9a3412', lead: 'Suction only when needed. Do it gently. Know your first move when it goes wrong.', notice: ['Follow the tube from the mouth to the machine.', 'Every tube has a mark. Check that it has not moved.', 'Look at the patient first, then at the alarm.'] },
       { id: 'skin', title: 'Skin, comfort and safety', pin: 'Skin', color: '#2e7d32', lead: 'Look, feel, name it, and take the pressure off. On every skin tone.', notice: ['The pillow goes under the calf, so the heel floats in the air.', 'Look under every device, not only at the back.', 'Pulling at a tube is a message. Find out what it says.'] },
-      { id: 'emergency', title: 'Emergencies and teamwork', pin: 'Emergency', color: '#c92a2a', lead: 'Know your job before the alarm.', notice: ['Catch it hours before the code.', 'Hands on the chest, pads on, one clock, clear words.', 'Say it short. Read it back.'] }
+      { id: 'emergency', title: 'Emergencies and teamwork', pin: 'Emergency', color: '#c92a2a', lead: 'Know your job before the alarm.', notice: ['Catch it hours before the code.', 'Hands on the chest, pads on, one clock, clear words.', 'Say it short. Read it back.'] },
+      { id: 'kidney', title: 'Kidneys', pin: 'Kidneys', color: '#ad1457', lead: 'The kidneys stopped. A machine cleans the blood, slowly, all day.', notice: ['Follow the blood: red line out, blue line back.', 'Keep the catheter in sight, never under the blanket.', 'The waste should be clear and yellow.'] }
     ],
     lessons: [
       { title: 'Lung assessment', desc: 'Where to listen, what you hear, what it means. Real recordings.', href: P + 'lung-assessment.html', stop: 'assess', icon: 'lungs', color: '#00838f', min: 20 },
@@ -552,7 +556,8 @@
       { title: 'Rapid response and sepsis', desc: 'Spot it early, make the call, build the first hour.', href: 'modules/skills/rapid-response-sepsis.html', stop: 'emergency', icon: 'rapidcall', color: '#c92a2a', min: 15 },
       { title: 'IV compatibility', desc: 'Plan 8 drips in 4 lines and spot the bad pairs.', href: 'modules/skills/iv-compatibility.html', stop: 'lines', icon: 'ysite', color: '#1565c0', min: 15 },
       { title: 'Restraints and fall safety', desc: 'Find out why, try the kinder fix, know the rules.', href: 'modules/skills/restraints-safety.html', stop: 'skin', icon: 'safehand', color: '#6741d9', min: 12 },
-      { title: 'ICP monitoring and EVD care', desc: 'Level the drain, read the wave, act on a high ICP.', href: 'modules/skills/icp-evd-care.html', stop: 'monitor', icon: 'evdrain', color: '#0b7285', min: 20 }
+      { title: 'ICP monitoring and EVD care', desc: 'Level the drain, read the wave, act on a high ICP.', href: 'modules/skills/icp-evd-care.html', stop: 'monitor', icon: 'evdrain', color: '#0b7285', min: 20 },
+      { title: 'CRRT', desc: 'Four types, follow the blood, your hourly round, six alarms.', href: 'modules/skills/crrt.html', stop: 'kidney', icon: 'crrt', color: '#ad1457', min: 12 }
     ],
     groups: [
       { title: 'Read the numbers', items: [

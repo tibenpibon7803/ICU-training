@@ -26,6 +26,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffd4
  .brand b{white-space:nowrap}
  .menu{display:flex;gap:0;margin-left:8px}.menu button{border:0;background:none;color:#e3eefc;font-weight:650;font-size:15px;min-height:44px;padding:6px 10px;border-radius:8px;white-space:nowrap}.menu button:hover,.menu button[aria-current=true]{background:rgba(255,255,255,.16);color:#fff}
  .find{width:170px}.hits{left:auto;width:400px}
- .cols{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .cols{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -3,7 +3,7 @@
   'use strict';
   var S = window.CURRICULUM && window.CURRICULUM.skills, ICU = window.ICU, host = document.querySelector('[data-skills]');
   if (!S || !ICU || !host) return;
-  var esc = ICU.esc;   // lessons are grouped by S.stops, the six stops of the room on the home page
+  var esc = ICU.esc;   // lessons are grouped by S.stops, the stops of the room on the home page
   host.innerHTML =
     '<nav class="sk-jump" aria-label="Skill groups">' + S.stops.map(function (g) { return '<a href="#' + g.id + '" style="--c:' + g.color + '">' + esc(g.title) + '</a>'; }).join('') + '<a href="#sk-p" style="--c:#0b2545">Practice labs</a></nav>' +
     '<section aria-labelledby="sk-l"><h2 id="sk-l">Full skill lessons</h2>' + S.stops.map(function (g, i) { return '<h3 class="sk-stop" id="' + g.id + '" style="--c:' + g.color + '">' + esc(g.title) + '</h3><ul class="sk-big">' + S.lessons.filter(function (s) { return s.stop ? s.stop === g.id : i === 0; }).map(function (s) {
