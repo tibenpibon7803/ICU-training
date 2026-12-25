@@ -46,10 +46,10 @@
           '<div class="rz-sh"><span class="rz-n" aria-hidden="true">3</span>' + B('shock', 'SHOCK<small>press and hold</small>', 'rz-go') + '</div>' +
           '<div class="rz-dial" role="group" aria-label="Mode Selector"><span class="rz-n" aria-hidden="true">1</span><span class="rz-knob" aria-hidden="true"><i></i></span>' + B('OFF', 'OFF', 'rz-m m-off') + B('DEFIB', 'DEFIB', 'rz-m m-def') + B('PACER', 'PACER', 'rz-m m-pac') + B('MONITOR', 'MONITOR', 'rz-m m-mon') + '</div></div>' +
         '<div class="rz-pace"><b>PACER</b><div class="rz-kn"><small>OUTPUT mA</small><div>' + B('mdn', '−', '', ' aria-label="Pacer output down 2 milliamps"') + '<output class="rz-ma"></output>' + B('mup', '+', '', ' aria-label="Pacer output up 2 milliamps"') + '</div></div><div class="rz-kn"><small>RATE ppm</small><div>' + B('rdn', '−', '', ' aria-label="Pacer rate down 2"') + '<output class="rz-rt"></output>' + B('rup', '+', '', ' aria-label="Pacer rate up 2"') + '</div></div>' + B('four1', '4:1<small>hold</small>', 'rz-41') + '</div>' +
-      '</div><p class="rz-credit">' + D.credit + '</p>' +
+      '</div>' +
       '<div class="df-hands rz-hands"><h4>Your hands and voice</h4><div class="df-row">' + [['clear', '“Clear!”', 'dftalk'], ['cpr', 'Back on the chest', 'dfpress'], ['groin', 'Feel the groin pulse', 'dfhand'], ['neck', 'Feel the neck pulse', 'dfhand'], ['pads', 'Check the pads', 'dfpad'], ['cable', 'Check the cable', 'dfplug']].map(function (x) { return '<button type="button" class="df-k" data-a="' + x[0] + '">' + icon(x[2]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div></div>' +
-      '<div class="rz-tip" aria-live="polite"></div><div class="rz-all"></div><p class="df-sm">' + D.limits + '</p></div>';
-    var el = {}; ['case', 'clock', 'mode', 'hr', 'lead', 'cnt', 'ecg', 'msg', 'sl', 'ma', 'rt', 'tip', 'all', 'dev'].forEach(function (k) { el[k] = $('.rz-' + k, host); });
+      '<div class="rz-dock"><div class="rz-echo" aria-hidden="true"></div><div class="rz-tip" aria-live="polite"></div></div><div class="rz-all"></div><p class="rz-credit">' + D.credit + '</p><p class="df-sm">' + D.limits + '</p></div>';
+    var el = {}; ['case', 'clock', 'mode', 'hr', 'lead', 'cnt', 'ecg', 'msg', 'sl', 'ma', 'rt', 'tip', 'all', 'dev', 'echo'].forEach(function (k) { el[k] = $('.rz-' + k, host); });
     function btn(a) { return $('[data-a="' + a + '"]', host); }
     function tip(sev, h) { el.tip.innerHTML = h ? verdict(sev, h) : ''; }
     function soft() { return st.mode === 'OFF' ? ['', '', '', '', '', ''] : ['Options', 'Param', 'Code Marker', st.charged || st.charging ? 'DISARM' : 'Report Data', 'Alarms', st.mode === 'DEFIB' ? 'Sync On/Off' : st.mode === 'PACER' ? 'Async Pacing' : '']; }
@@ -68,8 +68,10 @@
       var on = st.mode !== 'OFF', q = trace(), poor = st.poor && st.poor.indexOf(st.lead) >= 0, gain = SIZE[st.size] * (st.amp || 1) * (poor ? 0.45 : 1), sync = st.sync && st.mode === 'DEFIB', sk = soft();
       el.dev.classList.toggle('isoff', !on);
       $('.rz-knob', host).style.setProperty('--a', { OFF: 0, DEFIB: 62, PACER: 118, MONITOR: 240 }[st.mode] + 'deg');
+      el.echo.innerHTML = on ? '<b class="' + (st.charged ? 'hot' : sync ? 'syn' : '') + '"></b><span></span>' : '<b>OFF</b>';
       ['OFF', 'DEFIB', 'PACER', 'MONITOR'].forEach(function (m) { btn(m).setAttribute('aria-pressed', st.mode === m ? 'true' : 'false'); });
       el.mode.textContent = !on ? '' : st.mode === 'MONITOR' ? 'MONITOR' : st.mode === 'PACER' ? 'PACE ' + st.ma + ' mA ' + st.rate + ' PPM' : (sync ? 'SYNC ' : 'DEFIB ') + st.energy + 'J ' + (st.charging ? 'CHARGING' : st.charged ? 'READY' : 'SEL.');
+      if (on) { $('b', el.echo).textContent = el.mode.textContent; $('span', el.echo).textContent = !st.contact && st.mode !== 'MONITOR' ? 'CHECK PADS' : LEADS[st.lead]; }
       el.mode.className = 'rz-mode' + (st.charged ? ' hot' : sync ? ' syn' : '');
       el.hr.textContent = !on || st.mode === 'PACER' ? '' : '♥ ' + (st.r === 'vfib' || q[2] === 'flat' || !st.hr ? '---' : st.hr);
       el.lead.textContent = on ? LEADS[st.lead] + '  x' + SIZE[st.size] + (st.alarm ? '' : '  alarms off') : '';
@@ -77,7 +79,7 @@
       var k = [on, q[2], sync, poor].join('|');
       if (k !== key) {
         key = k; var n = 0;
-        el.ecg.innerHTML = !on ? '<p>Off. Turn the Mode Selector.</p>' : RH.strip(q[0], { rate: q[1], anim: true, h: 26, base: 16, marks: sync, cls: 'rz-s', label: 'Rhythm on the practice model' + (sync ? poor ? ', sync markers missing on many beats' : ', a sync marker above every R wave' : '') }).replace(/<path class="rs-mk"[^>]*>/g, function (m) { return poor && n++ % 3 ? '' : m; });
+        el.ecg.innerHTML = !on ? '<p>Off. Turn the Mode Selector.</p>' : RH.strip(q[0], { rate: q[1], anim: true, sec: window.innerWidth < 600 ? 4 : 6, h: 26, base: 16, marks: sync, cls: 'rz-s', label: 'Rhythm on the practice model' + (sync ? poor ? ', sync markers missing on many beats' : ', a sync marker above every R wave' : '') }).replace(/<path class="rs-mk"[^>]*>/g, function (m) { return poor && n++ % 3 ? '' : m; });
       }
       el.ecg.style.setProperty('--sz', q[2] === 'flat' ? 1 : gain);
       var bad = !st.contact && on && st.mode !== 'MONITOR' ? 'CHECK PADS / POOR PAD CONTACT' : '';
