@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rapid Response for Nurses: Defibrillator Practice, Sync, Pacing, Pads · ICU Training</title>
-  <meta name="description" content="Hands-on defibrillator practice for rapid response (also called MERT or RRT): pick shock, sync or pace, place the pads, work a training unit in three drills, spot four traps, ZOLL R Series facts, and a hard ICU quiz.">
+  <meta name="description" content="Hands-on defibrillator practice for rapid response (also called MERT or RRT): pick shock, sync or pace, place the pads, work a training unit in three drills, spot four traps, play six scenarios on an interactive ZOLL R Series practice model, and take a hard ICU quiz.">
   <meta name="theme-color" content="#0b2545">
   <!-- share card (static: link-preview crawlers don't run JS). Image: assets/og/<name>.png, made by tools/og/render.js -->
   <link rel="canonical" href="https://icutraining.org/modules/skills/rapid-response.html">
@@ -26,12 +26,14 @@
   <link rel="stylesheet" href="../../assets/shock/shock.css">
   <link rel="stylesheet" href="../../assets/cardio/cardio.css">
   <link rel="stylesheet" href="../../assets/lesson/lesson.css">
-  <link rel="stylesheet" href="../../assets/skills/defib.css">
+  <link rel="stylesheet" href="../../assets/skills/defib.css?v=20261225f">
+  <link rel="stylesheet" href="../../assets/skills/rseries.css?v=20261225f">
 </head>
 <body class="shock cardio">
   <!-- SKILL page (Nursing skills). Built from data: ShockUI (assets/shock/shock.js: page shell, exam, refs) + LessonUI points (assets/lesson/lesson.js) +
        CardioUI rhythm strips (assets/cardio/cardio.js) + DefibUI (assets/skills/defib.js: dfmode, dfpads, dfunit, dftraps, dffind, dfzoll, dfquiz).
-       Content: assets/skills/defib-data.js. -->
+       Content: assets/skills/defib-data.js.
+       Part 6 opens with RSeriesUI (assets/skills/rseries.js: rsunit, a practice model of a ZOLL R Series with six scenarios; content: assets/skills/rseries-data.js). -->
   <a class="skip" href="#main">Skip to content</a>
   <div data-shock="page"><noscript><p style="padding:20px">This interactive module needs JavaScript.</p></noscript></div>
   <script src="../../assets/site/curriculum.js"></script>
@@ -39,8 +41,10 @@
   <script src="../../assets/shock/shock.js"></script>
   <script src="../../assets/cardio/cardio.js"></script>
   <script src="../../assets/lesson/lesson.js"></script>
-  <script src="../../assets/skills/defib.js"></script>
-  <script src="../../assets/skills/defib-data.js"></script>
+  <script src="../../assets/skills/defib.js?v=20261225f"></script>
+  <script src="../../assets/skills/defib-data.js?v=20261225f"></script>
+  <script src="../../assets/skills/rseries.js?v=20261225f"></script>
+  <script src="../../assets/skills/rseries-data.js?v=20261225f"></script>
   <script>ShockUI.mount(window.SHOCK_DATA);</script>
 </body>
 </html>

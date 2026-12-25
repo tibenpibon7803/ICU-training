@@ -45,7 +45,7 @@
     title: 'Rapid Response',
     lead: 'Hands-on defibrillator practice: shock, sync and pace. Also called MERT or RRT.',
     eyebrow: 'Nursing skills · Emergencies',
-    format: { type: 'skill', label: 'Skill', min: 20 },
+    format: { type: 'skill', label: 'Skill', min: 35 },
     hero: ['#0b2545', '#5a1f3d', '#c92a2a'],
     chips: ['Pulse or no pulse?', 'Read the screen', 'Say “Clear”', 'Any brand'],
     sections: [
@@ -54,7 +54,7 @@
       { id: 'unit', nav: 'Training unit', title: 'Your turn: work the unit', sub: 'An invented unit, not a real model. Your own puts the same controls in other places.', components: ['dfunit'], links: [{ label: 'Run the whole code', href: CODE, ghost: true }] },
       { id: 'traps', nav: 'Traps', title: 'What went wrong?', sub: 'Four screens. Each one fools good nurses.', components: ['dftraps'] },
       { id: 'yours', nav: 'Find it on yours', title: 'Find these on your own unit', components: ['dffind'] },
-      { id: 'zoll', nav: 'ZOLL R Series', title: 'If your unit is a ZOLL R Series', components: ['dfzoll'] },
+      { id: 'zoll', nav: 'ZOLL R Series', title: 'If your unit is a ZOLL R Series', sub: 'Work the panel yourself, then take six patients.', components: ['rsunit', 'dfzoll'] },
       { id: 'quiz', nav: 'Test', title: 'Test yourself', sub: '8 hard ICU questions. Every answer gets a reason.', components: ['exam', 'dfquiz'] }
     ]
   };
@@ -290,10 +290,13 @@
       'American Heart Association. 2025 algorithms for adults: cardiac arrest, electrical cardioversion, tachyarrhythmia with a pulse, bradyarrhythmia with a pulse. cpr.heart.org.',
       'International Liaison Committee on Resuscitation. Pad/paddle size and placement in adults (BLS 2601): draft consensus on science with treatment recommendations. costr.ilcor.org.',
       'ZOLL Medical Corporation. R Series ALS operator’s guide. REF 9650-0912-01 Rev. U. January 2018.',
+      'ZOLL Medical Corporation. R Series ALS operator’s guide. REF 9650-0912-01 Rev. YA. May 2023; and REF 9650-0912-05 Rev. R. September 2023. zoll.com.',
+      'ZOLL Medical Corporation. R Series ALS operator’s guide. REF 9650-0912-01 Rev. N. Chapters 5 (synchronized cardioversion) and 8 (noninvasive temporary pacing).',
+      'ZOLL Medical Corporation. R Series quick reference guide. REF 9650-1001-01 Rev. G. 2016.',
       'ZOLL Medical Corporation. R Series operator’s guide. REF 9650-0912-06 Rev. G. Chapters 5 (synchronized cardioversion) and 8 (noninvasive temporary pacing).',
       'AACN Certification Corporation. CCRN Exam Handbook (Direct Care). Aliso Viejo, CA: AACN Certification Corporation; November 2026 edition.'
     ],
-    note: 'Built from Thierry J. Bien-Aime’s own MERT Quick Study page, rewritten and redrawn for this site. All drawings and the training unit are original. No maker’s panel, screen picture, photo or logo was used. ZOLL and R Series are trademarks of ZOLL Medical Corporation, named here only to say which device the facts are about. ICU Training is not affiliated with, endorsed by or reviewed by ZOLL, the American Heart Association or AACN.',
+    note: 'Built from Thierry J. Bien-Aime’s own MERT Quick Study page, rewritten and redrawn for this site. All drawings, the training unit and the R Series practice model are original. No maker’s artwork, screen picture, photo or logo was used. ZOLL and R Series are trademarks of ZOLL Medical Corporation, named here only to say which device the facts are about. ICU Training is not affiliated with, endorsed by or reviewed by ZOLL, the American Heart Association or AACN.',
     disclaimer: 'For education only. It does not replace BLS or ACLS, your hospital’s check-off or your unit’s own manual. Settings differ between hospitals. Patients are fictional. Follow provider orders, policy and your device’s instructions.'
   };
 

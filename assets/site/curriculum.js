@@ -538,7 +538,7 @@
       { title: 'Blood transfusion', desc: 'Check the unit, start slow, catch a reaction early.', href: 'modules/skills/blood-transfusion.html', stop: 'lines', icon: 'bloodbag', color: '#c92a2a', min: 20 },
       { title: 'Skin and pressure injury', desc: 'Find it on every skin tone, stage it, take the pressure off.', href: 'modules/skills/skin-pressure-injury.html', stop: 'skin', icon: 'layers', color: '#8a3b5c', min: 20 },
       { title: 'Code blue', desc: 'Know your role, keep the clock, run the code to ROSC.', href: 'modules/skills/code-blue.html', stop: 'emergency', icon: 'bolt', color: '#c92a2a', min: 20 },
-      { title: 'Rapid Response', desc: 'Hands-on defibrillator practice: shock, sync, pace. Also called MERT or RRT.', href: 'modules/skills/rapid-response.html', stop: 'emergency', icon: 'defib', color: '#b42318', min: 20 },
+      { title: 'Rapid Response', desc: 'Hands-on defibrillator practice: shock, sync, pace. Also called MERT or RRT.', href: 'modules/skills/rapid-response.html', stop: 'emergency', icon: 'defib', color: '#b42318', min: 35 },
       { title: 'SBAR and handoff', desc: 'Make the 30-second call, read back orders, speak up.', href: 'modules/skills/sbar-handoff.html', stop: 'emergency', icon: 'phone', color: '#0b6b72', min: 20 },
       { title: 'Abdominal assessment', desc: 'Look, listen, feel, read the colors: is it an emergency?', href: 'modules/skills/abdominal-assessment.html', stop: 'assess', icon: 'belly', color: '#9a3412', min: 15 },
       { title: 'NG tube and feeding', desc: 'Pass it, prove it is in the stomach, feed safely.', href: 'modules/skills/ng-tube-feeding.html', stop: 'airway', icon: 'ngtube', color: '#1565c0', min: 20 },
