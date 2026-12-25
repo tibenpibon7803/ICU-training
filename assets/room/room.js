@@ -60,7 +60,7 @@ const VIEW={
  lines:{p:[1068,352],v:[935,110,266,420],t:[['l',.24,'Blood','blood-transfusion',1056,222],['r',.52,'Pump','drip-calculations',1130,352],['l',.72,'Shared tubing','iv-compatibility',996,452],['r',.14,'Bags','',1128,190]]},
  airway:{p:[446,560],v:[400,400,640,490],t:[['l',.72,'Ventilator','',446,640],['r',.12,'Breathing tube','suctioning-trach-care',700,500],['r',.37,'Feeding tube','ng-tube-feeding',786,578],['r',.66,'Urine catheter','foley-care',935,690]]},
  skin:{p:[1262,664],v:[1080,540,260,215],t:[['r',.16,'Heel in the air','skin-pressure-injury',1272,682],['l',.78,'Pillow under the calf','',1160,725]]},
- emergency:{p:[1400,760],v:[1300,430,230,470],t:[['l',.10,'Phone','sbar-handoff',1398,480],['r',.38,'Rapid Response','rapid-response',1420,612],['l',.60,'Drug drawers','',1370,740]]}};
+ emergency:{p:[1400,760],v:[1300,430,230,470],t:[['l',.10,'Phone','sbar-handoff',1398,480],['r',.38,'Defibrillator','rapid-response',1420,612],['l',.60,'Drug drawers','',1370,740]]}};
 const STOPS=SK.stops.filter(s=>VIEW[s.id]),N=STOPS.length;
 const $=c=>root.querySelector('.rm-'+c),stage=$('stage'),lead=$('lead'),panel=root.querySelector('.rm-panel .rm-w');
 stage.innerHTML=scene()+'<svg class="rm-wires" aria-hidden="true"></svg>'+STOPS.map((s,i)=>`<button type="button" class="rm-pin" data-r="${i}" aria-label="${esc(s.title)}"><i>${i+1}</i><span>${esc(s.pin)}</span></button>`).join('')+'<div class="rm-tags"></div><button type="button" class="rm-out" data-r="-1" hidden>Whole room</button>';
